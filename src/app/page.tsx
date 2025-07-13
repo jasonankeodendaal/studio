@@ -24,14 +24,14 @@ export default function Home() {
             <LoginForm />
           </div>
         </div>
-        <div className="relative hidden h-full min-h-[400px] items-center justify-center md:flex">
+        <div className="relative hidden h-full min-h-[400px] items-center justify-center overflow-hidden md:flex">
           <Image
             src="https://iili.io/FVxP3ap.jpg"
             alt="Tactical airsoft player"
             data-ai-hint="airsoft player"
             width={800}
             height={1000}
-            className="h-full w-full object-cover"
+            className="h-full w-full object-cover animate-bg-pan-zoom"
           />
           <CamoBackground />
         </div>
