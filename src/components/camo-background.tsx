@@ -3,7 +3,7 @@ export function CamoBackground() {
     <div className="absolute inset-0 z-10 overflow-hidden">
       {/* Animated Fog Layer */}
       <div 
-        className="absolute inset-0 h-full w-full animate-move-fog opacity-50"
+        className="absolute inset-0 h-full w-full animate-move-fog opacity-20"
         style={{
           backgroundImage: 'url(https://iili.io/FVIRSyu.jpg)',
           backgroundRepeat: 'repeat',
