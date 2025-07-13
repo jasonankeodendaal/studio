@@ -45,6 +45,7 @@ type AssignXpDialogProps = {
   mission: Mission;
   missionTypes: MissionType[];
   missionThemes: Theme[];
+  onAssignXp: (playerId: string, xpToAdd: number) => Promise<void>;
 };
 
 export function AssignXpDialog({ 
@@ -54,6 +55,7 @@ export function AssignXpDialog({
   mission, 
   missionTypes, 
   missionThemes, 
+  onAssignXp
 }: AssignXpDialogProps) {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -67,6 +69,8 @@ export function AssignXpDialog({
   const [availableXpActions, setAvailableXpActions] = React.useState<XPAction[]>([]);
   const [totalXp, setTotalXp] = React.useState(0);
   const [deathPenalty, setDeathPenalty] = React.useState(10);
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
+
 
   const formValues = form.watch();
 
@@ -117,8 +121,9 @@ export function AssignXpDialog({
   }, [formValues, booleanXpActions, numericXpActions, deathPenalty]);
 
   async function onSubmit() {
+    setIsSubmitting(true);
     try {
-        await updatePlayerXP(player.id, player.xp + totalXp);
+        await onAssignXp(player.id, totalXp);
         toast({
             title: "XP Assigned!",
             description: `${totalXp} XP has been awarded to ${player.codename} for mission: ${mission.name}.`,
@@ -131,6 +136,8 @@ export function AssignXpDialog({
             title: "Failed to Assign XP",
             description: "An error occurred while updating player XP.",
         });
+    } finally {
+        setIsSubmitting(false);
     }
   }
   
@@ -245,11 +252,11 @@ export function AssignXpDialog({
 
             <DialogFooter>
               <DialogClose asChild>
-                <Button type="button" variant="secondary">Cancel</Button>
+                <Button type="button" variant="secondary" disabled={isSubmitting}>Cancel</Button>
               </DialogClose>
-              <Button type="submit" disabled={totalXp === 0}>
+              <Button type="submit" disabled={totalXp === 0 || isSubmitting}>
+                {isSubmitting ? 'Assigning...' : 'Assign XP'}
                 <Award className="mr-2" />
-                Assign XP
               </Button>
             </DialogFooter>
           </form>

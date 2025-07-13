@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/form";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
-import type { Player, Mission } from "@/lib/mock-data";
+import type { Player, Mission } from "@/lib/types";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RegisteredPlayer } from "./registered-players";
 import { Calculator } from "lucide-react";

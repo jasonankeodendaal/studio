@@ -43,7 +43,7 @@ export function ManageLocations({ locations }: ManageLocationsProps) {
     if (newLocationName.trim() && newLocationAddress.trim() && !isSubmitting) {
       setIsSubmitting(true);
       
-      let imageUrl = "https://placehold.co/600x400.png";
+      let imageUrl = "https://placehold.co/600x400.png/555/fff?text=New+Location";
       if (newLocationImage) {
         try {
             const storage = getStorage();

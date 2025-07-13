@@ -13,36 +13,55 @@ import { RegisteredPlayers, type RegisteredPlayer } from "@/components/admin/mis
 import { AssignXpDialog } from "@/components/admin/assign-xp-dialog";
 import { RegisterPlayerDialog } from "@/components/admin/mission/register-player-dialog";
 import { MissionType, Theme } from "@/components/admin/manage-mission-types";
-import { missions as mockMissions, players as mockPlayers, ranks } from "@/lib/mock-data";
 import type { Mission, Player } from "@/lib/types";
+import { doc, onSnapshot, collection, updateDoc } from "firebase/firestore";
+import { db } from "@/lib/firebase/config";
+import { updatePlayerXP } from "@/services/playerService";
 
 export default function MissionControlPage() {
     const router = useRouter();
     const params = useParams();
     const missionId = params.id as string;
 
-    const [missions, setMissions] = React.useState<Mission[]>(mockMissions);
-    const [players, setPlayers] = React.useState<Player[]>(mockPlayers);
-    const [missionTypes] = React.useState<MissionType[]>([]);
-    const [missionThemes] = React.useState<Theme[]>([]);
-
     const [mission, setMission] = React.useState<Mission | null>(null);
+    const [players, setPlayers] = React.useState<Player[]>([]);
+    const [missionTypes, setMissionTypes] = React.useState<MissionType[]>([]);
+    const [missionThemes, setMissionThemes] = React.useState<Theme[]>([]);
+    const [loading, setLoading] = React.useState(true);
+
     const [selectedPlayer, setSelectedPlayer] = React.useState<Player | null>(null);
     const [isXpDialogOpen, setIsXpDialogOpen] = React.useState(false);
     const [isRegisterDialogOpen, setIsRegisterDialogOpen] = React.useState(false);
 
     React.useEffect(() => {
         if (!missionId) return;
-        const foundMission = missions.find(m => m.id === missionId);
-        if (foundMission) {
-            setMission(foundMission);
-        }
-    }, [missionId, missions]);
 
-    const handleMissionStatusChange = (newStatus: "Upcoming" | "Active" | "Completed") => {
+        const unsubscribes = [
+            onSnapshot(doc(db, "missions", missionId), (doc) => {
+                if (doc.exists()) {
+                    setMission({ id: doc.id, ...doc.data() } as Mission);
+                }
+                setLoading(false);
+            }),
+            onSnapshot(collection(db, 'players'), (snapshot) => 
+                setPlayers(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Player)))
+            ),
+            onSnapshot(collection(db, 'missionTypes'), (snapshot) => 
+                setMissionTypes(snapshot.docs.map(doc => ({ id: doc.id, name: doc.id, ...doc.data() } as MissionType)))
+            ),
+            onSnapshot(collection(db, 'missionThemes'), (snapshot) => 
+                setMissionThemes(snapshot.docs.map(doc => ({ id: doc.id, name: doc.id, ...doc.data() } as Theme)))
+            )
+        ];
+
+        return () => unsubscribes.forEach(unsub => unsub());
+
+    }, [missionId]);
+
+    const handleMissionStatusChange = async (newStatus: "Upcoming" | "Active" | "Completed") => {
         if (!mission) return;
-        const updatedMissions = missions.map(m => m.id === mission.id ? { ...m, status: newStatus } : m);
-        setMissions(updatedMissions);
+        const missionRef = doc(db, "missions", mission.id);
+        await updateDoc(missionRef, { status: newStatus });
     };
 
     const handleOpenXpDialog = (player: Player) => {
@@ -50,36 +69,42 @@ export default function MissionControlPage() {
         setIsXpDialogOpen(true);
     };
 
-    const handleAssignXp = (playerId: string, xpToAdd: number) => {
-        setPlayers(players.map(p => p.id === playerId ? { ...p, xp: p.xp + xpToAdd } : p));
+    const handleAssignXp = async (playerId: string, xpToAdd: number) => {
+        const player = players.find(p => p.id === playerId);
+        if (!player) return;
+        await updatePlayerXP(playerId, player.xp + xpToAdd);
     };
 
-    const handleRegisterPlayer = (registration: RegisteredPlayer) => {
+    const handleRegisterPlayer = async (registration: RegisteredPlayer) => {
         if (!mission) return;
         const currentRegistered = mission.registeredPlayers || [];
-        const updatedMission = {
-            ...mission,
+        const missionRef = doc(db, "missions", mission.id);
+        await updateDoc(missionRef, {
             registeredPlayers: [...currentRegistered, registration]
-        };
-        const updatedMissions = missions.map(m => m.id === mission.id ? updatedMission : m);
-        setMissions(updatedMissions);
+        });
     };
 
-    const handleRemovePlayer = (playerId: string) => {
+    const handleRemovePlayer = async (playerId: string) => {
         if (!mission || !mission.registeredPlayers) return;
-        const updatedMission = {
-            ...mission,
+        const missionRef = doc(db, "missions", mission.id);
+        await updateDoc(missionRef, {
             registeredPlayers: mission.registeredPlayers.filter(p => p.id !== playerId)
-        };
-        const updatedMissions = missions.map(m => m.id === mission.id ? updatedMission : m);
-        setMissions(updatedMissions);
+        });
     };
 
-    if (!mission) {
+    if (loading) {
         return (
             <div className="flex items-center justify-center min-h-screen">
                 <Loader2 className="h-8 w-8 animate-spin" />
                 <p className="ml-4">Loading mission data...</p>
+            </div>
+        );
+    }
+
+    if (!mission) {
+         return (
+            <div className="flex items-center justify-center min-h-screen">
+                <p>Mission not found.</p>
             </div>
         );
     }
@@ -148,7 +173,7 @@ export default function MissionControlPage() {
                     mission={mission}
                     missionTypes={missionTypes}
                     missionThemes={missionThemes}
-                    onAssignXp={(xp) => handleAssignXp(selectedPlayer.id, xp)}
+                    onAssignXp={handleAssignXp}
                 />
             )}
             {mission && (

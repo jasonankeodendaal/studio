@@ -59,7 +59,11 @@ export default function AdminDashboardPage() {
       ),
     ];
 
-    Promise.all(unsubscribes).then(() => setLoading(false));
+    // A simple way to set loading to false after the initial fetch.
+    // For a more robust solution, you might track loading state for each collection.
+    const allListeners = Promise.all(unsubscribes).then(() => {
+        setTimeout(() => setLoading(false), 1000); // Small delay to avoid flash of loader
+    });
 
     return () => unsubscribes.forEach(unsub => unsub());
   }, []);

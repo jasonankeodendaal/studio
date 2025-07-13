@@ -138,7 +138,7 @@ ${themeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     
-    let imageUrl = 'https://placehold.co/800x600.png';
+    let imageUrl = 'https://placehold.co/800x600/555/fff.png';
     if (values.image) {
       try {
         const storage = getStorage();

@@ -5,7 +5,7 @@ import * as React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Rss } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
-import { collection, query, orderBy, onSnapshot, Timestamp } from "firebase/firestore";
+import { collection, query, orderBy, onSnapshot, Timestamp, limit } from "firebase/firestore";
 import { db } from "@/lib/firebase/config";
 
 type FeedItem = {
@@ -19,7 +19,7 @@ export function RealTimeFeed() {
 
     React.useEffect(() => {
         const feedCollection = collection(db, "feed");
-        const q = query(feedCollection, orderBy("timestamp", "desc"));
+        const q = query(feedCollection, orderBy("timestamp", "desc"), limit(10));
 
         const unsubscribe = onSnapshot(q, (snapshot) => {
             const feedData = snapshot.docs.map(doc => ({
