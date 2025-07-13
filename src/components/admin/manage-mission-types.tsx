@@ -11,7 +11,6 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { addMissionType, deleteMissionType } from "@/services/configService";
 
 export type XPAction = {
   action: string;
@@ -36,10 +35,14 @@ export type Theme = {
 
 type ManageMissionTypesProps = {
   missionTypes: MissionType[];
+  onAdd: (type: Omit<MissionType, 'id'>) => void;
+  onDelete: (typeId: string) => void;
 };
 
 export function ManageMissionTypes({
   missionTypes,
+  onAdd,
+  onDelete
 }: ManageMissionTypesProps) {
   const [newTypeName, setNewTypeName] = React.useState("");
   const [newTypeDescription, setNewTypeDescription] = React.useState("");
@@ -89,7 +92,7 @@ export function ManageMissionTypes({
       };
 
       try {
-        await addMissionType(newType);
+        onAdd(newType);
         toast({ title: "Mission Type Added" });
         setNewTypeName("");
         setNewTypeDescription("");
@@ -104,9 +107,9 @@ export function ManageMissionTypes({
     }
   };
   
-  const handleRemoveType = async (typeName: string) => {
+  const handleRemoveType = async (typeId: string) => {
     try {
-        await deleteMissionType(typeName);
+        onDelete(typeId);
         toast({ title: "Mission Type Removed", variant: "destructive" });
     } catch (error) {
         toast({ variant: "destructive", title: "Failed to Remove Mission Type" });
@@ -214,7 +217,7 @@ export function ManageMissionTypes({
               <AccordionItem value={type.name} key={type.name}>
                  <div className="flex items-center justify-between">
                     <AccordionTrigger className="flex-grow">{type.name}</AccordionTrigger>
-                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0" onClick={() => handleRemoveType(type.name)}>
+                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0" onClick={() => handleRemoveType(type.id!)}>
                         <Trash2 size={16} />
                     </Button>
                  </div>

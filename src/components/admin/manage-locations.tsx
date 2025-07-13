@@ -11,14 +11,14 @@ import type { LocationType } from "@/app/admin/page";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
-import { addLocation, deleteLocation } from "@/services/configService";
-import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 
 type ManageLocationsProps = {
   locations: LocationType[];
+  onAdd: (location: Omit<LocationType, 'id'>) => void;
+  onDelete: (locationId: string) => void;
 };
 
-export function ManageLocations({ locations }: ManageLocationsProps) {
+export function ManageLocations({ locations, onAdd, onDelete }: ManageLocationsProps) {
   const [newLocationName, setNewLocationName] = React.useState("");
   const [newLocationAddress, setNewLocationAddress] = React.useState("");
   const [newLocationMapUrl, setNewLocationMapUrl] = React.useState("");
@@ -44,18 +44,10 @@ export function ManageLocations({ locations }: ManageLocationsProps) {
       setIsSubmitting(true);
       
       let imageUrl = "https://placehold.co/600x400.png/555/fff?text=New+Location";
-      if (newLocationImage) {
-        try {
-            const storage = getStorage();
-            const imageRef = ref(storage, `location_images/${Date.now()}_${newLocationImage.name}`);
-            const snapshot = await uploadBytes(imageRef, newLocationImage);
-            imageUrl = await getDownloadURL(snapshot.ref);
-        } catch (error) {
-            console.error("Error uploading location image: ", error);
-            toast({ variant: "destructive", title: "Image Upload Failed" });
-            setIsSubmitting(false);
-            return;
-        }
+      
+      // Since this is a static app, we can't upload. We'll use the preview if available.
+      if (newLocationImagePreview) {
+          imageUrl = newLocationImagePreview;
       }
 
       const newLocation: Omit<LocationType, 'id'> = {
@@ -66,7 +58,7 @@ export function ManageLocations({ locations }: ManageLocationsProps) {
       };
 
       try {
-        await addLocation(newLocation);
+        onAdd(newLocation);
         toast({ title: "Location Added" });
         setNewLocationName("");
         setNewLocationAddress("");
@@ -83,7 +75,7 @@ export function ManageLocations({ locations }: ManageLocationsProps) {
   
   const handleRemoveLocation = async (id: string) => {
     try {
-        await deleteLocation(id);
+        onDelete(id);
         toast({ title: "Location Removed", variant: "destructive" });
     } catch(error) {
         toast({ variant: "destructive", title: "Failed to Remove Location" });

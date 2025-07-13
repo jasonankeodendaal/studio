@@ -42,8 +42,6 @@ import type { Mission } from "@/lib/types";
 import { Textarea } from "@/components/ui/textarea";
 import type { MissionType, Theme } from "./manage-mission-types";
 import { useToast } from "@/hooks/use-toast";
-import { addMission } from "@/services/missionService";
-import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 
 const formSchema = z.object({
   name: z.string().min(1, "Mission name is required."),
@@ -77,9 +75,10 @@ type AddMissionFormProps = {
   missionTypes: MissionType[];
   missionThemes: Theme[];
   locations: string[];
+  onMissionAdd: (mission: Omit<Mission, 'id'>) => void;
 };
 
-export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThemes, locations }: AddMissionFormProps) {
+export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThemes, locations, onMissionAdd }: AddMissionFormProps) {
   const [isLoading, setIsLoading] = React.useState(false);
   const { toast } = useToast();
   const form = useForm<z.infer<typeof formSchema>>({
@@ -138,24 +137,9 @@ ${themeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     
-    let imageUrl = 'https://placehold.co/800x600/555/fff.png';
-    if (values.image) {
-      try {
-        const storage = getStorage();
-        const imageRef = ref(storage, `mission_images/${Date.now()}_${values.image.name}`);
-        const snapshot = await uploadBytes(imageRef, values.image);
-        imageUrl = await getDownloadURL(snapshot.ref);
-      } catch (error) {
-        console.error("Error uploading image: ", error);
-        toast({
-          variant: "destructive",
-          title: "Image Upload Failed",
-          description: "Could not upload the mission image. Please try again.",
-        });
-        setIsLoading(false);
-        return;
-      }
-    }
+    // In a real app, you'd handle file upload here.
+    // For this static version, we'll just use a placeholder.
+    let imageUrl = 'https://placehold.co/800x600/555555/ffffff.png?text=New+Mission';
     
     const missionData: Omit<Mission, 'id'> = {
       ...values,
@@ -165,7 +149,7 @@ ${themeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
     };
     
     try {
-      await addMission(missionData);
+      onMissionAdd(missionData);
       toast({
           title: "Mission Created!",
           description: `Operation ${values.name} is now live in the system.`,

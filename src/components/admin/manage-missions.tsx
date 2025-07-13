@@ -24,7 +24,6 @@ import {
 } from "@/components/ui/alert-dialog"
 import { useToast } from "@/hooks/use-toast";
 import { Trash2 } from "lucide-react";
-import { deleteMission } from "@/services/missionService";
 
 
 type ManageMissionsProps = {
@@ -32,18 +31,20 @@ type ManageMissionsProps = {
   missionTypes: MissionType[];
   missionThemes: Theme[];
   locations: string[];
+  onMissionAdd: (mission: Omit<Mission, 'id'>) => void;
+  onMissionDelete: (missionId: string) => void;
 };
 
-export function ManageMissions({ missions, missionTypes, missionThemes, locations }: ManageMissionsProps) {
+export function ManageMissions({ missions, missionTypes, missionThemes, locations, onMissionAdd, onMissionDelete }: ManageMissionsProps) {
   const [isAddMissionOpen, setIsAddMissionOpen] = React.useState(false);
   const { toast } = useToast();
   
   const handleDelete = async (missionId: string) => {
     try {
-        await deleteMission(missionId);
+        onMissionDelete(missionId);
         toast({
             title: "Mission Deleted",
-            description: "The mission has been removed from the database.",
+            description: "The mission has been removed from the session.",
             variant: "destructive"
         })
     } catch (error) {
@@ -101,7 +102,7 @@ export function ManageMissions({ missions, missionTypes, missionThemes, location
                                 <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
                                 <AlertDialogDescription>
                                     This action cannot be undone. This will permanently delete the mission
-                                    and all associated data.
+                                    from the current session.
                                 </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>
@@ -123,6 +124,7 @@ export function ManageMissions({ missions, missionTypes, missionThemes, location
         missionTypes={missionTypes}
         missionThemes={missionThemes}
         locations={locations}
+        onMissionAdd={onMissionAdd}
       />
     </>
   );

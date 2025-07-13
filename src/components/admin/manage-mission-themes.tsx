@@ -12,14 +12,17 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import type { Theme, XPAction } from "./manage-mission-types";
 import { useToast } from "@/hooks/use-toast";
-import { addMissionTheme, deleteMissionTheme } from "@/services/configService";
 
 type ManageMissionThemesProps = {
   missionThemes: Theme[];
+  onAdd: (theme: Omit<Theme, 'id'>) => void;
+  onDelete: (themeId: string) => void;
 };
 
 export function ManageMissionThemes({
   missionThemes,
+  onAdd,
+  onDelete
 }: ManageMissionThemesProps) {
   const [newThemeName, setNewThemeName] = React.useState("");
   const [newThemeDescription, setNewThemeDescription] = React.useState("");
@@ -70,7 +73,7 @@ export function ManageMissionThemes({
       };
 
       try {
-        await addMissionTheme(newTheme);
+        onAdd(newTheme);
         toast({ title: "Mission Theme Added" });
         setNewThemeName("");
         setNewThemeDescription("");
@@ -85,9 +88,9 @@ export function ManageMissionThemes({
     }
   };
 
-  const handleRemoveTheme = async (themeName: string) => {
+  const handleRemoveTheme = async (themeId: string) => {
     try {
-      await deleteMissionTheme(themeName);
+      onDelete(themeId);
       toast({ title: "Mission Theme Removed", variant: "destructive" });
     } catch(error) {
       toast({ variant: "destructive", title: "Failed to Remove Theme" });
@@ -195,7 +198,7 @@ export function ManageMissionThemes({
               <AccordionItem value={theme.name} key={theme.name}>
                  <div className="flex items-center justify-between">
                     <AccordionTrigger className="flex-grow">{theme.name}</AccordionTrigger>
-                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0" onClick={() => handleRemoveTheme(theme.name)}>
+                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0" onClick={() => handleRemoveTheme(theme.id!)}>
                         <Trash2 size={16} />
                     </Button>
                  </div>

@@ -10,13 +10,13 @@ import { ArrowUpCircle } from "lucide-react";
 import { ranks, type Player } from "@/lib/types";
 import { RankIcon } from "../rank-icon";
 import { useToast } from "@/hooks/use-toast";
-import { promotePlayer } from "@/services/playerService";
 
 type RankPromotionsProps = {
   players: Player[];
+  onPromotePlayer: (playerId: string, newRank: string) => void;
 };
 
-export function RankPromotions({ players }: RankPromotionsProps) {
+export function RankPromotions({ players, onPromotePlayer }: RankPromotionsProps) {
   const { toast } = useToast();
   const sortedPlayers = [...players].sort((a, b) => b.xp - a.xp);
 
@@ -39,7 +39,7 @@ export function RankPromotions({ players }: RankPromotionsProps) {
     if (!nextRank) return;
 
     try {
-        await promotePlayer(player.id, nextRank.name);
+        onPromotePlayer(player.id, nextRank.name);
         toast({
             title: "Player Promoted!",
             description: `${player.codename} has been promoted to ${nextRank.name}.`

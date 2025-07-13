@@ -30,7 +30,6 @@ import type { Player, Mission } from "@/lib/types";
 import type { MissionType, Theme, XPAction } from "./manage-mission-types";
 import { useToast } from "@/hooks/use-toast";
 import { Award, Calculator } from "lucide-react";
-import { updatePlayerXP } from "@/services/playerService";
 
 const formSchema = z.object({
   booleanActions: z.array(z.string()).default([]),
@@ -45,7 +44,7 @@ type AssignXpDialogProps = {
   mission: Mission;
   missionTypes: MissionType[];
   missionThemes: Theme[];
-  onAssignXp: (playerId: string, xpToAdd: number) => Promise<void>;
+  onAssignXp: (playerId: string, xpToAdd: number) => void;
 };
 
 export function AssignXpDialog({ 
@@ -123,7 +122,7 @@ export function AssignXpDialog({
   async function onSubmit() {
     setIsSubmitting(true);
     try {
-        await onAssignXp(player.id, totalXp);
+        onAssignXp(player.id, totalXp);
         toast({
             title: "XP Assigned!",
             description: `${totalXp} XP has been awarded to ${player.codename} for mission: ${mission.name}.`,

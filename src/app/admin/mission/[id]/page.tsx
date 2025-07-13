@@ -14,54 +14,67 @@ import { AssignXpDialog } from "@/components/admin/assign-xp-dialog";
 import { RegisterPlayerDialog } from "@/components/admin/mission/register-player-dialog";
 import { MissionType, Theme } from "@/components/admin/manage-mission-types";
 import type { Mission, Player } from "@/lib/types";
-import { doc, onSnapshot, collection, updateDoc } from "firebase/firestore";
-import { db } from "@/lib/firebase/config";
-import { updatePlayerXP } from "@/services/playerService";
+import { useLocalStorage } from "@/hooks/use-local-storage";
+import { missions as mockMissions, players as mockPlayers } from "@/lib/mock-data";
+
+
+const initialMissionTypes: MissionType[] = [
+    {
+      id: "search-destroy",
+      name: "Search & Destroy",
+      description: "Classic tactical mission—Team A plants a bomb, Team B defends.",
+      rules: ["One life per round.", "Team A must plant and detonate the bomb.", "Team B defuses or eliminates all attackers."],
+      xpActions: [ { action: "Planting Bomb", value: 100 }, { action: "Bomb Detonation", value: 250 }, { action: "Defusing Bomb", value: 200 }, { action: "Kill", value: 50 }, { action: "Survived Round", value: 50 },],
+    },
+    {
+      id: "capture-flag",
+      name: "Capture the Flag",
+      description: "Steal the enemy flag and return it to your base.",
+      rules: ["Respawn allowed every 1–2 minutes.", "You must hold the flag for 30 seconds before capture is counted."],
+      xpActions: [ { action: "Capturing Flag", value: 300 }, { action: "Returning Flag", value: 150 }, { action: "Flag Carrier Elimination", value: 75 }, { action: "Flag Defense Kill", value: 50 },],
+    },
+];
+
+const initialMissionThemes: Theme[] = [
+    {
+      id: 'urban-raid',
+      name: "Urban Raid",
+      description: "Concrete buildings, tight corridors, plywood \"rooms\", urban props (cars, barrels).",
+      rules: ["No full-auto indoors.", "Grenades & smokes allowed.", "3-minute respawn waves.", "Setup Tip: Use spray-painted “breach doors”", "Setup Tip: Set up upstairs sniper windows (ladders/crates)"],
+      xpActions: [{ action: "Confirmed kill inside building", value: 50 }, { action: "Room clear leader", value: 100 }]
+    },
+    {
+      id: 'bush-war',
+      name: "Bush War Recon (Woodland)",
+      description: "Dense bush, trees, hidden trenches, natural cover.",
+      rules: ["Stealth kills worth double.", "Hit = go down, must be revived in 3 mins or bleed out.", "Setup Tip: Bury comms boxes / maps for recon targets", "Setup Tip: Ghillie suits encouraged",],
+      xpActions: [{ action: "Undetected recon", value: 100 }, { action: "Revive under fire", value: 50 }]
+    },
+];
 
 export default function MissionControlPage() {
     const router = useRouter();
     const params = useParams();
     const missionId = params.id as string;
 
-    const [mission, setMission] = React.useState<Mission | null>(null);
-    const [players, setPlayers] = React.useState<Player[]>([]);
-    const [missionTypes, setMissionTypes] = React.useState<MissionType[]>([]);
-    const [missionThemes, setMissionThemes] = React.useState<Theme[]>([]);
-    const [loading, setLoading] = React.useState(true);
+    const [missions, setMissions] = useLocalStorage<Mission[]>('missions', mockMissions);
+    const [players, setPlayers] = useLocalStorage<Player[]>('players', mockPlayers);
+    const [missionTypes] = useLocalStorage<MissionType[]>('missionTypes', initialMissionTypes);
+    const [missionThemes] = useLocalStorage<Theme[]>('missionThemes', initialMissionThemes);
+    const [isMounted, setIsMounted] = React.useState(false);
+
+    const mission = missions.find(m => m.id === missionId);
 
     const [selectedPlayer, setSelectedPlayer] = React.useState<Player | null>(null);
     const [isXpDialogOpen, setIsXpDialogOpen] = React.useState(false);
     const [isRegisterDialogOpen, setIsRegisterDialogOpen] = React.useState(false);
 
     React.useEffect(() => {
-        if (!missionId) return;
-
-        const unsubscribes = [
-            onSnapshot(doc(db, "missions", missionId), (doc) => {
-                if (doc.exists()) {
-                    setMission({ id: doc.id, ...doc.data() } as Mission);
-                }
-                setLoading(false);
-            }),
-            onSnapshot(collection(db, 'players'), (snapshot) => 
-                setPlayers(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Player)))
-            ),
-            onSnapshot(collection(db, 'missionTypes'), (snapshot) => 
-                setMissionTypes(snapshot.docs.map(doc => ({ id: doc.id, name: doc.id, ...doc.data() } as MissionType)))
-            ),
-            onSnapshot(collection(db, 'missionThemes'), (snapshot) => 
-                setMissionThemes(snapshot.docs.map(doc => ({ id: doc.id, name: doc.id, ...doc.data() } as Theme)))
-            )
-        ];
-
-        return () => unsubscribes.forEach(unsub => unsub());
-
-    }, [missionId]);
+        setIsMounted(true);
+    }, []);
 
     const handleMissionStatusChange = async (newStatus: "Upcoming" | "Active" | "Completed") => {
-        if (!mission) return;
-        const missionRef = doc(db, "missions", mission.id);
-        await updateDoc(missionRef, { status: newStatus });
+        setMissions(prev => prev.map(m => m.id === missionId ? { ...m, status: newStatus } : m));
     };
 
     const handleOpenXpDialog = (player: Player) => {
@@ -70,29 +83,36 @@ export default function MissionControlPage() {
     };
 
     const handleAssignXp = async (playerId: string, xpToAdd: number) => {
-        const player = players.find(p => p.id === playerId);
-        if (!player) return;
-        await updatePlayerXP(playerId, player.xp + xpToAdd);
+        setPlayers(prev => prev.map(p => {
+            if (p.id === playerId) {
+                return { ...p, xp: p.xp + xpToAdd };
+            }
+            return p;
+        }));
     };
 
     const handleRegisterPlayer = async (registration: RegisteredPlayer) => {
         if (!mission) return;
-        const currentRegistered = mission.registeredPlayers || [];
-        const missionRef = doc(db, "missions", mission.id);
-        await updateDoc(missionRef, {
-            registeredPlayers: [...currentRegistered, registration]
-        });
+        setMissions(prevMissions => prevMissions.map(m => {
+            if (m.id === missionId) {
+                const currentRegistered = m.registeredPlayers || [];
+                return { ...m, registeredPlayers: [...currentRegistered, registration] };
+            }
+            return m;
+        }));
     };
 
     const handleRemovePlayer = async (playerId: string) => {
         if (!mission || !mission.registeredPlayers) return;
-        const missionRef = doc(db, "missions", mission.id);
-        await updateDoc(missionRef, {
-            registeredPlayers: mission.registeredPlayers.filter(p => p.id !== playerId)
-        });
+        setMissions(prevMissions => prevMissions.map(m => {
+            if (m.id === missionId) {
+                return { ...m, registeredPlayers: m.registeredPlayers.filter(p => p.id !== playerId) };
+            }
+            return m;
+        }));
     };
 
-    if (loading) {
+    if (!isMounted) {
         return (
             <div className="flex items-center justify-center min-h-screen">
                 <Loader2 className="h-8 w-8 animate-spin" />

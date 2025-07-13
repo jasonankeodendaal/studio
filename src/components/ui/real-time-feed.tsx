@@ -1,36 +1,14 @@
 
-"use client";
-
-import * as React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Rss } from "lucide-react";
-import { formatDistanceToNow } from "date-fns";
-import { collection, query, orderBy, onSnapshot, Timestamp, limit } from "firebase/firestore";
-import { db } from "@/lib/firebase/config";
-
-type FeedItem = {
-    id: string;
-    message: string;
-    timestamp: Timestamp;
-};
 
 export function RealTimeFeed() {
-    const [feed, setFeed] = React.useState<FeedItem[]>([]);
-
-    React.useEffect(() => {
-        const feedCollection = collection(db, "feed");
-        const q = query(feedCollection, orderBy("timestamp", "desc"), limit(10));
-
-        const unsubscribe = onSnapshot(q, (snapshot) => {
-            const feedData = snapshot.docs.map(doc => ({
-                id: doc.id,
-                ...doc.data()
-            } as FeedItem));
-            setFeed(feedData);
-        });
-
-        return () => unsubscribe();
-    }, []);
+    // This is now a static feed for the prototype
+    const feed = [
+        { id: 1, message: "XP successfully granted to ‘Ghost_07’", time: "2m ago" },
+        { id: 2, message: "Squad Bravo has checked in.", time: "5m ago" },
+        { id: 3, message: "New mission deployed by Admin", time: "1h ago" },
+    ];
 
     return (
         <Card className="bg-card/50 border-primary/20">
@@ -41,12 +19,12 @@ export function RealTimeFeed() {
                 </CardTitle>
             </CardHeader>
             <CardContent className="p-2 text-xs h-24 overflow-y-auto">
-                <ul className="space-y-1">
+                 <ul className="space-y-1">
                     {feed.map((item) => (
                         <li key={item.id} className="text-muted-foreground flex justify-between">
                            <span><span className="text-primary/50">&gt;</span> {item.message}</span>
                            <span className="text-primary/50 shrink-0 ml-2">
-                            {formatDistanceToNow(item.timestamp.toDate(), { addSuffix: true })}
+                            {item.time}
                            </span>
                         </li>
                     ))}
