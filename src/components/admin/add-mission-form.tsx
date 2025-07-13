@@ -115,7 +115,7 @@ export function AddMissionForm({ isOpen, onOpenChange, onAddMission, missionType
       const result = await generateMissionDetails({ 
         missionType: missionTypeObj, 
         theme: themeObj,
-        deathPenalty: deathPenaltyValue
+        deathPenalty: Number(deathPenaltyValue) // Ensure value is a number
       });
       if (result && result.details) {
         form.setValue("details", result.details, { shouldValidate: true });
