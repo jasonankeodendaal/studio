@@ -22,11 +22,16 @@ export type MissionType = {
   xpActions: XPAction[];
 };
 
+export type Theme = {
+  name: string;
+  description: string;
+};
+
 type ManageConfigurationProps = {
   missionTypes: MissionType[];
   setMissionTypes: React.Dispatch<React.SetStateAction<MissionType[]>>;
-  missionThemes: string[];
-  setMissionThemes: React.Dispatch<React.SetStateAction<string[]>>;
+  missionThemes: Theme[];
+  setMissionThemes: React.Dispatch<React.SetStateAction<Theme[]>>;
 };
 
 export function ManageConfiguration({
@@ -38,7 +43,8 @@ export function ManageConfiguration({
   const [newTypeName, setNewTypeName] = React.useState("");
   const [newTypeRules, setNewTypeRules] = React.useState("");
   const [newXPActions, setNewXPActions] = React.useState<XPAction[]>([]);
-  const [newTheme, setNewTheme] = React.useState("");
+  const [newThemeName, setNewThemeName] = React.useState("");
+  const [newThemeDescription, setNewThemeDescription] = React.useState("");
 
   const handleAddXPAction = () => {
     setNewXPActions([...newXPActions, { action: "", value: 0 }]);
@@ -58,7 +64,6 @@ export function ManageConfiguration({
     setNewXPActions(newXPActions.filter((_, i) => i !== index));
   };
 
-
   const handleAddType = () => {
     if (newTypeName && newTypeRules && !missionTypes.some(t => t.name === newTypeName)) {
       setMissionTypes((prev) => [...prev, { name: newTypeName, rules: newTypeRules, xpActions: newXPActions }]);
@@ -69,9 +74,10 @@ export function ManageConfiguration({
   };
 
   const handleAddTheme = () => {
-    if (newTheme && !missionThemes.includes(newTheme)) {
-      setMissionThemes((prev) => [...prev, newTheme]);
-      setNewTheme("");
+    if (newThemeName && newThemeDescription && !missionThemes.some(t => t.name === newThemeName)) {
+      setMissionThemes((prev) => [...prev, { name: newThemeName, description: newThemeDescription }]);
+      setNewThemeName("");
+      setNewThemeDescription("");
     }
   };
 
@@ -80,7 +86,7 @@ export function ManageConfiguration({
   };
 
   const handleRemoveTheme = (themeToRemove: string) => {
-    setMissionThemes(prev => prev.filter(t => t !== themeToRemove));
+    setMissionThemes(prev => prev.filter(t => t.name !== themeToRemove));
   };
 
   return (
@@ -177,29 +183,46 @@ export function ManageConfiguration({
         </div>
         <div>
           <h3 className="font-bold mb-4">Manage Mission Themes</h3>
-          <div className="flex gap-2 mb-4">
-            <Input
-              placeholder="New Mission Theme..."
-              value={newTheme}
-              onChange={(e) => setNewTheme(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleAddTheme()}
-            />
-            <Button onClick={handleAddTheme}>
+           <div className="space-y-4 p-4 border rounded-md">
+            <div>
+              <Label htmlFor="new-theme-name">New Theme Name</Label>
+              <Input
+                id="new-theme-name"
+                placeholder="e.g., Post-Apocalyptic"
+                value={newThemeName}
+                onChange={(e) => setNewThemeName(e.target.value)}
+              />
+            </div>
+            <div>
+               <Label htmlFor="new-theme-desc">Description</Label>
+              <Textarea
+                id="new-theme-desc"
+                placeholder="Describe the atmosphere, rules, etc."
+                value={newThemeDescription}
+                onChange={(e) => setNewThemeDescription(e.target.value)}
+              />
+            </div>
+            <Button onClick={handleAddTheme} className="w-full">
               <PlusCircle />
               Add Theme
             </Button>
           </div>
-          <Separator />
-          <ul className="mt-4 space-y-2">
+          <Separator className="my-4"/>
+          <Accordion type="single" collapsible className="w-full">
             {missionThemes.map((theme) => (
-              <li key={theme} className="flex items-center justify-between p-2 bg-card/50 rounded-md">
-                <span>{theme}</span>
-                <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground hover:text-destructive" onClick={() => handleRemoveTheme(theme)}>
-                  <Trash2 size={16} />
-                </Button>
-              </li>
+              <AccordionItem value={theme.name} key={theme.name}>
+                 <div className="flex items-center justify-between">
+                    <AccordionTrigger className="flex-grow">{theme.name}</AccordionTrigger>
+                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0" onClick={() => handleRemoveTheme(theme.name)}>
+                        <Trash2 size={16} />
+                    </Button>
+                 </div>
+                <AccordionContent className="px-4 text-sm text-muted-foreground">
+                  <p className="whitespace-pre-wrap">{theme.description}</p>
+                </AccordionContent>
+              </AccordionItem>
             ))}
-          </ul>
+          </Accordion>
         </div>
       </CardContent>
     </Card>
