@@ -2,7 +2,7 @@
 "use client";
 
 import * as React from "react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { PlusCircle, Trash2, MapPin } from "lucide-react";
@@ -37,11 +37,11 @@ export function ManageLocations({ locations, setLocations }: ManageLocationsProp
   };
 
   return (
-    <Card className="border-destructive/30">
+    <>
       <CardHeader>
-        <CardTitle className="font-headline text-destructive">Manage Locations</CardTitle>
+        <CardTitle className="font-headline text-destructive">Locations</CardTitle>
         <CardDescription>
-          Add and maintain your playable fields and areas.
+          Manage playable fields.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -96,6 +96,6 @@ export function ManageLocations({ locations, setLocations }: ManageLocationsProp
             )}
         </div>
       </CardContent>
-    </Card>
+    </>
   );
 }

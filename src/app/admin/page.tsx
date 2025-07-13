@@ -7,10 +7,12 @@ import { ManageMissions } from "@/components/admin/manage-missions";
 import { PlayerLogs } from "@/components/admin/player-logs";
 import { RankPromotions } from "@/components/admin/rank-promotions";
 import { RealTimeFeed } from "@/components/admin/real-time-feed";
-import { ManageConfiguration, MissionType, Theme } from "@/components/admin/manage-configuration";
+import { ManageMissionTypes, MissionType, Theme } from "@/components/admin/manage-mission-types";
+import { ManageMissionThemes } from "@/components/admin/manage-mission-themes";
 import { ManageLocations } from "@/components/admin/manage-locations";
 import { ShieldAlert } from "lucide-react";
 import type { Mission } from "@/lib/mock-data";
+import { Card } from "@/components/ui/card";
 
 export type LocationType = {
   id: string;
@@ -354,14 +356,22 @@ export default function AdminDashboardPage() {
             <RankPromotions />
           </TabsContent>
           <TabsContent value="config" className="mt-6">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                <ManageConfiguration
-                  missionTypes={missionTypes}
-                  setMissionTypes={setMissionTypes}
-                  missionThemes={missionThemes}
-                  setMissionThemes={setMissionThemes}
-                />
-                <ManageLocations locations={locations} setLocations={setLocations} />
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <Card className="border-destructive/30 lg:col-span-1">
+                    <ManageMissionTypes
+                    missionTypes={missionTypes}
+                    setMissionTypes={setMissionTypes}
+                    />
+                </Card>
+                 <Card className="border-destructive/30 lg:col-span-1">
+                    <ManageMissionThemes
+                    missionThemes={missionThemes}
+                    setMissionThemes={setMissionThemes}
+                    />
+                </Card>
+                <Card className="border-destructive/30 lg:col-span-1">
+                    <ManageLocations locations={locations} setLocations={setLocations} />
+                </Card>
             </div>
           </TabsContent>
         </Tabs>
