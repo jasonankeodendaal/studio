@@ -302,7 +302,7 @@ export function AddMissionForm({ isOpen, onOpenChange, onAddMission, missionType
                     name="deathPenalty"
                     render={({ field }) => (
                     <FormItem>
-                        <FormLabel>Death Penalty (XP)</FormLabel>
+                        <FormLabel>XP deduction for each time you die</FormLabel>
                         <FormControl>
                         <Input type="number" placeholder="10" {...field} />
                         </FormControl>
