@@ -26,7 +26,7 @@ export default function Home() {
         </div>
         <div className="relative hidden h-full min-h-[400px] items-center justify-center md:flex">
           <Image
-            src="https://placehold.co/800x1000.png"
+            src="https://iili.io/FVxZKhP.jpg"
             alt="Tactical airsoft player"
             data-ai-hint="airsoft player"
             width={800}
