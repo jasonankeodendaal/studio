@@ -25,7 +25,8 @@ export type MissionType = {
 
 export type Theme = {
   name: string;
-  description: string;
+  atmosphere: string;
+  rules: string;
   xpActions: XPAction[];
 };
 
@@ -49,7 +50,8 @@ export function ManageConfiguration({
   const [newTypeXPActions, setNewTypeXPActions] = React.useState<XPAction[]>([]);
   
   const [newThemeName, setNewThemeName] = React.useState("");
-  const [newThemeDescription, setNewThemeDescription] = React.useState("");
+  const [newThemeAtmosphere, setNewThemeAtmosphere] = React.useState("");
+  const [newThemeRules, setNewThemeRules] = React.useState("");
   const [newThemeXPActions, setNewThemeXPActions] = React.useState<XPAction[]>([]);
 
   const handleAddRule = () => {
@@ -111,10 +113,11 @@ export function ManageConfiguration({
   };
 
   const handleAddTheme = () => {
-    if (newThemeName && newThemeDescription && !missionThemes.some(t => t.name === newThemeName)) {
-      setMissionThemes((prev) => [...prev, { name: newThemeName, description: newThemeDescription, xpActions: newThemeXPActions }]);
+    if (newThemeName && newThemeAtmosphere && newThemeRules && !missionThemes.some(t => t.name === newThemeName)) {
+      setMissionThemes((prev) => [...prev, { name: newThemeName, atmosphere: newThemeAtmosphere, rules: newThemeRules, xpActions: newThemeXPActions }]);
       setNewThemeName("");
-      setNewThemeDescription("");
+      setNewThemeAtmosphere("");
+      setNewThemeRules("");
       setNewThemeXPActions([]);
     }
   };
@@ -270,12 +273,21 @@ export function ManageConfiguration({
               />
             </div>
             <div>
-               <Label htmlFor="new-theme-desc">Description & Rules</Label>
+               <Label htmlFor="new-theme-atmosphere">Atmosphere</Label>
               <Textarea
-                id="new-theme-desc"
-                placeholder="Describe the atmosphere, rules, etc."
-                value={newThemeDescription}
-                onChange={(e) => setNewThemeDescription(e.target.value)}
+                id="new-theme-atmosphere"
+                placeholder="Describe the environment, props, and overall feel."
+                value={newThemeAtmosphere}
+                onChange={(e) => setNewThemeAtmosphere(e.target.value)}
+              />
+            </div>
+            <div>
+               <Label htmlFor="new-theme-rules">Rules & Setup Tips</Label>
+              <Textarea
+                id="new-theme-rules"
+                placeholder="Enter theme-specific rules, win conditions, and setup advice."
+                value={newThemeRules}
+                onChange={(e) => setNewThemeRules(e.target.value)}
               />
             </div>
             <div>
@@ -321,9 +333,15 @@ export function ManageConfiguration({
                         <Trash2 size={16} />
                     </Button>
                  </div>
-                <AccordionContent className="px-4 text-sm text-muted-foreground">
-                  <p className="whitespace-pre-wrap font-medium text-foreground">Description & Rules:</p>
-                  <p className="whitespace-pre-wrap">{theme.description}</p>
+                <AccordionContent className="px-4 text-sm text-muted-foreground space-y-4">
+                  <div>
+                    <p className="whitespace-pre-wrap font-medium text-foreground">Atmosphere:</p>
+                    <p className="whitespace-pre-wrap">{theme.atmosphere}</p>
+                  </div>
+                  <div>
+                    <p className="whitespace-pre-wrap font-medium text-foreground">Rules & Setup Tips:</p>
+                    <p className="whitespace-pre-wrap">{theme.rules}</p>
+                  </div>
                   {theme.xpActions && theme.xpActions.length > 0 && (
                       <div className="mt-4">
                         <h4 className="font-bold text-foreground mb-2">XP System</h4>
@@ -345,3 +363,5 @@ export function ManageConfiguration({
     </Card>
   );
 }
+
+    
