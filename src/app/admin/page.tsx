@@ -24,6 +24,20 @@ export type LocationType = {
   imageUrl?: string;
 };
 
+const ConfigCard = ({ children, imageUrl, className }: { children: React.ReactNode, imageUrl: string, className?: string }) => (
+    <Card className={`border-destructive/30 lg:col-span-1 overflow-hidden relative ${className}`}>
+        <div 
+            className="absolute inset-0 bg-cover bg-center animate-bg-pan-zoom z-0" 
+            style={{ backgroundImage: `url(${imageUrl})` }}
+        />
+        <div className="absolute inset-0 bg-card/80 backdrop-blur-sm z-10" />
+        <div className="relative z-20 h-full flex flex-col">
+            {children}
+        </div>
+    </Card>
+);
+
+
 export default function AdminDashboardPage() {
   const [missions, setMissions] = useLocalStorage<Mission[]>("missions", initialMissions);
 
@@ -362,21 +376,21 @@ export default function AdminDashboardPage() {
           </TabsContent>
           <TabsContent value="config" className="mt-6">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <Card className="border-destructive/30 lg:col-span-1">
+                <ConfigCard imageUrl="https://iili.io/FVxPf9I.jpg">
                     <ManageMissionTypes
                     missionTypes={missionTypes}
                     setMissionTypes={setMissionTypes}
                     />
-                </Card>
-                 <Card className="border-destructive/30 lg:col-span-1">
+                </ConfigCard>
+                 <ConfigCard imageUrl="https://iili.io/FVxPqut.jpg">
                     <ManageMissionThemes
                     missionThemes={missionThemes}
                     setMissionThemes={setMissionThemes}
                     />
-                </Card>
-                <Card className="border-destructive/30 lg:col-span-1">
+                </ConfigCard>
+                <ConfigCard imageUrl="https://iili.io/FVxDmBt.png">
                     <ManageLocations locations={locations} setLocations={setLocations} />
-                </Card>
+                </ConfigCard>
             </div>
           </TabsContent>
         </Tabs>

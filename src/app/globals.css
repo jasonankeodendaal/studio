@@ -74,4 +74,23 @@
   .animate-move-lasers {
     animation: move-lasers 80s linear infinite alternate;
   }
+
+  @keyframes bg-pan-zoom {
+    0% {
+      background-position: 50% 50%;
+      background-size: 100%;
+    }
+    50% {
+      background-position: 40% 60%;
+      background-size: 110%;
+    }
+    100% {
+      background-position: 50% 50%;
+      background-size: 100%;
+    }
+  }
+
+  .animate-bg-pan-zoom {
+    animation: bg-pan-zoom 20s ease-in-out infinite;
+  }
 }
