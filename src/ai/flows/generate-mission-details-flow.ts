@@ -18,18 +18,20 @@ const prompt = ai.definePrompt({
   name: 'generateMissionDetailsPrompt',
   input: { schema: GenerateMissionDetailsInputSchema },
   output: { schema: GenerateMissionDetailsOutputSchema },
-  prompt: `You are a creative mission designer for a tactical airsoft event. Your task is to write a compelling and detailed mission briefing for the players.
+  system: `You are a helpful assistant that populates a template. Do not deviate from the template structure.`,
+  prompt: `
+You are a creative mission designer for a tactical airsoft event. Your task is to write a compelling and detailed mission briefing for the players.
+Start with a 2-3 sentence story that sets the scene by combining the Mission Type and Theme. Then, list all rules and XP actions from both the theme and the type in a structured format.
 
-Combine the Mission Type (the objective) with the Mission Theme (the atmosphere) to create an engaging narrative. The briefing should start with a 2-3 sentence story that sets the scene. Then, clearly list all rules and XP actions from both the theme and the type in a structured format.
+**Mission Intel**
+Objective: {{missionType.name}} - {{missionType.description}}
+Atmosphere: {{theme.name}} - {{theme.description}}
 
-**Mission Type:** {{missionType.name}} - {{missionType.description}}
-**Mission Theme:** {{theme.name}} - {{theme.description}}
-
-**Generated Briefing:**
-[Start with your 2-3 sentence narrative here, combining the theme and type]
+**Briefing:**
+[Generate a 2-3 sentence narrative that combines the theme and type here.]
 
 **RULES OF ENGAGEMENT:**
-- Elimination Penalty: {{deathPenalty}} XP
+- Elimination Penalty: -{{deathPenalty}} XP
 {{#each missionType.rules}}
 - {{this}}
 {{/each}}
@@ -39,10 +41,10 @@ Combine the Mission Type (the objective) with the Mission Theme (the atmosphere)
 
 **XP AWARDS:**
 {{#each missionType.xpActions}}
-- {{this.action}}: {{this.value}} XP
+- {{this.action}}: +{{this.value}} XP
 {{/each}}
 {{#each theme.xpActions}}
-- {{this.action}}: {{this.value}} XP
+- {{this.action}}: +{{this.value}} XP
 {{/each}}
 `,
 });
@@ -55,6 +57,8 @@ const generateMissionDetailsFlow = ai.defineFlow(
   },
   async (input) => {
     const { output } = await prompt(input);
-    return output!;
+    return {
+        details: output!.details.trim()
+    };
   }
 );
