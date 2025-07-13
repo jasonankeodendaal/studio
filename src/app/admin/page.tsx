@@ -7,15 +7,27 @@ import { ManageMissions } from "@/components/admin/manage-missions";
 import { PlayerLogs } from "@/components/admin/player-logs";
 import { RankPromotions } from "@/components/admin/rank-promotions";
 import { RealTimeFeed } from "@/components/admin/real-time-feed";
-import { ManageConfiguration } from "@/components/admin/manage-configuration";
+import { ManageConfiguration, MissionType } from "@/components/admin/manage-configuration";
 import { ShieldAlert } from "lucide-react";
 
 export default function AdminDashboardPage() {
-  const [missionTypes, setMissionTypes] = React.useState([
-    "Assault",
-    "Recon",
-    "Domination",
-    "VIP Escort",
+  const [missionTypes, setMissionTypes] = React.useState<MissionType[]>([
+    {
+      name: "Assault",
+      rules: "Attack and eliminate the opposing force or capture a specific objective. Respawns are limited."
+    },
+    {
+      name: "Recon",
+      rules: "Gather intelligence from designated points without being detected. Stealth and speed are key."
+    },
+    {
+      name: "Domination",
+      rules: "Control the majority of strategic points on the map for a set amount of time to win."
+    },
+    {
+      name: "VIP Escort",
+      rules: "One team must safely escort a designated player (VIP) to an extraction point, while the other team tries to eliminate the VIP."
+    },
   ]);
   const [missionThemes, setMissionThemes] = React.useState([
     "Jungle Infiltration",
@@ -47,7 +59,7 @@ export default function AdminDashboardPage() {
             <TabsTrigger value="config">Configuration</TabsTrigger>
           </TabsList>
           <TabsContent value="missions" className="mt-6">
-            <ManageMissions missionTypes={missionTypes} missionThemes={missionThemes} />
+            <ManageMissions missionTypes={missionTypes.map(t => t.name)} missionThemes={missionThemes} />
           </TabsContent>
           <TabsContent value="logs" className="mt-6">
             <PlayerLogs />
