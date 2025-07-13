@@ -8,13 +8,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { RankIcon } from "@/components/rank-icon";
 import type { Player } from "@/lib/mock-data";
-import { UserPlus } from "lucide-react";
+import { Award, UserPlus } from "lucide-react";
 
 type RegisteredPlayersProps = {
     players: Player[];
+    onAssignXpClick: (player: Player) => void;
 };
 
-export function RegisteredPlayers({ players }: RegisteredPlayersProps) {
+export function RegisteredPlayers({ players, onAssignXpClick }: RegisteredPlayersProps) {
     return (
         <Card>
             <CardHeader className="flex flex-row items-center justify-between">
@@ -54,7 +55,10 @@ export function RegisteredPlayers({ players }: RegisteredPlayersProps) {
                                 </TableCell>
                                 <TableCell>{player.xp}</TableCell>
                                 <TableCell className="text-right space-x-2">
-                                    <Button variant="ghost" size="sm">View Profile</Button>
+                                    <Button variant="outline" size="sm" onClick={() => onAssignXpClick(player)}>
+                                        <Award />
+                                        Assign XP
+                                    </Button>
                                 </TableCell>
                             </TableRow>
                         ))}

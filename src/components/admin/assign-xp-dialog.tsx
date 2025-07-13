@@ -23,13 +23,6 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
@@ -40,7 +33,6 @@ import { useToast } from "@/hooks/use-toast";
 import { Award, Calculator } from "lucide-react";
 
 const formSchema = z.object({
-  missionId: z.string().min(1, "Please select a mission."),
   booleanActions: z.array(z.string()).default([]),
   numericActions: z.record(z.coerce.number().min(0).optional()),
   timesEliminated: z.coerce.number().min(0).default(0),
@@ -50,7 +42,7 @@ type AssignXpDialogProps = {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   player: Player;
-  missions: Mission[];
+  mission: Mission;
   missionTypes: MissionType[];
   missionThemes: Theme[];
   onAssignXp: (playerId: string, xp: number) => void;
@@ -60,7 +52,7 @@ export function AssignXpDialog({
   isOpen, 
   onOpenChange, 
   player, 
-  missions, 
+  mission, 
   missionTypes, 
   missionThemes, 
   onAssignXp 
@@ -68,7 +60,6 @@ export function AssignXpDialog({
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      missionId: "",
       booleanActions: [],
       numericActions: {},
       timesEliminated: 0,
@@ -79,7 +70,6 @@ export function AssignXpDialog({
   const [totalXp, setTotalXp] = React.useState(0);
   const [deathPenalty, setDeathPenalty] = React.useState(10);
 
-  const missionId = form.watch("missionId");
   const formValues = form.watch();
 
   const isNumericAction = (actionName: string) => {
@@ -91,25 +81,22 @@ export function AssignXpDialog({
   const numericXpActions = availableXpActions.filter(a => isNumericAction(a.action));
 
   React.useEffect(() => {
-    if (missionId) {
-      const selectedMission = missions.find(m => m.id === missionId);
-      if (selectedMission) {
-        const typeActions = missionTypes.find(t => t.name === selectedMission.missionType)?.xpActions || [];
-        const themeActions = missionThemes.find(t => t.name === selectedMission.theme)?.xpActions || [];
-        const combined = [...typeActions, ...themeActions];
-        const uniqueActions = combined.filter((action, index, self) => 
-            index === self.findIndex((a) => a.action === action.action && a.value === action.value)
-        );
-        setAvailableXpActions(uniqueActions);
-        setDeathPenalty(selectedMission.deathPenalty || 10);
-      }
+    if (mission) {
+      const typeActions = missionTypes.find(t => t.name === mission.missionType)?.xpActions || [];
+      const themeActions = missionThemes.find(t => t.name === mission.theme)?.xpActions || [];
+      const combined = [...typeActions, ...themeActions];
+      const uniqueActions = combined.filter((action, index, self) => 
+          index === self.findIndex((a) => a.action === action.action && a.value === action.value)
+      );
+      setAvailableXpActions(uniqueActions);
+      setDeathPenalty(mission.deathPenalty || 10);
     } else {
       setAvailableXpActions([]);
       setDeathPenalty(10);
     }
-    // Reset form fields except missionId when mission changes
-    form.reset({ missionId, booleanActions: [], numericActions: {}, timesEliminated: 0 });
-  }, [missionId, missions, missionTypes, missionThemes, form]);
+    // Reset form fields when mission changes or dialog opens
+    form.reset({ booleanActions: [], numericActions: {}, timesEliminated: 0 });
+  }, [mission, missionTypes, missionThemes, form, isOpen]); // Rerun when dialog opens
 
   React.useEffect(() => {
       const { booleanActions, numericActions, timesEliminated } = formValues;
@@ -136,57 +123,26 @@ export function AssignXpDialog({
     onAssignXp(player.id, totalXp);
     toast({
         title: "XP Assigned!",
-        description: `${totalXp} XP has been awarded to ${player.codename}.`,
+        description: `${totalXp} XP has been awarded to ${player.codename} for mission: ${mission.name}.`,
     });
     onOpenChange(false);
     form.reset();
   }
-
-  const completedPlayerMissions = React.useMemo(() => {
-    // For prototyping, we allow assigning XP for any mission marked 'Completed'
-    // In a real app, you might check if this player participated.
-    return missions.filter(m => m.status === 'Completed');
-  }, [missions]);
-
+  
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>Assign XP to <span className="text-primary">{player.codename}</span></DialogTitle>
           <DialogDescription>
-            Select a mission and log the player's performance to calculate and assign XP.
+            Log performance for mission: <span className="font-bold text-foreground">{mission.name}</span>
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            <FormField
-              control={form.control}
-              name="missionId"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Select Mission</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select a completed mission..." />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {completedPlayerMissions.length > 0 ? (
-                        completedPlayerMissions.map(mission => (
-                          <SelectItem key={mission.id} value={mission.id}>{mission.name}</SelectItem>
-                        ))
-                      ) : (
-                        <SelectItem value="none" disabled>No completed missions found.</SelectItem>
-                      )}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="text-sm font-medium">Mission: <span className="font-normal text-muted-foreground">{mission.name}</span></div>
 
-            {availableXpActions.length > 0 && (
+            {availableXpActions.length > 0 ? (
               <ScrollArea className="h-60 rounded-md border p-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
                   {/* Numeric Actions */}
@@ -269,6 +225,10 @@ export function AssignXpDialog({
                     />
                  </div>
               </ScrollArea>
+            ) : (
+                <div className="text-center text-muted-foreground p-4 border border-dashed rounded-md">
+                    No XP actions configured for this mission's type or theme.
+                </div>
             )}
             
             <Separator />
@@ -285,7 +245,7 @@ export function AssignXpDialog({
               <DialogClose asChild>
                 <Button type="button" variant="secondary">Cancel</Button>
               </DialogClose>
-              <Button type="submit" disabled={!missionId || totalXp === 0}>
+              <Button type="submit" disabled={totalXp === 0}>
                 <Award className="mr-2" />
                 Assign XP
               </Button>
