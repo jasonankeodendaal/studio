@@ -1,6 +1,5 @@
 
-import type { LucideIcon } from 'lucide-react';
-import { Target, Shield, Users } from 'lucide-react';
+import { LucideIcon, Target, Shield, Users, User, ChevronUp, ChevronsUp, Star, Wrench, Gem, Crown, Rocket, Skull } from 'lucide-react';
 
 export type Mission = {
   id: string;
@@ -11,10 +10,10 @@ export type Mission = {
   missionType: string;
   gear: string; // Player's own gear
   gearRentals: {
-    guns: boolean;
-    vests: boolean;
-    gloves: boolean;
-    bbBullets: boolean;
+    guns: { available: boolean, price?: number };
+    vests: { available: boolean, price?: number };
+    gloves: { available: boolean, price?: number };
+    bbBullets: { available: boolean, price?: number };
   };
   gameFee: number;
   deathPenalty: number;
@@ -36,6 +35,12 @@ export type Player = {
     avatar: string;
 };
 
+export type Rank = {
+  name: string;
+  xp: number;
+  icon: LucideIcon;
+};
+
 
 export const missions: Mission[] = [
   {
@@ -45,13 +50,18 @@ export const missions: Mission[] = [
     terrain: 'Dense Forest',
     teamLimit: '8 vs 8',
     gear: 'Mid-range AEGs, sidearms',
-    gearRentals: { guns: true, vests: true, gloves: false, bbBullets: true },
-    gameFee: 25,
+    gearRentals: { 
+      guns: { available: true, price: 150 }, 
+      vests: { available: true, price: 100 }, 
+      gloves: { available: false }, 
+      bbBullets: { available: true, price: 80 } 
+    },
+    gameFee: 250,
     deathPenalty: 20,
     icon: Target,
     details: 'Intel suggests enemy forces are transporting a high-value asset through the Blackwood Forest. Your objective is to intercept the convoy, secure the asset, and extract it to the designated safe zone. The forest is dense with thick underbrush, providing ample cover but limiting long-range visibility. Expect close to mid-range engagements.',
     date: '2024-08-15',
-    commander: 'Sgt. Bosjol',
+    commander: 'Cmdr. van der Merwe',
     status: 'Upcoming',
     location: 'Blackwood Forest',
     missionType: 'VIP Escort'
@@ -63,13 +73,18 @@ export const missions: Mission[] = [
     terrain: 'Urban CQB',
     teamLimit: '5 vs 5',
     gear: 'SMGs, shotguns, pistols',
-    gearRentals: { guns: true, vests: true, gloves: true, bbBullets: true },
-    gameFee: 30,
+    gearRentals: { 
+      guns: { available: true, price: 120 }, 
+      vests: { available: true, price: 90 }, 
+      gloves: { available: true, price: 50 }, 
+      bbBullets: { available: true, price: 80 } 
+    },
+    gameFee: 300,
     deathPenalty: 15,
     icon: Shield,
     details: 'A critical data server is located in an abandoned industrial complex. Your squad must infiltrate the facility, retrieve the data from the main server, and fend off enemy forces attempting to do the same. The environment is a maze of tight corridors, rooms, and multi-level structures. Team coordination and room-clearing skills are paramount.',
     date: '2024-09-01',
-    commander: 'Cmdr. Viper',
+    commander: 'Cmdr. van der Merwe',
     status: 'Upcoming',
     location: 'Delta Industrial Park',
     missionType: 'Search & Destroy'
@@ -81,30 +96,35 @@ export const missions: Mission[] = [
     terrain: 'Open Desert',
     teamLimit: '12 vs 12',
     gear: 'DMRs, LMGs, sniper rifles',
-    gearRentals: { guns: false, vests: false, gloves: false, bbBullets: true },
-    gameFee: 20,
+    gearRentals: { 
+      guns: { available: false }, 
+      vests: { available: false }, 
+      gloves: { available: false }, 
+      bbBullets: { available: true, price: 100 } 
+    },
+    gameFee: 200,
     deathPenalty: 10,
     icon: Users,
     details: 'We have located a key enemy command post in the Aridian Wastes. The objective is to lay siege to the outpost, overwhelm their defenses, and capture their commander. The terrain is mostly open sand dunes with sparse cover, favoring long-range combat. Snipers and support gunners will be crucial for controlling the battlefield.',
     date: '2024-07-20',
-    commander: 'Sgt. Bosjol',
+    commander: 'Cmdr. van der Merwe',
     status: 'Completed',
     location: 'Aridian Wastes',
     missionType: 'Domination'
   },
 ];
 
-export const ranks = [
-    { name: 'Recruit', xp: 0 },
-    { name: 'Private', xp: 500 },
-    { name: 'Corporal', xp: 1200 },
-    { name: 'Sergeant', xp: 2000 },
-    { name: 'Specialist', xp: 3500 },
-    { name: 'Lieutenant', xp: 5000 },
-    { name: 'Captain', xp: 7500 },
-    { name: 'Major', xp: 10000 },
-    { name: 'Commander', xp: 15000 },
-    { name: 'Tactical General', xp: 20000 },
+export const ranks: Rank[] = [
+    { name: 'Recruit', xp: 0, icon: User },
+    { name: 'Private', xp: 500, icon: ChevronUp },
+    { name: 'Corporal', xp: 1200, icon: ChevronsUp },
+    { name: 'Sergeant', xp: 2000, icon: Star },
+    { name: 'Specialist', xp: 3500, icon: Wrench },
+    { name: 'Lieutenant', xp: 5000, icon: Gem },
+    { name: 'Captain', xp: 7500, icon: Shield },
+    { name: 'Major', xp: 10000, icon: Crown },
+    { name: 'Commander', xp: 15000, icon: Rocket },
+    { name: 'Tactical General', xp: 20000, icon: Skull },
 ];
 
 export const players: Player[] = [

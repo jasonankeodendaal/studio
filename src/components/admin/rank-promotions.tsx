@@ -7,12 +7,13 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ArrowUpCircle } from "lucide-react";
-import { players as allPlayers, ranks } from "@/lib/mock-data";
+import { players as allPlayers, ranks, type Player } from "@/lib/mock-data";
+import { RankIcon } from "../rank-icon";
 
 export function RankPromotions() {
   const sortedPlayers = [...allPlayers].sort((a, b) => b.xp - a.xp);
 
-  const isEligibleForPromotion = (player: typeof allPlayers[0]) => {
+  const isEligibleForPromotion = (player: Player) => {
     const currentRankIndex = ranks.findIndex(r => r.name === player.rank);
     if (currentRankIndex === -1 || currentRankIndex + 1 >= ranks.length) {
       return false; // Not found or already max rank
@@ -32,7 +33,8 @@ export function RankPromotions() {
           <TableHeader>
             <TableRow>
               <TableHead>Codename</TableHead>
-              <TableHead>Current Rank</TableHead>
+              <TableHead>Rank</TableHead>
+              <TableHead>Rank Badge</TableHead>
               <TableHead>XP</TableHead>
               <TableHead>Status</TableHead>
               <TableHead className="text-right">Action</TableHead>
@@ -44,6 +46,9 @@ export function RankPromotions() {
                 <TableCell className="font-medium">{player.codename}</TableCell>
                 <TableCell>
                   <Badge variant="outline">{player.rank}</Badge>
+                </TableCell>
+                <TableCell>
+                  <RankIcon rankName={player.rank} />
                 </TableCell>
                 <TableCell>{player.xp}</TableCell>
                 <TableCell>

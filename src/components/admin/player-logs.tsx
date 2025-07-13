@@ -13,6 +13,7 @@ import { Search } from "@/components/ui/search";
 import { AssignXpDialog } from "./assign-xp-dialog";
 import type { Mission } from "@/lib/mock-data";
 import type { MissionType, Theme } from "./manage-mission-types";
+import { RankIcon } from "../rank-icon";
 
 type PlayerLogsProps = {
   missions: Mission[];
@@ -81,7 +82,10 @@ export function PlayerLogs({ missions, missionTypes, missionThemes }: PlayerLogs
                     </div>
                   </TableCell>
                   <TableCell>
-                    <Badge variant="secondary">{player.rank}</Badge>
+                    <div className="flex items-center gap-2">
+                        <RankIcon rankName={player.rank} />
+                        <Badge variant="secondary">{player.rank}</Badge>
+                    </div>
                   </TableCell>
                   <TableCell>{player.xp}</TableCell>
                   <TableCell className="text-right space-x-2">
