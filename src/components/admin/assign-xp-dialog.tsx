@@ -83,7 +83,7 @@ export function AssignXpDialog({
   const formValues = form.watch();
 
   const isNumericAction = (actionName: string) => {
-    const keywords = ["kill", "assist", "capture", "hold", "defend", "neutralize", "carry", "complete", "upload", "secure", "extract", "tag"];
+    const keywords = ["kill", "assist", "capture", "hold", "defend", "neutralize", "carry", "complete", "upload", "secure", "extract", "tag", "per", "times"];
     return keywords.some(keyword => actionName.toLowerCase().includes(keyword));
   };
   
@@ -107,7 +107,8 @@ export function AssignXpDialog({
       setAvailableXpActions([]);
       setDeathPenalty(10);
     }
-    form.reset({ missionId: form.getValues("missionId"), booleanActions: [], numericActions: {}, timesEliminated: 0 });
+    // Reset form fields except missionId when mission changes
+    form.reset({ missionId, booleanActions: [], numericActions: {}, timesEliminated: 0 });
   }, [missionId, missions, missionTypes, missionThemes, form]);
 
   React.useEffect(() => {
@@ -142,10 +143,10 @@ export function AssignXpDialog({
   }
 
   const completedPlayerMissions = React.useMemo(() => {
-    return missions.filter(m => 
-      m.status === 'Completed' && player.missionsCompleted.includes(m.id)
-    );
-  }, [missions, player.missionsCompleted]);
+    // For prototyping, we allow assigning XP for any mission marked 'Completed'
+    // In a real app, you might check if this player participated.
+    return missions.filter(m => m.status === 'Completed');
+  }, [missions]);
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -176,7 +177,7 @@ export function AssignXpDialog({
                           <SelectItem key={mission.id} value={mission.id}>{mission.name}</SelectItem>
                         ))
                       ) : (
-                        <SelectItem value="none" disabled>No completed missions found for this player.</SelectItem>
+                        <SelectItem value="none" disabled>No completed missions found.</SelectItem>
                       )}
                     </SelectContent>
                   </Select>
