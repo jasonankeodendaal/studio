@@ -25,8 +25,8 @@ export type MissionType = {
 
 export type Theme = {
   name: string;
-  atmosphere: string;
-  rules: string;
+  description: string;
+  rules: string[];
   xpActions: XPAction[];
 };
 
@@ -46,22 +46,23 @@ export function ManageConfiguration({
   const [newTypeName, setNewTypeName] = React.useState("");
   const [newTypeDescription, setNewTypeDescription] = React.useState("");
   const [newTypeRules, setNewTypeRules] = React.useState<string[]>([]);
-  const [currentRule, setCurrentRule] = React.useState("");
+  const [currentTypeRule, setCurrentTypeRule] = React.useState("");
   const [newTypeXPActions, setNewTypeXPActions] = React.useState<XPAction[]>([]);
   
   const [newThemeName, setNewThemeName] = React.useState("");
-  const [newThemeAtmosphere, setNewThemeAtmosphere] = React.useState("");
-  const [newThemeRules, setNewThemeRules] = React.useState("");
+  const [newThemeDescription, setNewThemeDescription] = React.useState("");
+  const [newThemeRules, setNewThemeRules] = React.useState<string[]>([]);
+  const [currentThemeRule, setCurrentThemeRule] = React.useState("");
   const [newThemeXPActions, setNewThemeXPActions] = React.useState<XPAction[]>([]);
 
-  const handleAddRule = () => {
-    if (currentRule.trim()) {
-      setNewTypeRules([...newTypeRules, currentRule.trim()]);
-      setCurrentRule("");
+  const handleAddTypeRule = () => {
+    if (currentTypeRule.trim()) {
+      setNewTypeRules([...newTypeRules, currentTypeRule.trim()]);
+      setCurrentTypeRule("");
     }
   };
 
-  const handleRemoveRule = (index: number) => {
+  const handleRemoveTypeRule = (index: number) => {
     setNewTypeRules(newTypeRules.filter((_, i) => i !== index));
   };
 
@@ -89,11 +90,22 @@ export function ManageConfiguration({
       setNewTypeName("");
       setNewTypeDescription("");
       setNewTypeRules([]);
-      setCurrentRule("");
+      setCurrentTypeRule("");
       setNewTypeXPActions([]);
     }
   };
   
+  const handleAddThemeRule = () => {
+    if (currentThemeRule.trim()) {
+      setNewThemeRules([...newThemeRules, currentThemeRule.trim()]);
+      setCurrentThemeRule("");
+    }
+  };
+
+  const handleRemoveThemeRule = (index: number) => {
+    setNewThemeRules(newThemeRules.filter((_, i) => i !== index));
+  };
+
   const handleAddThemeXPAction = () => {
     setNewThemeXPActions([...newThemeXPActions, { action: "", value: 0 }]);
   };
@@ -113,11 +125,12 @@ export function ManageConfiguration({
   };
 
   const handleAddTheme = () => {
-    if (newThemeName && newThemeAtmosphere && newThemeRules && !missionThemes.some(t => t.name === newThemeName)) {
-      setMissionThemes((prev) => [...prev, { name: newThemeName, atmosphere: newThemeAtmosphere, rules: newThemeRules, xpActions: newThemeXPActions }]);
+    if (newThemeName && newThemeDescription && !missionThemes.some(t => t.name === newThemeName)) {
+      setMissionThemes((prev) => [...prev, { name: newThemeName, description: newThemeDescription, rules: newThemeRules, xpActions: newThemeXPActions }]);
       setNewThemeName("");
-      setNewThemeAtmosphere("");
-      setNewThemeRules("");
+      setNewThemeDescription("");
+      setNewThemeRules([]);
+      setCurrentThemeRule("");
       setNewThemeXPActions([]);
     }
   };
@@ -164,25 +177,27 @@ export function ManageConfiguration({
             <div>
               <Label htmlFor="new-type-rule">Rules</Label>
               <div className="space-y-2">
-                <ul className="list-disc pl-5 space-y-1">
-                  {newTypeRules.map((rule, index) => (
-                    <li key={index} className="flex items-center justify-between">
-                      <span>{rule}</span>
-                      <Button variant="ghost" size="icon" onClick={() => handleRemoveRule(index)}>
-                        <X className="h-4 w-4 text-muted-foreground"/>
-                      </Button>
-                    </li>
-                  ))}
-                </ul>
+                {newTypeRules.length > 0 && (
+                  <ul className="list-disc pl-5 space-y-1 text-sm text-muted-foreground">
+                    {newTypeRules.map((rule, index) => (
+                      <li key={index} className="flex items-center justify-between">
+                        <span>{rule}</span>
+                        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleRemoveTypeRule(index)}>
+                          <X className="h-4 w-4"/>
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 <div className="flex items-center gap-2">
                   <Input
                     id="new-type-rule"
                     placeholder="Enter a rule and click Add"
-                    value={currentRule}
-                    onChange={(e) => setCurrentRule(e.target.value)}
-                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddRule(); } }}
+                    value={currentTypeRule}
+                    onChange={(e) => setCurrentTypeRule(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddTypeRule(); } }}
                   />
-                   <Button onClick={handleAddRule} size="sm">Add</Button>
+                   <Button onClick={handleAddTypeRule} size="sm">Add Rule</Button>
                 </div>
               </div>
             </div>
@@ -210,13 +225,13 @@ export function ManageConfiguration({
                 ))}
               </div>
               <Button variant="outline" size="sm" onClick={handleAddTypeXPAction} className="mt-2">
-                <PlusCircle className="mr-2" />
+                <PlusCircle className="mr-2 h-4 w-4" />
                 Add XP Action
               </Button>
             </div>
             <Button onClick={handleAddType} className="w-full">
-              <PlusCircle />
-              Add Type
+              <PlusCircle className="mr-2 h-4 w-4" />
+              Add Mission Type
             </Button>
           </div>
           <Separator className="my-4"/>
@@ -231,18 +246,20 @@ export function ManageConfiguration({
                  </div>
                 <AccordionContent className="px-4 text-sm text-muted-foreground space-y-4">
                   <div>
-                    <p className="whitespace-pre-wrap font-medium text-foreground">Description:</p>
-                    <p className="whitespace-pre-wrap">{type.description}</p>
+                    <p className="font-medium text-foreground">Description:</p>
+                    <p>{type.description}</p>
                   </div>
-                  <div>
-                    <p className="whitespace-pre-wrap font-medium text-foreground">Rules:</p>
-                    <ul className="list-disc pl-5 space-y-1">
-                      {type.rules.map((rule, i) => <li key={i}>{rule}</li>)}
-                    </ul>
-                  </div>
+                  {type.rules && type.rules.length > 0 && (
+                    <div>
+                      <p className="font-medium text-foreground">Rules:</p>
+                      <ul className="list-disc pl-5 space-y-1">
+                        {type.rules.map((rule, i) => <li key={i}>{rule}</li>)}
+                      </ul>
+                    </div>
+                  )}
                    {type.xpActions && type.xpActions.length > 0 && (
-                      <div className="mt-2">
-                        <h4 className="font-bold text-foreground mb-2">XP System</h4>
+                      <div>
+                        <h4 className="font-medium text-foreground">XP System</h4>
                         <ul className="list-disc pl-5 space-y-1">
                           {type.xpActions.map((action, i) => (
                             <li key={i}>
@@ -273,22 +290,41 @@ export function ManageConfiguration({
               />
             </div>
             <div>
-               <Label htmlFor="new-theme-atmosphere">Atmosphere</Label>
+               <Label htmlFor="new-theme-description">Description (Atmosphere & Style)</Label>
               <Textarea
-                id="new-theme-atmosphere"
+                id="new-theme-description"
                 placeholder="Describe the environment, props, and overall feel."
-                value={newThemeAtmosphere}
-                onChange={(e) => setNewThemeAtmosphere(e.target.value)}
+                value={newThemeDescription}
+                onChange={(e) => setNewThemeDescription(e.target.value)}
+                rows={2}
               />
             </div>
             <div>
-               <Label htmlFor="new-theme-rules">Rules & Setup Tips</Label>
-              <Textarea
-                id="new-theme-rules"
-                placeholder="Enter theme-specific rules, win conditions, and setup advice."
-                value={newThemeRules}
-                onChange={(e) => setNewThemeRules(e.target.value)}
-              />
+              <Label htmlFor="new-theme-rule">Rules & Setup Tips</Label>
+               <div className="space-y-2">
+                {newThemeRules.length > 0 && (
+                  <ul className="list-disc pl-5 space-y-1 text-sm text-muted-foreground">
+                    {newThemeRules.map((rule, index) => (
+                      <li key={index} className="flex items-center justify-between">
+                        <span>{rule}</span>
+                        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleRemoveThemeRule(index)}>
+                          <X className="h-4 w-4"/>
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <div className="flex items-center gap-2">
+                  <Input
+                    id="new-theme-rule"
+                    placeholder="Enter a rule or tip and click Add"
+                    value={currentThemeRule}
+                    onChange={(e) => setCurrentThemeRule(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddThemeRule(); } }}
+                  />
+                   <Button onClick={handleAddThemeRule} size="sm">Add Rule/Tip</Button>
+                </div>
+              </div>
             </div>
             <div>
               <Label>Theme-Specific XP</Label>
@@ -314,13 +350,13 @@ export function ManageConfiguration({
                 ))}
               </div>
               <Button variant="outline" size="sm" onClick={handleAddThemeXPAction} className="mt-2">
-                <PlusCircle className="mr-2" />
+                <PlusCircle className="mr-2 h-4 w-4" />
                 Add XP Action
               </Button>
             </div>
             <Button onClick={handleAddTheme} className="w-full">
-              <PlusCircle />
-              Add Theme
+              <PlusCircle className="mr-2 h-4 w-4" />
+              Add Mission Theme
             </Button>
           </div>
           <Separator className="my-4"/>
@@ -335,16 +371,20 @@ export function ManageConfiguration({
                  </div>
                 <AccordionContent className="px-4 text-sm text-muted-foreground space-y-4">
                   <div>
-                    <p className="whitespace-pre-wrap font-medium text-foreground">Atmosphere:</p>
-                    <p className="whitespace-pre-wrap">{theme.atmosphere}</p>
+                    <p className="font-medium text-foreground">Description:</p>
+                    <p>{theme.description}</p>
                   </div>
-                  <div>
-                    <p className="whitespace-pre-wrap font-medium text-foreground">Rules & Setup Tips:</p>
-                    <p className="whitespace-pre-wrap">{theme.rules}</p>
-                  </div>
+                  {theme.rules && theme.rules.length > 0 && (
+                    <div>
+                      <p className="font-medium text-foreground">Rules & Setup Tips:</p>
+                      <ul className="list-disc pl-5 space-y-1">
+                        {theme.rules.map((rule, i) => <li key={i}>{rule}</li>)}
+                      </ul>
+                    </div>
+                  )}
                   {theme.xpActions && theme.xpActions.length > 0 && (
-                      <div className="mt-4">
-                        <h4 className="font-bold text-foreground mb-2">XP System</h4>
+                      <div>
+                        <h4 className="font-medium text-foreground">XP System</h4>
                         <ul className="list-disc pl-5 space-y-1">
                           {theme.xpActions.map((action, i) => (
                             <li key={i}>

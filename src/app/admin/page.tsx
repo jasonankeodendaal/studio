@@ -164,8 +164,14 @@ export default function AdminDashboardPage() {
   const [missionThemes, setMissionThemes] = React.useState<Theme[]>([
     {
       name: "Urban Raid",
-      atmosphere: "Concrete buildings, tight corridors, plywood \"rooms\", urban props (cars, barrels).",
-      rules: "No full-auto indoors.\nGrenades & smokes allowed.\n3-minute respawn waves.\n\nSetup Tips:\n- Use spray-painted “breach doors”\n- Set up upstairs sniper windows (ladders/crates)",
+      description: "Concrete buildings, tight corridors, plywood \"rooms\", urban props (cars, barrels).",
+      rules: [
+        "No full-auto indoors.",
+        "Grenades & smokes allowed.",
+        "3-minute respawn waves.",
+        "Setup Tip: Use spray-painted “breach doors”",
+        "Setup Tip: Set up upstairs sniper windows (ladders/crates)",
+      ],
       xpActions: [
         { action: "Confirmed kill inside building", value: 50 },
         { action: "Room clear leader", value: 100 }
@@ -173,8 +179,13 @@ export default function AdminDashboardPage() {
     },
     {
       name: "Bush War Recon (Woodland)",
-      atmosphere: "Dense bush, trees, hidden trenches, natural cover.",
-      rules: "Stealth kills worth double.\nHit = go down, must be revived in 3 mins or bleed out.\n\nSetup Tips:\n- Bury comms boxes / maps for recon targets\n- Ghillie suits encouraged",
+      description: "Dense bush, trees, hidden trenches, natural cover.",
+      rules: [
+        "Stealth kills worth double.",
+        "Hit = go down, must be revived in 3 mins or bleed out.",
+        "Setup Tip: Bury comms boxes / maps for recon targets",
+        "Setup Tip: Ghillie suits encouraged",
+      ],
       xpActions: [
         { action: "Undetected recon", value: 100 },
         { action: "Revive under fire", value: 50 }
@@ -182,8 +193,13 @@ export default function AdminDashboardPage() {
     },
     {
       name: "Heist & Extraction",
-      atmosphere: "Bank-themed tents, \"vaults\", cashbags, armed guards.",
-      rules: "Attackers steal cash bags.\nGuards get no respawns.\n\nSetup Tips:\n- Print fake currency\n- Use foam bars, gold spray-painted bricks",
+      description: "Bank-themed tents, \"vaults\", cashbags, armed guards.",
+      rules: [
+        "Attackers steal cash bags.",
+        "Guards get no respawns.",
+        "Setup Tip: Print fake currency",
+        "Setup Tip: Use foam bars, gold spray-painted bricks",
+      ],
       xpActions: [
         { action: "Loot bag extracted", value: 250 },
         { action: "Vault defense MVP", value: 150 }
@@ -191,8 +207,13 @@ export default function AdminDashboardPage() {
     },
     {
       name: "Fallout Zone",
-      atmosphere: "Post-nuclear disaster area with radiation zones (marked with red/yellow tape), “gas zones”.",
-      rules: "O2 tokens (cards) must be used every 5 mins or you're out.\nRad zones require masks.\n\nSetup Tips:\n- Use warning signs, prop drums\n- O2 tokens handed out at start (max 5)",
+      description: "Post-nuclear disaster area with radiation zones (marked with red/yellow tape), “gas zones”.",
+      rules: [
+        "O2 tokens (cards) must be used every 5 mins or you're out.",
+        "Rad zones require masks.",
+        "Setup Tip: Use warning signs, prop drums",
+        "Setup Tip: O2 tokens handed out at start (max 5)",
+      ],
       xpActions: [
         { action: "Surviving entire round with O2 intact", value: 200 },
         { action: "Rad zone passed", value: 100 }
@@ -200,8 +221,13 @@ export default function AdminDashboardPage() {
     },
     {
       name: "Spy Hunt",
-      atmosphere: "One player on each team is a double agent.",
-      rules: "Spies sabotage objectives from inside.\nTeam must identify and \"vote out\" or eliminate spy.\n\nSetup Tips:\n- Secret roles on cards, 5 mins before game start\n- No radios (spy realism)",
+      description: "One player on each team is a double agent.",
+      rules: [
+        "Spies sabotage objectives from inside.",
+        "Team must identify and \"vote out\" or eliminate spy.",
+        "Setup Tip: Secret roles on cards, 5 mins before game start",
+        "Setup Tip: No radios (spy realism)",
+      ],
       xpActions: [
         { action: "Uncovering enemy spy", value: 300 },
         { action: "Spy completes mission", value: 200 }
@@ -209,8 +235,13 @@ export default function AdminDashboardPage() {
     },
     {
       name: "Data Uplink (Tech Warfare)",
-      atmosphere: "Laptops, USB props, satellite dishes, comms gear.",
-      rules: "Upload “intel” by reaching uplink stations and scanning data.\nMust hold for 60 seconds.\n\nSetup Tips:\n- QR codes on fake laptops\n- USB sticks as physical props",
+      description: "Laptops, USB props, satellite dishes, comms gear.",
+      rules: [
+        "Upload “intel” by reaching uplink stations and scanning data.",
+        "Must hold for 60 seconds.",
+        "Setup Tip: QR codes on fake laptops",
+        "Setup Tip: USB sticks as physical props",
+      ],
       xpActions: [
         { action: "Per upload", value: 150 },
         { action: "Per defended station", value: 50 }
@@ -218,8 +249,13 @@ export default function AdminDashboardPage() {
     },
     {
       name: "Bomb Run",
-      atmosphere: "Tactical environment with bomb crates, alarms, LED timers.",
-      rules: "One active bomb carried across field.\n10-minute fuse timer.\n\nSetup Tips:\n- Real bomb prop with loud beep/light\n- Detonation zone well-marked",
+      description: "Tactical environment with bomb crates, alarms, LED timers.",
+      rules: [
+        "One active bomb carried across field.",
+        "10-minute fuse timer.",
+        "Setup Tip: Real bomb prop with loud beep/light",
+        "Setup Tip: Detonation zone well-marked",
+      ],
       xpActions: [
         { action: "Successful detonation", value: 200 },
         { action: "Defusing under pressure", value: 100 }
@@ -227,8 +263,13 @@ export default function AdminDashboardPage() {
     },
     {
       name: "Hostage Rescue",
-      atmosphere: "One room with a “VIP” (staff or player), ropes or cuffs.",
-      rules: "Rescuers must breach, disarm guards, and extract hostage.\nHostage must survive.\n\nSetup Tips:\n- Hostage wears blue/white tape\n- Entryway with breachable barrier",
+      description: "One room with a “VIP” (staff or player), ropes or cuffs.",
+      rules: [
+        "Rescuers must breach, disarm guards, and extract hostage.",
+        "Hostage must survive.",
+        "Setup Tip: Hostage wears blue/white tape",
+        "Setup Tip: Entryway with breachable barrier",
+      ],
       xpActions: [
         { action: "Live hostage return", value: 250 },
         { action: "Guard eliminated", value: 75 }
@@ -236,8 +277,13 @@ export default function AdminDashboardPage() {
     },
     {
       name: "VIP Escort",
-      atmosphere: "Single unarmed VIP escorted across hostile territory.",
-      rules: "No full-auto; protect VIP for 10 minutes.\nRespawn once per team.\n\nSetup Tips:\n- Clearly mark VIP (red cap or vest)\n- Enemy has suppressed weapon bonus",
+      description: "Single unarmed VIP escorted across hostile territory.",
+      rules: [
+        "No full-auto; protect VIP for 10 minutes.",
+        "Respawn once per team.",
+        "Setup Tip: Clearly mark VIP (red cap or vest)",
+        "Setup Tip: Enemy has suppressed weapon bonus",
+      ],
       xpActions: [
         { action: "Successful escort", value: 300 },
         { action: "VIP survival", value: 150 }
@@ -245,8 +291,13 @@ export default function AdminDashboardPage() {
     },
     {
       name: "Kill Confirmed",
-      atmosphere: "Fast-paced skirmish with dog tags/cards dropped on death.",
-      rules: "Kills only count if tags collected.\nReviving removes tag.\n\nSetup Tips:\n- Use laminated cards or rubber dog tags\n- Quick match: 10 min rounds",
+      description: "Fast-paced skirmish with dog tags/cards dropped on death.",
+      rules: [
+        "Kills only count if tags collected.",
+        "Reviving removes tag.",
+        "Setup Tip: Use laminated cards or rubber dog tags",
+        "Setup Tip: Quick match: 10 min rounds",
+      ],
       xpActions: [
         { action: "Confirmed tag", value: 50 },
         { action: "Preventing tag pickup", value: 25 }
