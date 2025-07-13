@@ -11,7 +11,12 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { AddMissionForm } from "@/components/admin/add-mission-form";
 import { missions as initialMissions, Mission } from "@/lib/mock-data";
 
-export function ManageMissions() {
+type ManageMissionsProps = {
+  missionTypes: string[];
+  missionThemes: string[];
+};
+
+export function ManageMissions({ missionTypes, missionThemes }: ManageMissionsProps) {
   const [missions, setMissions] = React.useState<Mission[]>(initialMissions);
   const [isAddMissionOpen, setIsAddMissionOpen] = React.useState(false);
 
@@ -89,6 +94,8 @@ export function ManageMissions() {
         isOpen={isAddMissionOpen}
         onOpenChange={setIsAddMissionOpen}
         onAddMission={handleAddMission}
+        missionTypes={missionTypes}
+        missionThemes={missionThemes}
       />
     </>
   );

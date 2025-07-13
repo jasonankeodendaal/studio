@@ -46,7 +46,7 @@ const formSchema = z.object({
   theme: z.string().min(1, "A theme is required."),
   location: z.string().min(1, "Location is required."),
   date: z.date({ required_error: "A date is required." }),
-  missionType: z.enum(["Assault", "Recon", "Domination"]),
+  missionType: z.string().min(1, "A mission type is required."),
   commander: z.string().min(1, "Event host is required."),
   gear: z.string().min(1, "Required gear is required."),
   details: z.string().min(1, "Mission details are required."),
@@ -65,16 +65,16 @@ type AddMissionFormProps = {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   onAddMission: (data: Omit<Mission, 'id' | 'icon' | 'terrain' | 'teamLimit'>) => void;
+  missionTypes: string[];
+  missionThemes: string[];
 };
 
-export function AddMissionForm({ isOpen, onOpenChange, onAddMission }: AddMissionFormProps) {
+export function AddMissionForm({ isOpen, onOpenChange, onAddMission, missionTypes, missionThemes }: AddMissionFormProps) {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: "",
-      theme: "",
       location: "",
-      missionType: "Assault",
       commander: "",
       status: "Upcoming",
       gear: "",
@@ -127,20 +127,6 @@ export function AddMissionForm({ isOpen, onOpenChange, onAddMission }: AddMissio
               />
                <FormField
                 control={form.control}
-                name="theme"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Mission Theme</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g., Post-Apocalyptic" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-             <FormField
-                control={form.control}
                 name="location"
                 render={({ field }) => (
                   <FormItem>
@@ -152,6 +138,49 @@ export function AddMissionForm({ isOpen, onOpenChange, onAddMission }: AddMissio
                   </FormItem>
                 )}
               />
+            </div>
+             <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="theme"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Mission Theme</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select a theme" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {missionThemes.map(theme => <SelectItem key={theme} value={theme}>{theme}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="missionType"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Mission Type</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select mission type" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {missionTypes.map(type => <SelectItem key={type} value={type}>{type}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+             </div>
             <div className="grid grid-cols-2 gap-4">
                <FormField
                   control={form.control}
@@ -194,28 +223,19 @@ export function AddMissionForm({ isOpen, onOpenChange, onAddMission }: AddMissio
                     </FormItem>
                   )}
                 />
-              <FormField
-                control={form.control}
-                name="missionType"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Mission Type</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select mission type" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="Assault">Assault</SelectItem>
-                        <SelectItem value="Recon">Recon</SelectItem>
-                        <SelectItem value="Domination">Domination</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                 <FormField
+                    control={form.control}
+                    name="gameFee"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Game Fee ($)</FormLabel>
+                        <FormControl>
+                        <Input type="number" placeholder="25" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
             </div>
              <div className="grid grid-cols-2 gap-4">
                 <FormField
@@ -226,19 +246,6 @@ export function AddMissionForm({ isOpen, onOpenChange, onAddMission }: AddMissio
                         <FormLabel>Event Host</FormLabel>
                         <FormControl>
                         <Input placeholder="Sgt. Bosjol" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                    </FormItem>
-                    )}
-                />
-                <FormField
-                    control={form.control}
-                    name="gameFee"
-                    render={({ field }) => (
-                    <FormItem>
-                        <FormLabel>Game Fee ($)</FormLabel>
-                        <FormControl>
-                        <Input type="number" placeholder="25" {...field} />
                         </FormControl>
                         <FormMessage />
                     </FormItem>

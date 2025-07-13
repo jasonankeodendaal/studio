@@ -1,11 +1,29 @@
+
+"use client";
+
+import * as React from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ManageMissions } from "@/components/admin/manage-missions";
 import { PlayerLogs } from "@/components/admin/player-logs";
 import { RankPromotions } from "@/components/admin/rank-promotions";
 import { RealTimeFeed } from "@/components/admin/real-time-feed";
+import { ManageConfiguration } from "@/components/admin/manage-configuration";
 import { ShieldAlert } from "lucide-react";
 
 export default function AdminDashboardPage() {
+  const [missionTypes, setMissionTypes] = React.useState([
+    "Assault",
+    "Recon",
+    "Domination",
+    "VIP Escort",
+  ]);
+  const [missionThemes, setMissionThemes] = React.useState([
+    "Jungle Infiltration",
+    "Urban Takedown",
+    "Post-Apocalyptic",
+    "Black Site Extraction",
+  ]);
+
   return (
     <div className="min-h-screen bg-background text-foreground p-4 md:p-8">
       <header className="mb-8 flex items-center justify-between">
@@ -22,19 +40,28 @@ export default function AdminDashboardPage() {
 
       <main>
         <Tabs defaultValue="missions">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="missions">Manage Missions</TabsTrigger>
             <TabsTrigger value="logs">Player Logs</TabsTrigger>
             <TabsTrigger value="promotions">Rank Promotions</TabsTrigger>
+            <TabsTrigger value="config">Configuration</TabsTrigger>
           </TabsList>
           <TabsContent value="missions" className="mt-6">
-            <ManageMissions />
+            <ManageMissions missionTypes={missionTypes} missionThemes={missionThemes} />
           </TabsContent>
           <TabsContent value="logs" className="mt-6">
             <PlayerLogs />
           </TabsContent>
           <TabsContent value="promotions" className="mt-6">
             <RankPromotions />
+          </TabsContent>
+          <TabsContent value="config" className="mt-6">
+            <ManageConfiguration
+              missionTypes={missionTypes}
+              setMissionTypes={setMissionTypes}
+              missionThemes={missionThemes}
+              setMissionThemes={setMissionThemes}
+            />
           </TabsContent>
         </Tabs>
       </main>
