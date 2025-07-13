@@ -57,7 +57,7 @@ export function PlayerLogs({ missions, missionTypes, missionThemes }: PlayerLogs
                   <TableCell>
                     <div className="flex items-center gap-4">
                       <Avatar>
-                        <AvatarImage src={player.avatar} alt={player.codename} />
+                        <AvatarImage src={player.avatar} alt={player.codename} data-ai-hint="player avatar" />
                         <AvatarFallback>{player.codename.charAt(0)}</AvatarFallback>
                       </Avatar>
                       <span className="font-medium">{player.codename}</span>
