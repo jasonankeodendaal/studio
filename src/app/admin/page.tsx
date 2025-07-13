@@ -29,7 +29,7 @@ const ConfigCard = ({ children, imageUrl, className }: { children: React.ReactNo
     <Card className={`border-destructive/30 lg:col-span-1 overflow-hidden relative ${className}`}>
         <div className="absolute inset-0 z-0">
             <div 
-                className="h-full w-full bg-cover bg-center bg-no-repeat" 
+                className="h-full w-full bg-cover bg-center bg-no-repeat animate-bg-pan-zoom" 
                 style={{ backgroundImage: `url(${imageUrl})` }}
             />
         </div>
@@ -427,3 +427,4 @@ export default function AdminDashboardPage() {
     
 
     
+
