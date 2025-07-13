@@ -5,15 +5,21 @@ import * as React from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { PlusCircle, Trash2 } from "lucide-react";
+import { PlusCircle, Trash2, X } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 
+export type XPAction = {
+  action: string;
+  value: number;
+};
+
 export type MissionType = {
   name: string;
   rules: string;
+  xpActions: XPAction[];
 };
 
 type ManageConfigurationProps = {
@@ -31,13 +37,34 @@ export function ManageConfiguration({
 }: ManageConfigurationProps) {
   const [newTypeName, setNewTypeName] = React.useState("");
   const [newTypeRules, setNewTypeRules] = React.useState("");
+  const [newXPActions, setNewXPActions] = React.useState<XPAction[]>([]);
   const [newTheme, setNewTheme] = React.useState("");
+
+  const handleAddXPAction = () => {
+    setNewXPActions([...newXPActions, { action: "", value: 0 }]);
+  };
+
+  const handleXPActionChange = (index: number, field: keyof XPAction, value: string | number) => {
+    const updatedActions = [...newXPActions];
+    if (field === "value" && typeof value === 'string') {
+        updatedActions[index][field] = parseInt(value, 10) || 0;
+    } else if(field === "action" && typeof value === 'string') {
+        updatedActions[index][field] = value;
+    }
+    setNewXPActions(updatedActions);
+  };
+
+  const handleRemoveXPAction = (index: number) => {
+    setNewXPActions(newXPActions.filter((_, i) => i !== index));
+  };
+
 
   const handleAddType = () => {
     if (newTypeName && newTypeRules && !missionTypes.some(t => t.name === newTypeName)) {
-      setMissionTypes((prev) => [...prev, { name: newTypeName, rules: newTypeRules }]);
+      setMissionTypes((prev) => [...prev, { name: newTypeName, rules: newTypeRules, xpActions: newXPActions }]);
       setNewTypeName("");
       setNewTypeRules("");
+      setNewXPActions([]);
     }
   };
 
@@ -86,6 +113,34 @@ export function ManageConfiguration({
                 onChange={(e) => setNewTypeRules(e.target.value)}
               />
             </div>
+            <div>
+              <Label>XP System</Label>
+              <div className="space-y-2">
+                {newXPActions.map((xp, index) => (
+                  <div key={index} className="flex items-center gap-2">
+                    <Input 
+                      placeholder="Action (e.g., Kill)" 
+                      value={xp.action}
+                      onChange={(e) => handleXPActionChange(index, 'action', e.target.value)}
+                    />
+                    <Input 
+                      type="number" 
+                      placeholder="XP Value" 
+                      value={xp.value}
+                      onChange={(e) => handleXPActionChange(index, 'value', e.target.value)}
+                      className="w-24"
+                    />
+                    <Button variant="ghost" size="icon" onClick={() => handleRemoveXPAction(index)}>
+                      <X className="h-4 w-4 text-muted-foreground"/>
+                    </Button>
+                  </div>
+                ))}
+              </div>
+              <Button variant="outline" size="sm" onClick={handleAddXPAction} className="mt-2">
+                <PlusCircle className="mr-2" />
+                Add XP Action
+              </Button>
+            </div>
             <Button onClick={handleAddType} className="w-full">
               <PlusCircle />
               Add Type
@@ -102,7 +157,19 @@ export function ManageConfiguration({
                     </Button>
                  </div>
                 <AccordionContent className="px-4 text-sm text-muted-foreground">
-                  {type.rules}
+                  <p className="whitespace-pre-wrap">{type.rules}</p>
+                   {type.xpActions && type.xpActions.length > 0 && (
+                      <div className="mt-4">
+                        <h4 className="font-bold text-foreground mb-2">XP System</h4>
+                        <ul className="list-disc pl-5 space-y-1">
+                          {type.xpActions.map((action, i) => (
+                            <li key={i}>
+                              {action.action}: <span className="font-bold text-primary">{action.value} XP</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                 </AccordionContent>
               </AccordionItem>
             ))}
