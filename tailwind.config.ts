@@ -9,6 +9,9 @@ export default {
   ],
   theme: {
     extend: {
+      backgroundImage: {
+        'gradient-radial': 'radial-gradient(ellipse at center, var(--tw-gradient-stops))',
+      },
       fontFamily: {
         body: ['Roboto', 'sans-serif'],
         headline: ['Orbitron', 'sans-serif'],

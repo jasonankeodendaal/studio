@@ -1,6 +1,9 @@
 export function CamoBackground() {
   return (
-    <div className="absolute inset-0 z-10 overflow-hidden bg-black/70">
+    <div className="absolute inset-0 z-10 overflow-hidden">
+      {/* Vignette and Darkening Overlay */}
+      <div className="absolute inset-0 bg-gradient-radial from-transparent to-black/80" />
+      
       {/* Moving Fog Layer from Image */}
       <div 
         className="absolute inset-0 h-full w-full animate-move-fog"
