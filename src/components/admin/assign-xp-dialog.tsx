@@ -3,7 +3,7 @@
 
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, Controller } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import {
@@ -30,17 +30,20 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import type { Player, Mission } from "@/lib/mock-data";
 import type { MissionType, Theme, XPAction } from "./manage-configuration";
 import { useToast } from "@/hooks/use-toast";
-import { Award, Calculator } from "lucide-react";
+import { Award, Calculator, ShieldX } from "lucide-react";
 
 const formSchema = z.object({
   missionId: z.string().min(1, "Please select a mission."),
-  xpActions: z.array(z.string()).default([]),
+  booleanActions: z.array(z.string()).default([]),
+  numericActions: z.record(z.coerce.number().min(0).optional()),
+  timesEliminated: z.coerce.number().min(0).default(0),
 });
 
 type AssignXpDialogProps = {
@@ -66,15 +69,26 @@ export function AssignXpDialog({
     resolver: zodResolver(formSchema),
     defaultValues: {
       missionId: "",
-      xpActions: [],
+      booleanActions: [],
+      numericActions: {},
+      timesEliminated: 0,
     },
   });
   const { toast } = useToast();
   const [availableXpActions, setAvailableXpActions] = React.useState<XPAction[]>([]);
   const [totalXp, setTotalXp] = React.useState(0);
+  const ELIMINATION_PENALTY = -10; // Example penalty per elimination
 
   const missionId = form.watch("missionId");
-  const selectedActionIds = form.watch("xpActions");
+  const formValues = form.watch();
+
+  const isNumericAction = (actionName: string) => {
+    const keywords = ["kill", "assist", "capture", "hold", "defend", "neutralize", "carry", "complete", "upload", "secure", "extract"];
+    return keywords.some(keyword => actionName.toLowerCase().includes(keyword));
+  };
+  
+  const booleanXpActions = availableXpActions.filter(a => !isNumericAction(a.action));
+  const numericXpActions = availableXpActions.filter(a => isNumericAction(a.action));
 
   React.useEffect(() => {
     if (missionId) {
@@ -82,7 +96,6 @@ export function AssignXpDialog({
       if (selectedMission) {
         const typeActions = missionTypes.find(t => t.name === selectedMission.missionType)?.xpActions || [];
         const themeActions = missionThemes.find(t => t.name === selectedMission.theme)?.xpActions || [];
-        // Combine and remove duplicates
         const combined = [...typeActions, ...themeActions];
         const uniqueActions = combined.filter((action, index, self) => 
             index === self.findIndex((a) => a.action === action.action && a.value === action.value)
@@ -92,18 +105,31 @@ export function AssignXpDialog({
     } else {
       setAvailableXpActions([]);
     }
-    form.setValue("xpActions", []); // Reset checkboxes when mission changes
+    form.reset({ missionId: form.getValues("missionId"), booleanActions: [], numericActions: {}, timesEliminated: 0 });
   }, [missionId, missions, missionTypes, missionThemes, form]);
 
   React.useEffect(() => {
-      const calculatedXp = selectedActionIds.reduce((total, actionId) => {
-          const action = availableXpActions.find(a => `${a.action}-${a.value}` === actionId);
+      const { booleanActions, numericActions, timesEliminated } = formValues;
+      
+      const booleanTotal = booleanActions.reduce((total, actionId) => {
+          const action = booleanXpActions.find(a => `${a.action}-${a.value}` === actionId);
           return total + (action ? action.value : 0);
       }, 0);
-      setTotalXp(calculatedXp);
-  }, [selectedActionIds, availableXpActions]);
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
+      const numericTotal = Object.entries(numericActions).reduce((total, [actionId, quantity]) => {
+          if (quantity && quantity > 0) {
+            const action = numericXpActions.find(a => `${a.action}-${a.value}` === actionId);
+            return total + (action ? action.value * quantity : 0);
+          }
+          return total;
+      }, 0);
+
+      const penalty = timesEliminated * ELIMINATION_PENALTY;
+
+      setTotalXp(booleanTotal + numericTotal + penalty);
+  }, [formValues, booleanXpActions, numericXpActions]);
+
+  function onSubmit() {
     onAssignXp(player.id, totalXp);
     toast({
         title: "XP Assigned!",
@@ -113,18 +139,17 @@ export function AssignXpDialog({
     form.reset();
   }
 
-  // Filter for completed missions that the player has participated in
   const completedPlayerMissions = missions.filter(m => 
     m.status === 'Completed' && player.missionsCompleted.includes(m.id)
   );
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>Assign XP to <span className="text-primary">{player.codename}</span></DialogTitle>
           <DialogDescription>
-            Select a mission and check off the completed actions to calculate and assign XP.
+            Select a mission and log the player's performance to calculate and assign XP.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -157,55 +182,88 @@ export function AssignXpDialog({
             />
 
             {availableXpActions.length > 0 && (
-              <FormField
-                control={form.control}
-                name="xpActions"
-                render={() => (
-                  <FormItem>
-                     <FormLabel>Completed Actions</FormLabel>
-                    <ScrollArea className="h-48 rounded-md border p-4">
-                      {availableXpActions.map((action) => {
-                          const actionId = `${action.action}-${action.value}`;
+              <ScrollArea className="h-60 rounded-md border p-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+                  {/* Numeric Actions */}
+                  {numericXpActions.length > 0 && (
+                     <div className="space-y-4">
+                        <FormLabel>Achievements (Quantity)</FormLabel>
+                        {numericXpActions.map((action) => {
+                             const actionId = `${action.action}-${action.value}`;
+                             return (
+                                <FormField
+                                    key={actionId}
+                                    control={form.control}
+                                    name={`numericActions.${actionId}`}
+                                    render={({ field }) => (
+                                        <FormItem className="flex items-center justify-between">
+                                            <FormLabel className="font-normal flex-grow">{action.action} <span className="text-primary/80 font-bold">(+{action.value} XP)</span></FormLabel>
+                                            <FormControl>
+                                                <Input type="number" {...field} className="w-20" placeholder="0" onChange={e => field.onChange(e.target.valueAsNumber || 0)}/>
+                                            </FormControl>
+                                        </FormItem>
+                                    )}
+                                />
+                             )
+                        })}
+                     </div>
+                  )}
+
+                  {/* Boolean Actions */}
+                  {booleanXpActions.length > 0 && (
+                    <div className="space-y-4">
+                      <FormLabel>Bonuses (Completed)</FormLabel>
+                      {booleanXpActions.map((action) => {
+                           const actionId = `${action.action}-${action.value}`;
                           return (
                             <FormField
                                 key={actionId}
                                 control={form.control}
-                                name="xpActions"
-                                render={({ field }) => {
-                                    return (
-                                    <FormItem
-                                        key={actionId}
-                                        className="flex flex-row items-start space-x-3 space-y-0 py-2"
-                                    >
+                                name="booleanActions"
+                                render={({ field }) => (
+                                    <FormItem className="flex flex-row items-start space-x-3 space-y-0 py-2">
                                         <FormControl>
-                                        <Checkbox
-                                            checked={field.value?.includes(actionId)}
-                                            onCheckedChange={(checked) => {
-                                            return checked
-                                                ? field.onChange([...(field.value || []), actionId])
-                                                : field.onChange(
-                                                    field.value?.filter(
-                                                    (value) => value !== actionId
-                                                    )
-                                                )
-                                            }}
-                                        />
+                                            <Checkbox
+                                                checked={field.value?.includes(actionId)}
+                                                onCheckedChange={(checked) => {
+                                                    return checked
+                                                        ? field.onChange([...(field.value || []), actionId])
+                                                        : field.onChange(field.value?.filter((v) => v !== actionId))
+                                                }}
+                                            />
                                         </FormControl>
                                         <FormLabel className="font-normal flex justify-between w-full">
                                             <span>{action.action}</span>
                                             <span className="text-primary font-bold">+{action.value} XP</span>
                                         </FormLabel>
                                     </FormItem>
-                                    )
-                                }}
-                                />
+                                )}
+                            />
                           )
                       })}
-                    </ScrollArea>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                    </div>
+                  )}
+                </div>
+                
+                 <Separator className="my-4" />
+
+                {/* Penalties */}
+                 <div className="space-y-2">
+                    <FormLabel className="text-destructive">Penalties</FormLabel>
+                     <FormField
+                        control={form.control}
+                        name="timesEliminated"
+                        render={({ field }) => (
+                            <FormItem className="flex items-center justify-between">
+                                <FormLabel className="font-normal flex-grow text-muted-foreground">Times Eliminated <span className="text-destructive/80 font-bold">({ELIMINATION_PENALTY} XP)</span></FormLabel>
+                                <FormControl>
+                                    <Input type="number" {...field} className="w-20" placeholder="0" onChange={e => field.onChange(e.target.valueAsNumber || 0)} />
+                                </FormControl>
+                            </FormItem>
+                        )}
+                    />
+                 </div>
+              </ScrollArea>
             )}
             
             <Separator />
