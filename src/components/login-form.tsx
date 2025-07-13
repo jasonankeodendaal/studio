@@ -31,7 +31,7 @@ export function LoginForm() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      username: "DD",
+      username: "bosjol",
       password: "",
     },
   });
@@ -40,7 +40,7 @@ export function LoginForm() {
     setIsLoading(true);
     // Simulate API call
     setTimeout(() => {
-      if (values.username === 'DD' && values.password === 'pin1234') {
+      if (values.username === 'bosjol' && values.password === 'tactical123') {
         router.push('/dashboard');
       } else {
         toast({
@@ -63,7 +63,7 @@ export function LoginForm() {
             <FormItem>
               <FormLabel>Username</FormLabel>
               <FormControl>
-                <Input placeholder="DD" {...field} disabled={isLoading} />
+                <Input placeholder="bosjol" {...field} disabled={isLoading} />
               </FormControl>
               <FormMessage />
             </FormItem>
