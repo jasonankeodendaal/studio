@@ -7,26 +7,45 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { players as initialPlayers, type Mission, type Player } from "@/lib/mock-data";
+import { type Player } from "@/lib/types";
 import { MessageSquare, Ban } from "lucide-react";
 import { Search } from "@/components/ui/search";
 import { RankIcon } from "../rank-icon";
-import { useLocalStorage } from "@/hooks/use-local-storage";
-import { MissionType, Theme } from "./manage-mission-types";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import { useToast } from "@/hooks/use-toast";
+import { suspendPlayer } from "@/services/playerService";
+
 
 type PlayerLogsProps = {
-  missions: Mission[];
-  missionTypes: MissionType[];
-  missionThemes: Theme[];
+  players: Player[];
 };
 
-export function PlayerLogs({ missions, missionTypes, missionThemes }: PlayerLogsProps) {
+export function PlayerLogs({ players }: PlayerLogsProps) {
   const [search, setSearch] = React.useState("");
-  const [players] = useLocalStorage<Player[]>("players", initialPlayers);
+  const { toast } = useToast();
 
   const filteredPlayers = players.filter(player =>
     player.codename.toLowerCase().includes(search.toLowerCase())
   );
+  
+  const handleSuspend = async (playerId: string) => {
+    await suspendPlayer(playerId);
+    toast({
+      title: "Player Suspended",
+      description: "The player has been marked as suspended.",
+      variant: "destructive"
+    })
+  }
 
   return (
     <>
@@ -54,14 +73,17 @@ export function PlayerLogs({ missions, missionTypes, missionThemes }: PlayerLogs
             </TableHeader>
             <TableBody>
               {filteredPlayers.map((player) => (
-                <TableRow key={player.id}>
+                <TableRow key={player.id} className={player.status === 'suspended' ? 'bg-destructive/20' : ''}>
                   <TableCell>
                     <div className="flex items-center gap-4">
                       <Avatar>
                         <AvatarImage src={player.avatar} alt={player.codename} data-ai-hint="player avatar" />
                         <AvatarFallback>{player.codename.charAt(0)}</AvatarFallback>
                       </Avatar>
-                      <span className="font-medium">{player.codename}</span>
+                      <div className="flex flex-col">
+                        <span className="font-medium">{player.codename}</span>
+                        {player.status === 'suspended' && <Badge variant="destructive" className="w-fit">Suspended</Badge>}
+                      </div>
                     </div>
                   </TableCell>
                   <TableCell>
@@ -73,7 +95,23 @@ export function PlayerLogs({ missions, missionTypes, missionThemes }: PlayerLogs
                   <TableCell>{player.xp}</TableCell>
                   <TableCell className="text-right space-x-2">
                      <Button variant="outline" size="sm"><MessageSquare /> Message</Button>
-                     <Button variant="destructive" size="sm"><Ban /> Suspend</Button>
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                           <Button variant="destructive" size="sm"><Ban /> Suspend</Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    This will mark the player as suspended. They will not be able to register for missions.
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction onClick={() => handleSuspend(player.id)}>Suspend Player</AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
                   </TableCell>
                 </TableRow>
               ))}

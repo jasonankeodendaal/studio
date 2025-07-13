@@ -11,21 +11,23 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import type { Theme, XPAction } from "./manage-mission-types";
+import { addMissionTheme, deleteMissionTheme } from "@/services/configService";
+import { useToast } from "@/hooks/use-toast";
 
 type ManageMissionThemesProps = {
   missionThemes: Theme[];
-  setMissionThemes: React.Dispatch<React.SetStateAction<Theme[]>>;
 };
 
 export function ManageMissionThemes({
   missionThemes,
-  setMissionThemes,
 }: ManageMissionThemesProps) {
   const [newThemeName, setNewThemeName] = React.useState("");
   const [newThemeDescription, setNewThemeDescription] = React.useState("");
   const [newThemeRules, setNewThemeRules] = React.useState<string[]>([]);
   const [currentThemeRule, setCurrentThemeRule] = React.useState("");
   const [newThemeXPActions, setNewThemeXPActions] = React.useState<XPAction[]>([]);
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const { toast } = useToast();
 
   const handleAddThemeRule = () => {
     if (currentThemeRule.trim()) {
@@ -56,19 +58,29 @@ export function ManageMissionThemes({
     setNewThemeXPActions(newThemeXPActions.filter((_, i) => i !== index));
   };
 
-  const handleAddTheme = () => {
-    if (newThemeName && newThemeDescription && !missionThemes.some(t => t.name === newThemeName)) {
-      setMissionThemes((prev) => [...prev, { name: newThemeName, description: newThemeDescription, rules: newThemeRules, xpActions: newThemeXPActions }]);
+  const handleAddTheme = async () => {
+    if (newThemeName && newThemeDescription && !isSubmitting) {
+      setIsSubmitting(true);
+      const newTheme = { 
+        name: newThemeName, 
+        description: newThemeDescription, 
+        rules: newThemeRules, 
+        xpActions: newThemeXPActions 
+      };
+      await addMissionTheme(newTheme);
       setNewThemeName("");
       setNewThemeDescription("");
       setNewThemeRules([]);
       setCurrentThemeRule("");
       setNewThemeXPActions([]);
+      setIsSubmitting(false);
+      toast({ title: "Mission Theme Added!" });
     }
   };
 
-  const handleRemoveTheme = (themeToRemove: string) => {
-    setMissionThemes(prev => prev.filter(t => t.name !== themeToRemove));
+  const handleRemoveTheme = async (themeName: string) => {
+    await deleteMissionTheme(themeName);
+    toast({ title: "Mission Theme Removed", variant: "destructive" });
   };
 
   return (
@@ -89,6 +101,7 @@ export function ManageMissionThemes({
                 placeholder="e.g., Post-Apocalyptic"
                 value={newThemeName}
                 onChange={(e) => setNewThemeName(e.target.value)}
+                disabled={isSubmitting}
               />
             </div>
             <div>
@@ -99,6 +112,7 @@ export function ManageMissionThemes({
                 value={newThemeDescription}
                 onChange={(e) => setNewThemeDescription(e.target.value)}
                 rows={2}
+                disabled={isSubmitting}
               />
             </div>
             <div>
@@ -109,7 +123,7 @@ export function ManageMissionThemes({
                     {newThemeRules.map((rule, index) => (
                       <li key={index} className="flex items-center justify-between">
                         <span>{rule}</span>
-                        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleRemoveThemeRule(index)}>
+                        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleRemoveThemeRule(index)} disabled={isSubmitting}>
                           <X className="h-4 w-4"/>
                         </Button>
                       </li>
@@ -123,8 +137,9 @@ export function ManageMissionThemes({
                     value={currentThemeRule}
                     onChange={(e) => setCurrentThemeRule(e.target.value)}
                     onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddThemeRule(); } }}
+                    disabled={isSubmitting}
                   />
-                   <Button onClick={handleAddThemeRule} size="sm">Add Rule/Tip</Button>
+                   <Button onClick={handleAddThemeRule} size="sm" disabled={isSubmitting}>Add Rule/Tip</Button>
                 </div>
               </div>
             </div>
@@ -137,6 +152,7 @@ export function ManageMissionThemes({
                       placeholder="Action (e.g., Confirmed Kill)" 
                       value={xp.action}
                       onChange={(e) => handleThemeXPActionChange(index, 'action', e.target.value)}
+                      disabled={isSubmitting}
                     />
                     <Input 
                       type="number" 
@@ -144,21 +160,22 @@ export function ManageMissionThemes({
                       value={xp.value}
                       onChange={(e) => handleThemeXPActionChange(index, 'value', e.target.value)}
                       className="w-24"
+                      disabled={isSubmitting}
                     />
-                    <Button variant="ghost" size="icon" onClick={() => handleRemoveThemeXPAction(index)}>
+                    <Button variant="ghost" size="icon" onClick={() => handleRemoveThemeXPAction(index)} disabled={isSubmitting}>
                       <X className="h-4 w-4 text-muted-foreground"/>
                     </Button>
                   </div>
                 ))}
               </div>
-              <Button variant="outline" size="sm" onClick={handleAddThemeXPAction} className="mt-2">
+              <Button variant="outline" size="sm" onClick={handleAddThemeXPAction} className="mt-2" disabled={isSubmitting}>
                 <PlusCircle className="mr-2 h-4 w-4" />
                 Add XP Action
               </Button>
             </div>
-            <Button onClick={handleAddTheme} className="w-full">
+            <Button onClick={handleAddTheme} className="w-full" disabled={isSubmitting}>
               <PlusCircle className="mr-2 h-4 w-4" />
-              Add Mission Theme
+              {isSubmitting ? "Adding..." : "Add Mission Theme"}
             </Button>
           </div>
           <Separator className="my-4"/>

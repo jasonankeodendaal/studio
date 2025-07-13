@@ -10,19 +10,25 @@ import { PlusCircle, Trash2, MapPin, Link, UploadCloud } from "lucide-react";
 import type { LocationType } from "@/app/admin/page";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import { addLocation, deleteLocation } from "@/services/configService";
+import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { app } from "@/lib/firebase/config";
+import { useToast } from "@/hooks/use-toast";
+
+const storage = getStorage(app);
 
 type ManageLocationsProps = {
   locations: LocationType[];
-  setLocations: React.Dispatch<React.SetStateAction<LocationType[]>>;
 };
 
-export function ManageLocations({ locations, setLocations }: ManageLocationsProps) {
+export function ManageLocations({ locations }: ManageLocationsProps) {
   const [newLocationName, setNewLocationName] = React.useState("");
   const [newLocationAddress, setNewLocationAddress] = React.useState("");
   const [newLocationMapUrl, setNewLocationMapUrl] = React.useState("");
   const [newLocationImage, setNewLocationImage] = React.useState<File | null>(null);
   const [newLocationImagePreview, setNewLocationImagePreview] = React.useState<string | null>(null);
-
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const { toast } = useToast();
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -36,29 +42,46 @@ export function ManageLocations({ locations, setLocations }: ManageLocationsProp
     }
   };
 
+  const handleAddLocation = async () => {
+    if (newLocationName.trim() && newLocationAddress.trim() && !isSubmitting) {
+      setIsSubmitting(true);
+      let imageUrl = "https://placehold.co/600x400.png";
 
-  const handleAddLocation = () => {
-    if (newLocationName.trim() && newLocationAddress.trim()) {
-      const newLocation: LocationType = {
-        id: `loc-${Date.now()}`,
+      if (newLocationImage) {
+        const storageRef = ref(storage, `location-images/${Date.now()}-${newLocationImage.name}`);
+        try {
+          const snapshot = await uploadBytes(storageRef, newLocationImage);
+          imageUrl = await getDownloadURL(snapshot.ref);
+        } catch (error) {
+          console.error("Error uploading image:", error);
+          toast({ variant: "destructive", title: "Image Upload Failed" });
+          setIsSubmitting(false);
+          return;
+        }
+      }
+
+      const newLocation: Omit<LocationType, 'id'> = {
         name: newLocationName.trim(),
         address: newLocationAddress.trim(),
         mapUrl: newLocationMapUrl.trim() || undefined,
-        // In a real app, you'd upload the image and get a URL.
-        // For this prototype, we'll use a placeholder if an image is "uploaded".
-        imageUrl: newLocationImagePreview || (newLocationImage ? "https://placehold.co/600x400.png" : undefined)
+        imageUrl: imageUrl,
       };
-      setLocations(prev => [newLocation, ...prev]);
+
+      await addLocation(newLocation);
+      
       setNewLocationName("");
       setNewLocationAddress("");
       setNewLocationMapUrl("");
       setNewLocationImage(null);
       setNewLocationImagePreview(null);
+      setIsSubmitting(false);
+      toast({ title: "Location Added!" });
     }
   };
   
-  const handleRemoveLocation = (id: string) => {
-    setLocations(prev => prev.filter(l => l.id !== id));
+  const handleRemoveLocation = async (id: string) => {
+    await deleteLocation(id);
+    toast({ title: "Location Removed", variant: "destructive" });
   };
 
   return (
@@ -78,6 +101,7 @@ export function ManageLocations({ locations, setLocations }: ManageLocationsProp
                 placeholder="e.g., The Scrap Yard"
                 value={newLocationName}
                 onChange={(e) => setNewLocationName(e.target.value)}
+                disabled={isSubmitting}
               />
             </div>
             <div>
@@ -87,6 +111,7 @@ export function ManageLocations({ locations, setLocations }: ManageLocationsProp
                 placeholder="123 Industrial Way, City"
                 value={newLocationAddress}
                 onChange={(e) => setNewLocationAddress(e.target.value)}
+                disabled={isSubmitting}
               />
             </div>
             <div>
@@ -96,20 +121,21 @@ export function ManageLocations({ locations, setLocations }: ManageLocationsProp
                 placeholder="https://maps.app.goo.gl/..."
                 value={newLocationMapUrl}
                 onChange={(e) => setNewLocationMapUrl(e.target.value)}
+                disabled={isSubmitting}
               />
             </div>
             <div>
                 <Label htmlFor="location-image-upload">Field Image</Label>
                 <div className="relative flex justify-center w-full h-32 px-6 pt-5 pb-6 mt-1 border-2 border-dashed rounded-md">
                     {newLocationImagePreview ? (
-                        <Image src={newLocationImagePreview} alt="Location preview" layout="fill" className="object-cover rounded-md" data-ai-hint="field preview"/>
+                        <Image src={newLocationImagePreview} alt="Location preview" fill className="object-cover rounded-md" data-ai-hint="field preview"/>
                     ) : (
                         <div className="space-y-1 text-center">
                             <UploadCloud className="w-12 h-12 mx-auto text-muted-foreground" />
                             <div className="flex text-sm text-muted-foreground">
                                 <label htmlFor="location-image-upload" className="relative font-medium bg-transparent rounded-md cursor-pointer text-primary focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-ring">
                                     <span>Upload a file</span>
-                                    <Input id="location-image-upload" name="location-image-upload" type="file" className="sr-only" onChange={handleImageChange} accept="image/*" />
+                                    <Input id="location-image-upload" name="location-image-upload" type="file" className="sr-only" onChange={handleImageChange} accept="image/*" disabled={isSubmitting} />
                                 </label>
                                 <p className="pl-1">or drag and drop</p>
                             </div>
@@ -118,9 +144,9 @@ export function ManageLocations({ locations, setLocations }: ManageLocationsProp
                     )}
                 </div>
             </div>
-            <Button onClick={handleAddLocation} className="w-full">
+            <Button onClick={handleAddLocation} className="w-full" disabled={isSubmitting}>
                 <PlusCircle />
-                Add Location
+                {isSubmitting ? "Adding..." : "Add Location"}
             </Button>
         </div>
         <Separator className="my-4" />

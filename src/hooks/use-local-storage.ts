@@ -3,6 +3,7 @@
 
 import { useState, useCallback, useEffect } from 'react';
 
+// This hook is no longer the primary data source but can be kept for client-side-only state if needed.
 function isBrowser(): boolean {
   return typeof window !== 'undefined';
 }
@@ -22,7 +23,7 @@ export function useLocalStorage<T>(key: string, initialValue: T): [T, (value: T 
     }
   }, [initialValue, key]);
 
-  const [storedValue, setStoredValue] = useState<T>(readValue);
+  const [storedValue, setStoredValue] = useState<T>(initialValue);
 
   const setValue = useCallback((value: T | ((val: T) => T)) => {
     if (!isBrowser()) {
@@ -33,28 +34,21 @@ export function useLocalStorage<T>(key: string, initialValue: T): [T, (value: T 
     }
 
     try {
-      // Allow value to be a function so we have the same API as useState
       const valueToStore = value instanceof Function ? value(storedValue) : value;
       window.localStorage.setItem(key, JSON.stringify(valueToStore));
       setStoredValue(valueToStore);
-      // We dispatch a custom event so other tabs can listen for changes
       window.dispatchEvent(new Event('local-storage'));
     } catch (error) {
       console.warn(`Error setting localStorage key “${key}”:`, error);
     }
   }, [key, storedValue]);
-
-  // This effect will only run on the client, and only when the key changes.
+  
   useEffect(() => {
     setStoredValue(readValue());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+  }, [readValue]);
 
   useEffect(() => {
     const handleStorageChange = (e: StorageEvent | CustomEvent) => {
-        // For 'storage' event, check if the key matches.
-        // For 'local-storage' (custom event), we update regardless,
-        // as it's fired by our own setValue function.
         if (e instanceof StorageEvent && e.key !== key) {
             return;
         }

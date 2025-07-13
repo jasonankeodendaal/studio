@@ -7,22 +7,40 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ArrowUpCircle } from "lucide-react";
-import { players as allPlayers, ranks, type Player } from "@/lib/mock-data";
+import { ranks, type Player } from "@/lib/types";
 import { RankIcon } from "../rank-icon";
-import { useLocalStorage } from "@/hooks/use-local-storage";
+import { useToast } from "@/hooks/use-toast";
+import { promotePlayer } from "@/services/playerService";
 
-export function RankPromotions() {
-  const [players] = useLocalStorage<Player[]>("players", allPlayers);
+
+export function RankPromotions({ players }: { players: Player[] }) {
+  const { toast } = useToast();
   const sortedPlayers = [...players].sort((a, b) => b.xp - a.xp);
 
-  const isEligibleForPromotion = (player: Player) => {
-    const currentRankIndex = ranks.findIndex(r => r.name === player.rank);
+  const getNextRank = (currentRankName: string) => {
+    const currentRankIndex = ranks.findIndex(r => r.name === currentRankName);
     if (currentRankIndex === -1 || currentRankIndex + 1 >= ranks.length) {
-      return false; // Not found or already max rank
+      return null;
     }
-    const nextRank = ranks[currentRankIndex + 1];
+    return ranks[currentRankIndex + 1];
+  }
+
+  const isEligibleForPromotion = (player: Player) => {
+    const nextRank = getNextRank(player.rank);
+    if (!nextRank) return false;
     return player.xp >= nextRank.xp;
   };
+  
+  const handlePromote = async (player: Player) => {
+    const nextRank = getNextRank(player.rank);
+    if (!nextRank) return;
+
+    await promotePlayer(player.id, nextRank.name);
+    toast({
+        title: "Player Promoted!",
+        description: `${player.codename} has been promoted to ${nextRank.name}.`
+    })
+  }
 
   return (
     <Card className="border-destructive/30">
@@ -36,7 +54,6 @@ export function RankPromotions() {
             <TableRow>
               <TableHead>Codename</TableHead>
               <TableHead>Rank</TableHead>
-              <TableHead>Rank Badge</TableHead>
               <TableHead>XP</TableHead>
               <TableHead>Status</TableHead>
               <TableHead className="text-right">Action</TableHead>
@@ -47,22 +64,22 @@ export function RankPromotions() {
               <TableRow key={player.id} className={isEligibleForPromotion(player) ? "bg-secondary/30" : ""}>
                 <TableCell className="font-medium">{player.codename}</TableCell>
                 <TableCell>
-                  <Badge variant="outline">{player.rank}</Badge>
-                </TableCell>
-                <TableCell>
-                  <RankIcon rankName={player.rank} />
+                  <div className="flex items-center gap-2">
+                    <RankIcon rankName={player.rank} />
+                    <Badge variant="outline">{player.rank}</Badge>
+                  </div>
                 </TableCell>
                 <TableCell>{player.xp}</TableCell>
                 <TableCell>
                   {isEligibleForPromotion(player) ? (
-                    <span className="text-primary font-bold">Promotion Eligible</span>
+                    <span className="text-primary font-bold">Promotion to {getNextRank(player.rank)?.name}</span>
                   ) : (
                     <span className="text-muted-foreground">Sufficient</span>
                   )}
                 </TableCell>
                 <TableCell className="text-right">
                   {isEligibleForPromotion(player) && (
-                    <Button size="sm">
+                    <Button size="sm" onClick={() => handlePromote(player)}>
                       <ArrowUpCircle />
                       Promote
                     </Button>

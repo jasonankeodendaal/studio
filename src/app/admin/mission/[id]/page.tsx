@@ -4,50 +4,67 @@
 import * as React from "react";
 import Image from "next/image";
 import { useParams, useRouter } from 'next/navigation';
-import { missions as allMissions, players as allPlayers } from "@/lib/mock-data";
-import type { Mission, Player } from "@/lib/mock-data";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MissionHeader } from "@/components/admin/mission/mission-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { MissionInfoCard } from "@/components/admin/mission/mission-info-card";
 import { RegisteredPlayers, type RegisteredPlayer } from "@/components/admin/mission/registered-players";
-import { useLocalStorage } from "@/hooks/use-local-storage";
 import { AssignXpDialog } from "@/components/admin/assign-xp-dialog";
-import { MissionType, Theme } from "@/components/admin/manage-mission-types";
 import { RegisterPlayerDialog } from "@/components/admin/mission/register-player-dialog";
+import { MissionType, Theme } from "@/components/admin/manage-mission-types";
+import { doc, onSnapshot, collection, getDocs, updateDoc } from "firebase/firestore";
+import { db } from "@/lib/firebase/config";
+import type { Mission, Player } from "@/lib/types";
+import { updatePlayerXP } from "@/services/playerService";
 
 export default function MissionControlPage() {
     const router = useRouter();
     const params = useParams();
     const missionId = params.id as string;
 
-    const [missions, setMissions] = useLocalStorage<Mission[]>("missions", allMissions);
-    const [players, setPlayers] = useLocalStorage<Player[]>("players", allPlayers);
     const [mission, setMission] = React.useState<Mission | null>(null);
-
-    const [registeredPlayers, setRegisteredPlayers] = useLocalStorage<RegisteredPlayer[]>(`mission-${missionId}-players`, []);
-
-    const [missionTypes] = useLocalStorage<MissionType[]>('missionTypes', []);
-    const [missionThemes] = useLocalStorage<Theme[]>('missionThemes', []);
+    const [players, setPlayers] = React.useState<Player[]>([]);
+    const [missionTypes, setMissionTypes] = React.useState<MissionType[]>([]);
+    const [missionThemes, setMissionThemes] = React.useState<Theme[]>([]);
     
     const [selectedPlayer, setSelectedPlayer] = React.useState<Player | null>(null);
     const [isXpDialogOpen, setIsXpDialogOpen] = React.useState(false);
     const [isRegisterDialogOpen, setIsRegisterDialogOpen] = React.useState(false);
 
-
     React.useEffect(() => {
-        const foundMission = missions.find(m => m.id === missionId) || null;
-        setMission(foundMission);
-    }, [missionId, missions]);
+        if (!missionId) return;
 
-    const handleMissionStatusChange = (newStatus: "Upcoming" | "Active" | "Completed") => {
+        const missionDocRef = doc(db, "missions", missionId);
+        const unsubMission = onSnapshot(missionDocRef, (doc) => {
+            setMission({ id: doc.id, ...doc.data() } as Mission);
+        });
+
+        const fetchPlayers = async () => {
+            const playersSnapshot = await getDocs(collection(db, "players"));
+            setPlayers(playersSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Player)));
+        };
+
+        const fetchConfigs = async () => {
+            const typesSnapshot = await getDocs(collection(db, "missionTypes"));
+            setMissionTypes(typesSnapshot.docs.map(doc => doc.data() as MissionType));
+            
+            const themesSnapshot = await getDocs(collection(db, "missionThemes"));
+            setMissionThemes(themesSnapshot.docs.map(doc => doc.data() as Theme));
+        };
+        
+        fetchPlayers();
+        fetchConfigs();
+
+        return () => {
+            unsubMission();
+        };
+    }, [missionId]);
+
+    const handleMissionStatusChange = async (newStatus: "Upcoming" | "Active" | "Completed") => {
         if (!mission) return;
-        const updatedMission = { ...mission, status: newStatus };
-        setMission(updatedMission);
-
-        const updatedMissions = missions.map(m => m.id === missionId ? updatedMission : m);
-        setMissions(updatedMissions);
+        const missionDocRef = doc(db, "missions", missionId);
+        await updateDoc(missionDocRef, { status: newStatus });
     };
 
     const handleOpenXpDialog = (player: Player) => {
@@ -55,24 +72,26 @@ export default function MissionControlPage() {
         setIsXpDialogOpen(true);
     };
 
-    const handleAssignXp = (playerId: string, xpToAdd: number) => {
-        setPlayers(prevPlayers => 
-          prevPlayers.map(p => 
-            p.id === playerId ? { ...p, xp: p.xp + xpToAdd } : p
-          )
-        );
+    const handleAssignXp = async (playerId: string, xpToAdd: number, currentXp: number) => {
+        await updatePlayerXP(playerId, currentXp + xpToAdd);
     };
 
-    const handleRegisterPlayer = (registration: RegisteredPlayer) => {
-        setRegisteredPlayers(prev => [...prev, registration]);
+    const handleRegisterPlayer = async (registration: RegisteredPlayer) => {
+        if (!mission || !mission.registeredPlayers) return;
+        const missionDocRef = doc(db, "missions", missionId);
+        await updateDoc(missionDocRef, {
+            registeredPlayers: [...mission.registeredPlayers, registration]
+        });
     };
 
-    const handleRemovePlayer = (playerId: string) => {
-        setRegisteredPlayers(prev => prev.filter(p => p.id !== playerId));
+    const handleRemovePlayer = async (playerId: string) => {
+        if (!mission || !mission.registeredPlayers) return;
+        const missionDocRef = doc(db, "missions", missionId);
+        await updateDoc(missionDocRef, {
+            registeredPlayers: mission.registeredPlayers.filter(p => p.id !== playerId)
+        });
     };
 
-    const availablePlayers = players.filter(p => !registeredPlayers.some(rp => rp.id === p.id));
-    
     if (!mission) {
         return (
             <div className="flex items-center justify-center min-h-screen">
@@ -81,11 +100,13 @@ export default function MissionControlPage() {
             </div>
         );
     }
-    
-    const playersWithDetails = registeredPlayers.map(rp => {
+
+    const registeredPlayerIds = mission.registeredPlayers?.map(p => p.id) || [];
+    const availablePlayers = players.filter(p => !registeredPlayerIds.includes(p.id));
+    const playersWithDetails = mission.registeredPlayers?.map(rp => {
         const playerInfo = players.find(p => p.id === rp.id);
         return playerInfo ? { ...rp, ...playerInfo } : null;
-    }).filter((p): p is Player & RegisteredPlayer => p !== null);
+    }).filter((p): p is Player & RegisteredPlayer => p !== null) || [];
 
     return (
         <>
@@ -100,7 +121,7 @@ export default function MissionControlPage() {
                         <Image
                             src={mission.imageUrl}
                             alt={mission.name}
-                            layout="fill"
+                            fill
                             className="object-cover"
                             data-ai-hint="airsoft battle"
                         />
@@ -144,7 +165,7 @@ export default function MissionControlPage() {
                     mission={mission}
                     missionTypes={missionTypes}
                     missionThemes={missionThemes}
-                    onAssignXp={handleAssignXp}
+                    onAssignXp={(xp) => handleAssignXp(selectedPlayer.id, xp, selectedPlayer.xp)}
                 />
             )}
             {mission && (

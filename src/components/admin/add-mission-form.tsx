@@ -38,12 +38,13 @@ import { format } from "date-fns";
 import { Calendar } from "@/components/ui/calendar";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
-import type { Mission } from "@/lib/mock-data";
+import type { Mission } from "@/lib/types";
 import { Textarea } from "@/components/ui/textarea";
 import type { MissionType, Theme } from "./manage-mission-types";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { app } from "@/lib/firebase/config";
 import { useToast } from "@/hooks/use-toast";
+import { addMission } from "@/services/missionService";
 
 const storage = getStorage(app);
 
@@ -76,13 +77,12 @@ const formSchema = z.object({
 type AddMissionFormProps = {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
-  onAddMission: (data: Omit<Mission, 'id' | 'icon' | 'terrain' | 'teamLimit'>) => void;
   missionTypes: MissionType[];
   missionThemes: Theme[];
   locations: string[];
 };
 
-export function AddMissionForm({ isOpen, onOpenChange, onAddMission, missionTypes, missionThemes, locations }: AddMissionFormProps) {
+export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThemes, locations }: AddMissionFormProps) {
   const [isLoading, setIsLoading] = React.useState(false);
   const { toast } = useToast();
   const form = useForm<z.infer<typeof formSchema>>({
@@ -164,9 +164,15 @@ ${themeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
       ...values,
       date: format(values.date, "yyyy-MM-dd"), // format date to string
       imageUrl,
+      registeredPlayers: [], // Initialize with empty array
     };
     
-    onAddMission(missionData);
+    await addMission(missionData as Omit<Mission, 'id'>);
+    toast({
+        title: "Mission Created!",
+        description: `Operation ${values.name} is now live in the system.`,
+    });
+    
     onOpenChange(false);
     form.reset();
     setIsLoading(false);
@@ -549,5 +555,3 @@ ${themeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
     </Dialog>
   );
 }
-
-    

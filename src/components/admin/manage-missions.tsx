@@ -9,59 +9,50 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { PlusCircle } from "lucide-react";
 import { AddMissionForm } from "@/components/admin/add-mission-form";
-import type { Mission } from "@/lib/mock-data";
+import type { Mission } from "@/lib/types";
 import type { MissionType, Theme } from "./manage-mission-types";
-import { useLocalStorage } from "@/hooks/use-local-storage";
-import { missions as initialMissions } from "@/lib/mock-data";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import { deleteMission } from "@/services/missionService";
+import { toast } from "@/hooks/use-toast";
+import { Trash2 } from "lucide-react";
+
 
 type ManageMissionsProps = {
   missions: Mission[];
-  setMissions: React.Dispatch<React.SetStateAction<Mission[]>>;
   missionTypes: MissionType[];
   missionThemes: Theme[];
   locations: string[];
 };
 
-export function ManageMissions({ missions, setMissions, missionTypes, missionThemes, locations }: ManageMissionsProps) {
+export function ManageMissions({ missions, missionTypes, missionThemes, locations }: ManageMissionsProps) {
   const [isAddMissionOpen, setIsAddMissionOpen] = React.useState(false);
-  const [isClient, setIsClient] = React.useState(false);
-
-  React.useEffect(() => {
-    setIsClient(true);
-  }, []);
-
-  const handleAddMission = (newMissionData: Omit<Mission, 'id' | 'icon' | 'terrain' | 'teamLimit'>) => {
-    const newMission: Mission = {
-      ...newMissionData,
-      id: `op-${Date.now()}`,
-      icon: PlusCircle, // Default icon
-      terrain: "Mixed", // Example default, can be added to form
-      teamLimit: "N/A" // Example default, can be added to form
-    };
-    setMissions(prev => [newMission, ...prev]);
-  };
-
-  if (!isClient) {
-    // Render a skeleton or loading state on the server and initial client render
-    return (
-        <Card className="border-destructive/30">
-            <CardHeader className="flex flex-row items-center justify-between">
-              <div>
-                <CardTitle className="font-headline text-destructive">Manage Missions</CardTitle>
-                <CardDescription>Create, edit, and deploy new operations.</CardDescription>
-              </div>
-              <Button disabled>
-                <PlusCircle className="mr-2" />
-                Add Mission
-              </Button>
-            </CardHeader>
-            <CardContent>
-                <div className="w-full h-48 flex items-center justify-center text-muted-foreground">
-                    Loading mission data...
-                </div>
-            </CardContent>
-        </Card>
-    );
+  
+  const handleDelete = async (missionId: string) => {
+    try {
+        await deleteMission(missionId);
+        toast({
+            title: "Mission Deleted",
+            description: "The mission has been successfully removed.",
+            variant: "destructive"
+        })
+    } catch (error) {
+        console.error("Failed to delete mission: ", error);
+        toast({
+            title: "Error",
+            description: "Failed to delete the mission.",
+            variant: "destructive"
+        })
+    }
   }
 
   return (
@@ -82,9 +73,6 @@ export function ManageMissions({ missions, setMissions, missionTypes, missionThe
             <TableHeader>
               <TableRow>
                 <TableHead>Mission</TableHead>
-                <TableHead>Event Host</TableHead>
-                <TableHead>Fee</TableHead>
-                <TableHead>Death XP</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Date</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
@@ -94,19 +82,34 @@ export function ManageMissions({ missions, setMissions, missionTypes, missionThe
               {missions.map((mission) => (
                 <TableRow key={mission.id}>
                   <TableCell className="font-medium">{mission.name}</TableCell>
-                  <TableCell>{mission.commander}</TableCell>
-                  <TableCell>R{mission.gameFee}</TableCell>
-                  <TableCell className="text-destructive">-{mission.deathPenalty}</TableCell>
                   <TableCell>
                     <Badge variant={mission.status === 'Active' ? 'default' : mission.status === 'Completed' ? 'destructive' : 'secondary'}>
                       {mission.status}
                     </Badge>
                   </TableCell>
                   <TableCell>{new Date(mission.date).toLocaleDateString('en-ZA')}</TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="text-right space-x-2">
                     <Button asChild variant="outline" size="sm">
-                       <Link href={`/admin/mission/${mission.id}`}>Manage Mission</Link>
+                       <Link href={`/admin/mission/${mission.id}`}>Manage</Link>
                     </Button>
+                     <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                           <Button variant="destructive" size="sm"><Trash2/></Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    This action cannot be undone. This will permanently delete the mission
+                                    and all associated data.
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction onClick={() => handleDelete(mission.id)}>Delete</AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
                   </TableCell>
                 </TableRow>
               ))}
@@ -117,7 +120,6 @@ export function ManageMissions({ missions, setMissions, missionTypes, missionThe
       <AddMissionForm
         isOpen={isAddMissionOpen}
         onOpenChange={setIsAddMissionOpen}
-        onAddMission={handleAddMission}
         missionTypes={missionTypes}
         missionThemes={missionThemes}
         locations={locations}

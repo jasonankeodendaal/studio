@@ -21,13 +21,12 @@ import {
   FormField,
   FormItem,
   FormLabel,
-  FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import type { Player, Mission } from "@/lib/mock-data";
+import type { Player, Mission } from "@/lib/types";
 import type { MissionType, Theme, XPAction } from "./manage-mission-types";
 import { useToast } from "@/hooks/use-toast";
 import { Award, Calculator } from "lucide-react";
@@ -45,7 +44,7 @@ type AssignXpDialogProps = {
   mission: Mission;
   missionTypes: MissionType[];
   missionThemes: Theme[];
-  onAssignXp: (playerId: string, xp: number) => void;
+  onAssignXp: (xp: number) => void;
 };
 
 export function AssignXpDialog({ 
@@ -94,9 +93,8 @@ export function AssignXpDialog({
       setAvailableXpActions([]);
       setDeathPenalty(10);
     }
-    // Reset form fields when mission changes or dialog opens
     form.reset({ booleanActions: [], numericActions: {}, timesEliminated: 0 });
-  }, [mission, missionTypes, missionThemes, form, isOpen]); // Rerun when dialog opens
+  }, [mission, missionTypes, missionThemes, form, isOpen]);
 
   React.useEffect(() => {
       const { booleanActions, numericActions, timesEliminated } = formValues;
@@ -120,7 +118,7 @@ export function AssignXpDialog({
   }, [formValues, booleanXpActions, numericXpActions, deathPenalty]);
 
   function onSubmit() {
-    onAssignXp(player.id, totalXp);
+    onAssignXp(totalXp);
     toast({
         title: "XP Assigned!",
         description: `${totalXp} XP has been awarded to ${player.codename} for mission: ${mission.name}.`,
@@ -145,7 +143,6 @@ export function AssignXpDialog({
             {availableXpActions.length > 0 ? (
               <ScrollArea className="h-60 rounded-md border p-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
-                  {/* Numeric Actions */}
                   {numericXpActions.length > 0 && (
                      <div className="space-y-4">
                         <FormLabel>Achievements (Quantity)</FormLabel>
@@ -170,7 +167,6 @@ export function AssignXpDialog({
                      </div>
                   )}
 
-                  {/* Boolean Actions */}
                   {booleanXpActions.length > 0 && (
                     <div className="space-y-4">
                       <FormLabel>Bonuses (Completed)</FormLabel>
@@ -208,7 +204,6 @@ export function AssignXpDialog({
                 
                  <Separator className="my-4" />
 
-                {/* Penalties */}
                  <div className="space-y-2">
                     <FormLabel className="text-destructive">Penalties</FormLabel>
                      <FormField

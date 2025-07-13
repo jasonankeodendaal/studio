@@ -10,6 +10,8 @@ import { Separator } from "@/components/ui/separator";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { addMissionType, deleteMissionType } from "@/services/configService";
+import { useToast } from "@/hooks/use-toast";
 
 export type XPAction = {
   action: string;
@@ -32,18 +34,18 @@ export type Theme = {
 
 type ManageMissionTypesProps = {
   missionTypes: MissionType[];
-  setMissionTypes: React.Dispatch<React.SetStateAction<MissionType[]>>;
 };
 
 export function ManageMissionTypes({
   missionTypes,
-  setMissionTypes,
 }: ManageMissionTypesProps) {
   const [newTypeName, setNewTypeName] = React.useState("");
   const [newTypeDescription, setNewTypeDescription] = React.useState("");
   const [newTypeRules, setNewTypeRules] = React.useState<string[]>([]);
   const [currentTypeRule, setCurrentTypeRule] = React.useState("");
   const [newTypeXPActions, setNewTypeXPActions] = React.useState<XPAction[]>([]);
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const { toast } = useToast();
   
   const handleAddTypeRule = () => {
     if (currentTypeRule.trim()) {
@@ -74,19 +76,29 @@ export function ManageMissionTypes({
     setNewTypeXPActions(newTypeXPActions.filter((_, i) => i !== index));
   };
 
-  const handleAddType = () => {
-    if (newTypeName && newTypeDescription && !missionTypes.some(t => t.name === newTypeName)) {
-      setMissionTypes((prev) => [...prev, { name: newTypeName, description: newTypeDescription, rules: newTypeRules, xpActions: newTypeXPActions }]);
+  const handleAddType = async () => {
+    if (newTypeName && newTypeDescription && !isSubmitting) {
+      setIsSubmitting(true);
+      const newType = { 
+        name: newTypeName, 
+        description: newTypeDescription, 
+        rules: newTypeRules, 
+        xpActions: newTypeXPActions 
+      };
+      await addMissionType(newType);
       setNewTypeName("");
       setNewTypeDescription("");
       setNewTypeRules([]);
       setCurrentTypeRule("");
       setNewTypeXPActions([]);
+      setIsSubmitting(false);
+      toast({ title: "Mission Type Added!" });
     }
   };
   
-  const handleRemoveType = (typeToRemove: string) => {
-    setMissionTypes(prev => prev.filter(t => t.name !== typeToRemove));
+  const handleRemoveType = async (typeName: string) => {
+    await deleteMissionType(typeName);
+    toast({ title: "Mission Type Removed", variant: "destructive" });
   };
 
   return (
@@ -107,6 +119,7 @@ export function ManageMissionTypes({
                 placeholder="e.g., King of the Hill"
                 value={newTypeName}
                 onChange={(e) => setNewTypeName(e.target.value)}
+                disabled={isSubmitting}
               />
             </div>
             <div>
@@ -117,6 +130,7 @@ export function ManageMissionTypes({
                 value={newTypeDescription}
                 onChange={(e) => setNewTypeDescription(e.target.value)}
                 rows={2}
+                disabled={isSubmitting}
               />
             </div>
             <div>
@@ -127,7 +141,7 @@ export function ManageMissionTypes({
                     {newTypeRules.map((rule, index) => (
                       <li key={index} className="flex items-center justify-between">
                         <span>{rule}</span>
-                        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleRemoveTypeRule(index)}>
+                        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleRemoveTypeRule(index)} disabled={isSubmitting}>
                           <X className="h-4 w-4"/>
                         </Button>
                       </li>
@@ -141,8 +155,9 @@ export function ManageMissionTypes({
                     value={currentTypeRule}
                     onChange={(e) => setCurrentTypeRule(e.target.value)}
                     onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddTypeRule(); } }}
+                    disabled={isSubmitting}
                   />
-                   <Button onClick={handleAddTypeRule} size="sm">Add Rule</Button>
+                   <Button onClick={handleAddTypeRule} size="sm" disabled={isSubmitting}>Add Rule</Button>
                 </div>
               </div>
             </div>
@@ -155,6 +170,7 @@ export function ManageMissionTypes({
                       placeholder="Action (e.g., Kill)" 
                       value={xp.action}
                       onChange={(e) => handleTypeXPActionChange(index, 'action', e.target.value)}
+                      disabled={isSubmitting}
                     />
                     <Input 
                       type="number" 
@@ -162,21 +178,22 @@ export function ManageMissionTypes({
                       value={xp.value}
                       onChange={(e) => handleTypeXPActionChange(index, 'value', e.target.value)}
                       className="w-24"
+                      disabled={isSubmitting}
                     />
-                    <Button variant="ghost" size="icon" onClick={() => handleRemoveTypeXPAction(index)}>
+                    <Button variant="ghost" size="icon" onClick={() => handleRemoveTypeXPAction(index)} disabled={isSubmitting}>
                       <X className="h-4 w-4 text-muted-foreground"/>
                     </Button>
                   </div>
                 ))}
               </div>
-              <Button variant="outline" size="sm" onClick={handleAddTypeXPAction} className="mt-2">
+              <Button variant="outline" size="sm" onClick={handleAddTypeXPAction} className="mt-2" disabled={isSubmitting}>
                 <PlusCircle className="mr-2 h-4 w-4" />
                 Add XP Action
               </Button>
             </div>
-            <Button onClick={handleAddType} className="w-full">
+            <Button onClick={handleAddType} className="w-full" disabled={isSubmitting}>
               <PlusCircle className="mr-2 h-4 w-4" />
-              Add Mission Type
+              {isSubmitting ? "Adding..." : "Add Mission Type"}
             </Button>
           </div>
           <Separator className="my-4"/>
