@@ -114,10 +114,16 @@ export default function AdminDashboardPage() {
     }
   ]);
   const [missionThemes, setMissionThemes] = React.useState([
-    "Jungle Infiltration",
-    "Urban Takedown",
-    "Post-Apocalyptic",
-    "Black Site Extraction",
+    "Urban Raid",
+    "Bush War Recon (Woodland)",
+    "Heist & Extraction",
+    "Fallout Zone",
+    "Spy Hunt",
+    "Data Uplink (Tech Warfare)",
+    "Bomb Run",
+    "Hostage Rescue",
+    "VIP Escort",
+    "Kill Confirmed"
   ]);
 
   return (
