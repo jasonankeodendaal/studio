@@ -10,10 +10,11 @@ import { Button } from "@/components/ui/button";
 import { MissionHeader } from "@/components/admin/mission/mission-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { MissionInfoCard } from "@/components/admin/mission/mission-info-card";
-import { RegisteredPlayers } from "@/components/admin/mission/registered-players";
+import { RegisteredPlayers, type RegisteredPlayer } from "@/components/admin/mission/registered-players";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { AssignXpDialog } from "@/components/admin/assign-xp-dialog";
 import { MissionType, Theme } from "@/components/admin/manage-mission-types";
+import { RegisterPlayerDialog } from "@/components/admin/mission/register-player-dialog";
 
 export default function MissionControlPage() {
     const router = useRouter();
@@ -24,11 +25,15 @@ export default function MissionControlPage() {
     const [players, setPlayers] = useLocalStorage<Player[]>("players", allPlayers);
     const [mission, setMission] = React.useState<Mission | null>(null);
 
+    const [registeredPlayers, setRegisteredPlayers] = useLocalStorage<RegisteredPlayer[]>(`mission-${missionId}-players`, []);
+
     const [missionTypes] = useLocalStorage<MissionType[]>('missionTypes', []);
     const [missionThemes] = useLocalStorage<Theme[]>('missionThemes', []);
     
     const [selectedPlayer, setSelectedPlayer] = React.useState<Player | null>(null);
     const [isXpDialogOpen, setIsXpDialogOpen] = React.useState(false);
+    const [isRegisterDialogOpen, setIsRegisterDialogOpen] = React.useState(false);
+
 
     React.useEffect(() => {
         const foundMission = missions.find(m => m.id === missionId) || null;
@@ -57,6 +62,16 @@ export default function MissionControlPage() {
         );
     };
 
+    const handleRegisterPlayer = (registration: RegisteredPlayer) => {
+        setRegisteredPlayers(prev => [...prev, registration]);
+    };
+
+    const handleRemovePlayer = (playerId: string) => {
+        setRegisteredPlayers(prev => prev.filter(p => p.id !== playerId));
+    };
+
+    const availablePlayers = players.filter(p => !registeredPlayers.some(rp => rp.id === p.id));
+    
     if (!mission) {
         return (
             <div className="flex items-center justify-center min-h-screen">
@@ -66,7 +81,10 @@ export default function MissionControlPage() {
         );
     }
     
-    const registeredPlayers = players;
+    const playersWithDetails = registeredPlayers.map(rp => {
+        const playerInfo = players.find(p => p.id === rp.id);
+        return playerInfo ? { ...rp, ...playerInfo } : null;
+    }).filter((p): p is Player & RegisteredPlayer => p !== null);
 
     return (
         <>
@@ -91,7 +109,13 @@ export default function MissionControlPage() {
                             {mission.details}
                             </CardContent>
                         </Card>
-                        <RegisteredPlayers players={registeredPlayers} onAssignXpClick={handleOpenXpDialog} />
+                        <RegisteredPlayers 
+                            players={playersWithDetails} 
+                            mission={mission}
+                            onAssignXpClick={handleOpenXpDialog}
+                            onRegisterClick={() => setIsRegisterDialogOpen(true)}
+                            onRemovePlayer={handleRemovePlayer}
+                        />
                     </div>
                     <div className="lg:col-span-1">
                         <MissionInfoCard mission={mission} />
@@ -107,6 +131,15 @@ export default function MissionControlPage() {
                     missionTypes={missionTypes}
                     missionThemes={missionThemes}
                     onAssignXp={handleAssignXp}
+                />
+            )}
+            {mission && (
+                <RegisterPlayerDialog
+                    isOpen={isRegisterDialogOpen}
+                    onOpenChange={setIsRegisterDialogOpen}
+                    mission={mission}
+                    availablePlayers={availablePlayers}
+                    onRegister={handleRegisterPlayer}
                 />
             )}
         </>
