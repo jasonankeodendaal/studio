@@ -37,7 +37,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import type { Player, Mission } from "@/lib/mock-data";
 import type { MissionType, Theme, XPAction } from "./manage-configuration";
 import { useToast } from "@/hooks/use-toast";
-import { Award, Calculator, ShieldX } from "lucide-react";
+import { Award, Calculator } from "lucide-react";
 
 const formSchema = z.object({
   missionId: z.string().min(1, "Please select a mission."),
@@ -139,9 +139,11 @@ export function AssignXpDialog({
     form.reset();
   }
 
-  const completedPlayerMissions = missions.filter(m => 
-    m.status === 'Completed' && player.missionsCompleted.includes(m.id)
-  );
+  const completedPlayerMissions = React.useMemo(() => {
+    return missions.filter(m => 
+      m.status === 'Completed' && player.missionsCompleted.includes(m.id)
+    );
+  }, [missions, player.missionsCompleted]);
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
