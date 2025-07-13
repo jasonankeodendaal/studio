@@ -8,7 +8,7 @@ export type Mission = {
   theme: string;
   location: string;
   date: string;
-  missionType: 'Assault' | 'Recon' | 'Domination';
+  missionType: string;
   gear: string; // Player's own gear
   gearRentals: {
     guns: boolean;
@@ -82,11 +82,16 @@ export const missions: Mission[] = [
 ];
 
 export const ranks = [
-  { name: 'Recruit', xp: 0 },
-  { name: 'Operator', xp: 200 },
-  { name: 'Sniper', xp: 500 },
-  { name: 'Commander', xp: 1000 },
-  { name: 'Elite Commander', xp: 1500 },
+    { name: 'Recruit', xp: 0 },
+    { name: 'Private', xp: 500 },
+    { name: 'Corporal', xp: 1200 },
+    { name: 'Sergeant', xp: 2000 },
+    { name: 'Specialist', xp: 3500 },
+    { name: 'Lieutenant', xp: 5000 },
+    { name: 'Captain', xp: 7500 },
+    { name: 'Major', xp: 10000 },
+    { name: 'Commander', xp: 15000 },
+    { name: 'Tactical General', xp: 20000 },
 ];
 
 export const players = [
