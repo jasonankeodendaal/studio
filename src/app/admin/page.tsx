@@ -26,10 +26,12 @@ export type LocationType = {
 
 const ConfigCard = ({ children, imageUrl, className }: { children: React.ReactNode, imageUrl: string, className?: string }) => (
     <Card className={`border-destructive/30 lg:col-span-1 overflow-hidden relative ${className}`}>
-        <div 
-            className="absolute inset-0 bg-cover bg-center animate-bg-pan-zoom z-0" 
-            style={{ backgroundImage: `url(${imageUrl})` }}
-        />
+        <div className="absolute inset-0 z-0">
+            <div 
+                className="h-full w-full bg-cover bg-center animate-bg-pan-zoom" 
+                style={{ backgroundImage: `url(${imageUrl})` }}
+            />
+        </div>
         <div className="absolute inset-0 bg-card/80 backdrop-blur-sm z-10" />
         <div className="relative z-20 h-full flex flex-col">
             {children}
@@ -398,3 +400,5 @@ export default function AdminDashboardPage() {
     </div>
   );
 }
+
+    
