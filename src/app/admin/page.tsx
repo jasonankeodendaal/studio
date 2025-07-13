@@ -13,6 +13,8 @@ import { ManageLocations } from "@/components/admin/manage-locations";
 import { ShieldAlert } from "lucide-react";
 import type { Mission } from "@/lib/mock-data";
 import { Card } from "@/components/ui/card";
+import { useLocalStorage } from "@/hooks/use-local-storage";
+import { missions as initialMissions } from "@/lib/mock-data";
 
 export type LocationType = {
   id: string;
@@ -23,8 +25,9 @@ export type LocationType = {
 };
 
 export default function AdminDashboardPage() {
-  const [missions, setMissions] = React.useState<Mission[]>([]);
-  const [missionTypes, setMissionTypes] = React.useState<MissionType[]>([
+  const [missions, setMissions] = useLocalStorage<Mission[]>("missions", initialMissions);
+
+  const [missionTypes, setMissionTypes] = useLocalStorage<MissionType[]>('missionTypes', [
     {
       name: "Search & Destroy",
       description: "Classic tactical mission—Team A plants a bomb, Team B defends.",
@@ -167,7 +170,7 @@ export default function AdminDashboardPage() {
       ],
     }
   ]);
-  const [missionThemes, setMissionThemes] = React.useState<Theme[]>([
+  const [missionThemes, setMissionThemes] = useLocalStorage<Theme[]>('missionThemes', [
     {
       name: "Urban Raid",
       description: "Concrete buildings, tight corridors, plywood \"rooms\", urban props (cars, barrels).",
@@ -310,7 +313,7 @@ export default function AdminDashboardPage() {
       ]
     },
   ]);
-  const [locations, setLocations] = React.useState<LocationType[]>([
+  const [locations, setLocations] = useLocalStorage<LocationType[]>('locations', [
       { id: "loc-1", name: "Blackwood Forest", address: "123 Forest Drive", imageUrl: "https://placehold.co/600x400.png", mapUrl: "https://maps.app.goo.gl/" },
       { id: "loc-2", name: "Delta Industrial Park", address: "456 Industrial Ave", imageUrl: "https://placehold.co/600x400.png" },
       { id: "loc-3", name: "Aridian Wastes", address: "789 Desert Road", imageUrl: "https://placehold.co/600x400.png" },

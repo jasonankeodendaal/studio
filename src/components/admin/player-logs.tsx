@@ -14,6 +14,7 @@ import { AssignXpDialog } from "./assign-xp-dialog";
 import type { Mission } from "@/lib/mock-data";
 import type { MissionType, Theme } from "./manage-mission-types";
 import { RankIcon } from "../rank-icon";
+import { useLocalStorage } from "@/hooks/use-local-storage";
 
 type PlayerLogsProps = {
   missions: Mission[];
@@ -23,7 +24,7 @@ type PlayerLogsProps = {
 
 export function PlayerLogs({ missions, missionTypes, missionThemes }: PlayerLogsProps) {
   const [search, setSearch] = React.useState("");
-  const [players, setPlayers] = React.useState<Player[]>(initialPlayers);
+  const [players, setPlayers] = useLocalStorage<Player[]>("players", initialPlayers);
   const [selectedPlayer, setSelectedPlayer] = React.useState<Player | null>(null);
   const [isXpDialogOpen, setIsXpDialogOpen] = React.useState(false);
 

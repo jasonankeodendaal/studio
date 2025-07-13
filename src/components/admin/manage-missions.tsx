@@ -11,6 +11,8 @@ import { PlusCircle } from "lucide-react";
 import { AddMissionForm } from "@/components/admin/add-mission-form";
 import type { Mission } from "@/lib/mock-data";
 import type { MissionType, Theme } from "./manage-mission-types";
+import { useLocalStorage } from "@/hooks/use-local-storage";
+import { missions as initialMissions } from "@/lib/mock-data";
 
 type ManageMissionsProps = {
   missions: Mission[];
@@ -22,14 +24,6 @@ type ManageMissionsProps = {
 
 export function ManageMissions({ missions, setMissions, missionTypes, missionThemes, locations }: ManageMissionsProps) {
   const [isAddMissionOpen, setIsAddMissionOpen] = React.useState(false);
-
-  React.useEffect(() => {
-    // On mount, if missions are empty, load from mock-data
-    if (missions.length === 0) {
-      import('@/lib/mock-data').then(mock => setMissions(mock.missions));
-    }
-  }, [missions.length, setMissions]);
-
 
   const handleAddMission = (newMissionData: Omit<Mission, 'id' | 'icon' | 'terrain' | 'teamLimit'>) => {
     const newMission: Mission = {
@@ -80,7 +74,7 @@ export function ManageMissions({ missions, setMissions, missionTypes, missionThe
                       {mission.status}
                     </Badge>
                   </TableCell>
-                  <TableCell>{mission.date}</TableCell>
+                  <TableCell>{new Date(mission.date).toLocaleDateString('en-ZA')}</TableCell>
                   <TableCell className="text-right">
                     <Button asChild variant="outline" size="sm">
                        <Link href={`/admin/mission/${mission.id}`}>Manage Mission</Link>

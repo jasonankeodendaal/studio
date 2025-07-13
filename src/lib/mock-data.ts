@@ -20,7 +20,7 @@ import {
     Crosshair,
     Swords,
     ShieldHalf,
-    Helmet,
+    UserCog,
     GalleryVertical,
     Trophy,
     Map,
@@ -160,13 +160,13 @@ export const ranks: Rank[] = [
     { name: 'Corporal', xp: 1500, icon: ShieldCheck },
 // 🪖 Tier 2: Fighters (2,000–7,500 XP)
     { name: 'Sergeant', xp: 2000, icon: GalleryVertical },
-    { name: 'Staff Sergeant', xp: 2500, icon: ChevronsUp },
+    { name: 'Staff Sergeant', xp: 2500, icon: Star },
     { name: 'Gunnery Sgt.', xp: 3000, icon: Rocket },
     { name: 'Warrant Officer', xp: 3500, icon: Shield },
     { name: 'Field Sergeant', xp: 4000, icon: Crown },
     { name: 'Enforcer', xp: 5000, icon: Crosshair },
     { name: 'Elite Trooper', xp: 6000, icon: Skull },
-    { name: 'Drill Commander', xp: 7500, icon: Helmet },
+    { name: 'Drill Commander', xp: 7500, icon: UserCog },
 // 🦅 Tier 3: Leaders (8,000–20,000 XP)
     { name: 'Lieutenant', xp: 8000, icon: Star },
     { name: 'Captain', xp: 9000, icon: ShieldHalf },
@@ -187,7 +187,7 @@ export const ranks: Rank[] = [
     { name: 'Iron Phantom', xp: 60000, icon: Ghost },
     { name: 'Apex', xp: 70000, icon: MountainSnow },
     { name: 'Overwatch', xp: 80000, icon: BrainCircuit },
-    { name: 'Executioner', xp: 90000, icon: Axe },
+    { name: 'Executioner', xp: 90000, icon: Swords },
     { name: 'Legend', xp: 100000, icon: Flame }
 ];
 

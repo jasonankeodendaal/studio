@@ -9,9 +9,11 @@ import { Badge } from "@/components/ui/badge";
 import { ArrowUpCircle } from "lucide-react";
 import { players as allPlayers, ranks, type Player } from "@/lib/mock-data";
 import { RankIcon } from "../rank-icon";
+import { useLocalStorage } from "@/hooks/use-local-storage";
 
 export function RankPromotions() {
-  const sortedPlayers = [...allPlayers].sort((a, b) => b.xp - a.xp);
+  const [players] = useLocalStorage<Player[]>("players", allPlayers);
+  const sortedPlayers = [...players].sort((a, b) => b.xp - a.xp);
 
   const isEligibleForPromotion = (player: Player) => {
     const currentRankIndex = ranks.findIndex(r => r.name === player.rank);
