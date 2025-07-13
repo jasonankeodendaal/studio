@@ -11,7 +11,7 @@ export function CamoBackground() {
         <div className="fog-layer fog-layer-2 animate-fog-2"></div>
       </div>
 
-      {/* Thin Laser Lines for texture */}
+      {/* Embers and Particles Layer */}
       <div 
         className="absolute -inset-1/2 animate-move-lasers opacity-20"
         style={{
