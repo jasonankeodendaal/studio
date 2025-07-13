@@ -25,15 +25,8 @@ export type LocationType = {
   imageUrl?: string;
 };
 
-const ConfigCard = ({ children, imageUrl, className }: { children: React.ReactNode, imageUrl: string, className?: string }) => (
+const ConfigCard = ({ children, className }: { children: React.ReactNode, className?: string }) => (
     <Card className={`border-destructive/30 lg:col-span-1 overflow-hidden relative ${className}`}>
-        <div className="absolute inset-0 z-0">
-            <div 
-                className="h-full w-full bg-cover bg-center bg-no-repeat animate-bg-pan-zoom" 
-                style={{ backgroundImage: `url(${imageUrl})` }}
-            />
-        </div>
-        <div className="absolute inset-0 bg-card/80 backdrop-blur-sm z-10" />
         <div className="relative z-20 h-full flex flex-col">
             {children}
         </div>
@@ -331,34 +324,13 @@ export default function AdminDashboardPage() {
     },
   ]);
   const [locations, setLocations] = useLocalStorage<LocationType[]>('locations', [
-      { id: "loc-1", name: "Blackwood Forest", address: "123 Forest Drive", imageUrl: "https://iili.io/FVxPf9I.jpg", mapUrl: "https://maps.app.goo.gl/" },
-      { id: "loc-2", name: "Delta Industrial Park", address: "456 Industrial Ave", imageUrl: "https://iili.io/FVxPqut.jpg" },
-      { id: "loc-3", name: "Aridian Wastes", address: "789 Desert Road", imageUrl: "https://iili.io/FVxDmBt.png" },
+      { id: "loc-1", name: "Blackwood Forest", address: "123 Forest Drive", mapUrl: "https://maps.app.goo.gl/" },
+      { id: "loc-2", name: "Delta Industrial Park", address: "456 Industrial Ave" },
+      { id: "loc-3", name: "Aridian Wastes", address: "789 Desert Road" },
   ]);
 
   return (
-    <div className="relative min-h-screen bg-background text-foreground">
-      <div className="absolute inset-0 z-0">
-         <Image
-            src="https://iili.io/FVxZKhP.jpg"
-            alt="Tactical airsoft player"
-            data-ai-hint="airsoft player"
-            layout="fill"
-            objectFit="cover"
-            className="opacity-20"
-          />
-         <div 
-            className="absolute inset-0 h-full w-full animate-move-fog"
-            style={{
-              backgroundImage: 'url(https://iili.io/FVxPqut.jpg)',
-              backgroundRepeat: 'repeat',
-              backgroundSize: 'cover',
-              opacity: 0.1,
-            }}
-          />
-          <div className="absolute inset-0 bg-background/80" />
-      </div>
-      <div className="relative z-10 p-4 md:p-8">
+    <div className="relative min-h-screen bg-background text-foreground p-4 md:p-8">
         <header className="mb-8 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <ShieldAlert className="h-8 w-8 text-destructive" />
@@ -400,26 +372,25 @@ export default function AdminDashboardPage() {
             </TabsContent>
             <TabsContent value="config" className="mt-6">
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                  <ConfigCard imageUrl="https://iili.io/FVxPf9I.jpg">
+                  <ConfigCard>
                       <ManageMissionTypes
                       missionTypes={missionTypes}
                       setMissionTypes={setMissionTypes}
                       />
                   </ConfigCard>
-                  <ConfigCard imageUrl="https://iili.io/FVxPqut.jpg">
+                  <ConfigCard>
                       <ManageMissionThemes
                       missionThemes={missionThemes}
                       setMissionThemes={setMissionThemes}
                       />
                   </ConfigCard>
-                  <ConfigCard imageUrl="https://iili.io/FVxDmBt.png">
+                  <ConfigCard>
                       <ManageLocations locations={locations} setLocations={setLocations} />
                   </ConfigCard>
               </div>
             </TabsContent>
           </Tabs>
         </main>
-      </div>
     </div>
   );
 }
