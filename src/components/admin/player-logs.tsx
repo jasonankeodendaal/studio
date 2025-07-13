@@ -7,11 +7,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { players as initialPlayers, Player } from "@/lib/mock-data";
+import { players as initialPlayers, type Mission, type Player } from "@/lib/mock-data";
 import { MessageSquare, Ban } from "lucide-react";
 import { Search } from "@/components/ui/search";
 import { RankIcon } from "../rank-icon";
 import { useLocalStorage } from "@/hooks/use-local-storage";
+import { MissionType, Theme } from "./manage-mission-types";
 
 type PlayerLogsProps = {
   missions: Mission[];

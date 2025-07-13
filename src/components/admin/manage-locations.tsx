@@ -102,7 +102,7 @@ export function ManageLocations({ locations, setLocations }: ManageLocationsProp
                 <Label htmlFor="location-image-upload">Field Image</Label>
                 <div className="relative flex justify-center w-full h-32 px-6 pt-5 pb-6 mt-1 border-2 border-dashed rounded-md">
                     {newLocationImagePreview ? (
-                        <Image src={newLocationImagePreview} alt="Location preview" layout="fill" className="object-cover rounded-md" />
+                        <Image src={newLocationImagePreview} alt="Location preview" layout="fill" className="object-cover rounded-md" data-ai-hint="field preview"/>
                     ) : (
                         <div className="space-y-1 text-center">
                             <UploadCloud className="w-12 h-12 mx-auto text-muted-foreground" />
