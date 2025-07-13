@@ -115,10 +115,10 @@ export function AddMissionForm({ isOpen, onOpenChange, onAddMission, missionType
       const result = await generateMissionDetails({ 
         missionType: missionTypeObj, 
         theme: themeObj,
-        deathPenalty: Number(deathPenaltyValue) // Ensure value is a number
+        deathPenalty: Number(deathPenaltyValue)
       });
       if (result && result.details) {
-        form.setValue("details", result.details, { shouldValidate: true });
+        form.setValue("details", result.details.trim(), { shouldValidate: true });
       }
     } catch (error) {
       console.error("Failed to generate mission details:", error);
@@ -133,6 +133,7 @@ export function AddMissionForm({ isOpen, onOpenChange, onAddMission, missionType
     const missionData = {
       ...values,
       date: format(values.date, "yyyy-MM-dd"), // format date to string
+      imageUrl: values.image ? 'https://placehold.co/800x600.png' : undefined
     };
     onAddMission(missionData);
     onOpenChange(false);

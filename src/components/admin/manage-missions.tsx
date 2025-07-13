@@ -2,12 +2,12 @@
 "use client";
 
 import * as React from "react";
+import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { MoreHorizontal, PlusCircle } from "lucide-react";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { PlusCircle } from "lucide-react";
 import { AddMissionForm } from "@/components/admin/add-mission-form";
 import type { Mission } from "@/lib/mock-data";
 import type { MissionType, Theme } from "./manage-mission-types";
@@ -73,7 +73,7 @@ export function ManageMissions({ missions, setMissions, missionTypes, missionThe
                 <TableRow key={mission.id}>
                   <TableCell className="font-medium">{mission.name}</TableCell>
                   <TableCell>{mission.commander}</TableCell>
-                  <TableCell>${mission.gameFee}</TableCell>
+                  <TableCell>R{mission.gameFee}</TableCell>
                   <TableCell className="text-destructive">-{mission.deathPenalty}</TableCell>
                   <TableCell>
                     <Badge variant={mission.status === 'Active' ? 'default' : mission.status === 'Completed' ? 'destructive' : 'secondary'}>
@@ -82,20 +82,9 @@ export function ManageMissions({ missions, setMissions, missionTypes, missionThe
                   </TableCell>
                   <TableCell>{mission.date}</TableCell>
                   <TableCell className="text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" className="h-8 w-8 p-0">
-                          <span className="sr-only">Open menu</span>
-                          <MoreHorizontal className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem>Edit</DropdownMenuItem>
-                        <DropdownMenuItem>View Details</DropdownMenuItem>
-                        <DropdownMenuItem className="text-destructive">Delete</DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                    <Button asChild variant="outline" size="sm">
+                       <Link href={`/admin/mission/${mission.id}`}>Manage Mission</Link>
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}
