@@ -33,14 +33,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { CalendarIcon, UploadCloud, Sparkles, Loader2 } from "lucide-react";
+import { CalendarIcon, UploadCloud } from "lucide-react";
 import { format } from "date-fns";
 import { Calendar } from "@/components/ui/calendar";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import type { Mission } from "@/lib/mock-data";
 import { Textarea } from "@/components/ui/textarea";
-import { generateMissionDetails } from "@/ai/flows/generate-mission-details-flow";
 import type { MissionType, Theme } from "./manage-mission-types";
 
 const formSchema = z.object({
@@ -79,7 +78,6 @@ type AddMissionFormProps = {
 };
 
 export function AddMissionForm({ isOpen, onOpenChange, onAddMission, missionTypes, missionThemes, locations }: AddMissionFormProps) {
-  const [isGenerating, setIsGenerating] = React.useState(false);
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -104,28 +102,33 @@ export function AddMissionForm({ isOpen, onOpenChange, onAddMission, missionType
   const selectedThemeName = form.watch("theme");
   const deathPenaltyValue = form.watch("deathPenalty");
 
-  const handleGenerateDetails = async () => {
+  React.useEffect(() => {
     const missionTypeObj = missionTypes.find(t => t.name === selectedMissionTypeName);
     const themeObj = missionThemes.find(t => t.name === selectedThemeName);
     
-    if (!missionTypeObj || !themeObj) return;
+    if (!missionTypeObj || !themeObj) {
+        form.setValue("details", "");
+        return;
+    };
 
-    setIsGenerating(true);
-    try {
-      const result = await generateMissionDetails({ 
-        missionType: missionTypeObj, 
-        theme: themeObj,
-        deathPenalty: Number(deathPenaltyValue)
-      });
-      if (result && result.details) {
-        form.setValue("details", result.details.trim(), { shouldValidate: true });
-      }
-    } catch (error) {
-      console.error("Failed to generate mission details:", error);
-    } finally {
-      setIsGenerating(false);
-    }
-  };
+    const generatedDetails = `
+**Mission Intel**
+Objective: ${missionTypeObj.name} - ${missionTypeObj.description}
+Atmosphere: ${themeObj.name} - ${themeObj.description}
+
+**RULES OF ENGAGEMENT:**
+- Elimination Penalty: -${deathPenaltyValue} XP
+${missionTypeObj.rules.map(rule => `- ${rule}`).join('\n')}
+${themeObj.rules.map(rule => `- ${rule}`).join('\n')}
+
+**XP AWARDS:**
+${missionTypeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
+${themeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
+    `.trim();
+    
+    form.setValue("details", generatedDetails, { shouldValidate: true });
+
+  }, [selectedMissionTypeName, selectedThemeName, deathPenaltyValue, missionTypes, missionThemes, form]);
 
 
   function onSubmit(values: z.infer<typeof formSchema>) {
@@ -332,24 +335,10 @@ export function AddMissionForm({ isOpen, onOpenChange, onAddMission, missionType
                 render={({ field }) => (
                   <FormItem>
                     <div className="flex items-center justify-between mb-2">
-                        <FormLabel>Mission Details</FormLabel>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={handleGenerateDetails}
-                            disabled={!selectedThemeName || !selectedMissionTypeName || isGenerating}
-                        >
-                            {isGenerating ? (
-                                <Loader2 className="animate-spin" />
-                            ) : (
-                                <Sparkles className="text-primary" />
-                            )}
-                            Generate Details
-                        </Button>
+                        <FormLabel>Mission Briefing (Auto-Generated)</FormLabel>
                     </div>
                     <FormControl>
-                      <Textarea placeholder="Briefing, objectives, and win conditions..." {...field} rows={10} />
+                      <Textarea placeholder="Select a Mission Type and Theme to auto-generate the briefing..." {...field} rows={10} readOnly className="bg-muted/50" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
