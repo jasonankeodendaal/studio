@@ -24,6 +24,11 @@ type ManageMissionsProps = {
 
 export function ManageMissions({ missions, setMissions, missionTypes, missionThemes, locations }: ManageMissionsProps) {
   const [isAddMissionOpen, setIsAddMissionOpen] = React.useState(false);
+  const [isClient, setIsClient] = React.useState(false);
+
+  React.useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const handleAddMission = (newMissionData: Omit<Mission, 'id' | 'icon' | 'terrain' | 'teamLimit'>) => {
     const newMission: Mission = {
@@ -35,6 +40,29 @@ export function ManageMissions({ missions, setMissions, missionTypes, missionThe
     };
     setMissions(prev => [newMission, ...prev]);
   };
+
+  if (!isClient) {
+    // Render a skeleton or loading state on the server and initial client render
+    return (
+        <Card className="border-destructive/30">
+            <CardHeader className="flex flex-row items-center justify-between">
+              <div>
+                <CardTitle className="font-headline text-destructive">Manage Missions</CardTitle>
+                <CardDescription>Create, edit, and deploy new operations.</CardDescription>
+              </div>
+              <Button disabled>
+                <PlusCircle className="mr-2" />
+                Add Mission
+              </Button>
+            </CardHeader>
+            <CardContent>
+                <div className="w-full h-48 flex items-center justify-center text-muted-foreground">
+                    Loading mission data...
+                </div>
+            </CardContent>
+        </Card>
+    );
+  }
 
   return (
     <>
