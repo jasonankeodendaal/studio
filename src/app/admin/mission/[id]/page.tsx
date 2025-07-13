@@ -13,10 +13,21 @@ import { RegisteredPlayers, type RegisteredPlayer } from "@/components/admin/mis
 import { AssignXpDialog } from "@/components/admin/assign-xp-dialog";
 import { RegisterPlayerDialog } from "@/components/admin/mission/register-player-dialog";
 import { MissionType, Theme } from "@/components/admin/manage-mission-types";
-import { doc, onSnapshot, collection, getDocs, updateDoc } from "firebase/firestore";
-import { db } from "@/lib/firebase/config";
+import { missions as mockMissions, players as mockPlayers } from "@/lib/mock-data";
 import type { Mission, Player } from "@/lib/types";
-import { updatePlayerXP } from "@/services/playerService";
+
+// Mock data for mission types and themes for now
+const mockMissionTypes: MissionType[] = [
+    { name: "VIP Escort", description: "Protect a high-value target.", rules: [], xpActions: [] },
+    { name: "Search & Destroy", description: "Destroy the enemy objective.", rules: [], xpActions: [] },
+    { name: "Domination", description: "Control key points on the map.", rules: [], xpActions: [] }
+];
+const mockMissionThemes: Theme[] = [
+    { name: "Jungle Infiltration", description: "Stealth operations in a dense forest.", rules: [], xpActions: [] },
+    { name: "Urban Raid", description: "Close-quarters combat in a city environment.", rules: [], xpActions: [] },
+    { name: "Fallout Zone", description: "Post-apocalyptic survival scenario.", rules: [], xpActions: [] }
+];
+
 
 export default function MissionControlPage() {
     const router = useRouter();
@@ -24,9 +35,9 @@ export default function MissionControlPage() {
     const missionId = params.id as string;
 
     const [mission, setMission] = React.useState<Mission | null>(null);
-    const [players, setPlayers] = React.useState<Player[]>([]);
-    const [missionTypes, setMissionTypes] = React.useState<MissionType[]>([]);
-    const [missionThemes, setMissionThemes] = React.useState<Theme[]>([]);
+    const [players, setPlayers] = React.useState<Player[]>(mockPlayers);
+    const [missionTypes, setMissionTypes] = React.useState<MissionType[]>(mockMissionTypes);
+    const [missionThemes, setMissionThemes] = React.useState<Theme[]>(mockMissionThemes);
     
     const [selectedPlayer, setSelectedPlayer] = React.useState<Player | null>(null);
     const [isXpDialogOpen, setIsXpDialogOpen] = React.useState(false);
@@ -34,37 +45,17 @@ export default function MissionControlPage() {
 
     React.useEffect(() => {
         if (!missionId) return;
-
-        const missionDocRef = doc(db, "missions", missionId);
-        const unsubMission = onSnapshot(missionDocRef, (doc) => {
-            setMission({ id: doc.id, ...doc.data() } as Mission);
-        });
-
-        const fetchPlayers = async () => {
-            const playersSnapshot = await getDocs(collection(db, "players"));
-            setPlayers(playersSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Player)));
-        };
-
-        const fetchConfigs = async () => {
-            const typesSnapshot = await getDocs(collection(db, "missionTypes"));
-            setMissionTypes(typesSnapshot.docs.map(doc => doc.data() as MissionType));
-            
-            const themesSnapshot = await getDocs(collection(db, "missionThemes"));
-            setMissionThemes(themesSnapshot.docs.map(doc => doc.data() as Theme));
-        };
-        
-        fetchPlayers();
-        fetchConfigs();
-
-        return () => {
-            unsubMission();
-        };
+        const foundMission = mockMissions.find(m => m.id === missionId);
+        if (foundMission) {
+            setMission(foundMission);
+        }
     }, [missionId]);
 
-    const handleMissionStatusChange = async (newStatus: "Upcoming" | "Active" | "Completed") => {
+    const handleMissionStatusChange = (newStatus: "Upcoming" | "Active" | "Completed") => {
         if (!mission) return;
-        const missionDocRef = doc(db, "missions", missionId);
-        await updateDoc(missionDocRef, { status: newStatus });
+        // This would be a database update in a real app
+        setMission({ ...mission, status: newStatus });
+        console.log(`Mission status changed to ${newStatus}`);
     };
 
     const handleOpenXpDialog = (player: Player) => {
@@ -72,24 +63,31 @@ export default function MissionControlPage() {
         setIsXpDialogOpen(true);
     };
 
-    const handleAssignXp = async (playerId: string, xpToAdd: number, currentXp: number) => {
-        await updatePlayerXP(playerId, currentXp + xpToAdd);
+    const handleAssignXp = (playerId: string, xpToAdd: number, currentXp: number) => {
+        // This would be a database update in a real app
+        setPlayers(players.map(p => p.id === playerId ? { ...p, xp: p.xp + xpToAdd } : p));
+        console.log(`Assigned ${xpToAdd} XP to player ${playerId}. New total: ${currentXp + xpToAdd}`);
     };
 
-    const handleRegisterPlayer = async (registration: RegisteredPlayer) => {
-        if (!mission || !mission.registeredPlayers) return;
-        const missionDocRef = doc(db, "missions", missionId);
-        await updateDoc(missionDocRef, {
-            registeredPlayers: [...mission.registeredPlayers, registration]
+    const handleRegisterPlayer = (registration: RegisteredPlayer) => {
+        if (!mission) return;
+        const currentRegistered = mission.registeredPlayers || [];
+        // This would be a database update in a real app
+        setMission({
+            ...mission,
+            registeredPlayers: [...currentRegistered, registration]
         });
+        console.log(`Registered player ${registration.id}`);
     };
 
-    const handleRemovePlayer = async (playerId: string) => {
+    const handleRemovePlayer = (playerId: string) => {
         if (!mission || !mission.registeredPlayers) return;
-        const missionDocRef = doc(db, "missions", missionId);
-        await updateDoc(missionDocRef, {
+        // This would be a database update in a real app
+        setMission({
+            ...mission,
             registeredPlayers: mission.registeredPlayers.filter(p => p.id !== playerId)
         });
+        console.log(`Removed player ${playerId}`);
     };
 
     if (!mission) {

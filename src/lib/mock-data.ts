@@ -35,8 +35,9 @@ import {
 import type { Mission, Player, Rank } from './types';
 
 
-export const missions: Omit<Mission, 'id'>[] = [
+export const missions: Mission[] = [
   {
+    id: 'op-001',
     name: 'Operation Serpent Strike',
     theme: 'Jungle Infiltration',
     gear: 'Mid-range AEGs, sidearms',
@@ -48,7 +49,7 @@ export const missions: Omit<Mission, 'id'>[] = [
     },
     gameFee: 250,
     deathPenalty: 20,
-    imageUrl: 'https://placehold.co/800x600/777/fff.png?text=Serpent+Strike',
+    imageUrl: 'https://placehold.co/800x600/555/fff.png?text=Serpent+Strike',
     details: 'Intel suggests enemy forces are transporting a high-value asset through the Blackwood Forest. Your objective is to intercept the convoy, secure the asset, and extract it to the designated safe zone. The forest is dense with thick underbrush, providing ample cover but limiting long-range visibility. Expect close to mid-range engagements.',
     date: '2024-08-15',
     commander: 'Cmdr. van der Merwe',
@@ -58,6 +59,7 @@ export const missions: Omit<Mission, 'id'>[] = [
     registeredPlayers: []
   },
   {
+    id: 'op-002',
     name: 'Urban Onslaught',
     theme: 'Urban Raid',
     gear: 'SMGs, shotguns, pistols',
@@ -79,6 +81,7 @@ export const missions: Omit<Mission, 'id'>[] = [
     registeredPlayers: []
   },
   {
+    id: 'op-003',
     name: 'Desert Siege',
     theme: 'Fallout Zone',
     gear: 'DMRs, LMGs, sniper rifles',
@@ -90,7 +93,7 @@ export const missions: Omit<Mission, 'id'>[] = [
     },
     gameFee: 200,
     deathPenalty: 10,
-    imageUrl: 'https://placehold.co/800x600/999/fff.png?text=Desert+Siege',
+    imageUrl: 'https://placehold.co/800x600/555/fff.png?text=Desert+Siege',
     details: 'We have located a key enemy command post in the Aridian Wastes. The objective is to lay siege to the outpost, overwhelm their defenses, and capture their commander. The terrain is mostly open sand dunes with sparse cover, favoring long-range combat. Snipers and support gunners will be crucial for controlling the battlefield.',
     date: '2024-07-20',
     commander: 'Cmdr. van der Merwe',
@@ -144,10 +147,10 @@ export const ranks: Rank[] = [
 ];
 
 export const players: Player[] = [
-    { id: 'alpha123', codename: 'Ghost_07', rank: 'Sergeant', xp: 2150, missionsCompleted: ['op-001', 'op-003'], avatar: 'https://placehold.co/100x100.png', status: 'active' },
-    { id: 'bravo456', codename: 'Blaze', rank: 'Private', xp: 450, missionsCompleted: ['op-002'], avatar: 'https://placehold.co/100x100.png', status: 'active' },
-    { id: 'charlie789', codename: 'Viper', rank: 'Corporal', xp: 1800, missionsCompleted: ['op-001', 'op-002', 'op-003'], avatar: 'https://placehold.co/100x100.png', status: 'active' },
-    { id: 'delta101', codename: 'Doc', rank: 'Private', xp: 750, missionsCompleted: ['op-001', 'op-003'], avatar: 'https://placehold.co/100x100.png', status: 'active' },
-    { id: 'echo212', codename: 'Rook', rank: 'Recruit', xp: 150, missionsCompleted: ['op-003'], avatar: 'https://placehold.co/100x100.png', status: 'active' },
-    { id: 'foxtrot313', codename: 'Titan', rank: 'Sergeant', xp: 2600, missionsCompleted: ['op-001', 'op-002', 'op-003'], avatar: 'https://placehold.co/100x100.png', status: 'active' }
+    { id: 'alpha123', codename: 'Ghost_07', rank: 'Sergeant', xp: 2150, missionsCompleted: ['op-001', 'op-003'], avatar: 'https://placehold.co/100x100/555/fff.png?text=G', status: 'active' },
+    { id: 'bravo456', codename: 'Blaze', rank: 'Private', xp: 450, missionsCompleted: ['op-002'], avatar: 'https://placehold.co/100x100/555/fff.png?text=B', status: 'active' },
+    { id: 'charlie789', codename: 'Viper', rank: 'Corporal', xp: 1800, missionsCompleted: ['op-001', 'op-002', 'op-003'], avatar: 'https://placehold.co/100x100/555/fff.png?text=V', status: 'active' },
+    { id: 'delta101', codename: 'Doc', rank: 'Private', xp: 750, missionsCompleted: ['op-001', 'op-003'], avatar: 'https://placehold.co/100x100/555/fff.png?text=D', status: 'active' },
+    { id: 'echo212', codename: 'Rook', rank: 'Recruit', xp: 150, missionsCompleted: ['op-003'], avatar: 'https://placehold.co/100x100/555/fff.png?text=R', status: 'active' },
+    { id: 'foxtrot313', codename: 'Titan', rank: 'Sergeant', xp: 2600, missionsCompleted: ['op-001', 'op-002', 'op-003'], avatar: 'https://placehold.co/100x100/555/fff.png?text=T', status: 'active' }
 ];

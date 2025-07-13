@@ -11,7 +11,6 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import type { Theme, XPAction } from "./manage-mission-types";
-import { addMissionTheme, deleteMissionTheme } from "@/services/configService";
 import { useToast } from "@/hooks/use-toast";
 
 type ManageMissionThemesProps = {
@@ -61,26 +60,22 @@ export function ManageMissionThemes({
   const handleAddTheme = async () => {
     if (newThemeName && newThemeDescription && !isSubmitting) {
       setIsSubmitting(true);
-      const newTheme = { 
-        name: newThemeName, 
-        description: newThemeDescription, 
-        rules: newThemeRules, 
-        xpActions: newThemeXPActions 
-      };
-      await addMissionTheme(newTheme);
+      // In a real app, this would save to a database.
+      console.log("Adding new theme (local state only):", { newThemeName, newThemeDescription, newThemeRules, newThemeXPActions });
       setNewThemeName("");
       setNewThemeDescription("");
       setNewThemeRules([]);
       setCurrentThemeRule("");
       setNewThemeXPActions([]);
       setIsSubmitting(false);
-      toast({ title: "Mission Theme Added!" });
+      toast({ title: "Mission Theme Added (Not Saved)" });
     }
   };
 
   const handleRemoveTheme = async (themeName: string) => {
-    await deleteMissionTheme(themeName);
-    toast({ title: "Mission Theme Removed", variant: "destructive" });
+    // In a real app, this would delete from a database.
+    console.log("Removing theme (local state only):", themeName);
+    toast({ title: "Mission Theme Removed (Not Saved)", variant: "destructive" });
   };
 
   return (

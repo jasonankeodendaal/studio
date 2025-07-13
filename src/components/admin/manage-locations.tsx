@@ -10,12 +10,7 @@ import { PlusCircle, Trash2, MapPin, Link, UploadCloud } from "lucide-react";
 import type { LocationType } from "@/app/admin/page";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { addLocation, deleteLocation } from "@/services/configService";
-import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
-import { app } from "@/lib/firebase/config";
 import { useToast } from "@/hooks/use-toast";
-
-const storage = getStorage(app);
 
 type ManageLocationsProps = {
   locations: LocationType[];
@@ -45,29 +40,9 @@ export function ManageLocations({ locations }: ManageLocationsProps) {
   const handleAddLocation = async () => {
     if (newLocationName.trim() && newLocationAddress.trim() && !isSubmitting) {
       setIsSubmitting(true);
-      let imageUrl = "https://placehold.co/600x400.png";
-
-      if (newLocationImage) {
-        const storageRef = ref(storage, `location-images/${Date.now()}-${newLocationImage.name}`);
-        try {
-          const snapshot = await uploadBytes(storageRef, newLocationImage);
-          imageUrl = await getDownloadURL(snapshot.ref);
-        } catch (error) {
-          console.error("Error uploading image:", error);
-          toast({ variant: "destructive", title: "Image Upload Failed" });
-          setIsSubmitting(false);
-          return;
-        }
-      }
-
-      const newLocation: Omit<LocationType, 'id'> = {
-        name: newLocationName.trim(),
-        address: newLocationAddress.trim(),
-        mapUrl: newLocationMapUrl.trim() || undefined,
-        imageUrl: imageUrl,
-      };
-
-      await addLocation(newLocation);
+      // This is where you would handle file upload in a real backend.
+      // For static builds, we'll just log it and use a placeholder.
+      console.log("Adding location (local state):", newLocationName);
       
       setNewLocationName("");
       setNewLocationAddress("");
@@ -75,13 +50,14 @@ export function ManageLocations({ locations }: ManageLocationsProps) {
       setNewLocationImage(null);
       setNewLocationImagePreview(null);
       setIsSubmitting(false);
-      toast({ title: "Location Added!" });
+      toast({ title: "Location Added (Not Saved)" });
     }
   };
   
   const handleRemoveLocation = async (id: string) => {
-    await deleteLocation(id);
-    toast({ title: "Location Removed", variant: "destructive" });
+    // This is where you would delete from a real backend.
+    console.log("Removing location (local state):", id);
+    toast({ title: "Location Removed (Not Saved)", variant: "destructive" });
   };
 
   return (

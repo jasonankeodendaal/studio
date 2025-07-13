@@ -10,7 +10,6 @@ import { Separator } from "@/components/ui/separator";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { addMissionType, deleteMissionType } from "@/services/configService";
 import { useToast } from "@/hooks/use-toast";
 
 export type XPAction = {
@@ -79,26 +78,22 @@ export function ManageMissionTypes({
   const handleAddType = async () => {
     if (newTypeName && newTypeDescription && !isSubmitting) {
       setIsSubmitting(true);
-      const newType = { 
-        name: newTypeName, 
-        description: newTypeDescription, 
-        rules: newTypeRules, 
-        xpActions: newTypeXPActions 
-      };
-      await addMissionType(newType);
+      // In a real app, this would save to a database.
+      console.log("Adding new type (local state only):", { newTypeName, newTypeDescription, newTypeRules, newTypeXPActions });
       setNewTypeName("");
       setNewTypeDescription("");
       setNewTypeRules([]);
       setCurrentTypeRule("");
       setNewTypeXPActions([]);
       setIsSubmitting(false);
-      toast({ title: "Mission Type Added!" });
+      toast({ title: "Mission Type Added (Not Saved)" });
     }
   };
   
   const handleRemoveType = async (typeName: string) => {
-    await deleteMissionType(typeName);
-    toast({ title: "Mission Type Removed", variant: "destructive" });
+    // In a real app, this would delete from a database.
+    console.log("Removing type (local state only):", typeName);
+    toast({ title: "Mission Type Removed (Not Saved)", variant: "destructive" });
   };
 
   return (

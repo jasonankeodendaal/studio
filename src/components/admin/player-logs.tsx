@@ -23,14 +23,13 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { useToast } from "@/hooks/use-toast";
-import { suspendPlayer } from "@/services/playerService";
-
 
 type PlayerLogsProps = {
   players: Player[];
+  onPlayerSuspended: (playerId: string) => void;
 };
 
-export function PlayerLogs({ players }: PlayerLogsProps) {
+export function PlayerLogs({ players, onPlayerSuspended }: PlayerLogsProps) {
   const [search, setSearch] = React.useState("");
   const { toast } = useToast();
 
@@ -38,11 +37,11 @@ export function PlayerLogs({ players }: PlayerLogsProps) {
     player.codename.toLowerCase().includes(search.toLowerCase())
   );
   
-  const handleSuspend = async (playerId: string) => {
-    await suspendPlayer(playerId);
+  const handleSuspend = (playerId: string) => {
+    onPlayerSuspended(playerId);
     toast({
       title: "Player Suspended",
-      description: "The player has been marked as suspended.",
+      description: "The player has been marked as suspended in the local state.",
       variant: "destructive"
     })
   }

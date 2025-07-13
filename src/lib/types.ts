@@ -40,3 +40,7 @@ export type Rank = {
   xp: number;
   icon: LucideIcon;
 };
+
+// We keep this here because it is imported by other components
+// but the data now comes from mock-data.ts
+export const ranks: Rank[] = [];
