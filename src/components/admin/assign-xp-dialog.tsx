@@ -35,7 +35,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import type { Player, Mission } from "@/lib/mock-data";
-import type { MissionType, Theme, XPAction } from "./manage-configuration";
+import type { MissionType, Theme, XPAction } from "./manage-mission-types";
 import { useToast } from "@/hooks/use-toast";
 import { Award, Calculator } from "lucide-react";
 
