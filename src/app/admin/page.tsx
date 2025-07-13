@@ -26,9 +26,9 @@ export type LocationType = {
 };
 
 const initialLocations: LocationType[] = [
-    { id: 'loc1', name: "Blackwood Forest", address: "123 Forest Drive", mapUrl: "https://maps.app.goo.gl/", imageUrl: "https://placehold.co/600x400/555/fff.png?text=Forest" },
-    { id: 'loc2', name: "Delta Industrial Park", address: "456 Industrial Ave", imageUrl: "https://placehold.co/600x400/555/fff.png?text=Industrial" },
-    { id: 'loc3', name: "Aridian Wastes", address: "789 Desert Road", imageUrl: "https://placehold.co/600x400/555/fff.png?text=Desert" },
+    { id: 'loc1', name: "Blackwood Forest", address: "123 Forest Drive", mapUrl: "https://maps.app.goo.gl/", imageUrl: "https://placehold.co/600x400/556B2F/FFFFFF.png?text=Forest" },
+    { id: 'loc2', name: "Delta Industrial Park", address: "456 Industrial Ave", imageUrl: "https://placehold.co/600x400/A9A9A9/FFFFFF.png?text=Industrial" },
+    { id: 'loc3', name: "Aridian Wastes", address: "789 Desert Road", imageUrl: "https://placehold.co/600x400/F0E68C/000000.png?text=Desert" },
 ];
 
 const initialMissionTypes: MissionType[] = [
