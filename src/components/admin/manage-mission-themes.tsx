@@ -12,15 +12,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import type { Theme, XPAction } from "./manage-mission-types";
 import { useToast } from "@/hooks/use-toast";
+import { addMissionTheme, deleteMissionTheme } from "@/services/configService";
 
 type ManageMissionThemesProps = {
   missionThemes: Theme[];
-  onThemesChanged: (themes: Theme[]) => void;
 };
 
 export function ManageMissionThemes({
   missionThemes,
-  onThemesChanged,
 }: ManageMissionThemesProps) {
   const [newThemeName, setNewThemeName] = React.useState("");
   const [newThemeDescription, setNewThemeDescription] = React.useState("");
@@ -59,32 +58,40 @@ export function ManageMissionThemes({
     setNewThemeXPActions(newThemeXPActions.filter((_, i) => i !== index));
   };
 
-  const handleAddTheme = () => {
+  const handleAddTheme = async () => {
     if (newThemeName && newThemeDescription && !isSubmitting) {
       setIsSubmitting(true);
       
-      const newTheme: Theme = {
+      const newTheme: Omit<Theme, 'id'> = {
         name: newThemeName,
         description: newThemeDescription,
         rules: newThemeRules,
         xpActions: newThemeXPActions,
       };
 
-      onThemesChanged([...missionThemes, newTheme]);
-      
-      setNewThemeName("");
-      setNewThemeDescription("");
-      setNewThemeRules([]);
-      setCurrentThemeRule("");
-      setNewThemeXPActions([]);
-      setIsSubmitting(false);
-      toast({ title: "Mission Theme Added" });
+      try {
+        await addMissionTheme(newTheme);
+        toast({ title: "Mission Theme Added" });
+        setNewThemeName("");
+        setNewThemeDescription("");
+        setNewThemeRules([]);
+        setCurrentThemeRule("");
+        setNewThemeXPActions([]);
+      } catch (error) {
+         toast({ variant: "destructive", title: "Failed to Add Theme" });
+      } finally {
+        setIsSubmitting(false);
+      }
     }
   };
 
-  const handleRemoveTheme = (themeName: string) => {
-    onThemesChanged(missionThemes.filter(t => t.name !== themeName));
-    toast({ title: "Mission Theme Removed", variant: "destructive" });
+  const handleRemoveTheme = async (themeName: string) => {
+    try {
+      await deleteMissionTheme(themeName);
+      toast({ title: "Mission Theme Removed", variant: "destructive" });
+    } catch(error) {
+      toast({ variant: "destructive", title: "Failed to Remove Theme" });
+    }
   };
 
   return (

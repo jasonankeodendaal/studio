@@ -11,6 +11,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
+import { addMissionType, deleteMissionType } from "@/services/configService";
 
 export type XPAction = {
   action: string;
@@ -18,6 +19,7 @@ export type XPAction = {
 };
 
 export type MissionType = {
+  id?: string;
   name: string;
   description: string;
   rules: string[];
@@ -25,6 +27,7 @@ export type MissionType = {
 };
 
 export type Theme = {
+  id?: string;
   name: string;
   description: string;
   rules: string[];
@@ -33,12 +36,10 @@ export type Theme = {
 
 type ManageMissionTypesProps = {
   missionTypes: MissionType[];
-  onTypesChanged: (types: MissionType[]) => void;
 };
 
 export function ManageMissionTypes({
   missionTypes,
-  onTypesChanged,
 }: ManageMissionTypesProps) {
   const [newTypeName, setNewTypeName] = React.useState("");
   const [newTypeDescription, setNewTypeDescription] = React.useState("");
@@ -77,29 +78,39 @@ export function ManageMissionTypes({
     setNewTypeXPActions(newTypeXPActions.filter((_, i) => i !== index));
   };
 
-  const handleAddType = () => {
+  const handleAddType = async () => {
     if (newTypeName && newTypeDescription && !isSubmitting) {
       setIsSubmitting(true);
-      const newType = {
+      const newType: Omit<MissionType, 'id'> = {
         name: newTypeName,
         description: newTypeDescription,
         rules: newTypeRules,
         xpActions: newTypeXPActions
       };
-      onTypesChanged([...missionTypes, newType]);
-      setNewTypeName("");
-      setNewTypeDescription("");
-      setNewTypeRules([]);
-      setCurrentTypeRule("");
-      setNewTypeXPActions([]);
-      setIsSubmitting(false);
-      toast({ title: "Mission Type Added" });
+
+      try {
+        await addMissionType(newType);
+        toast({ title: "Mission Type Added" });
+        setNewTypeName("");
+        setNewTypeDescription("");
+        setNewTypeRules([]);
+        setCurrentTypeRule("");
+        setNewTypeXPActions([]);
+      } catch (error) {
+        toast({ variant: "destructive", title: "Failed to Add Mission Type" });
+      } finally {
+        setIsSubmitting(false);
+      }
     }
   };
   
-  const handleRemoveType = (typeName: string) => {
-    onTypesChanged(missionTypes.filter(t => t.name !== typeName));
-    toast({ title: "Mission Type Removed", variant: "destructive" });
+  const handleRemoveType = async (typeName: string) => {
+    try {
+        await deleteMissionType(typeName);
+        toast({ title: "Mission Type Removed", variant: "destructive" });
+    } catch (error) {
+        toast({ variant: "destructive", title: "Failed to Remove Mission Type" });
+    }
   };
 
   return (

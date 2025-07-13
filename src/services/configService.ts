@@ -6,7 +6,7 @@ import type { MissionType, Theme } from "@/components/admin/manage-mission-types
 
 // Locations
 export const addLocation = async (location: Omit<LocationType, 'id'>) => {
-    // We use the location name as the document ID for easy querying
+    // We use the location name as the document ID for easy querying and uniqueness
     const locationRef = doc(db, "locations", location.name);
     await setDoc(locationRef, location);
 }

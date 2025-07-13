@@ -99,7 +99,7 @@ async function seedDatabase() {
 
   // Seed Missions
   mockMissions.forEach((mission) => {
-    const { id, icon, ...missionData } = mission;
+    const { id, ...missionData } = mission;
     const missionRef = doc(db, "missions", id);
     batch.set(missionRef, missionData);
   });

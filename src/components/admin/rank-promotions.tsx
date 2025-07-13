@@ -10,13 +10,13 @@ import { ArrowUpCircle } from "lucide-react";
 import { ranks, type Player } from "@/lib/types";
 import { RankIcon } from "../rank-icon";
 import { useToast } from "@/hooks/use-toast";
+import { promotePlayer } from "@/services/playerService";
 
 type RankPromotionsProps = {
   players: Player[];
-  onPlayerPromoted: (playerId: string, newRank: string) => void;
 };
 
-export function RankPromotions({ players, onPlayerPromoted }: RankPromotionsProps) {
+export function RankPromotions({ players }: RankPromotionsProps) {
   const { toast } = useToast();
   const sortedPlayers = [...players].sort((a, b) => b.xp - a.xp);
 
@@ -38,11 +38,19 @@ export function RankPromotions({ players, onPlayerPromoted }: RankPromotionsProp
     const nextRank = getNextRank(player.rank);
     if (!nextRank) return;
 
-    onPlayerPromoted(player.id, nextRank.name);
-    toast({
-        title: "Player Promoted!",
-        description: `${player.codename} has been promoted to ${nextRank.name}.`
-    })
+    try {
+        await promotePlayer(player.id, nextRank.name);
+        toast({
+            title: "Player Promoted!",
+            description: `${player.codename} has been promoted to ${nextRank.name}.`
+        });
+    } catch(error) {
+        toast({
+            variant: "destructive",
+            title: "Promotion Failed",
+            description: `Could not promote ${player.codename}. Please try again.`
+        });
+    }
   }
 
   return (

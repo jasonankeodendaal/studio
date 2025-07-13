@@ -23,13 +23,13 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { useToast } from "@/hooks/use-toast";
+import { suspendPlayer } from "@/services/playerService";
 
 type PlayerLogsProps = {
   players: Player[];
-  onPlayerSuspended: (playerId: string) => void;
 };
 
-export function PlayerLogs({ players, onPlayerSuspended }: PlayerLogsProps) {
+export function PlayerLogs({ players }: PlayerLogsProps) {
   const [search, setSearch] = React.useState("");
   const { toast } = useToast();
 
@@ -37,13 +37,21 @@ export function PlayerLogs({ players, onPlayerSuspended }: PlayerLogsProps) {
     player.codename.toLowerCase().includes(search.toLowerCase())
   );
   
-  const handleSuspend = (playerId: string) => {
-    onPlayerSuspended(playerId);
-    toast({
-      title: "Player Suspended",
-      description: "The player has been marked as suspended in the local state.",
-      variant: "destructive"
-    })
+  const handleSuspend = async (playerId: string) => {
+    try {
+        await suspendPlayer(playerId);
+        toast({
+        title: "Player Suspended",
+        description: "The player has been marked as suspended.",
+        variant: "destructive"
+        });
+    } catch(error) {
+        toast({
+        title: "Error Suspending Player",
+        description: "Could not suspend the player. Please try again.",
+        variant: "destructive"
+        });
+    }
   }
 
   return (
@@ -96,7 +104,7 @@ export function PlayerLogs({ players, onPlayerSuspended }: PlayerLogsProps) {
                      <Button variant="outline" size="sm"><MessageSquare /> Message</Button>
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
-                           <Button variant="destructive" size="sm"><Ban /> Suspend</Button>
+                           <Button variant="destructive" size="sm" disabled={player.status === 'suspended'}><Ban /> Suspend</Button>
                         </AlertDialogTrigger>
                         <AlertDialogContent>
                             <AlertDialogHeader>

@@ -6,7 +6,7 @@ import { collection, addDoc, serverTimestamp, doc, deleteDoc } from "firebase/fi
 export const addMission = async (mission: Omit<Mission, 'id'>) => {
     try {
         const missionCollection = collection(db, "missions");
-        await addDoc(missionCollection, mission);
+        await addDoc(missionCollection, { ...mission, createdAt: serverTimestamp() });
 
         const feedCollection = collection(db, "feed");
         await addDoc(feedCollection, {

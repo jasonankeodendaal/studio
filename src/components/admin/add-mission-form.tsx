@@ -42,6 +42,8 @@ import type { Mission } from "@/lib/types";
 import { Textarea } from "@/components/ui/textarea";
 import type { MissionType, Theme } from "./manage-mission-types";
 import { useToast } from "@/hooks/use-toast";
+import { addMission } from "@/services/missionService";
+import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 
 const formSchema = z.object({
   name: z.string().min(1, "Mission name is required."),
@@ -75,10 +77,9 @@ type AddMissionFormProps = {
   missionTypes: MissionType[];
   missionThemes: Theme[];
   locations: string[];
-  onMissionAdded: (mission: Mission) => void;
 };
 
-export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThemes, locations, onMissionAdded }: AddMissionFormProps) {
+export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThemes, locations }: AddMissionFormProps) {
   const [isLoading, setIsLoading] = React.useState(false);
   const { toast } = useToast();
   const form = useForm<z.infer<typeof formSchema>>({
@@ -136,32 +137,50 @@ ${themeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
-    // In a real app with a backend, you'd upload the image file.
-    // For this static version, we'll just use a placeholder.
-    let imageUrl = 'https://placehold.co/800x600/555/fff.png?text=New+Mission';
+    
+    let imageUrl = 'https://placehold.co/800x600.png';
     if (values.image) {
-      console.log("Image selected, but using placeholder for static build:", values.image.name);
+      try {
+        const storage = getStorage();
+        const imageRef = ref(storage, `mission_images/${Date.now()}_${values.image.name}`);
+        const snapshot = await uploadBytes(imageRef, values.image);
+        imageUrl = await getDownloadURL(snapshot.ref);
+      } catch (error) {
+        console.error("Error uploading image: ", error);
+        toast({
+          variant: "destructive",
+          title: "Image Upload Failed",
+          description: "Could not upload the mission image. Please try again.",
+        });
+        setIsLoading(false);
+        return;
+      }
     }
     
-    const missionData: Mission = {
-      id: `op-${Date.now()}`,
+    const missionData: Omit<Mission, 'id'> = {
       ...values,
       date: format(values.date, "yyyy-MM-dd"), // format date to string
       imageUrl,
       registeredPlayers: [], // Initialize with empty array
     };
     
-    // This simulates adding the mission by calling the callback
-    onMissionAdded(missionData);
-
-    toast({
-        title: "Mission Created!",
-        description: `Operation ${values.name} is now live in the system (locally).`,
-    });
-    
-    onOpenChange(false);
-    form.reset();
-    setIsLoading(false);
+    try {
+      await addMission(missionData);
+      toast({
+          title: "Mission Created!",
+          description: `Operation ${values.name} is now live in the system.`,
+      });
+      onOpenChange(false);
+      form.reset();
+    } catch (error) {
+       toast({
+          variant: "destructive",
+          title: "Failed to Create Mission",
+          description: "An error occurred while saving the mission.",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   return (

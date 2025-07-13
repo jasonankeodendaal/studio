@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { useToast } from "@/hooks/use-toast";
 import { Trash2 } from "lucide-react";
+import { deleteMission } from "@/services/missionService";
 
 
 type ManageMissionsProps = {
@@ -31,21 +32,27 @@ type ManageMissionsProps = {
   missionTypes: MissionType[];
   missionThemes: Theme[];
   locations: string[];
-  onMissionAdded: (mission: Mission) => void;
-  onMissionDeleted: (missionId: string) => void;
 };
 
-export function ManageMissions({ missions, missionTypes, missionThemes, locations, onMissionAdded, onMissionDeleted }: ManageMissionsProps) {
+export function ManageMissions({ missions, missionTypes, missionThemes, locations }: ManageMissionsProps) {
   const [isAddMissionOpen, setIsAddMissionOpen] = React.useState(false);
   const { toast } = useToast();
   
-  const handleDelete = (missionId: string) => {
-    onMissionDeleted(missionId);
-    toast({
-        title: "Mission Deleted",
-        description: "The mission has been removed from the local list.",
-        variant: "destructive"
-    })
+  const handleDelete = async (missionId: string) => {
+    try {
+        await deleteMission(missionId);
+        toast({
+            title: "Mission Deleted",
+            description: "The mission has been removed from the database.",
+            variant: "destructive"
+        })
+    } catch (error) {
+         toast({
+            title: "Error Deleting Mission",
+            description: "Could not remove mission. Please try again.",
+            variant: "destructive"
+        })
+    }
   }
 
   return (
@@ -116,7 +123,6 @@ export function ManageMissions({ missions, missionTypes, missionThemes, location
         missionTypes={missionTypes}
         missionThemes={missionThemes}
         locations={locations}
-        onMissionAdded={onMissionAdded}
       />
     </>
   );

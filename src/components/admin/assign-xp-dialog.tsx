@@ -30,6 +30,7 @@ import type { Player, Mission } from "@/lib/types";
 import type { MissionType, Theme, XPAction } from "./manage-mission-types";
 import { useToast } from "@/hooks/use-toast";
 import { Award, Calculator } from "lucide-react";
+import { updatePlayerXP } from "@/services/playerService";
 
 const formSchema = z.object({
   booleanActions: z.array(z.string()).default([]),
@@ -44,7 +45,6 @@ type AssignXpDialogProps = {
   mission: Mission;
   missionTypes: MissionType[];
   missionThemes: Theme[];
-  onAssignXp: (xp: number) => void;
 };
 
 export function AssignXpDialog({ 
@@ -54,7 +54,6 @@ export function AssignXpDialog({
   mission, 
   missionTypes, 
   missionThemes, 
-  onAssignXp 
 }: AssignXpDialogProps) {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -117,14 +116,22 @@ export function AssignXpDialog({
       setTotalXp(booleanTotal + numericTotal + penalty);
   }, [formValues, booleanXpActions, numericXpActions, deathPenalty]);
 
-  function onSubmit() {
-    onAssignXp(totalXp);
-    toast({
-        title: "XP Assigned!",
-        description: `${totalXp} XP has been awarded to ${player.codename} for mission: ${mission.name}.`,
-    });
-    onOpenChange(false);
-    form.reset();
+  async function onSubmit() {
+    try {
+        await updatePlayerXP(player.id, player.xp + totalXp);
+        toast({
+            title: "XP Assigned!",
+            description: `${totalXp} XP has been awarded to ${player.codename} for mission: ${mission.name}.`,
+        });
+        onOpenChange(false);
+        form.reset();
+    } catch (error) {
+        toast({
+            variant: "destructive",
+            title: "Failed to Assign XP",
+            description: "An error occurred while updating player XP.",
+        });
+    }
   }
   
   return (

@@ -15,17 +15,16 @@ import { RegisterPlayerDialog } from "@/components/admin/mission/register-player
 import { MissionType, Theme } from "@/components/admin/manage-mission-types";
 import { missions as mockMissions, players as mockPlayers, ranks } from "@/lib/mock-data";
 import type { Mission, Player } from "@/lib/types";
-import { useLocalStorage } from "@/hooks/use-local-storage";
 
 export default function MissionControlPage() {
     const router = useRouter();
     const params = useParams();
     const missionId = params.id as string;
 
-    const [missions, setMissions] = useLocalStorage<Mission[]>("missions", mockMissions);
-    const [players, setPlayers] = useLocalStorage<Player[]>("players", mockPlayers);
-    const [missionTypes] = useLocalStorage<MissionType[]>("missionTypes", []);
-    const [missionThemes] = useLocalStorage<Theme[]>("missionThemes", []);
+    const [missions, setMissions] = React.useState<Mission[]>(mockMissions);
+    const [players, setPlayers] = React.useState<Player[]>(mockPlayers);
+    const [missionTypes] = React.useState<MissionType[]>([]);
+    const [missionThemes] = React.useState<Theme[]>([]);
 
     const [mission, setMission] = React.useState<Mission | null>(null);
     const [selectedPlayer, setSelectedPlayer] = React.useState<Player | null>(null);

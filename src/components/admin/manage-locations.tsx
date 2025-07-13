@@ -11,13 +11,14 @@ import type { LocationType } from "@/app/admin/page";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
+import { addLocation, deleteLocation } from "@/services/configService";
+import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 
 type ManageLocationsProps = {
   locations: LocationType[];
-  onLocationsChanged: (locations: LocationType[]) => void;
 };
 
-export function ManageLocations({ locations, onLocationsChanged }: ManageLocationsProps) {
+export function ManageLocations({ locations }: ManageLocationsProps) {
   const [newLocationName, setNewLocationName] = React.useState("");
   const [newLocationAddress, setNewLocationAddress] = React.useState("");
   const [newLocationMapUrl, setNewLocationMapUrl] = React.useState("");
@@ -38,35 +39,55 @@ export function ManageLocations({ locations, onLocationsChanged }: ManageLocatio
     }
   };
 
-  const handleAddLocation = () => {
+  const handleAddLocation = async () => {
     if (newLocationName.trim() && newLocationAddress.trim() && !isSubmitting) {
       setIsSubmitting(true);
       
-      const newLocation: LocationType = {
-        id: `loc-${Date.now()}`,
+      let imageUrl = "https://placehold.co/600x400.png";
+      if (newLocationImage) {
+        try {
+            const storage = getStorage();
+            const imageRef = ref(storage, `location_images/${Date.now()}_${newLocationImage.name}`);
+            const snapshot = await uploadBytes(imageRef, newLocationImage);
+            imageUrl = await getDownloadURL(snapshot.ref);
+        } catch (error) {
+            console.error("Error uploading location image: ", error);
+            toast({ variant: "destructive", title: "Image Upload Failed" });
+            setIsSubmitting(false);
+            return;
+        }
+      }
+
+      const newLocation: Omit<LocationType, 'id'> = {
         name: newLocationName.trim(),
         address: newLocationAddress.trim(),
         mapUrl: newLocationMapUrl.trim(),
-        // For static build, we use the preview or a placeholder. 
-        // A real app would upload the `newLocationImage` file and get a URL.
-        imageUrl: newLocationImagePreview || "https://placehold.co/600x400.png"
+        imageUrl
       };
 
-      onLocationsChanged([...locations, newLocation]);
-      
-      setNewLocationName("");
-      setNewLocationAddress("");
-      setNewLocationMapUrl("");
-      setNewLocationImage(null);
-      setNewLocationImagePreview(null);
-      setIsSubmitting(false);
-      toast({ title: "Location Added" });
+      try {
+        await addLocation(newLocation);
+        toast({ title: "Location Added" });
+        setNewLocationName("");
+        setNewLocationAddress("");
+        setNewLocationMapUrl("");
+        setNewLocationImage(null);
+        setNewLocationImagePreview(null);
+      } catch (error) {
+        toast({ variant: "destructive", title: "Failed to Add Location" });
+      } finally {
+        setIsSubmitting(false);
+      }
     }
   };
   
-  const handleRemoveLocation = (id: string) => {
-    onLocationsChanged(locations.filter(loc => loc.id !== id));
-    toast({ title: "Location Removed", variant: "destructive" });
+  const handleRemoveLocation = async (id: string) => {
+    try {
+        await deleteLocation(id);
+        toast({ title: "Location Removed", variant: "destructive" });
+    } catch(error) {
+        toast({ variant: "destructive", title: "Failed to Remove Location" });
+    }
   };
 
   return (

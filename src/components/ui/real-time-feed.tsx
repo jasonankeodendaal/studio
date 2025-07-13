@@ -5,26 +5,32 @@ import * as React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Rss } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
+import { collection, query, orderBy, onSnapshot, Timestamp } from "firebase/firestore";
+import { db } from "@/lib/firebase/config";
 
 type FeedItem = {
     id: string;
     message: string;
-    timestamp: Date;
+    timestamp: Timestamp;
 };
 
-const mockFeed: FeedItem[] = [
-    { id: '1', message: 'XP updated for Ghost_07. New total: 2250', timestamp: new Date(Date.now() - 1000 * 60 * 5) },
-    { id: '2', message: 'New mission created: Urban Onslaught', timestamp: new Date(Date.now() - 1000 * 60 * 30) },
-    { id: '3', message: 'Player Blaze registered for Operation Serpent Strike', timestamp: new Date(Date.now() - 1000 * 60 * 120) },
-    { id: '4', message: 'Viper promoted to Corporal!', timestamp: new Date(Date.now() - 1000 * 60 * 180) }
-];
-
-
 export function RealTimeFeed() {
-    const [feed, setFeed] = React.useState<FeedItem[]>(mockFeed);
+    const [feed, setFeed] = React.useState<FeedItem[]>([]);
 
-    // In a real-time app, a useEffect with a listener (e.g., onSnapshot) would go here.
-    // For a static site, we just use the initial mock data.
+    React.useEffect(() => {
+        const feedCollection = collection(db, "feed");
+        const q = query(feedCollection, orderBy("timestamp", "desc"));
+
+        const unsubscribe = onSnapshot(q, (snapshot) => {
+            const feedData = snapshot.docs.map(doc => ({
+                id: doc.id,
+                ...doc.data()
+            } as FeedItem));
+            setFeed(feedData);
+        });
+
+        return () => unsubscribe();
+    }, []);
 
     return (
         <Card className="bg-card/50 border-primary/20">
@@ -40,7 +46,7 @@ export function RealTimeFeed() {
                         <li key={item.id} className="text-muted-foreground flex justify-between">
                            <span><span className="text-primary/50">&gt;</span> {item.message}</span>
                            <span className="text-primary/50 shrink-0 ml-2">
-                            {formatDistanceToNow(item.timestamp, { addSuffix: true })}
+                            {formatDistanceToNow(item.timestamp.toDate(), { addSuffix: true })}
                            </span>
                         </li>
                     ))}
