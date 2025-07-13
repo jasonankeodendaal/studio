@@ -1,5 +1,40 @@
 
-import { LucideIcon, Target, Shield, Users, User, ChevronUp, ChevronsUp, Star, Wrench, Gem, Crown, Rocket, Skull } from 'lucide-react';
+import { 
+    LucideIcon, 
+    Target, 
+    Shield, 
+    Users, 
+    User, 
+    ChevronUp, 
+    ChevronsUp, 
+    Star, 
+    Wrench, 
+    Gem, 
+    Crown, 
+    Rocket, 
+    Skull,
+    Circle,
+    Badge,
+    Award,
+    ShieldCheck,
+    Crosshair,
+    Swords,
+    ShieldHalf,
+    Helmet,
+    GalleryVertical,
+    Trophy,
+    Map,
+    Bird,
+    Feather,
+    Flame,
+    Ghost,
+    Bone,
+    BrainCircuit,
+    HeartPulse,
+    Scope,
+    Dagger,
+    MountainSnow
+} from 'lucide-react';
 
 export type Mission = {
   id: string;
@@ -114,17 +149,46 @@ export const missions: Mission[] = [
   },
 ];
 
+// 🪖 Tier 1: Recruits (0–1,500 XP)
 export const ranks: Rank[] = [
-    { name: 'Recruit', xp: 0, icon: User },
-    { name: 'Private', xp: 500, icon: ChevronUp },
-    { name: 'Corporal', xp: 1200, icon: ChevronsUp },
-    { name: 'Sergeant', xp: 2000, icon: Star },
-    { name: 'Specialist', xp: 3500, icon: Wrench },
-    { name: 'Lieutenant', xp: 5000, icon: Gem },
-    { name: 'Captain', xp: 7500, icon: Shield },
-    { name: 'Major', xp: 10000, icon: Crown },
-    { name: 'Commander', xp: 15000, icon: Rocket },
-    { name: 'Tactical General', xp: 20000, icon: Skull },
+    { name: 'Civilian', xp: 0, icon: Circle },
+    { name: 'Recruit', xp: 100, icon: Badge },
+    { name: 'Cadet', xp: 250, icon: ChevronUp },
+    { name: 'Private', xp: 500, icon: ChevronsUp },
+    { name: 'Private First Class', xp: 750, icon: Award },
+    { name: 'Lance Corporal', xp: 1000, icon: Star },
+    { name: 'Corporal', xp: 1500, icon: ShieldCheck },
+// 🪖 Tier 2: Fighters (2,000–7,500 XP)
+    { name: 'Sergeant', xp: 2000, icon: GalleryVertical },
+    { name: 'Staff Sergeant', xp: 2500, icon: ChevronsUp },
+    { name: 'Gunnery Sgt.', xp: 3000, icon: Rocket },
+    { name: 'Warrant Officer', xp: 3500, icon: Shield },
+    { name: 'Field Sergeant', xp: 4000, icon: Crown },
+    { name: 'Enforcer', xp: 5000, icon: Crosshair },
+    { name: 'Elite Trooper', xp: 6000, icon: Skull },
+    { name: 'Drill Commander', xp: 7500, icon: Helmet },
+// 🦅 Tier 3: Leaders (8,000–20,000 XP)
+    { name: 'Lieutenant', xp: 8000, icon: Star },
+    { name: 'Captain', xp: 9000, icon: ShieldHalf },
+    { name: 'Tactical Captain', xp: 10000, icon: Star },
+    { name: 'Battle Planner', xp: 11000, icon: Map },
+    { name: 'Major', xp: 12000, icon: Bird },
+    { name: 'Executive Officer', xp: 13500, icon: Feather },
+    { name: 'War Chief', xp: 15000, icon: Shield },
+    { name: 'Commander', xp: 17500, icon: Gem },
+    { name: 'General', xp: 20000, icon: Swords },
+// 🧠 Tier 4: Legends (25,000–100,000 XP)
+    { name: 'Spec Ops', xp: 25000, icon: Skull },
+    { name: 'Recon Ghost', xp: 30000, icon: Ghost },
+    { name: 'Juggernaut', xp: 35000, icon: Gem },
+    { name: 'Slayer', xp: 40000, icon: Skull },
+    { name: 'Beast', xp: 45000, icon: Bone },
+    { name: 'Warlord', xp: 50000, icon: Crown },
+    { name: 'Iron Phantom', xp: 60000, icon: Ghost },
+    { name: 'Apex', xp: 70000, icon: MountainSnow },
+    { name: 'Overwatch', xp: 80000, icon: BrainCircuit },
+    { name: 'Executioner', xp: 90000, icon: Axe },
+    { name: 'Legend', xp: 100000, icon: Flame }
 ];
 
 export const players: Player[] = [
