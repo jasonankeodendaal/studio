@@ -119,9 +119,9 @@ export function ManageConfiguration({
           Manage reusable mission types and themes for quick event setup.
         </CardDescription>
       </CardHeader>
-      <CardContent className="grid md:grid-cols-2 gap-8">
+      <CardContent className="space-y-8">
         <div>
-          <h3 className="font-bold mb-4">Manage Mission Types</h3>
+          <h3 className="font-bold mb-4 text-lg">Manage Mission Types</h3>
           <div className="space-y-4 p-4 border rounded-md">
             <div>
               <Label htmlFor="new-type-name">New Mission Type Name</Label>
@@ -185,6 +185,7 @@ export function ManageConfiguration({
                     </Button>
                  </div>
                 <AccordionContent className="px-4 text-sm text-muted-foreground">
+                  <p className="whitespace-pre-wrap font-medium text-foreground">Rules:</p>
                   <p className="whitespace-pre-wrap">{type.rules}</p>
                    {type.xpActions && type.xpActions.length > 0 && (
                       <div className="mt-4">
@@ -203,8 +204,11 @@ export function ManageConfiguration({
             ))}
           </Accordion>
         </div>
+        
+        <Separator />
+
         <div>
-          <h3 className="font-bold mb-4">Manage Mission Themes</h3>
+          <h3 className="font-bold mb-4 text-lg">Manage Mission Themes</h3>
            <div className="space-y-4 p-4 border rounded-md">
             <div>
               <Label htmlFor="new-theme-name">New Theme Name</Label>
@@ -225,7 +229,7 @@ export function ManageConfiguration({
               />
             </div>
             <div>
-              <Label>XP System</Label>
+              <Label>Theme-Specific XP</Label>
               <div className="space-y-2">
                 {newThemeXPActions.map((xp, index) => (
                   <div key={index} className="flex items-center gap-2">
@@ -268,6 +272,7 @@ export function ManageConfiguration({
                     </Button>
                  </div>
                 <AccordionContent className="px-4 text-sm text-muted-foreground">
+                  <p className="whitespace-pre-wrap font-medium text-foreground">Description & Rules:</p>
                   <p className="whitespace-pre-wrap">{theme.description}</p>
                   {theme.xpActions && theme.xpActions.length > 0 && (
                       <div className="mt-4">
@@ -290,5 +295,3 @@ export function ManageConfiguration({
     </Card>
   );
 }
-
-    
