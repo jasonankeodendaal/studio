@@ -33,7 +33,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { CalendarIcon, UploadCloud } from "lucide-react";
+import { CalendarIcon, Loader2, UploadCloud } from "lucide-react";
 import { format } from "date-fns";
 import { Calendar } from "@/components/ui/calendar";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -41,6 +41,11 @@ import { cn } from "@/lib/utils";
 import type { Mission } from "@/lib/mock-data";
 import { Textarea } from "@/components/ui/textarea";
 import type { MissionType, Theme } from "./manage-mission-types";
+import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { app } from "@/lib/firebase/config";
+import { useToast } from "@/hooks/use-toast";
+
+const storage = getStorage(app);
 
 const formSchema = z.object({
   name: z.string().min(1, "Mission name is required."),
@@ -78,6 +83,8 @@ type AddMissionFormProps = {
 };
 
 export function AddMissionForm({ isOpen, onOpenChange, onAddMission, missionTypes, missionThemes, locations }: AddMissionFormProps) {
+  const [isLoading, setIsLoading] = React.useState(false);
+  const { toast } = useToast();
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -131,16 +138,38 @@ ${themeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
   }, [selectedMissionTypeName, selectedThemeName, deathPenaltyValue, missionTypes, missionThemes, form]);
 
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    // In a real app, you'd handle file upload here.
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setIsLoading(true);
+    let imageUrl = 'https://placehold.co/800x600.png'; // Default placeholder
+
+    if (values.image) {
+      const file = values.image as File;
+      const storageRef = ref(storage, `mission-images/${Date.now()}-${file.name}`);
+      try {
+        const snapshot = await uploadBytes(storageRef, file);
+        imageUrl = await getDownloadURL(snapshot.ref);
+      } catch (error) {
+        console.error("Error uploading image:", error);
+        toast({
+          variant: "destructive",
+          title: "Image Upload Failed",
+          description: "There was an error uploading the mission image. Please try again.",
+        });
+        setIsLoading(false);
+        return;
+      }
+    }
+
     const missionData = {
       ...values,
       date: format(values.date, "yyyy-MM-dd"), // format date to string
-      imageUrl: values.image ? 'https://placehold.co/800x600.png' : undefined
+      imageUrl,
     };
+    
     onAddMission(missionData);
     onOpenChange(false);
     form.reset();
+    setIsLoading(false);
   }
 
   return (
@@ -162,7 +191,7 @@ ${themeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
                   <FormItem>
                     <FormLabel>Mission Name</FormLabel>
                     <FormControl>
-                      <Input placeholder="Operation Nightfall" {...field} />
+                      <Input placeholder="Operation Nightfall" {...field} disabled={isLoading} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -174,7 +203,7 @@ ${themeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Location</FormLabel>
-                       <Select onValueChange={field.onChange} defaultValue={field.value}>
+                       <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isLoading}>
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="Select a location" />
@@ -196,7 +225,7 @@ ${themeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Mission Theme</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isLoading}>
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="Select a theme" />
@@ -216,7 +245,7 @@ ${themeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Mission Type</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isLoading}>
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="Select mission type" />
@@ -247,6 +276,7 @@ ${themeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
                                 "w-full pl-3 text-left font-normal",
                                 !field.value && "text-muted-foreground"
                               )}
+                              disabled={isLoading}
                             >
                               {field.value ? (
                                 format(field.value, "PPP")
@@ -263,7 +293,7 @@ ${themeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
                             selected={field.value}
                             onSelect={field.onChange}
                             disabled={(date) =>
-                              date < new Date(new Date().setDate(new Date().getDate() - 1))
+                              date < new Date(new Date().setDate(new Date().getDate() - 1)) || isLoading
                             }
                             initialFocus
                           />
@@ -280,7 +310,7 @@ ${themeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
                     <FormItem>
                         <FormLabel>Event Host</FormLabel>
                         <FormControl>
-                        <Input placeholder="Cmdr. van der Merwe" {...field} />
+                        <Input placeholder="Cmdr. van der Merwe" {...field} disabled={isLoading} />
                         </FormControl>
                         <FormMessage />
                     </FormItem>
@@ -295,7 +325,7 @@ ${themeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
                     <FormItem>
                         <FormLabel>Game Fee (R)</FormLabel>
                         <FormControl>
-                        <Input type="number" placeholder="250" {...field} />
+                        <Input type="number" placeholder="250" {...field} disabled={isLoading} />
                         </FormControl>
                         <FormMessage />
                     </FormItem>
@@ -308,7 +338,7 @@ ${themeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
                     <FormItem>
                         <FormLabel>XP deduction for each time you die</FormLabel>
                         <FormControl>
-                        <Input type="number" placeholder="10" {...field} />
+                        <Input type="number" placeholder="10" {...field} disabled={isLoading} />
                         </FormControl>
                         <FormMessage />
                     </FormItem>
@@ -323,7 +353,7 @@ ${themeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
                   <FormItem>
                     <FormLabel>Player's Own Gear (Required)</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., ANSI Z87.1 Goggles, Vest, Comms" {...field} />
+                      <Input placeholder="e.g., ANSI Z87.1 Goggles, Vest, Comms" {...field} disabled={isLoading} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -338,7 +368,7 @@ ${themeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
                         <FormLabel>Mission Briefing (Auto-Generated)</FormLabel>
                     </div>
                     <FormControl>
-                      <Textarea placeholder="Select a Mission Type and Theme to auto-generate the briefing..." {...field} rows={10} readOnly className="bg-muted/50" />
+                      <Textarea placeholder="Select a Mission Type and Theme to auto-generate the briefing..." {...field} rows={10} readOnly className="bg-muted/50" disabled={isLoading} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -357,6 +387,7 @@ ${themeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
                           <Checkbox
                             checked={field.value}
                             onCheckedChange={field.onChange}
+                            disabled={isLoading}
                           />
                         </FormControl>
                         <FormLabel className="font-normal">Guns (AEGs/Pistols)</FormLabel>
@@ -370,7 +401,7 @@ ${themeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
                         render={({ field }) => (
                         <FormItem>
                             <FormControl>
-                            <Input type="number" placeholder="Price (R)" {...field} />
+                            <Input type="number" placeholder="Price (R)" {...field} disabled={isLoading} />
                             </FormControl>
                             <FormMessage />
                         </FormItem>
@@ -386,6 +417,7 @@ ${themeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
                           <Checkbox
                             checked={field.value}
                             onCheckedChange={field.onChange}
+                            disabled={isLoading}
                           />
                         </FormControl>
                         <FormLabel className="font-normal">Vests / Plate Carriers</FormLabel>
@@ -399,7 +431,7 @@ ${themeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
                         render={({ field }) => (
                         <FormItem>
                             <FormControl>
-                            <Input type="number" placeholder="Price (R)" {...field} />
+                            <Input type="number" placeholder="Price (R)" {...field} disabled={isLoading} />
                             </FormControl>
                             <FormMessage />
                         </FormItem>
@@ -415,6 +447,7 @@ ${themeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
                           <Checkbox
                             checked={field.value}
                             onCheckedChange={field.onChange}
+                            disabled={isLoading}
                           />
                         </FormControl>
                         <FormLabel className="font-normal">Gloves</FormLabel>
@@ -428,7 +461,7 @@ ${themeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
                         render={({ field }) => (
                         <FormItem>
                             <FormControl>
-                            <Input type="number" placeholder="Price (R)" {...field} />
+                            <Input type="number" placeholder="Price (R)" {...field} disabled={isLoading} />
                             </FormControl>
                             <FormMessage />
                         </FormItem>
@@ -444,6 +477,7 @@ ${themeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
                           <Checkbox
                             checked={field.value}
                             onCheckedChange={field.onChange}
+                            disabled={isLoading}
                           />
                         </FormControl>
                         <FormLabel className="font-normal">BBs / Ammunition</FormLabel>
@@ -457,7 +491,7 @@ ${themeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
                         render={({ field }) => (
                         <FormItem>
                             <FormControl>
-                            <Input type="number" placeholder="Price (R)" {...field} />
+                            <Input type="number" placeholder="Price (R)" {...field} disabled={isLoading} />
                             </FormControl>
                             <FormMessage />
                         </FormItem>
@@ -469,7 +503,7 @@ ${themeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
              <FormField
                 control={form.control}
                 name="image"
-                render={({ field }) => (
+                render={({ field: { onChange, ...rest }}) => (
                   <FormItem>
                     <FormLabel>Display Image</FormLabel>
                      <FormControl>
@@ -479,7 +513,15 @@ ${themeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
                                 <div className="flex text-sm text-muted-foreground">
                                     <label htmlFor="file-upload" className="relative font-medium bg-transparent rounded-md cursor-pointer text-primary focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-ring">
                                         <span>Upload a file</span>
-                                        <Input id="file-upload" name="file-upload" type="file" className="sr-only" onChange={(e) => field.onChange(e.target.files?.[0])} />
+                                        <Input 
+                                            id="file-upload" 
+                                            type="file" 
+                                            className="sr-only" 
+                                            onChange={(e) => onChange(e.target.files?.[0])}
+                                            accept="image/png, image/jpeg, image/gif"
+                                            {...rest}
+                                            disabled={isLoading}
+                                        />
                                     </label>
                                     <p className="pl-1">or drag and drop</p>
                                 </div>
@@ -494,9 +536,12 @@ ${themeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
 
             <DialogFooter>
               <DialogClose asChild>
-                <Button type="button" variant="secondary">Cancel</Button>
+                <Button type="button" variant="secondary" disabled={isLoading}>Cancel</Button>
               </DialogClose>
-              <Button type="submit">Create Event</Button>
+              <Button type="submit" disabled={isLoading}>
+                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {isLoading ? 'Creating...' : 'Create Event'}
+              </Button>
             </DialogFooter>
           </form>
         </Form>
@@ -504,3 +549,5 @@ ${themeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
     </Dialog>
   );
 }
+
+    
