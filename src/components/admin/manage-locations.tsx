@@ -5,7 +5,7 @@ import * as React from "react";
 import { CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { PlusCircle, Trash2, MapPin } from "lucide-react";
+import { PlusCircle, Trash2, MapPin, Link } from "lucide-react";
 import type { LocationType } from "@/app/admin/page";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
@@ -18,17 +18,20 @@ type ManageLocationsProps = {
 export function ManageLocations({ locations, setLocations }: ManageLocationsProps) {
   const [newLocationName, setNewLocationName] = React.useState("");
   const [newLocationAddress, setNewLocationAddress] = React.useState("");
+  const [newLocationMapUrl, setNewLocationMapUrl] = React.useState("");
 
   const handleAddLocation = () => {
-    if (newLocationName.trim() && newLocationAddress.trim() && !locations.some(l => l.name === newLocationName)) {
+    if (newLocationName.trim() && newLocationAddress.trim()) {
       const newLocation: LocationType = {
         id: `loc-${Date.now()}`,
         name: newLocationName.trim(),
         address: newLocationAddress.trim(),
+        mapUrl: newLocationMapUrl.trim() || undefined,
       };
       setLocations(prev => [...prev, newLocation]);
       setNewLocationName("");
       setNewLocationAddress("");
+      setNewLocationMapUrl("");
     }
   };
   
@@ -64,6 +67,15 @@ export function ManageLocations({ locations, setLocations }: ManageLocationsProp
                 onChange={(e) => setNewLocationAddress(e.target.value)}
               />
             </div>
+            <div>
+              <Label htmlFor="new-location-map-url">Map URL (Optional)</Label>
+              <Input
+                id="new-location-map-url"
+                placeholder="https://maps.app.goo.gl/..."
+                value={newLocationMapUrl}
+                onChange={(e) => setNewLocationMapUrl(e.target.value)}
+              />
+            </div>
             <Button onClick={handleAddLocation} className="w-full">
                 <PlusCircle />
                 Add Location
@@ -75,12 +87,23 @@ export function ManageLocations({ locations, setLocations }: ManageLocationsProp
             {locations.length > 0 ? (
                  <ul className="space-y-2">
                     {locations.map((location) => (
-                        <li key={location.id} className="flex items-center justify-between p-2 rounded-md bg-muted/50">
-                            <div className="flex items-center gap-2">
-                                <MapPin className="h-5 w-5 text-muted-foreground"/>
-                                <div>
+                        <li key={location.id} className="flex items-start justify-between p-2 rounded-md bg-muted/50">
+                            <div className="flex items-start gap-2">
+                                <MapPin className="h-5 w-5 text-muted-foreground mt-1"/>
+                                <div className="flex-grow">
                                     <p className="font-semibold">{location.name}</p>
                                     <p className="text-xs text-muted-foreground">{location.address}</p>
+                                    {location.mapUrl && (
+                                      <a
+                                        href={location.mapUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="text-xs text-primary hover:underline flex items-center gap-1"
+                                      >
+                                        <Link size={12} />
+                                        View on Map
+                                      </a>
+                                    )}
                                 </div>
                             </div>
                             <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0" onClick={() => handleRemoveLocation(location.id)}>

@@ -18,6 +18,7 @@ export type LocationType = {
   id: string;
   name: string;
   address: string;
+  mapUrl?: string;
 };
 
 export default function AdminDashboardPage() {
