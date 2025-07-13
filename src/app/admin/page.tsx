@@ -19,6 +19,7 @@ export type LocationType = {
   name: string;
   address: string;
   mapUrl?: string;
+  imageUrl?: string;
 };
 
 export default function AdminDashboardPage() {
@@ -310,9 +311,9 @@ export default function AdminDashboardPage() {
     },
   ]);
   const [locations, setLocations] = React.useState<LocationType[]>([
-      { id: "loc-1", name: "Blackwood Forest", address: "123 Forest Drive" },
-      { id: "loc-2", name: "Delta Industrial Park", address: "456 Industrial Ave" },
-      { id: "loc-3", name: "Aridian Wastes", address: "789 Desert Road" },
+      { id: "loc-1", name: "Blackwood Forest", address: "123 Forest Drive", imageUrl: "https://placehold.co/600x400.png", mapUrl: "https://maps.app.goo.gl/" },
+      { id: "loc-2", name: "Delta Industrial Park", address: "456 Industrial Ave", imageUrl: "https://placehold.co/600x400.png" },
+      { id: "loc-3", name: "Aridian Wastes", address: "789 Desert Road", imageUrl: "https://placehold.co/600x400.png" },
   ]);
 
   return (
@@ -341,8 +342,8 @@ export default function AdminDashboardPage() {
             <ManageMissions 
               missions={missions}
               setMissions={setMissions}
-              missionTypes={missionTypes.map(t => t.name)} 
-              missionThemes={missionThemes.map(t => t.name)}
+              missionTypes={missionTypes} 
+              missionThemes={missionThemes}
               locations={locations.map(l => l.name)}
             />
           </TabsContent>

@@ -2,10 +2,11 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import { CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { PlusCircle, Trash2, MapPin, Link } from "lucide-react";
+import { PlusCircle, Trash2, MapPin, Link, UploadCloud } from "lucide-react";
 import type { LocationType } from "@/app/admin/page";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
@@ -19,6 +20,22 @@ export function ManageLocations({ locations, setLocations }: ManageLocationsProp
   const [newLocationName, setNewLocationName] = React.useState("");
   const [newLocationAddress, setNewLocationAddress] = React.useState("");
   const [newLocationMapUrl, setNewLocationMapUrl] = React.useState("");
+  const [newLocationImage, setNewLocationImage] = React.useState<File | null>(null);
+  const [newLocationImagePreview, setNewLocationImagePreview] = React.useState<string | null>(null);
+
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setNewLocationImage(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setNewLocationImagePreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
 
   const handleAddLocation = () => {
     if (newLocationName.trim() && newLocationAddress.trim()) {
@@ -27,11 +44,16 @@ export function ManageLocations({ locations, setLocations }: ManageLocationsProp
         name: newLocationName.trim(),
         address: newLocationAddress.trim(),
         mapUrl: newLocationMapUrl.trim() || undefined,
+        // In a real app, you'd upload the image and get a URL.
+        // For this prototype, we'll use a placeholder if an image is "uploaded".
+        imageUrl: newLocationImagePreview || (newLocationImage ? "https://placehold.co/600x400.png" : undefined)
       };
-      setLocations(prev => [...prev, newLocation]);
+      setLocations(prev => [newLocation, ...prev]);
       setNewLocationName("");
       setNewLocationAddress("");
       setNewLocationMapUrl("");
+      setNewLocationImage(null);
+      setNewLocationImagePreview(null);
     }
   };
   
@@ -76,6 +98,26 @@ export function ManageLocations({ locations, setLocations }: ManageLocationsProp
                 onChange={(e) => setNewLocationMapUrl(e.target.value)}
               />
             </div>
+            <div>
+                <Label htmlFor="location-image-upload">Field Image</Label>
+                <div className="relative flex justify-center w-full h-32 px-6 pt-5 pb-6 mt-1 border-2 border-dashed rounded-md">
+                    {newLocationImagePreview ? (
+                        <Image src={newLocationImagePreview} alt="Location preview" layout="fill" className="object-cover rounded-md" />
+                    ) : (
+                        <div className="space-y-1 text-center">
+                            <UploadCloud className="w-12 h-12 mx-auto text-muted-foreground" />
+                            <div className="flex text-sm text-muted-foreground">
+                                <label htmlFor="location-image-upload" className="relative font-medium bg-transparent rounded-md cursor-pointer text-primary focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-ring">
+                                    <span>Upload a file</span>
+                                    <Input id="location-image-upload" name="location-image-upload" type="file" className="sr-only" onChange={handleImageChange} accept="image/*" />
+                                </label>
+                                <p className="pl-1">or drag and drop</p>
+                            </div>
+                            <p className="text-xs">PNG, JPG, GIF up to 10MB</p>
+                        </div>
+                    )}
+                </div>
+            </div>
             <Button onClick={handleAddLocation} className="w-full">
                 <PlusCircle />
                 Add Location
@@ -85,30 +127,41 @@ export function ManageLocations({ locations, setLocations }: ManageLocationsProp
         <div className="space-y-3">
             <h3 className="font-bold text-lg">Saved Locations</h3>
             {locations.length > 0 ? (
-                 <ul className="space-y-2">
+                 <ul className="space-y-4">
                     {locations.map((location) => (
-                        <li key={location.id} className="flex items-start justify-between p-2 rounded-md bg-muted/50">
-                            <div className="flex items-start gap-2">
-                                <MapPin className="h-5 w-5 text-muted-foreground mt-1"/>
-                                <div className="flex-grow">
-                                    <p className="font-semibold">{location.name}</p>
-                                    <p className="text-xs text-muted-foreground">{location.address}</p>
-                                    {location.mapUrl && (
-                                      <a
-                                        href={location.mapUrl}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="text-xs text-primary hover:underline flex items-center gap-1"
-                                      >
-                                        <Link size={12} />
-                                        View on Map
-                                      </a>
-                                    )}
+                        <li key={location.id} className="flex items-start justify-between gap-4 p-2 rounded-md bg-muted/50">
+                            {location.imageUrl && (
+                                <Image 
+                                    src={location.imageUrl}
+                                    alt={location.name}
+                                    width={150}
+                                    height={100}
+                                    data-ai-hint="airsoft field"
+                                    className="rounded-md object-cover w-[150px] h-[100px]"
+                                />
+                            )}
+                            <div className="flex-grow">
+                                <div className="flex justify-between items-start">
+                                    <div>
+                                        <p className="font-semibold">{location.name}</p>
+                                        <p className="text-xs text-muted-foreground">{location.address}</p>
+                                        {location.mapUrl && (
+                                          <a
+                                            href={location.mapUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="text-xs text-primary hover:underline flex items-center gap-1 mt-1"
+                                          >
+                                            <Link size={12} />
+                                            View on Map
+                                          </a>
+                                        )}
+                                    </div>
+                                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0" onClick={() => handleRemoveLocation(location.id)}>
+                                        <Trash2 size={16} />
+                                    </Button>
                                 </div>
                             </div>
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0" onClick={() => handleRemoveLocation(location.id)}>
-                                <Trash2 size={16} />
-                            </Button>
                         </li>
                     ))}
                 </ul>

@@ -76,7 +76,7 @@ export function ManageMissions({ missions, setMissions, missionTypes, missionThe
                   <TableCell>${mission.gameFee}</TableCell>
                   <TableCell className="text-destructive">-{mission.deathPenalty}</TableCell>
                   <TableCell>
-                    <Badge variant={mission.status === 'Upcoming' ? 'secondary' : 'outline'}>
+                    <Badge variant={mission.status === 'Active' ? 'default' : mission.status === 'Completed' ? 'destructive' : 'secondary'}>
                       {mission.status}
                     </Badge>
                   </TableCell>
