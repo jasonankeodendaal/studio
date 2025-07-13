@@ -354,18 +354,14 @@ export default function AdminDashboardPage() {
             <RankPromotions />
           </TabsContent>
           <TabsContent value="config" className="mt-6">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              <div className="lg:col-span-2">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 <ManageConfiguration
                   missionTypes={missionTypes}
                   setMissionTypes={setMissionTypes}
                   missionThemes={missionThemes}
                   setMissionThemes={setMissionThemes}
                 />
-              </div>
-              <div>
                 <ManageLocations locations={locations} setLocations={setLocations} />
-              </div>
             </div>
           </TabsContent>
         </Tabs>

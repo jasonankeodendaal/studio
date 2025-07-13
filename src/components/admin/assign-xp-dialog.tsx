@@ -83,7 +83,7 @@ export function AssignXpDialog({
   const formValues = form.watch();
 
   const isNumericAction = (actionName: string) => {
-    const keywords = ["kill", "assist", "capture", "hold", "defend", "neutralize", "carry", "complete", "upload", "secure", "extract"];
+    const keywords = ["kill", "assist", "capture", "hold", "defend", "neutralize", "carry", "complete", "upload", "secure", "extract", "tag"];
     return keywords.some(keyword => actionName.toLowerCase().includes(keyword));
   };
   
@@ -282,7 +282,7 @@ export function AssignXpDialog({
               <DialogClose asChild>
                 <Button type="button" variant="secondary">Cancel</Button>
               </DialogClose>
-              <Button type="submit" disabled={totalXp === 0}>
+              <Button type="submit" disabled={!missionId || totalXp === 0}>
                 <Award className="mr-2" />
                 Assign XP
               </Button>
