@@ -2,6 +2,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ManageMissions } from "@/components/admin/manage-missions";
 import { PlayerLogs } from "@/components/admin/player-logs";
@@ -336,67 +337,89 @@ export default function AdminDashboardPage() {
   ]);
 
   return (
-    <div className="min-h-screen bg-background text-foreground p-4 md:p-8">
-      <header className="mb-8 flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <ShieldAlert className="h-8 w-8 text-destructive" />
-          <h1 className="font-headline text-2xl md:text-4xl font-bold tracking-wider">
-            ADMIN COMMAND
-          </h1>
-        </div>
-        <div className="w-1/3">
-           <RealTimeFeed />
-        </div>
-      </header>
+    <div className="relative min-h-screen bg-background text-foreground">
+      <div className="absolute inset-0 z-0">
+         <Image
+            src="https://iili.io/FVxZKhP.jpg"
+            alt="Tactical airsoft player"
+            data-ai-hint="airsoft player"
+            layout="fill"
+            objectFit="cover"
+            className="opacity-20"
+          />
+         <div 
+            className="absolute inset-0 h-full w-full animate-move-fog"
+            style={{
+              backgroundImage: 'url(https://iili.io/FVxPqut.jpg)',
+              backgroundRepeat: 'repeat',
+              backgroundSize: 'cover',
+              opacity: 0.1,
+            }}
+          />
+          <div className="absolute inset-0 bg-background/80" />
+      </div>
+      <div className="relative z-10 p-4 md:p-8">
+        <header className="mb-8 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <ShieldAlert className="h-8 w-8 text-destructive" />
+            <h1 className="font-headline text-2xl md:text-4xl font-bold tracking-wider">
+              ADMIN COMMAND
+            </h1>
+          </div>
+          <div className="w-1/3">
+            <RealTimeFeed />
+          </div>
+        </header>
 
-      <main>
-        <Tabs defaultValue="missions">
-          <TabsList className="grid w-full grid-cols-4">
-            <TabsTrigger value="missions">Manage Missions</TabsTrigger>
-            <TabsTrigger value="logs">Player Logs</TabsTrigger>
-            <TabsTrigger value="promotions">Rank Promotions</TabsTrigger>
-            <TabsTrigger value="config">Configuration</TabsTrigger>
-          </TabsList>
-          <TabsContent value="missions" className="mt-6">
-            <ManageMissions 
-              missions={missions}
-              setMissions={setMissions}
-              missionTypes={missionTypes} 
-              missionThemes={missionThemes}
-              locations={locations.map(l => l.name)}
-            />
-          </TabsContent>
-          <TabsContent value="logs" className="mt-6">
-            <PlayerLogs 
-              missions={missions}
-              missionTypes={missionTypes}
-              missionThemes={missionThemes}
-            />
-          </TabsContent>
-          <TabsContent value="promotions" className="mt-6">
-            <RankPromotions />
-          </TabsContent>
-          <TabsContent value="config" className="mt-6">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <ConfigCard imageUrl="https://iili.io/FVxPf9I.jpg">
-                    <ManageMissionTypes
-                    missionTypes={missionTypes}
-                    setMissionTypes={setMissionTypes}
-                    />
-                </ConfigCard>
-                 <ConfigCard imageUrl="https://iili.io/FVxPqut.jpg">
-                    <ManageMissionThemes
-                    missionThemes={missionThemes}
-                    setMissionThemes={setMissionThemes}
-                    />
-                </ConfigCard>
-                <ConfigCard imageUrl="https://iili.io/FVxDmBt.png">
-                    <ManageLocations locations={locations} setLocations={setLocations} />
-                </ConfigCard>
-            </div>
-          </TabsContent>
-        </Tabs>
-      </main>
+        <main>
+          <Tabs defaultValue="missions">
+            <TabsList className="grid w-full grid-cols-4">
+              <TabsTrigger value="missions">Manage Missions</TabsTrigger>
+              <TabsTrigger value="logs">Player Logs</TabsTrigger>
+              <TabsTrigger value="promotions">Rank Promotions</TabsTrigger>
+              <TabsTrigger value="config">Configuration</TabsTrigger>
+            </TabsList>
+            <TabsContent value="missions" className="mt-6">
+              <ManageMissions 
+                missions={missions}
+                setMissions={setMissions}
+                missionTypes={missionTypes} 
+                missionThemes={missionThemes}
+                locations={locations.map(l => l.name)}
+              />
+            </TabsContent>
+            <TabsContent value="logs" className="mt-6">
+              <PlayerLogs 
+                missions={missions}
+                missionTypes={missionTypes}
+                missionThemes={missionThemes}
+              />
+            </TabsContent>
+            <TabsContent value="promotions" className="mt-6">
+              <RankPromotions />
+            </TabsContent>
+            <TabsContent value="config" className="mt-6">
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                  <ConfigCard imageUrl="https://iili.io/FVxPf9I.jpg">
+                      <ManageMissionTypes
+                      missionTypes={missionTypes}
+                      setMissionTypes={setMissionTypes}
+                      />
+                  </ConfigCard>
+                  <ConfigCard imageUrl="https://iili.io/FVxPqut.jpg">
+                      <ManageMissionThemes
+                      missionThemes={missionThemes}
+                      setMissionThemes={setMissionThemes}
+                      />
+                  </ConfigCard>
+                  <ConfigCard imageUrl="https://iili.io/FVxDmBt.png">
+                      <ManageLocations locations={locations} setLocations={setLocations} />
+                  </ConfigCard>
+              </div>
+            </TabsContent>
+          </Tabs>
+        </main>
+      </div>
     </div>
   );
 }
