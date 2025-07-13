@@ -139,3 +139,12 @@ export const ranks = [
   { name: 'Commander', xp: 1000 },
   { name: 'Elite Commander', xp: 1500 },
 ];
+
+export const players = [
+    { id: 'alpha123', codename: 'Ghost_07', rank: 'Sniper', xp: 850, missionsCompleted: ['001', '003'], avatar: 'https://placehold.co/100x100.png' },
+    { id: 'bravo456', codename: 'Blaze', rank: 'Operator', xp: 450, missionsCompleted: ['002'], avatar: 'https://placehold.co/100x100.png' },
+    { id: 'charlie789', codename: 'Viper', rank: 'Commander', xp: 1100, missionsCompleted: ['001', '002', '003'], avatar: 'https://placehold.co/100x100.png' },
+    { id: 'delta101', codename: 'Doc', rank: 'Operator', xp: 350, missionsCompleted: ['001', '003'], avatar: 'https://placehold.co/100x100.png' },
+    { id: 'echo212', codename: 'Rook', rank: 'Recruit', xp: 150, missionsCompleted: ['003'], avatar: 'https://placehold.co/100x100.png' },
+    { id: 'foxtrot313', codename: 'Titan', rank: 'Elite Commander', xp: 1600, missionsCompleted: ['001', '002', '003'], avatar: 'https://placehold.co/100x100.png' }
+];
