@@ -29,6 +29,7 @@ Combine the Mission Type (the objective) with the Mission Theme (the atmosphere)
 [Start with your 2-3 sentence narrative here, combining the theme and type]
 
 **RULES OF ENGAGEMENT:**
+- Elimination Penalty: {{deathPenalty}} XP
 {{#each missionType.rules}}
 - {{this}}
 {{/each}}

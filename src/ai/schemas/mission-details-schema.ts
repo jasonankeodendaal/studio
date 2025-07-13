@@ -30,6 +30,7 @@ const ThemeSchema = z.object({
 export const GenerateMissionDetailsInputSchema = z.object({
   missionType: MissionTypeSchema.describe('The full Mission Type object, including rules and XP actions.'),
   theme: ThemeSchema.describe('The full Theme object, including rules and XP actions.'),
+  deathPenalty: z.number().describe('The XP penalty for being eliminated.'),
 });
 export type GenerateMissionDetailsInput = z.infer<typeof GenerateMissionDetailsInputSchema>;
 

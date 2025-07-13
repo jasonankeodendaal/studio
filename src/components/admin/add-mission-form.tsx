@@ -56,11 +56,16 @@ const formSchema = z.object({
   gameFee: z.coerce.number().min(0, "Game fee must be a positive number."),
   deathPenalty: z.coerce.number().min(0, "Death penalty must be a positive number.").default(10),
   gearRentals: z.object({
-    guns: z.boolean().default(false),
-    vests: z.boolean().default(false),
-    gloves: z.boolean().default(false),
-    bbBullets: z.boolean().default(false),
-  }).default({ guns: false, vests: false, gloves: false, bbBullets: false}),
+    guns: z.object({ available: z.boolean(), price: z.coerce.number().optional() }).default({ available: false }),
+    vests: z.object({ available: z.boolean(), price: z.coerce.number().optional() }).default({ available: false }),
+    gloves: z.object({ available: z.boolean(), price: z.coerce.number().optional() }).default({ available: false }),
+    bbBullets: z.object({ available: z.boolean(), price: z.coerce.number().optional() }).default({ available: false }),
+  }).default({
+    guns: { available: false },
+    vests: { available: false },
+    gloves: { available: false },
+    bbBullets: { available: false },
+  }),
   image: z.any().optional(),
 });
 
@@ -80,23 +85,24 @@ export function AddMissionForm({ isOpen, onOpenChange, onAddMission, missionType
     defaultValues: {
       name: "",
       location: "",
-      commander: "",
+      commander: "Cmdr. van der Merwe",
       status: "Upcoming",
       gear: "",
       details: "",
       gameFee: 0,
       deathPenalty: 10,
       gearRentals: {
-        guns: false,
-        vests: false,
-        gloves: false,
-        bbBullets: false,
+        guns: { available: false, price: 0 },
+        vests: { available: false, price: 0 },
+        gloves: { available: false, price: 0 },
+        bbBullets: { available: false, price: 0 },
       },
     },
   });
 
   const selectedMissionTypeName = form.watch("missionType");
   const selectedThemeName = form.watch("theme");
+  const deathPenaltyValue = form.watch("deathPenalty");
 
   const handleGenerateDetails = async () => {
     const missionTypeObj = missionTypes.find(t => t.name === selectedMissionTypeName);
@@ -106,7 +112,11 @@ export function AddMissionForm({ isOpen, onOpenChange, onAddMission, missionType
 
     setIsGenerating(true);
     try {
-      const result = await generateMissionDetails({ missionType: missionTypeObj, theme: themeObj });
+      const result = await generateMissionDetails({ 
+        missionType: missionTypeObj, 
+        theme: themeObj,
+        deathPenalty: deathPenaltyValue
+      });
       if (result && result.details) {
         form.setValue("details", result.details, { shouldValidate: true });
       }
@@ -266,7 +276,7 @@ export function AddMissionForm({ isOpen, onOpenChange, onAddMission, missionType
                     <FormItem>
                         <FormLabel>Event Host</FormLabel>
                         <FormControl>
-                        <Input placeholder="Sgt. Bosjol" {...field} />
+                        <Input placeholder="Cmdr. van der Merwe" {...field} />
                         </FormControl>
                         <FormMessage />
                     </FormItem>
@@ -279,9 +289,9 @@ export function AddMissionForm({ isOpen, onOpenChange, onAddMission, missionType
                     name="gameFee"
                     render={({ field }) => (
                     <FormItem>
-                        <FormLabel>Game Fee ($)</FormLabel>
+                        <FormLabel>Game Fee (R)</FormLabel>
                         <FormControl>
-                        <Input type="number" placeholder="25" {...field} />
+                        <Input type="number" placeholder="250" {...field} />
                         </FormControl>
                         <FormMessage />
                     </FormItem>
@@ -346,13 +356,13 @@ export function AddMissionForm({ isOpen, onOpenChange, onAddMission, missionType
               />
             <div>
               <FormLabel>Gear Rentals Available</FormLabel>
-              <FormDescription>Select which items can be rented by players.</FormDescription>
-              <div className="grid grid-cols-2 gap-4 mt-2 p-4 border rounded-md">
+              <FormDescription>Select which items can be rented by players and set the price.</FormDescription>
+              <div className="grid grid-cols-2 gap-x-4 gap-y-2 mt-2 p-4 border rounded-md">
                  <FormField
                     control={form.control}
-                    name="gearRentals.guns"
+                    name="gearRentals.guns.available"
                     render={({ field }) => (
-                      <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                      <FormItem className="flex flex-row items-center space-x-3 space-y-0">
                         <FormControl>
                           <Checkbox
                             checked={field.value}
@@ -363,11 +373,25 @@ export function AddMissionForm({ isOpen, onOpenChange, onAddMission, missionType
                       </FormItem>
                     )}
                   />
+                  {form.watch("gearRentals.guns.available") && (
+                     <FormField
+                        control={form.control}
+                        name="gearRentals.guns.price"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormControl>
+                            <Input type="number" placeholder="Price (R)" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                  )}
                   <FormField
                     control={form.control}
-                    name="gearRentals.vests"
+                    name="gearRentals.vests.available"
                     render={({ field }) => (
-                      <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                      <FormItem className="flex flex-row items-center space-x-3 space-y-0">
                         <FormControl>
                           <Checkbox
                             checked={field.value}
@@ -378,11 +402,25 @@ export function AddMissionForm({ isOpen, onOpenChange, onAddMission, missionType
                       </FormItem>
                     )}
                   />
+                  {form.watch("gearRentals.vests.available") && (
+                     <FormField
+                        control={form.control}
+                        name="gearRentals.vests.price"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormControl>
+                            <Input type="number" placeholder="Price (R)" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                  )}
                   <FormField
                     control={form.control}
-                    name="gearRentals.gloves"
+                    name="gearRentals.gloves.available"
                     render={({ field }) => (
-                      <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                      <FormItem className="flex flex-row items-center space-x-3 space-y-0">
                         <FormControl>
                           <Checkbox
                             checked={field.value}
@@ -393,11 +431,25 @@ export function AddMissionForm({ isOpen, onOpenChange, onAddMission, missionType
                       </FormItem>
                     )}
                   />
+                  {form.watch("gearRentals.gloves.available") && (
+                     <FormField
+                        control={form.control}
+                        name="gearRentals.gloves.price"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormControl>
+                            <Input type="number" placeholder="Price (R)" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                  )}
                    <FormField
                     control={form.control}
-                    name="gearRentals.bbBullets"
+                    name="gearRentals.bbBullets.available"
                     render={({ field }) => (
-                      <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                      <FormItem className="flex flex-row items-center space-x-3 space-y-0">
                         <FormControl>
                           <Checkbox
                             checked={field.value}
@@ -408,6 +460,20 @@ export function AddMissionForm({ isOpen, onOpenChange, onAddMission, missionType
                       </FormItem>
                     )}
                   />
+                   {form.watch("gearRentals.bbBullets.available") && (
+                     <FormField
+                        control={form.control}
+                        name="gearRentals.bbBullets.price"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormControl>
+                            <Input type="number" placeholder="Price (R)" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                  )}
               </div>
             </div>
              <FormField
