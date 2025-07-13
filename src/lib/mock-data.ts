@@ -1,30 +1,65 @@
-import type { SuggestSquadInput } from '@/ai/flows/suggest-squad';
-import { Target, Shield, Users, VenetianMask, MapPin, Award, Gem, Star } from 'lucide-react';
 
-export const missions = [
+import type { SuggestSquadInput } from '@/ai/flows/suggest-squad';
+import { Target, Shield, Users, VenetianMask, MapPin, Award, Gem, Star, LucideIcon } from 'lucide-react';
+
+export type Mission = {
+  id: string;
+  name: string;
+  terrain: string;
+  teamLimit: string;
+  gear: string;
+  icon: LucideIcon;
+  details: string;
+  date: string;
+  commander: string;
+  status: 'Upcoming' | 'Active' | 'Completed';
+  location: string;
+  missionType: 'Assault' | 'Recon' | 'Domination';
+};
+
+
+export const missions: Mission[] = [
   {
+    id: 'op-001',
     name: 'Operation Serpent Strike',
     terrain: 'Dense Forest',
     teamLimit: '8 vs 8',
     gear: 'Mid-range AEGs, sidearms',
     icon: Target,
-    details: 'Intel suggests enemy forces are transporting a high-value asset through the Blackwood Forest. Your objective is to intercept the convoy, secure the asset, and extract it to the designated safe zone. The forest is dense with thick underbrush, providing ample cover but limiting long-range visibility. Expect close to mid-range engagements.'
+    details: 'Intel suggests enemy forces are transporting a high-value asset through the Blackwood Forest. Your objective is to intercept the convoy, secure the asset, and extract it to the designated safe zone. The forest is dense with thick underbrush, providing ample cover but limiting long-range visibility. Expect close to mid-range engagements.',
+    date: '2024-08-15',
+    commander: 'Sgt. Bosjol',
+    status: 'Upcoming',
+    location: 'Blackwood Forest',
+    missionType: 'Assault'
   },
   {
+    id: 'op-002',
     name: 'Urban Onslaught',
     terrain: 'Urban CQB',
     teamLimit: '5 vs 5',
     gear: 'SMGs, shotguns, pistols',
     icon: Shield,
-    details: 'A critical data server is located in an abandoned industrial complex. Your squad must infiltrate the facility, retrieve the data from the main server, and fend off enemy forces attempting to do the same. The environment is a maze of tight corridors, rooms, and multi-level structures. Team coordination and room-clearing skills are paramount.'
+    details: 'A critical data server is located in an abandoned industrial complex. Your squad must infiltrate the facility, retrieve the data from the main server, and fend off enemy forces attempting to do the same. The environment is a maze of tight corridors, rooms, and multi-level structures. Team coordination and room-clearing skills are paramount.',
+    date: '2024-09-01',
+    commander: 'Cmdr. Viper',
+    status: 'Upcoming',
+    location: 'Delta Industrial Park',
+    missionType: 'Recon'
   },
   {
+    id: 'op-003',
     name: 'Desert Siege',
     terrain: 'Open Desert',
     teamLimit: '12 vs 12',
     gear: 'DMRs, LMGs, sniper rifles',
     icon: Users,
-    details: 'We have located a key enemy command post in the Aridian Wastes. The objective is to lay siege to the outpost, overwhelm their defenses, and capture their commander. The terrain is mostly open sand dunes with sparse cover, favoring long-range combat. Snipers and support gunners will be crucial for controlling the battlefield.'
+    details: 'We have located a key enemy command post in the Aridian Wastes. The objective is to lay siege to the outpost, overwhelm their defenses, and capture their commander. The terrain is mostly open sand dunes with sparse cover, favoring long-range combat. Snipers and support gunners will be crucial for controlling the battlefield.',
+    date: '2024-07-20',
+    commander: 'Sgt. Bosjol',
+    status: 'Completed',
+    location: 'Aridian Wastes',
+    missionType: 'Domination'
   },
 ];
 
@@ -95,4 +130,12 @@ export const availableMembers: SuggestSquadInput['availableMembers'] = [
     experience: '8 years, leads every charge',
     preferredRoles: ['Breacher', 'Heavy']
   }
+];
+
+export const ranks = [
+  { name: 'Recruit', xp: 0 },
+  { name: 'Operator', xp: 200 },
+  { name: 'Sniper', xp: 500 },
+  { name: 'Commander', xp: 1000 },
+  { name: 'Elite Commander', xp: 1500 },
 ];
