@@ -33,13 +33,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { CalendarIcon, UploadCloud } from "lucide-react";
+import { CalendarIcon, UploadCloud, Sparkles, Loader2 } from "lucide-react";
 import { format } from "date-fns";
 import { Calendar } from "@/components/ui/calendar";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import type { Mission } from "@/lib/mock-data";
 import { Textarea } from "@/components/ui/textarea";
+import { generateMissionDetails } from "@/ai/flows/generate-mission-details-flow";
 
 const formSchema = z.object({
   name: z.string().min(1, "Mission name is required."),
@@ -72,6 +73,7 @@ type AddMissionFormProps = {
 };
 
 export function AddMissionForm({ isOpen, onOpenChange, onAddMission, missionTypes, missionThemes, locations }: AddMissionFormProps) {
+  const [isGenerating, setIsGenerating] = React.useState(false);
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -91,6 +93,25 @@ export function AddMissionForm({ isOpen, onOpenChange, onAddMission, missionType
       },
     },
   });
+
+  const selectedMissionType = form.watch("missionType");
+  const selectedTheme = form.watch("theme");
+
+  const handleGenerateDetails = async () => {
+    if (!selectedMissionType || !selectedTheme) return;
+    setIsGenerating(true);
+    try {
+      const result = await generateMissionDetails({ missionType: selectedMissionType, missionTheme: selectedTheme });
+      if (result && result.details) {
+        form.setValue("details", result.details, { shouldValidate: true });
+      }
+    } catch (error) {
+      console.error("Failed to generate mission details:", error);
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     // In a real app, you'd handle file upload here.
@@ -294,9 +315,25 @@ export function AddMissionForm({ isOpen, onOpenChange, onAddMission, missionType
                 name="details"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Mission Details</FormLabel>
+                    <div className="flex items-center justify-between mb-2">
+                        <FormLabel>Mission Details</FormLabel>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={handleGenerateDetails}
+                            disabled={!selectedTheme || !selectedMissionType || isGenerating}
+                        >
+                            {isGenerating ? (
+                                <Loader2 className="animate-spin" />
+                            ) : (
+                                <Sparkles className="text-primary" />
+                            )}
+                            Generate Details
+                        </Button>
+                    </div>
                     <FormControl>
-                      <Textarea placeholder="Briefing, objectives, and win conditions..." {...field} />
+                      <Textarea placeholder="Briefing, objectives, and win conditions..." {...field} rows={5} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
