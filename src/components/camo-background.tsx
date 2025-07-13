@@ -1,19 +1,16 @@
+
 export function CamoBackground() {
   return (
     <div className="absolute inset-0 z-10 overflow-hidden">
-      {/* Animated Fog Layer */}
-      <div 
-        className="absolute inset-0 h-full w-full animate-move-fog opacity-50"
-        style={{
-          backgroundImage: 'url(https://iili.io/FVIRSyu.jpg)',
-          backgroundRepeat: 'repeat',
-          backgroundSize: 'cover',
-        }}
-      />
-
       {/* Vignette and Darkening Overlay */}
       <div className="absolute inset-0 bg-gradient-radial from-transparent to-black/80" />
       
+      {/* Generated Fog Layers */}
+      <div className="relative h-full w-full">
+        <div className="fog-layer fog-layer-1 animate-fog-1"></div>
+        <div className="fog-layer fog-layer-2 animate-fog-2"></div>
+      </div>
+
       {/* Thin Laser Lines for texture */}
       <div 
         className="absolute -inset-1/2 animate-move-lasers opacity-20"
@@ -25,9 +22,6 @@ export function CamoBackground() {
            backgroundSize: '100px 100px',
         }}
       />
-
-      {/* Gradient Overlay for Depth */}
-      <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent"></div>
     </div>
   );
 }
