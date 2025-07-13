@@ -52,6 +52,7 @@ const formSchema = z.object({
   details: z.string().min(1, "Mission details are required."),
   status: z.enum(["Upcoming", "Active", "Completed"]),
   gameFee: z.coerce.number().min(0, "Game fee must be a positive number."),
+  deathPenalty: z.coerce.number().min(0, "Death penalty must be a positive number.").default(10),
   gearRentals: z.object({
     guns: z.boolean().default(false),
     vests: z.boolean().default(false),
@@ -81,6 +82,7 @@ export function AddMissionForm({ isOpen, onOpenChange, onAddMission, missionType
       gear: "",
       details: "",
       gameFee: 0,
+      deathPenalty: 10,
       gearRentals: {
         guns: false,
         vests: false,
@@ -233,21 +235,6 @@ export function AddMissionForm({ isOpen, onOpenChange, onAddMission, missionType
                 />
                  <FormField
                     control={form.control}
-                    name="gameFee"
-                    render={({ field }) => (
-                    <FormItem>
-                        <FormLabel>Game Fee ($)</FormLabel>
-                        <FormControl>
-                        <Input type="number" placeholder="25" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                    </FormItem>
-                    )}
-                />
-            </div>
-             <div className="grid grid-cols-2 gap-4">
-                <FormField
-                    control={form.control}
                     name="commander"
                     render={({ field }) => (
                     <FormItem>
@@ -259,7 +246,36 @@ export function AddMissionForm({ isOpen, onOpenChange, onAddMission, missionType
                     </FormItem>
                     )}
                 />
-             </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+                 <FormField
+                    control={form.control}
+                    name="gameFee"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Game Fee ($)</FormLabel>
+                        <FormControl>
+                        <Input type="number" placeholder="25" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+                <FormField
+                    control={form.control}
+                    name="deathPenalty"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Death Penalty (XP)</FormLabel>
+                        <FormControl>
+                        <Input type="number" placeholder="10" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+            </div>
+
             <FormField
                 control={form.control}
                 name="gear"

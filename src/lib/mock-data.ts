@@ -17,6 +17,7 @@ export type Mission = {
     bbBullets: boolean;
   };
   gameFee: number;
+  deathPenalty: number;
   imageUrl?: string;
   details: string;
   commander: string; // Event Host
@@ -46,6 +47,7 @@ export const missions: Mission[] = [
     gear: 'Mid-range AEGs, sidearms',
     gearRentals: { guns: true, vests: true, gloves: false, bbBullets: true },
     gameFee: 25,
+    deathPenalty: 20,
     icon: Target,
     details: 'Intel suggests enemy forces are transporting a high-value asset through the Blackwood Forest. Your objective is to intercept the convoy, secure the asset, and extract it to the designated safe zone. The forest is dense with thick underbrush, providing ample cover but limiting long-range visibility. Expect close to mid-range engagements.',
     date: '2024-08-15',
@@ -63,6 +65,7 @@ export const missions: Mission[] = [
     gear: 'SMGs, shotguns, pistols',
     gearRentals: { guns: true, vests: true, gloves: true, bbBullets: true },
     gameFee: 30,
+    deathPenalty: 15,
     icon: Shield,
     details: 'A critical data server is located in an abandoned industrial complex. Your squad must infiltrate the facility, retrieve the data from the main server, and fend off enemy forces attempting to do the same. The environment is a maze of tight corridors, rooms, and multi-level structures. Team coordination and room-clearing skills are paramount.',
     date: '2024-09-01',
@@ -80,6 +83,7 @@ export const missions: Mission[] = [
     gear: 'DMRs, LMGs, sniper rifles',
     gearRentals: { guns: false, vests: false, gloves: false, bbBullets: true },
     gameFee: 20,
+    deathPenalty: 10,
     icon: Users,
     details: 'We have located a key enemy command post in the Aridian Wastes. The objective is to lay siege to the outpost, overwhelm their defenses, and capture their commander. The terrain is mostly open sand dunes with sparse cover, favoring long-range combat. Snipers and support gunners will be crucial for controlling the battlefield.',
     date: '2024-07-20',

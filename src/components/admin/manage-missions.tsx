@@ -61,6 +61,7 @@ export function ManageMissions({ missions, setMissions, missionTypes, missionThe
                 <TableHead>Mission</TableHead>
                 <TableHead>Event Host</TableHead>
                 <TableHead>Fee</TableHead>
+                <TableHead>Death XP</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Date</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
@@ -72,6 +73,7 @@ export function ManageMissions({ missions, setMissions, missionTypes, missionThe
                   <TableCell className="font-medium">{mission.name}</TableCell>
                   <TableCell>{mission.commander}</TableCell>
                   <TableCell>${mission.gameFee}</TableCell>
+                  <TableCell className="text-destructive">-{mission.deathPenalty}</TableCell>
                   <TableCell>
                     <Badge variant={mission.status === 'Upcoming' ? 'secondary' : 'outline'}>
                       {mission.status}

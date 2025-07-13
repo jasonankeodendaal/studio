@@ -77,7 +77,7 @@ export function AssignXpDialog({
   const { toast } = useToast();
   const [availableXpActions, setAvailableXpActions] = React.useState<XPAction[]>([]);
   const [totalXp, setTotalXp] = React.useState(0);
-  const ELIMINATION_PENALTY = -10; // Example penalty per elimination
+  const [deathPenalty, setDeathPenalty] = React.useState(10);
 
   const missionId = form.watch("missionId");
   const formValues = form.watch();
@@ -101,9 +101,11 @@ export function AssignXpDialog({
             index === self.findIndex((a) => a.action === action.action && a.value === action.value)
         );
         setAvailableXpActions(uniqueActions);
+        setDeathPenalty(selectedMission.deathPenalty || 10);
       }
     } else {
       setAvailableXpActions([]);
+      setDeathPenalty(10);
     }
     form.reset({ missionId: form.getValues("missionId"), booleanActions: [], numericActions: {}, timesEliminated: 0 });
   }, [missionId, missions, missionTypes, missionThemes, form]);
@@ -124,10 +126,10 @@ export function AssignXpDialog({
           return total;
       }, 0);
 
-      const penalty = timesEliminated * ELIMINATION_PENALTY;
+      const penalty = timesEliminated * deathPenalty * -1;
 
       setTotalXp(booleanTotal + numericTotal + penalty);
-  }, [formValues, booleanXpActions, numericXpActions]);
+  }, [formValues, booleanXpActions, numericXpActions, deathPenalty]);
 
   function onSubmit() {
     onAssignXp(player.id, totalXp);
@@ -257,7 +259,7 @@ export function AssignXpDialog({
                         name="timesEliminated"
                         render={({ field }) => (
                             <FormItem className="flex items-center justify-between">
-                                <FormLabel className="font-normal flex-grow text-muted-foreground">Times Eliminated <span className="text-destructive/80 font-bold">({ELIMINATION_PENALTY} XP)</span></FormLabel>
+                                <FormLabel className="font-normal flex-grow text-muted-foreground">Times Eliminated <span className="text-destructive/80 font-bold">(-{deathPenalty} XP)</span></FormLabel>
                                 <FormControl>
                                     <Input type="number" {...field} className="w-20" placeholder="0" onChange={e => field.onChange(e.target.valueAsNumber || 0)} />
                                 </FormControl>
