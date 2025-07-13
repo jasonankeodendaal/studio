@@ -28,8 +28,6 @@ import {
     Bone,
     BrainCircuit,
     HeartPulse,
-    Scope,
-    Dagger,
     MountainSnow,
     User,
     Diamond
@@ -151,7 +149,7 @@ export const missions: Mission[] = [
 // 🪖 Tier 1: Recruits (0–1,500 XP)
 export const ranks: Rank[] = [
     { name: 'Civilian', xp: 0, icon: User },
-    { name: 'Recruit', xp: 100, icon: Star },
+    { name: 'Recruit', xp: 100, icon: Circle },
     { name: 'Cadet', xp: 250, icon: ChevronUp },
     { name: 'Private', xp: 500, icon: ChevronsUp },
     { name: 'Private First Class', xp: 750, icon: Award },
@@ -177,7 +175,7 @@ export const ranks: Rank[] = [
     { name: 'Commander', xp: 17500, icon: Gem },
     { name: 'General', xp: 20000, icon: Swords },
 // 🧠 Tier 4: Legends (25,000–100,000 XP)
-    { name: 'Spec Ops', xp: 25000, icon: Dagger },
+    { name: 'Spec Ops', xp: 25000, icon: Crosshair },
     { name: 'Recon Ghost', xp: 30000, icon: Ghost },
     { name: 'Juggernaut', xp: 35000, icon: Gem },
     { name: 'Slayer', xp: 40000, icon: Skull },
