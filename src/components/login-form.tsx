@@ -40,7 +40,7 @@ export function LoginForm() {
     setIsLoading(true);
     // Simulate API call
     setTimeout(() => {
-      if (values.username === 'bosjol' && values.password === 'tactical123') {
+      if (values.username === 'DD' && values.password === 'pin1234') {
         router.push('/dashboard');
       } else {
         toast({
@@ -63,7 +63,7 @@ export function LoginForm() {
             <FormItem>
               <FormLabel>Username</FormLabel>
               <FormControl>
-                <Input placeholder="bosjol" {...field} disabled={isLoading} />
+                <Input placeholder="DD" {...field} disabled={isLoading} />
               </FormControl>
               <FormMessage />
             </FormItem>
