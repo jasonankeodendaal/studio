@@ -18,6 +18,7 @@ export type XPAction = {
 
 export type MissionType = {
   name: string;
+  description: string;
   rules: string;
   xpActions: XPAction[];
 };
@@ -42,6 +43,7 @@ export function ManageConfiguration({
   setMissionThemes,
 }: ManageConfigurationProps) {
   const [newTypeName, setNewTypeName] = React.useState("");
+  const [newTypeDescription, setNewTypeDescription] = React.useState("");
   const [newTypeRules, setNewTypeRules] = React.useState("");
   const [newTypeXPActions, setNewTypeXPActions] = React.useState<XPAction[]>([]);
   
@@ -68,9 +70,10 @@ export function ManageConfiguration({
   };
 
   const handleAddType = () => {
-    if (newTypeName && newTypeRules && !missionTypes.some(t => t.name === newTypeName)) {
-      setMissionTypes((prev) => [...prev, { name: newTypeName, rules: newTypeRules, xpActions: newTypeXPActions }]);
+    if (newTypeName && newTypeDescription && newTypeRules && !missionTypes.some(t => t.name === newTypeName)) {
+      setMissionTypes((prev) => [...prev, { name: newTypeName, description: newTypeDescription, rules: newTypeRules, xpActions: newTypeXPActions }]);
       setNewTypeName("");
+      setNewTypeDescription("");
       setNewTypeRules("");
       setNewTypeXPActions([]);
     }
@@ -133,10 +136,20 @@ export function ManageConfiguration({
               />
             </div>
             <div>
+               <Label htmlFor="new-type-description">Description</Label>
+              <Textarea
+                id="new-type-description"
+                placeholder="A brief, one-sentence summary of the mission."
+                value={newTypeDescription}
+                onChange={(e) => setNewTypeDescription(e.target.value)}
+                rows={2}
+              />
+            </div>
+            <div>
                <Label htmlFor="new-type-rules">Rules</Label>
               <Textarea
                 id="new-type-rules"
-                placeholder="Describe the objectives, spawn rules, etc."
+                placeholder="List the objectives, spawn rules, etc. as bullet points."
                 value={newTypeRules}
                 onChange={(e) => setNewTypeRules(e.target.value)}
               />
@@ -184,11 +197,17 @@ export function ManageConfiguration({
                         <Trash2 size={16} />
                     </Button>
                  </div>
-                <AccordionContent className="px-4 text-sm text-muted-foreground">
-                  <p className="whitespace-pre-wrap font-medium text-foreground">Rules:</p>
-                  <p className="whitespace-pre-wrap">{type.rules}</p>
+                <AccordionContent className="px-4 text-sm text-muted-foreground space-y-4">
+                  <div>
+                    <p className="whitespace-pre-wrap font-medium text-foreground">Description:</p>
+                    <p className="whitespace-pre-wrap">{type.description}</p>
+                  </div>
+                  <div>
+                    <p className="whitespace-pre-wrap font-medium text-foreground">Rules:</p>
+                    <p className="whitespace-pre-wrap">{type.rules}</p>
+                  </div>
                    {type.xpActions && type.xpActions.length > 0 && (
-                      <div className="mt-4">
+                      <div className="mt-2">
                         <h4 className="font-bold text-foreground mb-2">XP System</h4>
                         <ul className="list-disc pl-5 space-y-1">
                           {type.xpActions.map((action, i) => (
@@ -220,7 +239,7 @@ export function ManageConfiguration({
               />
             </div>
             <div>
-               <Label htmlFor="new-theme-desc">Description</Label>
+               <Label htmlFor="new-theme-desc">Description & Rules</Label>
               <Textarea
                 id="new-theme-desc"
                 placeholder="Describe the atmosphere, rules, etc."
