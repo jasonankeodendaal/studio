@@ -67,9 +67,10 @@ type AddMissionFormProps = {
   onAddMission: (data: Omit<Mission, 'id' | 'icon' | 'terrain' | 'teamLimit'>) => void;
   missionTypes: string[];
   missionThemes: string[];
+  locations: string[];
 };
 
-export function AddMissionForm({ isOpen, onOpenChange, onAddMission, missionTypes, missionThemes }: AddMissionFormProps) {
+export function AddMissionForm({ isOpen, onOpenChange, onAddMission, missionTypes, missionThemes, locations }: AddMissionFormProps) {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -126,18 +127,25 @@ export function AddMissionForm({ isOpen, onOpenChange, onAddMission, missionType
                 )}
               />
                <FormField
-                control={form.control}
-                name="location"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Location</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Abandoned Airfield" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                  control={form.control}
+                  name="location"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Location</FormLabel>
+                       <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select a location" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {locations.map(location => <SelectItem key={location} value={location}>{location}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
             </div>
              <div className="grid grid-cols-2 gap-4">
                 <FormField

@@ -14,9 +14,10 @@ import { missions as initialMissions, Mission } from "@/lib/mock-data";
 type ManageMissionsProps = {
   missionTypes: string[];
   missionThemes: string[];
+  locations: string[];
 };
 
-export function ManageMissions({ missionTypes, missionThemes }: ManageMissionsProps) {
+export function ManageMissions({ missionTypes, missionThemes, locations }: ManageMissionsProps) {
   const [missions, setMissions] = React.useState<Mission[]>(initialMissions);
   const [isAddMissionOpen, setIsAddMissionOpen] = React.useState(false);
 
@@ -96,6 +97,7 @@ export function ManageMissions({ missionTypes, missionThemes }: ManageMissionsPr
         onAddMission={handleAddMission}
         missionTypes={missionTypes}
         missionThemes={missionThemes}
+        locations={locations}
       />
     </>
   );

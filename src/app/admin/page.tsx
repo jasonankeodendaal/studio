@@ -8,7 +8,14 @@ import { PlayerLogs } from "@/components/admin/player-logs";
 import { RankPromotions } from "@/components/admin/rank-promotions";
 import { RealTimeFeed } from "@/components/admin/real-time-feed";
 import { ManageConfiguration, MissionType, Theme } from "@/components/admin/manage-configuration";
+import { ManageLocations } from "@/components/admin/manage-locations";
 import { ShieldAlert } from "lucide-react";
+
+export type LocationType = {
+  id: string;
+  name: string;
+  address: string;
+};
 
 export default function AdminDashboardPage() {
   const [missionTypes, setMissionTypes] = React.useState<MissionType[]>([
@@ -246,6 +253,11 @@ export default function AdminDashboardPage() {
       ]
     },
   ]);
+  const [locations, setLocations] = React.useState<LocationType[]>([
+      { id: "loc-1", name: "Blackwood Forest", address: "123 Forest Drive" },
+      { id: "loc-2", name: "Delta Industrial Park", address: "456 Industrial Ave" },
+      { id: "loc-3", name: "Aridian Wastes", address: "789 Desert Road" },
+  ]);
 
   return (
     <div className="min-h-screen bg-background text-foreground p-4 md:p-8">
@@ -270,7 +282,11 @@ export default function AdminDashboardPage() {
             <TabsTrigger value="config">Configuration</TabsTrigger>
           </TabsList>
           <TabsContent value="missions" className="mt-6">
-            <ManageMissions missionTypes={missionTypes.map(t => t.name)} missionThemes={missionThemes.map(t => t.name)} />
+            <ManageMissions 
+              missionTypes={missionTypes.map(t => t.name)} 
+              missionThemes={missionThemes.map(t => t.name)}
+              locations={locations.map(l => l.name)}
+            />
           </TabsContent>
           <TabsContent value="logs" className="mt-6">
             <PlayerLogs />
@@ -279,17 +295,22 @@ export default function AdminDashboardPage() {
             <RankPromotions />
           </TabsContent>
           <TabsContent value="config" className="mt-6">
-            <ManageConfiguration
-              missionTypes={missionTypes}
-              setMissionTypes={setMissionTypes}
-              missionThemes={missionThemes}
-              setMissionThemes={setMissionThemes}
-            />
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+              <div className="lg:col-span-2">
+                <ManageConfiguration
+                  missionTypes={missionTypes}
+                  setMissionTypes={setMissionTypes}
+                  missionThemes={missionThemes}
+                  setMissionThemes={setMissionThemes}
+                />
+              </div>
+              <div>
+                <ManageLocations locations={locations} setLocations={setLocations} />
+              </div>
+            </div>
           </TabsContent>
         </Tabs>
       </main>
     </div>
   );
 }
-
-    
