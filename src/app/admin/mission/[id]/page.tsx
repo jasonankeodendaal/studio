@@ -2,6 +2,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import { useParams, useRouter } from 'next/navigation';
 import { missions as allMissions, players as allPlayers } from "@/lib/mock-data";
 import type { Mission, Player } from "@/lib/mock-data";
@@ -94,6 +95,19 @@ export default function MissionControlPage() {
                     Back to Dashboard
                 </Button>
                 
+                {mission.imageUrl && (
+                    <div className="relative w-full h-64 md:h-96 rounded-lg overflow-hidden mb-8 shadow-lg">
+                        <Image
+                            src={mission.imageUrl}
+                            alt={mission.name}
+                            layout="fill"
+                            className="object-cover"
+                            data-ai-hint="airsoft battle"
+                        />
+                         <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent" />
+                    </div>
+                )}
+
                 <MissionHeader 
                     mission={mission}
                     onStatusChange={handleMissionStatusChange}
