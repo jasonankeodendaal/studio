@@ -4,11 +4,9 @@ import {
     Target, 
     Shield, 
     Users, 
-    User, 
     ChevronUp, 
     ChevronsUp, 
     Star, 
-    Wrench, 
     Gem, 
     Crown, 
     Rocket, 
@@ -22,7 +20,6 @@ import {
     ShieldHalf,
     UserCog,
     GalleryVertical,
-    Trophy,
     Map,
     Bird,
     Feather,
@@ -33,7 +30,9 @@ import {
     HeartPulse,
     Scope,
     Dagger,
-    MountainSnow
+    MountainSnow,
+    User,
+    Diamond
 } from 'lucide-react';
 
 export type Mission = {
@@ -151,12 +150,12 @@ export const missions: Mission[] = [
 
 // 🪖 Tier 1: Recruits (0–1,500 XP)
 export const ranks: Rank[] = [
-    { name: 'Civilian', xp: 0, icon: Circle },
-    { name: 'Recruit', xp: 100, icon: Badge },
+    { name: 'Civilian', xp: 0, icon: User },
+    { name: 'Recruit', xp: 100, icon: Star },
     { name: 'Cadet', xp: 250, icon: ChevronUp },
     { name: 'Private', xp: 500, icon: ChevronsUp },
     { name: 'Private First Class', xp: 750, icon: Award },
-    { name: 'Lance Corporal', xp: 1000, icon: Star },
+    { name: 'Lance Corporal', xp: 1000, icon: Badge },
     { name: 'Corporal', xp: 1500, icon: ShieldCheck },
 // 🪖 Tier 2: Fighters (2,000–7,500 XP)
     { name: 'Sergeant', xp: 2000, icon: GalleryVertical },
@@ -178,13 +177,13 @@ export const ranks: Rank[] = [
     { name: 'Commander', xp: 17500, icon: Gem },
     { name: 'General', xp: 20000, icon: Swords },
 // 🧠 Tier 4: Legends (25,000–100,000 XP)
-    { name: 'Spec Ops', xp: 25000, icon: Skull },
+    { name: 'Spec Ops', xp: 25000, icon: Dagger },
     { name: 'Recon Ghost', xp: 30000, icon: Ghost },
     { name: 'Juggernaut', xp: 35000, icon: Gem },
     { name: 'Slayer', xp: 40000, icon: Skull },
     { name: 'Beast', xp: 45000, icon: Bone },
     { name: 'Warlord', xp: 50000, icon: Crown },
-    { name: 'Iron Phantom', xp: 60000, icon: Ghost },
+    { name: 'Iron Phantom', xp: 60000, icon: Diamond },
     { name: 'Apex', xp: 70000, icon: MountainSnow },
     { name: 'Overwatch', xp: 80000, icon: BrainCircuit },
     { name: 'Executioner', xp: 90000, icon: Swords },
