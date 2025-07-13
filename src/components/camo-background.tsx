@@ -5,7 +5,7 @@ export function CamoBackground() {
       <div 
         className="absolute inset-0 h-full w-full animate-move-fog opacity-50"
         style={{
-          backgroundImage: 'url(https://iili.io/FVxPqut.jpg)',
+          backgroundImage: 'url(https://iili.io/FVIRSyu.jpg)',
           backgroundRepeat: 'repeat',
           backgroundSize: 'cover',
         }}
