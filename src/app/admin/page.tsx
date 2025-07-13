@@ -15,7 +15,11 @@ export default function AdminDashboardPage() {
     {
       name: "Search & Destroy",
       description: "Classic tactical mission—Team A plants a bomb, Team B defends.",
-      rules: "- One life per round.\n- Team A must plant and detonate the bomb.\n- Team B defuses or eliminates all attackers.",
+      rules: [
+        "One life per round.",
+        "Team A must plant and detonate the bomb.",
+        "Team B defuses or eliminates all attackers."
+      ],
       xpActions: [
         { action: "Planting Bomb", value: 100 },
         { action: "Bomb Detonation", value: 250 },
@@ -27,7 +31,10 @@ export default function AdminDashboardPage() {
     {
       name: "Capture the Flag",
       description: "Steal the enemy flag and return it to your base.",
-      rules: "- Respawn allowed every 1–2 minutes.\n- You must hold the flag for 30 seconds before capture is counted.",
+      rules: [
+        "Respawn allowed every 1–2 minutes.",
+        "You must hold the flag for 30 seconds before capture is counted."
+      ],
       xpActions: [
         { action: "Capturing Flag", value: 300 },
         { action: "Returning Flag", value: 150 },
@@ -38,7 +45,10 @@ export default function AdminDashboardPage() {
     {
       name: "Domination",
       description: "Control 3 strategic zones (A, B, C).",
-      rules: "- Respawns every 1 minute.\n- Must control zones for points to tick.",
+      rules: [
+        "Respawns every 1 minute.",
+        "Must control zones for points to tick."
+      ],
       xpActions: [
         { action: "Capturing Point", value: 100 },
         { action: "Holding Point (per minute)", value: 25 },
@@ -49,7 +59,10 @@ export default function AdminDashboardPage() {
     {
       name: "Elimination (Team Deathmatch)",
       description: "Classic all-out team vs team.",
-      rules: "- Set kill cap (e.g., 50 kills or 10 minutes).\n- Unlimited respawns.",
+      rules: [
+        "Set kill cap (e.g., 50 kills or 10 minutes).",
+        "Unlimited respawns."
+      ],
       xpActions: [
         { action: "Kill", value: 50 },
         { action: "Revive Ally (if allowed)", value: 25 },
@@ -60,7 +73,10 @@ export default function AdminDashboardPage() {
     {
       name: "Sabotage",
       description: "One bomb, both teams try to plant it at enemy site.",
-      rules: "- Bomb starts neutral.\n- Respawns every 2 minutes.",
+      rules: [
+        "Bomb starts neutral.",
+        "Respawns every 2 minutes."
+      ],
       xpActions: [
         { action: "Carrying Bomb to Site", value: 75 },
         { action: "Successful Bomb Detonation", value: 300 },
@@ -71,7 +87,10 @@ export default function AdminDashboardPage() {
     {
       name: "Intel Recovery (Scavenger Hunt)",
       description: "Teams collect “intel briefcases” scattered across the field.",
-      rules: "- Each briefcase = point; secure to base.\n- Respawn in 90s waves.",
+      rules: [
+        "Each briefcase = point; secure to base.",
+        "Respawn in 90s waves."
+      ],
       xpActions: [
         { action: "Intel Secured", value: 100 },
         { action: "Intercepted Intel Carrier", value: 75 },
@@ -81,7 +100,10 @@ export default function AdminDashboardPage() {
     {
       name: "VIP Escort",
       description: "Protect a single unarmed VIP to extraction.",
-      rules: "- VIP has no gun; wears vest or armband.\n- Only one respawn per player.",
+      rules: [
+        "VIP has no gun; wears vest or armband.",
+        "Only one respawn per player."
+      ],
       xpActions: [
         { action: "Escorting VIP to Zone", value: 300 },
         { action: "Killing VIP", value: 150 },
@@ -92,7 +114,10 @@ export default function AdminDashboardPage() {
     {
       name: "Stronghold Siege",
       description: "One team defends a building, the other assaults it.",
-      rules: "- Defense: limited ammo + fortified position.\n- Attack: respawn every 2 minutes.",
+      rules: [
+        "Defense: limited ammo + fortified position.",
+        "Attack: respawn every 2 minutes."
+      ],
       xpActions: [
         { action: "Entering Stronghold", value: 75 },
         { action: "Breach Door/Window", value: 50 },
@@ -103,7 +128,10 @@ export default function AdminDashboardPage() {
     {
       name: "Bounty Hunt",
       description: "Hunt and eliminate marked enemy player (rotates every 2 min).",
-      rules: "- Marked player wears a band or prop.\n- Both teams have rotating targets.",
+      rules: [
+        "Marked player wears a band or prop.",
+        "Both teams have rotating targets."
+      ],
       xpActions: [
         { action: "Kill Bounty", value: 250 },
         { action: "Survive as Target", value: 150 },
@@ -114,7 +142,10 @@ export default function AdminDashboardPage() {
     {
       name: "Rescue Mission",
       description: "Hostages (AI or players) are rescued from enemy base.",
-      rules: "- One hostage = one point.\n- If hostage is \"killed\", point is lost.",
+      rules: [
+        "One hostage = one point.",
+        'If hostage is "killed", point is lost.'
+      ],
       xpActions: [
         { action: "Hostage Extraction", value: 200 },
         { action: "No-Death Rescue Bonus", value: 150 },

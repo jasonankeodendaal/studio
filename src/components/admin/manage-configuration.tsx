@@ -19,7 +19,7 @@ export type XPAction = {
 export type MissionType = {
   name: string;
   description: string;
-  rules: string;
+  rules: string[];
   xpActions: XPAction[];
 };
 
@@ -44,12 +44,24 @@ export function ManageConfiguration({
 }: ManageConfigurationProps) {
   const [newTypeName, setNewTypeName] = React.useState("");
   const [newTypeDescription, setNewTypeDescription] = React.useState("");
-  const [newTypeRules, setNewTypeRules] = React.useState("");
+  const [newTypeRules, setNewTypeRules] = React.useState<string[]>([]);
+  const [currentRule, setCurrentRule] = React.useState("");
   const [newTypeXPActions, setNewTypeXPActions] = React.useState<XPAction[]>([]);
   
   const [newThemeName, setNewThemeName] = React.useState("");
   const [newThemeDescription, setNewThemeDescription] = React.useState("");
   const [newThemeXPActions, setNewThemeXPActions] = React.useState<XPAction[]>([]);
+
+  const handleAddRule = () => {
+    if (currentRule.trim()) {
+      setNewTypeRules([...newTypeRules, currentRule.trim()]);
+      setCurrentRule("");
+    }
+  };
+
+  const handleRemoveRule = (index: number) => {
+    setNewTypeRules(newTypeRules.filter((_, i) => i !== index));
+  };
 
   const handleAddTypeXPAction = () => {
     setNewTypeXPActions([...newTypeXPActions, { action: "", value: 0 }]);
@@ -70,11 +82,12 @@ export function ManageConfiguration({
   };
 
   const handleAddType = () => {
-    if (newTypeName && newTypeDescription && newTypeRules && !missionTypes.some(t => t.name === newTypeName)) {
+    if (newTypeName && newTypeDescription && !missionTypes.some(t => t.name === newTypeName)) {
       setMissionTypes((prev) => [...prev, { name: newTypeName, description: newTypeDescription, rules: newTypeRules, xpActions: newTypeXPActions }]);
       setNewTypeName("");
       setNewTypeDescription("");
-      setNewTypeRules("");
+      setNewTypeRules([]);
+      setCurrentRule("");
       setNewTypeXPActions([]);
     }
   };
@@ -146,13 +159,29 @@ export function ManageConfiguration({
               />
             </div>
             <div>
-               <Label htmlFor="new-type-rules">Rules</Label>
-              <Textarea
-                id="new-type-rules"
-                placeholder="List the objectives, spawn rules, etc. as bullet points."
-                value={newTypeRules}
-                onChange={(e) => setNewTypeRules(e.target.value)}
-              />
+              <Label htmlFor="new-type-rule">Rules</Label>
+              <div className="space-y-2">
+                <ul className="list-disc pl-5 space-y-1">
+                  {newTypeRules.map((rule, index) => (
+                    <li key={index} className="flex items-center justify-between">
+                      <span>{rule}</span>
+                      <Button variant="ghost" size="icon" onClick={() => handleRemoveRule(index)}>
+                        <X className="h-4 w-4 text-muted-foreground"/>
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+                <div className="flex items-center gap-2">
+                  <Input
+                    id="new-type-rule"
+                    placeholder="Enter a rule and click Add"
+                    value={currentRule}
+                    onChange={(e) => setCurrentRule(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddRule(); } }}
+                  />
+                   <Button onClick={handleAddRule} size="sm">Add</Button>
+                </div>
+              </div>
             </div>
             <div>
               <Label>XP System</Label>
@@ -204,7 +233,9 @@ export function ManageConfiguration({
                   </div>
                   <div>
                     <p className="whitespace-pre-wrap font-medium text-foreground">Rules:</p>
-                    <p className="whitespace-pre-wrap">{type.rules}</p>
+                    <ul className="list-disc pl-5 space-y-1">
+                      {type.rules.map((rule, i) => <li key={i}>{rule}</li>)}
+                    </ul>
                   </div>
                    {type.xpActions && type.xpActions.length > 0 && (
                       <div className="mt-2">
