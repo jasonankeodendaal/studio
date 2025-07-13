@@ -41,6 +41,7 @@ import { cn } from "@/lib/utils";
 import type { Mission } from "@/lib/mock-data";
 import { Textarea } from "@/components/ui/textarea";
 import { generateMissionDetails } from "@/ai/flows/generate-mission-details-flow";
+import type { MissionType, Theme } from "./manage-mission-types";
 
 const formSchema = z.object({
   name: z.string().min(1, "Mission name is required."),
@@ -67,8 +68,8 @@ type AddMissionFormProps = {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   onAddMission: (data: Omit<Mission, 'id' | 'icon' | 'terrain' | 'teamLimit'>) => void;
-  missionTypes: string[];
-  missionThemes: string[];
+  missionTypes: MissionType[];
+  missionThemes: Theme[];
   locations: string[];
 };
 
@@ -94,14 +95,18 @@ export function AddMissionForm({ isOpen, onOpenChange, onAddMission, missionType
     },
   });
 
-  const selectedMissionType = form.watch("missionType");
-  const selectedTheme = form.watch("theme");
+  const selectedMissionTypeName = form.watch("missionType");
+  const selectedThemeName = form.watch("theme");
 
   const handleGenerateDetails = async () => {
-    if (!selectedMissionType || !selectedTheme) return;
+    const missionTypeObj = missionTypes.find(t => t.name === selectedMissionTypeName);
+    const themeObj = missionThemes.find(t => t.name === selectedThemeName);
+    
+    if (!missionTypeObj || !themeObj) return;
+
     setIsGenerating(true);
     try {
-      const result = await generateMissionDetails({ missionType: selectedMissionType, missionTheme: selectedTheme });
+      const result = await generateMissionDetails({ missionType: missionTypeObj, theme: themeObj });
       if (result && result.details) {
         form.setValue("details", result.details, { shouldValidate: true });
       }
@@ -184,7 +189,7 @@ export function AddMissionForm({ isOpen, onOpenChange, onAddMission, missionType
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {missionThemes.map(theme => <SelectItem key={theme} value={theme}>{theme}</SelectItem>)}
+                          {missionThemes.map(theme => <SelectItem key={theme.name} value={theme.name}>{theme.name}</SelectItem>)}
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -204,7 +209,7 @@ export function AddMissionForm({ isOpen, onOpenChange, onAddMission, missionType
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {missionTypes.map(type => <SelectItem key={type} value={type}>{type}</SelectItem>)}
+                          {missionTypes.map(type => <SelectItem key={type.name} value={type.name}>{type.name}</SelectItem>)}
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -322,7 +327,7 @@ export function AddMissionForm({ isOpen, onOpenChange, onAddMission, missionType
                             variant="outline"
                             size="sm"
                             onClick={handleGenerateDetails}
-                            disabled={!selectedTheme || !selectedMissionType || isGenerating}
+                            disabled={!selectedThemeName || !selectedMissionTypeName || isGenerating}
                         >
                             {isGenerating ? (
                                 <Loader2 className="animate-spin" />
@@ -333,7 +338,7 @@ export function AddMissionForm({ isOpen, onOpenChange, onAddMission, missionType
                         </Button>
                     </div>
                     <FormControl>
-                      <Textarea placeholder="Briefing, objectives, and win conditions..." {...field} rows={5} />
+                      <Textarea placeholder="Briefing, objectives, and win conditions..." {...field} rows={10} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

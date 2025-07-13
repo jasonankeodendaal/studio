@@ -18,12 +18,32 @@ const prompt = ai.definePrompt({
   name: 'generateMissionDetailsPrompt',
   input: { schema: GenerateMissionDetailsInputSchema },
   output: { schema: GenerateMissionDetailsOutputSchema },
-  prompt: `You are a creative mission designer for a tactical airsoft event. Your task is to write a compelling mission briefing for the players.
+  prompt: `You are a creative mission designer for a tactical airsoft event. Your task is to write a compelling and detailed mission briefing for the players.
 
-Combine the mission objective (Mission Type) with the atmospheric setting (Mission Theme) to create an engaging narrative. The briefing should be 2-3 sentences long and clearly outline the situation, the main goal, and hint at the challenges ahead.
+Combine the Mission Type (the objective) with the Mission Theme (the atmosphere) to create an engaging narrative. The briefing should start with a 2-3 sentence story that sets the scene. Then, clearly list all rules and XP actions from both the theme and the type in a structured format.
 
-Mission Type: {{{missionType}}}
-Mission Theme: {{{missionTheme}}}`,
+**Mission Type:** {{missionType.name}} - {{missionType.description}}
+**Mission Theme:** {{theme.name}} - {{theme.description}}
+
+**Generated Briefing:**
+[Start with your 2-3 sentence narrative here, combining the theme and type]
+
+**RULES OF ENGAGEMENT:**
+{{#each missionType.rules}}
+- {{this}}
+{{/each}}
+{{#each theme.rules}}
+- {{this}}
+{{/each}}
+
+**XP AWARDS:**
+{{#each missionType.xpActions}}
+- {{this.action}}: {{this.value}} XP
+{{/each}}
+{{#each theme.xpActions}}
+- {{this.action}}: {{this.value}} XP
+{{/each}}
+`,
 });
 
 const generateMissionDetailsFlow = ai.defineFlow(

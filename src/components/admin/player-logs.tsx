@@ -4,16 +4,15 @@
 import * as React from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { players as initialPlayers, Player } from "@/lib/mock-data";
-import { PlusCircle, MessageSquare, Ban, Award } from "lucide-react";
+import { MessageSquare, Ban, Award } from "lucide-react";
 import { Search } from "@/components/ui/search";
 import { AssignXpDialog } from "./assign-xp-dialog";
 import type { Mission } from "@/lib/mock-data";
-import type { MissionType, Theme } from "./manage-configuration";
+import type { MissionType, Theme } from "./manage-mission-types";
 
 type PlayerLogsProps = {
   missions: Mission[];

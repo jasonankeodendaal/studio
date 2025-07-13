@@ -7,13 +7,33 @@
 
 import { z } from 'zod';
 
+const XPActionSchema = z.object({
+  action: z.string(),
+  value: z.number(),
+});
+
+const MissionTypeSchema = z.object({
+  name: z.string(),
+  description: z.string(),
+  rules: z.array(z.string()),
+  xpActions: z.array(XPActionSchema),
+});
+
+const ThemeSchema = z.object({
+    name: z.string(),
+    description: z.string(),
+    rules: z.array(z.string()),
+    xpActions: z.array(XPActionSchema),
+});
+
+
 export const GenerateMissionDetailsInputSchema = z.object({
-  missionType: z.string().describe('The main objective of the mission (e.g., Capture the Flag, VIP Escort).'),
-  missionTheme: z.string().describe('The atmospheric setting or story of the mission (e.g., Urban Raid, Zombie Outbreak).'),
+  missionType: MissionTypeSchema.describe('The full Mission Type object, including rules and XP actions.'),
+  theme: ThemeSchema.describe('The full Theme object, including rules and XP actions.'),
 });
 export type GenerateMissionDetailsInput = z.infer<typeof GenerateMissionDetailsInputSchema>;
 
 export const GenerateMissionDetailsOutputSchema = z.object({
-  details: z.string().describe('A 2-3 sentence mission briefing that combines the objective and theme into a compelling narrative for players. It should include the situation, the main objective, and potential challenges.'),
+  details: z.string().describe('A complete mission briefing that combines the objective and theme into a compelling narrative for players, including a full list of rules and potential XP awards.'),
 });
 export type GenerateMissionDetailsOutput = z.infer<typeof GenerateMissionDetailsOutputSchema>;

@@ -10,12 +10,13 @@ import { MoreHorizontal, PlusCircle } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { AddMissionForm } from "@/components/admin/add-mission-form";
 import type { Mission } from "@/lib/mock-data";
+import type { MissionType, Theme } from "./manage-mission-types";
 
 type ManageMissionsProps = {
   missions: Mission[];
   setMissions: React.Dispatch<React.SetStateAction<Mission[]>>;
-  missionTypes: string[];
-  missionThemes: string[];
+  missionTypes: MissionType[];
+  missionThemes: Theme[];
   locations: string[];
 };
 
