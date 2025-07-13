@@ -13,7 +13,9 @@ import { ManageLocations } from "@/components/admin/manage-locations";
 import { ShieldAlert, Loader2 } from "lucide-react";
 import type { Mission, Player } from "@/lib/types";
 import { Card } from "@/components/ui/card";
+import { useLocalStorage } from "@/hooks/use-local-storage";
 import { missions as mockMissions, players as mockPlayers } from "@/lib/mock-data";
+
 
 export type LocationType = {
   id: string;
@@ -23,13 +25,13 @@ export type LocationType = {
   imageUrl?: string;
 };
 
-const mockLocations: LocationType[] = [
+const initialLocations: LocationType[] = [
     { id: 'loc1', name: "Blackwood Forest", address: "123 Forest Drive", mapUrl: "https://maps.app.goo.gl/", imageUrl: "https://placehold.co/600x400/555/fff.png?text=Forest" },
     { id: 'loc2', name: "Delta Industrial Park", address: "456 Industrial Ave", imageUrl: "https://placehold.co/600x400/555/fff.png?text=Industrial" },
     { id: 'loc3', name: "Aridian Wastes", address: "789 Desert Road", imageUrl: "https://placehold.co/600x400/555/fff.png?text=Desert" },
 ];
 
-const mockMissionTypes: MissionType[] = [
+const initialMissionTypes: MissionType[] = [
     {
       name: "Search & Destroy", description: "Classic tactical mission—Team A plants a bomb, Team B defends.",
       rules: ["One life per round.", "Team A must plant and detonate the bomb.", "Team B defuses or eliminates all attackers."],
@@ -42,7 +44,7 @@ const mockMissionTypes: MissionType[] = [
     },
 ];
 
-const mockMissionThemes: Theme[] = [
+const initialMissionThemes: Theme[] = [
     {
       name: "Urban Raid", description: "Concrete buildings, tight corridors, plywood \"rooms\", urban props (cars, barrels).",
       rules: ["No full-auto indoors.", "Grenades & smokes allowed.", "3-minute respawn waves.", "Setup Tip: Use spray-painted “breach doors”", "Setup Tip: Set up upstairs sniper windows (ladders/crates)"],
@@ -64,25 +66,11 @@ const ConfigCard = ({ children, className }: { children: React.ReactNode, classN
 );
 
 export default function AdminDashboardPage() {
-  const [missions, setMissions] = React.useState<Mission[]>(mockMissions);
-  const [players, setPlayers] = React.useState<Player[]>(mockPlayers);
-  const [missionTypes, setMissionTypes] = React.useState<MissionType[]>(mockMissionTypes);
-  const [missionThemes, setMissionThemes] = React.useState<Theme[]>(mockMissionThemes);
-  const [locations, setLocations] = React.useState<LocationType[]>(mockLocations);
-  const [loading, setLoading] = React.useState(false); // No real loading anymore
-
-  // In a real app with a backend, you'd fetch data here.
-  // Since we're static, we just use the imported mock data.
-  // The useEffect is no longer needed for data fetching.
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="h-8 w-8 animate-spin" />
-        <p className="ml-4">Loading Command Center...</p>
-      </div>
-    );
-  }
+  const [missions, setMissions] = useLocalStorage<Mission[]>("missions", mockMissions);
+  const [players, setPlayers] = useLocalStorage<Player[]>("players", mockPlayers);
+  const [missionTypes, setMissionTypes] = useLocalStorage<MissionType[]>("missionTypes", initialMissionTypes);
+  const [missionThemes, setMissionThemes] = useLocalStorage<Theme[]>("missionThemes", initialMissionThemes);
+  const [locations, setLocations] = useLocalStorage<LocationType[]>("locations", initialLocations);
 
   return (
     <div className="relative min-h-screen bg-background text-foreground p-4 md:p-8">
@@ -112,7 +100,6 @@ export default function AdminDashboardPage() {
                 missionTypes={missionTypes} 
                 missionThemes={missionThemes}
                 locations={locations.map(l => l.name)}
-                // This would be a database update in a real app
                 onMissionAdded={(newMission) => setMissions(prev => [...prev, newMission])}
                 onMissionDeleted={(missionId) => setMissions(prev => prev.filter(m => m.id !== missionId))}
               />
@@ -134,15 +121,20 @@ export default function AdminDashboardPage() {
                   <ConfigCard>
                       <ManageMissionTypes
                         missionTypes={missionTypes}
+                        onTypesChanged={setMissionTypes}
                       />
                   </ConfigCard>
                   <ConfigCard>
                       <ManageMissionThemes
                         missionThemes={missionThemes}
+                        onThemesChanged={setMissionThemes}
                       />
                   </ConfigCard>
                   <ConfigCard>
-                      <ManageLocations locations={locations} />
+                      <ManageLocations 
+                        locations={locations}
+                        onLocationsChanged={setLocations} 
+                      />
                   </ConfigCard>
               </div>
             </TabsContent>

@@ -15,10 +15,12 @@ import { useToast } from "@/hooks/use-toast";
 
 type ManageMissionThemesProps = {
   missionThemes: Theme[];
+  onThemesChanged: (themes: Theme[]) => void;
 };
 
 export function ManageMissionThemes({
   missionThemes,
+  onThemesChanged,
 }: ManageMissionThemesProps) {
   const [newThemeName, setNewThemeName] = React.useState("");
   const [newThemeDescription, setNewThemeDescription] = React.useState("");
@@ -57,25 +59,32 @@ export function ManageMissionThemes({
     setNewThemeXPActions(newThemeXPActions.filter((_, i) => i !== index));
   };
 
-  const handleAddTheme = async () => {
+  const handleAddTheme = () => {
     if (newThemeName && newThemeDescription && !isSubmitting) {
       setIsSubmitting(true);
-      // In a real app, this would save to a database.
-      console.log("Adding new theme (local state only):", { newThemeName, newThemeDescription, newThemeRules, newThemeXPActions });
+      
+      const newTheme: Theme = {
+        name: newThemeName,
+        description: newThemeDescription,
+        rules: newThemeRules,
+        xpActions: newThemeXPActions,
+      };
+
+      onThemesChanged([...missionThemes, newTheme]);
+      
       setNewThemeName("");
       setNewThemeDescription("");
       setNewThemeRules([]);
       setCurrentThemeRule("");
       setNewThemeXPActions([]);
       setIsSubmitting(false);
-      toast({ title: "Mission Theme Added (Not Saved)" });
+      toast({ title: "Mission Theme Added" });
     }
   };
 
-  const handleRemoveTheme = async (themeName: string) => {
-    // In a real app, this would delete from a database.
-    console.log("Removing theme (local state only):", themeName);
-    toast({ title: "Mission Theme Removed (Not Saved)", variant: "destructive" });
+  const handleRemoveTheme = (themeName: string) => {
+    onThemesChanged(missionThemes.filter(t => t.name !== themeName));
+    toast({ title: "Mission Theme Removed", variant: "destructive" });
   };
 
   return (

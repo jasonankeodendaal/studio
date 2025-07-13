@@ -14,9 +14,10 @@ import { useToast } from "@/hooks/use-toast";
 
 type ManageLocationsProps = {
   locations: LocationType[];
+  onLocationsChanged: (locations: LocationType[]) => void;
 };
 
-export function ManageLocations({ locations }: ManageLocationsProps) {
+export function ManageLocations({ locations, onLocationsChanged }: ManageLocationsProps) {
   const [newLocationName, setNewLocationName] = React.useState("");
   const [newLocationAddress, setNewLocationAddress] = React.useState("");
   const [newLocationMapUrl, setNewLocationMapUrl] = React.useState("");
@@ -37,12 +38,21 @@ export function ManageLocations({ locations }: ManageLocationsProps) {
     }
   };
 
-  const handleAddLocation = async () => {
+  const handleAddLocation = () => {
     if (newLocationName.trim() && newLocationAddress.trim() && !isSubmitting) {
       setIsSubmitting(true);
-      // This is where you would handle file upload in a real backend.
-      // For static builds, we'll just log it and use a placeholder.
-      console.log("Adding location (local state):", newLocationName);
+      
+      const newLocation: LocationType = {
+        id: `loc-${Date.now()}`,
+        name: newLocationName.trim(),
+        address: newLocationAddress.trim(),
+        mapUrl: newLocationMapUrl.trim(),
+        // For static build, we use the preview or a placeholder. 
+        // A real app would upload the `newLocationImage` file and get a URL.
+        imageUrl: newLocationImagePreview || "https://placehold.co/600x400.png"
+      };
+
+      onLocationsChanged([...locations, newLocation]);
       
       setNewLocationName("");
       setNewLocationAddress("");
@@ -50,14 +60,13 @@ export function ManageLocations({ locations }: ManageLocationsProps) {
       setNewLocationImage(null);
       setNewLocationImagePreview(null);
       setIsSubmitting(false);
-      toast({ title: "Location Added (Not Saved)" });
+      toast({ title: "Location Added" });
     }
   };
   
-  const handleRemoveLocation = async (id: string) => {
-    // This is where you would delete from a real backend.
-    console.log("Removing location (local state):", id);
-    toast({ title: "Location Removed (Not Saved)", variant: "destructive" });
+  const handleRemoveLocation = (id: string) => {
+    onLocationsChanged(locations.filter(loc => loc.id !== id));
+    toast({ title: "Location Removed", variant: "destructive" });
   };
 
   return (
@@ -104,7 +113,7 @@ export function ManageLocations({ locations }: ManageLocationsProps) {
                 <Label htmlFor="location-image-upload">Field Image</Label>
                 <div className="relative flex justify-center w-full h-32 px-6 pt-5 pb-6 mt-1 border-2 border-dashed rounded-md">
                     {newLocationImagePreview ? (
-                        <Image src={newLocationImagePreview} alt="Location preview" fill className="object-cover rounded-md" data-ai-hint="field preview"/>
+                        <Image src={newLocationImagePreview} alt="Location preview" fill className="object-cover rounded-md" data-ai-hint="field preview" />
                     ) : (
                         <div className="space-y-1 text-center">
                             <UploadCloud className="w-12 h-12 mx-auto text-muted-foreground" />
@@ -138,8 +147,8 @@ export function ManageLocations({ locations }: ManageLocationsProps) {
                                     alt={location.name}
                                     width={150}
                                     height={100}
-                                    data-ai-hint="airsoft field"
                                     className="rounded-md object-cover w-[150px] h-[100px]"
+                                    data-ai-hint="airsoft field"
                                 />
                             )}
                             <div className="flex-grow">

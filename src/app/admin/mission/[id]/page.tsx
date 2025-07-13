@@ -13,49 +13,37 @@ import { RegisteredPlayers, type RegisteredPlayer } from "@/components/admin/mis
 import { AssignXpDialog } from "@/components/admin/assign-xp-dialog";
 import { RegisterPlayerDialog } from "@/components/admin/mission/register-player-dialog";
 import { MissionType, Theme } from "@/components/admin/manage-mission-types";
-import { missions as mockMissions, players as mockPlayers } from "@/lib/mock-data";
+import { missions as mockMissions, players as mockPlayers, ranks } from "@/lib/mock-data";
 import type { Mission, Player } from "@/lib/types";
-
-// Mock data for mission types and themes for now
-const mockMissionTypes: MissionType[] = [
-    { name: "VIP Escort", description: "Protect a high-value target.", rules: [], xpActions: [] },
-    { name: "Search & Destroy", description: "Destroy the enemy objective.", rules: [], xpActions: [] },
-    { name: "Domination", description: "Control key points on the map.", rules: [], xpActions: [] }
-];
-const mockMissionThemes: Theme[] = [
-    { name: "Jungle Infiltration", description: "Stealth operations in a dense forest.", rules: [], xpActions: [] },
-    { name: "Urban Raid", description: "Close-quarters combat in a city environment.", rules: [], xpActions: [] },
-    { name: "Fallout Zone", description: "Post-apocalyptic survival scenario.", rules: [], xpActions: [] }
-];
-
+import { useLocalStorage } from "@/hooks/use-local-storage";
 
 export default function MissionControlPage() {
     const router = useRouter();
     const params = useParams();
     const missionId = params.id as string;
 
+    const [missions, setMissions] = useLocalStorage<Mission[]>("missions", mockMissions);
+    const [players, setPlayers] = useLocalStorage<Player[]>("players", mockPlayers);
+    const [missionTypes] = useLocalStorage<MissionType[]>("missionTypes", []);
+    const [missionThemes] = useLocalStorage<Theme[]>("missionThemes", []);
+
     const [mission, setMission] = React.useState<Mission | null>(null);
-    const [players, setPlayers] = React.useState<Player[]>(mockPlayers);
-    const [missionTypes, setMissionTypes] = React.useState<MissionType[]>(mockMissionTypes);
-    const [missionThemes, setMissionThemes] = React.useState<Theme[]>(mockMissionThemes);
-    
     const [selectedPlayer, setSelectedPlayer] = React.useState<Player | null>(null);
     const [isXpDialogOpen, setIsXpDialogOpen] = React.useState(false);
     const [isRegisterDialogOpen, setIsRegisterDialogOpen] = React.useState(false);
 
     React.useEffect(() => {
         if (!missionId) return;
-        const foundMission = mockMissions.find(m => m.id === missionId);
+        const foundMission = missions.find(m => m.id === missionId);
         if (foundMission) {
             setMission(foundMission);
         }
-    }, [missionId]);
+    }, [missionId, missions]);
 
     const handleMissionStatusChange = (newStatus: "Upcoming" | "Active" | "Completed") => {
         if (!mission) return;
-        // This would be a database update in a real app
-        setMission({ ...mission, status: newStatus });
-        console.log(`Mission status changed to ${newStatus}`);
+        const updatedMissions = missions.map(m => m.id === mission.id ? { ...m, status: newStatus } : m);
+        setMissions(updatedMissions);
     };
 
     const handleOpenXpDialog = (player: Player) => {
@@ -63,31 +51,29 @@ export default function MissionControlPage() {
         setIsXpDialogOpen(true);
     };
 
-    const handleAssignXp = (playerId: string, xpToAdd: number, currentXp: number) => {
-        // This would be a database update in a real app
+    const handleAssignXp = (playerId: string, xpToAdd: number) => {
         setPlayers(players.map(p => p.id === playerId ? { ...p, xp: p.xp + xpToAdd } : p));
-        console.log(`Assigned ${xpToAdd} XP to player ${playerId}. New total: ${currentXp + xpToAdd}`);
     };
 
     const handleRegisterPlayer = (registration: RegisteredPlayer) => {
         if (!mission) return;
         const currentRegistered = mission.registeredPlayers || [];
-        // This would be a database update in a real app
-        setMission({
+        const updatedMission = {
             ...mission,
             registeredPlayers: [...currentRegistered, registration]
-        });
-        console.log(`Registered player ${registration.id}`);
+        };
+        const updatedMissions = missions.map(m => m.id === mission.id ? updatedMission : m);
+        setMissions(updatedMissions);
     };
 
     const handleRemovePlayer = (playerId: string) => {
         if (!mission || !mission.registeredPlayers) return;
-        // This would be a database update in a real app
-        setMission({
+        const updatedMission = {
             ...mission,
             registeredPlayers: mission.registeredPlayers.filter(p => p.id !== playerId)
-        });
-        console.log(`Removed player ${playerId}`);
+        };
+        const updatedMissions = missions.map(m => m.id === mission.id ? updatedMission : m);
+        setMissions(updatedMissions);
     };
 
     if (!mission) {
@@ -98,7 +84,7 @@ export default function MissionControlPage() {
             </div>
         );
     }
-
+    
     const registeredPlayerIds = mission.registeredPlayers?.map(p => p.id) || [];
     const availablePlayers = players.filter(p => !registeredPlayerIds.includes(p.id));
     const playersWithDetails = mission.registeredPlayers?.map(rp => {
@@ -163,7 +149,7 @@ export default function MissionControlPage() {
                     mission={mission}
                     missionTypes={missionTypes}
                     missionThemes={missionThemes}
-                    onAssignXp={(xp) => handleAssignXp(selectedPlayer.id, xp, selectedPlayer.xp)}
+                    onAssignXp={(xp) => handleAssignXp(selectedPlayer.id, xp)}
                 />
             )}
             {mission && (

@@ -33,10 +33,12 @@ export type Theme = {
 
 type ManageMissionTypesProps = {
   missionTypes: MissionType[];
+  onTypesChanged: (types: MissionType[]) => void;
 };
 
 export function ManageMissionTypes({
   missionTypes,
+  onTypesChanged,
 }: ManageMissionTypesProps) {
   const [newTypeName, setNewTypeName] = React.useState("");
   const [newTypeDescription, setNewTypeDescription] = React.useState("");
@@ -75,25 +77,29 @@ export function ManageMissionTypes({
     setNewTypeXPActions(newTypeXPActions.filter((_, i) => i !== index));
   };
 
-  const handleAddType = async () => {
+  const handleAddType = () => {
     if (newTypeName && newTypeDescription && !isSubmitting) {
       setIsSubmitting(true);
-      // In a real app, this would save to a database.
-      console.log("Adding new type (local state only):", { newTypeName, newTypeDescription, newTypeRules, newTypeXPActions });
+      const newType = {
+        name: newTypeName,
+        description: newTypeDescription,
+        rules: newTypeRules,
+        xpActions: newTypeXPActions
+      };
+      onTypesChanged([...missionTypes, newType]);
       setNewTypeName("");
       setNewTypeDescription("");
       setNewTypeRules([]);
       setCurrentTypeRule("");
       setNewTypeXPActions([]);
       setIsSubmitting(false);
-      toast({ title: "Mission Type Added (Not Saved)" });
+      toast({ title: "Mission Type Added" });
     }
   };
   
-  const handleRemoveType = async (typeName: string) => {
-    // In a real app, this would delete from a database.
-    console.log("Removing type (local state only):", typeName);
-    toast({ title: "Mission Type Removed (Not Saved)", variant: "destructive" });
+  const handleRemoveType = (typeName: string) => {
+    onTypesChanged(missionTypes.filter(t => t.name !== typeName));
+    toast({ title: "Mission Type Removed", variant: "destructive" });
   };
 
   return (
