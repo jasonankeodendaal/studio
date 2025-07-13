@@ -46,7 +46,7 @@ export function ManageLocations({ locations, setLocations }: ManageLocationsProp
         mapUrl: newLocationMapUrl.trim() || undefined,
         // In a real app, you'd upload the image and get a URL.
         // For this prototype, we'll use a placeholder if an image is "uploaded".
-        imageUrl: newLocationImagePreview || (newLocationImage ? "https://placehold.co/600x400.png" : undefined)
+        imageUrl: newLocationImagePreview || (newLocationImage ? "https://placehold.co/600x400.png" : "https://iili.io/FVxDmBt.png")
       };
       setLocations(prev => [newLocation, ...prev]);
       setNewLocationName("");

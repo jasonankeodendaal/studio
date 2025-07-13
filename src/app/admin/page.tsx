@@ -331,9 +331,9 @@ export default function AdminDashboardPage() {
     },
   ]);
   const [locations, setLocations] = useLocalStorage<LocationType[]>('locations', [
-      { id: "loc-1", name: "Blackwood Forest", address: "123 Forest Drive", imageUrl: "https://placehold.co/600x400.png", mapUrl: "https://maps.app.goo.gl/" },
-      { id: "loc-2", name: "Delta Industrial Park", address: "456 Industrial Ave", imageUrl: "https://placehold.co/600x400.png" },
-      { id: "loc-3", name: "Aridian Wastes", address: "789 Desert Road", imageUrl: "https://placehold.co/600x400.png" },
+      { id: "loc-1", name: "Blackwood Forest", address: "123 Forest Drive", imageUrl: "https://iili.io/FVxPf9I.jpg", mapUrl: "https://maps.app.goo.gl/" },
+      { id: "loc-2", name: "Delta Industrial Park", address: "456 Industrial Ave", imageUrl: "https://iili.io/FVxPqut.jpg" },
+      { id: "loc-3", name: "Aridian Wastes", address: "789 Desert Road", imageUrl: "https://iili.io/FVxDmBt.png" },
   ]);
 
   return (
