@@ -15,11 +15,13 @@ export function ManageMissions() {
   const [missions, setMissions] = React.useState<Mission[]>(initialMissions);
   const [isAddMissionOpen, setIsAddMissionOpen] = React.useState(false);
 
-  const handleAddMission = (newMissionData: Omit<Mission, 'id' | 'icon'>) => {
+  const handleAddMission = (newMissionData: Omit<Mission, 'id' | 'icon' | 'terrain' | 'teamLimit'>) => {
     const newMission: Mission = {
       ...newMissionData,
       id: `op-${Date.now()}`,
-      icon: PlusCircle, // Default icon for new missions
+      icon: PlusCircle, // Default icon
+      terrain: "Mixed", // Example default, can be added to form
+      teamLimit: "N/A" // Example default, can be added to form
     };
     setMissions(prev => [newMission, ...prev]);
   };
@@ -42,10 +44,10 @@ export function ManageMissions() {
             <TableHeader>
               <TableRow>
                 <TableHead>Mission</TableHead>
-                <TableHead>Commander</TableHead>
+                <TableHead>Event Host</TableHead>
+                <TableHead>Fee</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Date</TableHead>
-                <TableHead>Terrain</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -54,13 +56,13 @@ export function ManageMissions() {
                 <TableRow key={mission.id}>
                   <TableCell className="font-medium">{mission.name}</TableCell>
                   <TableCell>{mission.commander}</TableCell>
+                  <TableCell>${mission.gameFee}</TableCell>
                   <TableCell>
                     <Badge variant={mission.status === 'Upcoming' ? 'secondary' : 'outline'}>
                       {mission.status}
                     </Badge>
                   </TableCell>
                   <TableCell>{mission.date}</TableCell>
-                  <TableCell>{mission.terrain}</TableCell>
                   <TableCell className="text-right">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>

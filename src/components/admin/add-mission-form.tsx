@@ -22,6 +22,7 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
+  FormDescription,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import {
@@ -32,28 +33,38 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { CalendarIcon } from "lucide-react";
+import { CalendarIcon, UploadCloud } from "lucide-react";
 import { format } from "date-fns";
 import { Calendar } from "@/components/ui/calendar";
+import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import type { Mission } from "@/lib/mock-data";
+import { Textarea } from "@/components/ui/textarea";
 
 const formSchema = z.object({
   name: z.string().min(1, "Mission name is required."),
+  theme: z.string().min(1, "A theme is required."),
   location: z.string().min(1, "Location is required."),
   date: z.date({ required_error: "A date is required." }),
   missionType: z.enum(["Assault", "Recon", "Domination"]),
-  commander: z.string().min(1, "Commander is required."),
-  teamLimit: z.string().min(1, "Team limit is required"),
+  commander: z.string().min(1, "Event host is required."),
   gear: z.string().min(1, "Required gear is required."),
   details: z.string().min(1, "Mission details are required."),
   status: z.enum(["Upcoming", "Active", "Completed"]),
+  gameFee: z.coerce.number().min(0, "Game fee must be a positive number."),
+  gearRentals: z.object({
+    guns: z.boolean().default(false),
+    vests: z.boolean().default(false),
+    gloves: z.boolean().default(false),
+    bbBullets: z.boolean().default(false),
+  }).default({ guns: false, vests: false, gloves: false, bbBullets: false}),
+  image: z.any().optional(),
 });
 
 type AddMissionFormProps = {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
-  onAddMission: (data: Omit<Mission, 'id' | 'icon'>) => void;
+  onAddMission: (data: Omit<Mission, 'id' | 'icon' | 'terrain' | 'teamLimit'>) => void;
 };
 
 export function AddMissionForm({ isOpen, onOpenChange, onAddMission }: AddMissionFormProps) {
@@ -61,21 +72,28 @@ export function AddMissionForm({ isOpen, onOpenChange, onAddMission }: AddMissio
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: "",
+      theme: "",
       location: "",
       missionType: "Assault",
       commander: "",
       status: "Upcoming",
-      teamLimit: "",
       gear: "",
-      details: ""
+      details: "",
+      gameFee: 0,
+      gearRentals: {
+        guns: false,
+        vests: false,
+        gloves: false,
+        bbBullets: false,
+      },
     },
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
+    // In a real app, you'd handle file upload here.
     const missionData = {
       ...values,
       date: format(values.date, "yyyy-MM-dd"), // format date to string
-      terrain: "Mixed", // Example default
     };
     onAddMission(missionData);
     onOpenChange(false);
@@ -84,15 +102,15 @@ export function AddMissionForm({ isOpen, onOpenChange, onAddMission }: AddMissio
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[600px]">
+      <DialogContent className="sm:max-w-[700px]">
         <DialogHeader>
-          <DialogTitle>Add New Mission</DialogTitle>
+          <DialogTitle>New Mission / Event Setup</DialogTitle>
           <DialogDescription>
-            Fill in the details for the new operation. Click save when you're done.
+            Configure the parameters for the new operation.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 max-h-[70vh] overflow-y-auto p-2">
             <div className="grid grid-cols-2 gap-4">
               <FormField
                 control={form.control}
@@ -107,7 +125,21 @@ export function AddMissionForm({ isOpen, onOpenChange, onAddMission }: AddMissio
                   </FormItem>
                 )}
               />
-              <FormField
+               <FormField
+                control={form.control}
+                name="theme"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Mission Theme</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., Post-Apocalyptic" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+             <FormField
                 control={form.control}
                 name="location"
                 render={({ field }) => (
@@ -120,8 +152,6 @@ export function AddMissionForm({ isOpen, onOpenChange, onAddMission }: AddMissio
                   </FormItem>
                 )}
               />
-            </div>
-
             <div className="grid grid-cols-2 gap-4">
                <FormField
                   control={form.control}
@@ -187,27 +217,146 @@ export function AddMissionForm({ isOpen, onOpenChange, onAddMission }: AddMissio
                 )}
               />
             </div>
-             <FormField
-                control={form.control}
-                name="commander"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Commander's Name</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Sgt. Bosjol" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+             <div className="grid grid-cols-2 gap-4">
+                <FormField
+                    control={form.control}
+                    name="commander"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Event Host</FormLabel>
+                        <FormControl>
+                        <Input placeholder="Sgt. Bosjol" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+                <FormField
+                    control={form.control}
+                    name="gameFee"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Game Fee ($)</FormLabel>
+                        <FormControl>
+                        <Input type="number" placeholder="25" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+             </div>
             <FormField
                 control={form.control}
                 name="gear"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Required Gear</FormLabel>
+                    <FormLabel>Player's Own Gear (Required)</FormLabel>
                     <FormControl>
-                      <Input placeholder="Goggles, Vest, Comms" {...field} />
+                      <Input placeholder="e.g., ANSI Z87.1 Goggles, Vest, Comms" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+            />
+             <FormField
+                control={form.control}
+                name="details"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Mission Details</FormLabel>
+                    <FormControl>
+                      <Textarea placeholder="Briefing, objectives, and win conditions..." {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            <div>
+              <FormLabel>Gear Rentals Available</FormLabel>
+              <FormDescription>Select which items can be rented by players.</FormDescription>
+              <div className="grid grid-cols-2 gap-4 mt-2 p-4 border rounded-md">
+                 <FormField
+                    control={form.control}
+                    name="gearRentals.guns"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                        <FormControl>
+                          <Checkbox
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                          />
+                        </FormControl>
+                        <FormLabel className="font-normal">Guns (AEGs/Pistols)</FormLabel>
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="gearRentals.vests"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                        <FormControl>
+                          <Checkbox
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                          />
+                        </FormControl>
+                        <FormLabel className="font-normal">Vests / Plate Carriers</FormLabel>
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="gearRentals.gloves"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                        <FormControl>
+                          <Checkbox
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                          />
+                        </FormControl>
+                        <FormLabel className="font-normal">Gloves</FormLabel>
+                      </FormItem>
+                    )}
+                  />
+                   <FormField
+                    control={form.control}
+                    name="gearRentals.bbBullets"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                        <FormControl>
+                          <Checkbox
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                          />
+                        </FormControl>
+                        <FormLabel className="font-normal">BBs / Ammunition</FormLabel>
+                      </FormItem>
+                    )}
+                  />
+              </div>
+            </div>
+             <FormField
+                control={form.control}
+                name="image"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Display Image</FormLabel>
+                     <FormControl>
+                        <div className="relative flex justify-center w-full h-32 px-6 pt-5 pb-6 border-2 border-dashed rounded-md">
+                            <div className="space-y-1 text-center">
+                                <UploadCloud className="w-12 h-12 mx-auto text-muted-foreground" />
+                                <div className="flex text-sm text-muted-foreground">
+                                    <label htmlFor="file-upload" className="relative font-medium bg-transparent rounded-md cursor-pointer text-primary focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-ring">
+                                        <span>Upload a file</span>
+                                        <Input id="file-upload" name="file-upload" type="file" className="sr-only" onChange={(e) => field.onChange(e.target.files?.[0])} />
+                                    </label>
+                                    <p className="pl-1">or drag and drop</p>
+                                </div>
+                                <p className="text-xs">PNG, JPG, GIF up to 10MB</p>
+                            </div>
+                        </div>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -218,7 +367,7 @@ export function AddMissionForm({ isOpen, onOpenChange, onAddMission }: AddMissio
               <DialogClose asChild>
                 <Button type="button" variant="secondary">Cancel</Button>
               </DialogClose>
-              <Button type="submit">Add Mission</Button>
+              <Button type="submit">Create Event</Button>
             </DialogFooter>
           </form>
         </Form>
