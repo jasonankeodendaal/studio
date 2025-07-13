@@ -9,17 +9,26 @@ import { Badge } from "@/components/ui/badge";
 import { MoreHorizontal, PlusCircle } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { AddMissionForm } from "@/components/admin/add-mission-form";
-import { missions as initialMissions, Mission } from "@/lib/mock-data";
+import type { Mission } from "@/lib/mock-data";
 
 type ManageMissionsProps = {
+  missions: Mission[];
+  setMissions: React.Dispatch<React.SetStateAction<Mission[]>>;
   missionTypes: string[];
   missionThemes: string[];
   locations: string[];
 };
 
-export function ManageMissions({ missionTypes, missionThemes, locations }: ManageMissionsProps) {
-  const [missions, setMissions] = React.useState<Mission[]>(initialMissions);
+export function ManageMissions({ missions, setMissions, missionTypes, missionThemes, locations }: ManageMissionsProps) {
   const [isAddMissionOpen, setIsAddMissionOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    // On mount, if missions are empty, load from mock-data
+    if (missions.length === 0) {
+      import('@/lib/mock-data').then(mock => setMissions(mock.missions));
+    }
+  }, [missions.length, setMissions]);
+
 
   const handleAddMission = (newMissionData: Omit<Mission, 'id' | 'icon' | 'terrain' | 'teamLimit'>) => {
     const newMission: Mission = {

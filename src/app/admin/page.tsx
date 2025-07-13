@@ -10,6 +10,7 @@ import { RealTimeFeed } from "@/components/admin/real-time-feed";
 import { ManageConfiguration, MissionType, Theme } from "@/components/admin/manage-configuration";
 import { ManageLocations } from "@/components/admin/manage-locations";
 import { ShieldAlert } from "lucide-react";
+import type { Mission } from "@/lib/mock-data";
 
 export type LocationType = {
   id: string;
@@ -18,6 +19,7 @@ export type LocationType = {
 };
 
 export default function AdminDashboardPage() {
+  const [missions, setMissions] = React.useState<Mission[]>([]);
   const [missionTypes, setMissionTypes] = React.useState<MissionType[]>([
     {
       name: "Search & Destroy",
@@ -334,13 +336,19 @@ export default function AdminDashboardPage() {
           </TabsList>
           <TabsContent value="missions" className="mt-6">
             <ManageMissions 
+              missions={missions}
+              setMissions={setMissions}
               missionTypes={missionTypes.map(t => t.name)} 
               missionThemes={missionThemes.map(t => t.name)}
               locations={locations.map(l => l.name)}
             />
           </TabsContent>
           <TabsContent value="logs" className="mt-6">
-            <PlayerLogs />
+            <PlayerLogs 
+              missions={missions}
+              missionTypes={missionTypes}
+              missionThemes={missionThemes}
+            />
           </TabsContent>
           <TabsContent value="promotions" className="mt-6">
             <RankPromotions />

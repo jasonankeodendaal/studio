@@ -1,6 +1,6 @@
 
-import type { SuggestSquadInput } from '@/ai/flows/suggest-squad';
-import { Target, Shield, Users, VenetianMask, MapPin, Award, Gem, Star, LucideIcon } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { Target, Shield, Users } from 'lucide-react';
 
 export type Mission = {
   id: string;
@@ -26,6 +26,15 @@ export type Mission = {
   teamLimit: string;
 };
 
+export type Player = {
+    id: string;
+    codename: string;
+    rank: string;
+    xp: number;
+    missionsCompleted: string[];
+    avatar: string;
+};
+
 
 export const missions: Mission[] = [
   {
@@ -43,12 +52,12 @@ export const missions: Mission[] = [
     commander: 'Sgt. Bosjol',
     status: 'Upcoming',
     location: 'Blackwood Forest',
-    missionType: 'Assault'
+    missionType: 'VIP Escort'
   },
   {
     id: 'op-002',
     name: 'Urban Onslaught',
-    theme: 'City Takedown',
+    theme: 'Urban Raid',
     terrain: 'Urban CQB',
     teamLimit: '5 vs 5',
     gear: 'SMGs, shotguns, pistols',
@@ -60,12 +69,12 @@ export const missions: Mission[] = [
     commander: 'Cmdr. Viper',
     status: 'Upcoming',
     location: 'Delta Industrial Park',
-    missionType: 'Recon'
+    missionType: 'Search & Destroy'
   },
   {
     id: 'op-003',
     name: 'Desert Siege',
-    theme: 'Wasteland Control',
+    theme: 'Fallout Zone',
     terrain: 'Open Desert',
     teamLimit: '12 vs 12',
     gear: 'DMRs, LMGs, sniper rifles',
@@ -94,11 +103,11 @@ export const ranks = [
     { name: 'Tactical General', xp: 20000 },
 ];
 
-export const players = [
-    { id: 'alpha123', codename: 'Ghost_07', rank: 'Sniper', xp: 850, missionsCompleted: ['001', '003'], avatar: 'https://placehold.co/100x100.png' },
-    { id: 'bravo456', codename: 'Blaze', rank: 'Operator', xp: 450, missionsCompleted: ['002'], avatar: 'https://placehold.co/100x100.png' },
-    { id: 'charlie789', codename: 'Viper', rank: 'Commander', xp: 1100, missionsCompleted: ['001', '002', '003'], avatar: 'https://placehold.co/100x100.png' },
-    { id: 'delta101', codename: 'Doc', rank: 'Operator', xp: 350, missionsCompleted: ['001', '003'], avatar: 'https://placehold.co/100x100.png' },
-    { id: 'echo212', codename: 'Rook', rank: 'Recruit', xp: 150, missionsCompleted: ['003'], avatar: 'https://placehold.co/100x100.png' },
-    { id: 'foxtrot313', codename: 'Titan', rank: 'Elite Commander', xp: 1600, missionsCompleted: ['001', '002', '003'], avatar: 'https://placehold.co/100x100.png' }
+export const players: Player[] = [
+    { id: 'alpha123', codename: 'Ghost_07', rank: 'Sergeant', xp: 2150, missionsCompleted: ['op-001', 'op-003'], avatar: 'https://placehold.co/100x100.png' },
+    { id: 'bravo456', codename: 'Blaze', rank: 'Private', xp: 450, missionsCompleted: ['op-002'], avatar: 'https://placehold.co/100x100.png' },
+    { id: 'charlie789', codename: 'Viper', rank: 'Corporal', xp: 1800, missionsCompleted: ['op-001', 'op-002', 'op-003'], avatar: 'https://placehold.co/100x100.png' },
+    { id: 'delta101', codename: 'Doc', rank: 'Private', xp: 750, missionsCompleted: ['op-001', 'op-003'], avatar: 'https://placehold.co/100x100.png' },
+    { id: 'echo212', codename: 'Rook', rank: 'Recruit', xp: 150, missionsCompleted: ['op-003'], avatar: 'https://placehold.co/100x100.png' },
+    { id: 'foxtrot313', codename: 'Titan', rank: 'Sergeant', xp: 2600, missionsCompleted: ['op-001', 'op-002', 'op-003'], avatar: 'https://placehold.co/100x100.png' }
 ];
