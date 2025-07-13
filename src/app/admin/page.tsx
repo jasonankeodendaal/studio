@@ -116,43 +116,83 @@ export default function AdminDashboardPage() {
   const [missionThemes, setMissionThemes] = React.useState<Theme[]>([
     {
       name: "Urban Raid",
-      description: "Atmosphere: Concrete buildings, tight corridors, plywood \"rooms\", urban props (cars, barrels).\n\nRules:\n- No full-auto indoors.\n- Grenades & smokes allowed.\n- 3-minute respawn waves.\n\nXP:\n+50 XP per confirmed kill inside building\n+100 XP for room clear leader\n\nSetup Tips:\n- Use spray-painted “breach doors”\n- Set up upstairs sniper windows (ladders/crates)",
+      description: "Atmosphere: Concrete buildings, tight corridors, plywood \"rooms\", urban props (cars, barrels).\n\nRules:\n- No full-auto indoors.\n- Grenades & smokes allowed.\n- 3-minute respawn waves.",
+      xpActions: [
+        { action: "Confirmed kill inside building", value: 50},
+        { action: "Room clear leader", value: 100}
+      ]
     },
     {
       name: "Bush War Recon (Woodland)",
-      description: "Atmosphere: Dense bush, trees, hidden trenches, natural cover.\n\nRules:\n- Stealth kills worth double.\n- Hit = go down, must be revived in 3 mins or bleed out.\n\nXP:\n+100 XP for undetected recon\n+50 XP for revive under fire\n\nSetup Tips:\n- Bury comms boxes / maps for recon targets\n- Ghillie suits encouraged",
+      description: "Atmosphere: Dense bush, trees, hidden trenches, natural cover.\n\nRules:\n- Stealth kills worth double.\n- Hit = go down, must be revived in 3 mins or bleed out.",
+      xpActions: [
+        { action: "Undetected recon", value: 100},
+        { action: "Revive under fire", value: 50}
+      ]
     },
     {
       name: "Heist & Extraction",
-      description: "Atmosphere: Bank-themed tents, \"vaults\", cashbags, armed guards.\n\nRules:\n- Attackers steal cash bags.\n- Guards get no respawns.\n\nXP:\n+250 XP per loot bag extracted\n+150 XP for vault defense MVP\n\nSetup Tips:\n- Print fake currency\n- Use foam bars, gold spray-painted bricks",
+      description: "Atmosphere: Bank-themed tents, \"vaults\", cashbags, armed guards.\n\nRules:\n- Attackers steal cash bags.\n- Guards get no respawns.",
+      xpActions: [
+        { action: "Loot bag extracted", value: 250},
+        { action: "Vault defense MVP", value: 150}
+      ]
     },
     {
       name: "Fallout Zone",
-      description: "Atmosphere: Post-nuclear disaster area with radiation zones (marked with red/yellow tape), “gas zones”.\n\nRules:\n- O2 tokens (cards) must be used every 5 mins or you're out.\n- Rad zones require masks.\n\nXP:\n+200 XP for surviving entire round with O2 intact\n+100 XP per rad zone passed\n\nSetup Tips:\n- Use warning signs, prop drums\n- O2 tokens handed out at start (max 5)",
+      description: "Atmosphere: Post-nuclear disaster area with radiation zones (marked with red/yellow tape), “gas zones”.\n\nRules:\n- O2 tokens (cards) must be used every 5 mins or you're out.\n- Rad zones require masks.",
+      xpActions: [
+        { action: "Surviving entire round with O2 intact", value: 200},
+        { action: "Rad zone passed", value: 100}
+      ]
     },
     {
       name: "Spy Hunt",
-      description: "Atmosphere: One player on each team is a double agent.\n\nRules:\n- Spies sabotage objectives from inside.\n- Team must identify and \"vote out\" or eliminate spy.\n\nXP:\n+300 XP for uncovering enemy spy\n+200 XP if spy completes mission\n\nSetup Tips:\n- Secret roles on cards, 5 mins before game start\n- No radios (spy realism)",
+      description: "Atmosphere: One player on each team is a double agent.\n\nRules:\n- Spies sabotage objectives from inside.\n- Team must identify and \"vote out\" or eliminate spy.",
+      xpActions: [
+        { action: "Uncovering enemy spy", value: 300},
+        { action: "Spy completes mission", value: 200}
+      ]
     },
     {
       name: "Data Uplink (Tech Warfare)",
-      description: "Atmosphere: Laptops, USB props, satellite dishes, comms gear.\n\nRules:\n- Upload “intel” by reaching uplink stations and scanning data.\n- Must hold for 60 seconds.\n\nXP:\n+150 XP per upload\n+50 XP per defended station\n\nSetup Tips:\n- QR codes on fake laptops\n- USB sticks as physical props",
+      description: "Atmosphere: Laptops, USB props, satellite dishes, comms gear.\n\nRules:\n- Upload “intel” by reaching uplink stations and scanning data.\n- Must hold for 60 seconds.",
+      xpActions: [
+        { action: "Per upload", value: 150},
+        { action: "Per defended station", value: 50}
+      ]
     },
     {
       name: "Bomb Run",
-      description: "Atmosphere: Tactical environment with bomb crates, alarms, LED timers.\n\nRules:\n- One active bomb carried across field.\n- 10-minute fuse timer.\n\nXP:\n+200 XP for successful detonation\n+100 XP for defusing under pressure\n\nSetup Tips:\n- Real bomb prop with loud beep/light\n- Detonation zone well-marked",
+      description: "Atmosphere: Tactical environment with bomb crates, alarms, LED timers.\n\nRules:\n- One active bomb carried across field.\n- 10-minute fuse timer.",
+      xpActions: [
+        { action: "Successful detonation", value: 200},
+        { action: "Defusing under pressure", value: 100}
+      ]
     },
     {
       name: "Hostage Rescue",
-      description: "Atmosphere: One room with a “VIP” (staff or player), ropes or cuffs.\n\nRules:\n- Rescuers must breach, disarm guards, and extract hostage.\n- Hostage must survive.\n\nXP:\n+250 XP for live hostage return\n+75 XP per guard eliminated\n\nSetup Tips:\n- Hostage wears blue/white tape\n- Entryway with breachable barrier",
+      description: "Atmosphere: One room with a “VIP” (staff or player), ropes or cuffs.\n\nRules:\n- Rescuers must breach, disarm guards, and extract hostage.\n- Hostage must survive.",
+      xpActions: [
+        { action: "Live hostage return", value: 250},
+        { action: "Guard eliminated", value: 75}
+      ]
     },
     {
       name: "VIP Escort",
-      description: "Atmosphere: Single unarmed VIP escorted across hostile territory.\n\nRules:\n- No full-auto; protect VIP for 10 minutes.\n- Respawn once per team.\n\nXP:\n+300 XP for successful escort\n+150 XP for VIP survival\n\nSetup Tips:\n- Clearly mark VIP (red cap or vest)\n- Enemy has suppressed weapon bonus",
+      description: "Atmosphere: Single unarmed VIP escorted across hostile territory.\n\nRules:\n- No full-auto; protect VIP for 10 minutes.\n- Respawn once per team.",
+      xpActions: [
+        { action: "Successful escort", value: 300},
+        { action: "VIP survival", value: 150}
+      ]
     },
     {
       name: "Kill Confirmed",
-      description: "Atmosphere: Fast-paced skirmish with dog tags/cards dropped on death.\n\nRules:\n- Kills only count if tags collected.\n- Reviving removes tag.\n\nXP:\n+50 XP per confirmed tag\n+25 XP for preventing tag pickup\n\nSetup Tips:\n- Use laminated cards or rubber dog tags\n- Quick match: 10 min rounds",
+      description: "Atmosphere: Fast-paced skirmish with dog tags/cards dropped on death.\n\nRules:\n- Kills only count if tags collected.\n- Reviving removes tag.",
+      xpActions: [
+        { action: "Confirmed tag", value: 50},
+        { action: "Preventing tag pickup", value: 25}
+      ]
     },
   ]);
 
@@ -200,3 +240,5 @@ export default function AdminDashboardPage() {
     </div>
   );
 }
+
+    

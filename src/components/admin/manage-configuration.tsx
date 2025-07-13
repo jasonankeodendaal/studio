@@ -25,6 +25,7 @@ export type MissionType = {
 export type Theme = {
   name: string;
   description: string;
+  xpActions: XPAction[];
 };
 
 type ManageConfigurationProps = {
@@ -42,42 +43,63 @@ export function ManageConfiguration({
 }: ManageConfigurationProps) {
   const [newTypeName, setNewTypeName] = React.useState("");
   const [newTypeRules, setNewTypeRules] = React.useState("");
-  const [newXPActions, setNewXPActions] = React.useState<XPAction[]>([]);
+  const [newTypeXPActions, setNewTypeXPActions] = React.useState<XPAction[]>([]);
+  
   const [newThemeName, setNewThemeName] = React.useState("");
   const [newThemeDescription, setNewThemeDescription] = React.useState("");
+  const [newThemeXPActions, setNewThemeXPActions] = React.useState<XPAction[]>([]);
 
-  const handleAddXPAction = () => {
-    setNewXPActions([...newXPActions, { action: "", value: 0 }]);
+  const handleAddTypeXPAction = () => {
+    setNewTypeXPActions([...newTypeXPActions, { action: "", value: 0 }]);
   };
 
-  const handleXPActionChange = (index: number, field: keyof XPAction, value: string | number) => {
-    const updatedActions = [...newXPActions];
+  const handleTypeXPActionChange = (index: number, field: keyof XPAction, value: string | number) => {
+    const updatedActions = [...newTypeXPActions];
     if (field === "value" && typeof value === 'string') {
         updatedActions[index][field] = parseInt(value, 10) || 0;
     } else if(field === "action" && typeof value === 'string') {
         updatedActions[index][field] = value;
     }
-    setNewXPActions(updatedActions);
+    setNewTypeXPActions(updatedActions);
   };
 
-  const handleRemoveXPAction = (index: number) => {
-    setNewXPActions(newXPActions.filter((_, i) => i !== index));
+  const handleRemoveTypeXPAction = (index: number) => {
+    setNewTypeXPActions(newTypeXPActions.filter((_, i) => i !== index));
   };
 
   const handleAddType = () => {
     if (newTypeName && newTypeRules && !missionTypes.some(t => t.name === newTypeName)) {
-      setMissionTypes((prev) => [...prev, { name: newTypeName, rules: newTypeRules, xpActions: newXPActions }]);
+      setMissionTypes((prev) => [...prev, { name: newTypeName, rules: newTypeRules, xpActions: newTypeXPActions }]);
       setNewTypeName("");
       setNewTypeRules("");
-      setNewXPActions([]);
+      setNewTypeXPActions([]);
     }
+  };
+  
+  const handleAddThemeXPAction = () => {
+    setNewThemeXPActions([...newThemeXPActions, { action: "", value: 0 }]);
+  };
+
+  const handleThemeXPActionChange = (index: number, field: keyof XPAction, value: string | number) => {
+    const updatedActions = [...newThemeXPActions];
+    if (field === "value" && typeof value === 'string') {
+        updatedActions[index][field] = parseInt(value, 10) || 0;
+    } else if(field === "action" && typeof value === 'string') {
+        updatedActions[index][field] = value;
+    }
+    setNewThemeXPActions(updatedActions);
+  };
+  
+  const handleRemoveThemeXPAction = (index: number) => {
+    setNewThemeXPActions(newThemeXPActions.filter((_, i) => i !== index));
   };
 
   const handleAddTheme = () => {
     if (newThemeName && newThemeDescription && !missionThemes.some(t => t.name === newThemeName)) {
-      setMissionThemes((prev) => [...prev, { name: newThemeName, description: newThemeDescription }]);
+      setMissionThemes((prev) => [...prev, { name: newThemeName, description: newThemeDescription, xpActions: newThemeXPActions }]);
       setNewThemeName("");
       setNewThemeDescription("");
+      setNewThemeXPActions([]);
     }
   };
 
@@ -122,27 +144,27 @@ export function ManageConfiguration({
             <div>
               <Label>XP System</Label>
               <div className="space-y-2">
-                {newXPActions.map((xp, index) => (
+                {newTypeXPActions.map((xp, index) => (
                   <div key={index} className="flex items-center gap-2">
                     <Input 
                       placeholder="Action (e.g., Kill)" 
                       value={xp.action}
-                      onChange={(e) => handleXPActionChange(index, 'action', e.target.value)}
+                      onChange={(e) => handleTypeXPActionChange(index, 'action', e.target.value)}
                     />
                     <Input 
                       type="number" 
                       placeholder="XP Value" 
                       value={xp.value}
-                      onChange={(e) => handleXPActionChange(index, 'value', e.target.value)}
+                      onChange={(e) => handleTypeXPActionChange(index, 'value', e.target.value)}
                       className="w-24"
                     />
-                    <Button variant="ghost" size="icon" onClick={() => handleRemoveXPAction(index)}>
+                    <Button variant="ghost" size="icon" onClick={() => handleRemoveTypeXPAction(index)}>
                       <X className="h-4 w-4 text-muted-foreground"/>
                     </Button>
                   </div>
                 ))}
               </div>
-              <Button variant="outline" size="sm" onClick={handleAddXPAction} className="mt-2">
+              <Button variant="outline" size="sm" onClick={handleAddTypeXPAction} className="mt-2">
                 <PlusCircle className="mr-2" />
                 Add XP Action
               </Button>
@@ -202,6 +224,34 @@ export function ManageConfiguration({
                 onChange={(e) => setNewThemeDescription(e.target.value)}
               />
             </div>
+            <div>
+              <Label>XP System</Label>
+              <div className="space-y-2">
+                {newThemeXPActions.map((xp, index) => (
+                  <div key={index} className="flex items-center gap-2">
+                    <Input 
+                      placeholder="Action (e.g., Confirmed Kill)" 
+                      value={xp.action}
+                      onChange={(e) => handleThemeXPActionChange(index, 'action', e.target.value)}
+                    />
+                    <Input 
+                      type="number" 
+                      placeholder="XP Value" 
+                      value={xp.value}
+                      onChange={(e) => handleThemeXPActionChange(index, 'value', e.target.value)}
+                      className="w-24"
+                    />
+                    <Button variant="ghost" size="icon" onClick={() => handleRemoveThemeXPAction(index)}>
+                      <X className="h-4 w-4 text-muted-foreground"/>
+                    </Button>
+                  </div>
+                ))}
+              </div>
+              <Button variant="outline" size="sm" onClick={handleAddThemeXPAction} className="mt-2">
+                <PlusCircle className="mr-2" />
+                Add XP Action
+              </Button>
+            </div>
             <Button onClick={handleAddTheme} className="w-full">
               <PlusCircle />
               Add Theme
@@ -219,6 +269,18 @@ export function ManageConfiguration({
                  </div>
                 <AccordionContent className="px-4 text-sm text-muted-foreground">
                   <p className="whitespace-pre-wrap">{theme.description}</p>
+                  {theme.xpActions && theme.xpActions.length > 0 && (
+                      <div className="mt-4">
+                        <h4 className="font-bold text-foreground mb-2">XP System</h4>
+                        <ul className="list-disc pl-5 space-y-1">
+                          {theme.xpActions.map((action, i) => (
+                            <li key={i}>
+                              {action.action}: <span className="font-bold text-primary">{action.value} XP</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                 </AccordionContent>
               </AccordionItem>
             ))}
@@ -228,3 +290,5 @@ export function ManageConfiguration({
     </Card>
   );
 }
+
+    
