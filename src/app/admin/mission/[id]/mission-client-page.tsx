@@ -16,6 +16,8 @@ import { MissionType, Theme } from "@/components/admin/manage-mission-types";
 import type { Mission, Player } from "@/lib/types";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { missions as mockMissions, players as mockPlayers } from "@/lib/mock-data";
+import { TrackDeathDialog } from "@/components/admin/mission/track-death-dialog";
+import { MissionLog, type MissionLogEvent } from "@/components/admin/mission/mission-log";
 
 
 const initialMissionTypes: MissionType[] = [
@@ -59,6 +61,8 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
     const [players, setPlayers] = useLocalStorage<Player[]>('players', mockPlayers);
     const [missionTypes] = useLocalStorage<MissionType[]>('missionTypes', initialMissionTypes);
     const [missionThemes] = useLocalStorage<Theme[]>('missionThemes', initialMissionThemes);
+    const [missionLog, setMissionLog] = useLocalStorage<MissionLogEvent[]>(`missionLog-${missionId}`, []);
+
     const [isMounted, setIsMounted] = React.useState(false);
 
     const mission = missions.find(m => m.id === missionId);
@@ -66,6 +70,7 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
     const [selectedPlayer, setSelectedPlayer] = React.useState<Player | null>(null);
     const [isXpDialogOpen, setIsXpDialogOpen] = React.useState(false);
     const [isRegisterDialogOpen, setIsRegisterDialogOpen] = React.useState(false);
+    const [isDeathDialogOpen, setIsDeathDialogOpen] = React.useState(false);
 
     React.useEffect(() => {
         setIsMounted(true);
@@ -108,6 +113,32 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
             }
             return m;
         }));
+    };
+
+    const handleTrackDeath = (playerId: string) => {
+        if (!mission) return;
+        
+        const player = players.find(p => p.id === playerId);
+        if (!player) return;
+
+        // Deduct XP
+        setPlayers(prev => prev.map(p => {
+            if (p.id === playerId) {
+                return { ...p, xp: p.xp - (mission.deathPenalty || 0) };
+            }
+            return p;
+        }));
+
+        // Add to log
+        const newLogEvent: MissionLogEvent = {
+            id: `log-${Date.now()}`,
+            type: 'elimination',
+            message: `${player.codename} was eliminated.`,
+            timestamp: new Date().toISOString(),
+            playerCodename: player.codename,
+            xpChange: -(mission.deathPenalty || 0)
+        };
+        setMissionLog(prev => [newLogEvent, ...prev]);
     };
 
     if (!isMounted) {
@@ -158,6 +189,7 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
                 <MissionHeader 
                     mission={mission}
                     onStatusChange={handleMissionStatusChange}
+                    onTrackDeathClick={() => setIsDeathDialogOpen(true)}
                 />
 
                 <div className="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -177,6 +209,7 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
                             onRegisterClick={() => setIsRegisterDialogOpen(true)}
                             onRemovePlayer={handleRemovePlayer}
                         />
+                         <MissionLog events={missionLog} />
                     </div>
                     <div className="lg:col-span-1">
                         <MissionInfoCard mission={mission} />
@@ -201,6 +234,14 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
                     mission={mission}
                     availablePlayers={availablePlayers}
                     onRegister={handleRegisterPlayer}
+                />
+            )}
+            {mission && (
+                <TrackDeathDialog
+                    isOpen={isDeathDialogOpen}
+                    onOpenChange={setIsDeathDialogOpen}
+                    registeredPlayers={playersWithDetails}
+                    onConfirm={handleTrackDeath}
                 />
             )}
         </>

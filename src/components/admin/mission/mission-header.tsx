@@ -4,7 +4,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Mission } from "@/lib/mock-data";
-import { Play, Square, CheckCircle, MoreVertical } from "lucide-react";
+import { Play, Square, CheckCircle, MoreVertical, Skull } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,9 +15,10 @@ import {
 type MissionHeaderProps = {
   mission: Mission;
   onStatusChange: (status: "Upcoming" | "Active" | "Completed") => void;
+  onTrackDeathClick: () => void;
 };
 
-export function MissionHeader({ mission, onStatusChange }: MissionHeaderProps) {
+export function MissionHeader({ mission, onStatusChange, onTrackDeathClick }: MissionHeaderProps) {
   const getStatusVariant = (status: Mission['status']) => {
     switch (status) {
       case 'Active': return 'default';
@@ -36,6 +37,11 @@ export function MissionHeader({ mission, onStatusChange }: MissionHeaderProps) {
         <p className="text-muted-foreground mt-1">Mission ID: {mission.id}</p>
       </div>
       <div className="flex items-center gap-2">
+        {mission.status === 'Active' && (
+          <Button onClick={onTrackDeathClick} variant="destructive">
+            <Skull /> Track Elimination
+          </Button>
+        )}
         {mission.status === 'Upcoming' && (
           <Button onClick={() => onStatusChange('Active')}>
             <Play /> Start Mission
