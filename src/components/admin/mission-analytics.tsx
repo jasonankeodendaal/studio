@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import * as React from 'react';
@@ -24,24 +25,25 @@ const AnalyticsCard = ({ title, value, icon: Icon }: { title: string, value: str
   </Card>
 );
 
+const calculateMissionRevenue = (mission: Mission) => {
+    return mission.registeredPlayers.reduce((total, player) => {
+        let playerFee = mission.gameFee || 0;
+        if (player.rentals) {
+            if (player.rentals.guns) playerFee += mission.gearRentals.guns.price || 0;
+            if (player.rentals.vests) playerFee += mission.gearRentals.vests.price || 0;
+            if (player.rentals.gloves) playerFee += mission.gearRentals.gloves.price || 0;
+            if (player.rentals.bbBullets) playerFee += mission.gearRentals.bbBullets.price || 0;
+        }
+        return total + playerFee;
+    }, 0);
+};
+
 export function MissionAnalytics({ missions, players }: MissionAnalyticsProps) {
   const analytics = React.useMemo(() => {
     const completedMissions = missions.filter(m => m.status === 'Completed');
     
-    let totalRevenue = 0;
-    let totalAttendance = 0;
-
-    completedMissions.forEach(mission => {
-      mission.registeredPlayers.forEach(player => {
-        totalAttendance++;
-        let playerFee = mission.gameFee;
-        if (player.rentals.guns) playerFee += mission.gearRentals.guns.price || 0;
-        if (player.rentals.vests) playerFee += mission.gearRentals.vests.price || 0;
-        if (player.rentals.gloves) playerFee += mission.gearRentals.gloves.price || 0;
-        if (player.rentals.bbBullets) playerFee += mission.gearRentals.bbBullets.price || 0;
-        totalRevenue += playerFee;
-      });
-    });
+    const totalRevenue = completedMissions.reduce((sum, m) => sum + calculateMissionRevenue(m), 0);
+    const totalAttendance = completedMissions.reduce((sum, m) => sum + m.registeredPlayers.length, 0);
 
     const topPlayer = players.length > 0 
         ? players.reduce((prev, current) => (prev.xp > current.xp) ? prev : current) 

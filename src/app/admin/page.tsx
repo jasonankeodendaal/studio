@@ -37,7 +37,6 @@ import { Loader2 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { MissionAnalytics } from "@/components/admin/mission-analytics";
 
 export type LocationType = {
   id: string;
@@ -76,7 +75,12 @@ function AdminDashboard() {
   const tab = searchParams.get('tab') || 'missions';
 
   const handleTabChange = (value: string) => {
-    router.push(`/admin?tab=${value}`, { scroll: false });
+    // Navigate to analytics page if that tab is clicked, otherwise switch tabs on current page.
+    if (value === 'analytics') {
+        router.push('/admin/analytics');
+    } else {
+        router.push(`/admin?tab=${value}`, { scroll: false });
+    }
   };
   
   const handleAddMission = async (newMission: Omit<Mission, 'id'>) => {
@@ -243,31 +247,25 @@ function AdminDashboard() {
             </header>
             
             <Tabs value={tab} onValueChange={handleTabChange} className="w-full">
-              <TabsList className="grid w-full grid-cols-4">
+              <TabsList className="grid w-full grid-cols-5">
                 <TabsTrigger value="missions">Manage Missions</TabsTrigger>
+                <TabsTrigger value="analytics">Analytics</TabsTrigger>
                 <TabsTrigger value="logs">Player Logs</TabsTrigger>
                 <TabsTrigger value="promotions">Rank Promotions</TabsTrigger>
                 <TabsTrigger value="config">Configuration</TabsTrigger>
               </TabsList>
               
               <TabsContent value="missions" className="mt-6">
-                <Section title="Missions Overview" description="Create, edit, and deploy new operations, and view key analytics.">
-                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                        <div className="lg:col-span-2">
-                             <ManageMissions 
-                                missions={missions}
-                                missionTypes={missionTypes} 
-                                missionThemes={missionThemes}
-                                locations={locations.map(l => l.name)}
-                                requiredGearItems={requiredGearItems}
-                                onMissionAdd={handleAddMission}
-                                onMissionDelete={handleDeleteMission}
-                            />
-                        </div>
-                         <div className="lg:col-span-1">
-                           <MissionAnalytics missions={missions} players={players} />
-                        </div>
-                    </div>
+                <Section title="Missions Overview" description="Create, edit, and deploy new operations.">
+                    <ManageMissions 
+                        missions={missions}
+                        missionTypes={missionTypes} 
+                        missionThemes={missionThemes}
+                        locations={locations.map(l => l.name)}
+                        requiredGearItems={requiredGearItems}
+                        onMissionAdd={handleAddMission}
+                        onMissionDelete={handleDeleteMission}
+                    />
                 </Section>
               </TabsContent>
 
