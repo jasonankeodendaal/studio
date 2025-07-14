@@ -53,7 +53,7 @@ export default function PlayerDashboardPage() {
     const xpGainedInCurrentRank = player.xp - (currentRank?.xp || 0);
     const progressPercentage = xpForNextRank > 0 ? (xpGainedInCurrentRank / xpForNextRank) * 100 : 100;
     
-    const rankProgressionData = ranks.slice(0, 8).map(rank => ({
+    const rankProgressionData = ranks.slice(0, 15).map(rank => ({
         name: rank.name,
         xp: rank.xp,
         playerHas: player.xp >= rank.xp
@@ -121,7 +121,7 @@ export default function PlayerDashboardPage() {
                             <div>
                                 <div className="flex justify-between text-sm mb-1">
                                     <span className="text-muted-foreground">Progress to <span className="text-primary font-bold">{nextRank?.name || 'Max Rank'}</span></span>
-                                    <span>{xpGainedInCurrentRank} / {xpForNextRank} XP</span>
+                                    <span>{xpGainedInCurrentRank.toLocaleString()} / {xpForNextRank.toLocaleString()} XP</span>
                                 </div>
                                 <Progress value={progressPercentage} />
                             </div>

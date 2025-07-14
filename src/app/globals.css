@@ -10,15 +10,15 @@
     --card-foreground: 240 10% 3.9%;
     --popover: 0 0% 100%;
     --popover-foreground: 240 10% 3.9%;
-    --primary: 0 0% 0%; /* Black */
+    --primary: 120 100% 25%; /* Dark Green */
     --primary-foreground: 0 0% 100%; /* White */
-    --secondary: 120 39% 17%; /* Military Green */
+    --secondary: 0 0% 0%; /* Black */
     --secondary-foreground: 0 0% 98%;
     --muted: 240 4.8% 95.9%;
     --muted-foreground: 240 3.8% 46.1%;
     --accent: 0 0% 100%; /* White */
     --accent-foreground: 0 0% 9%;
-    --destructive: 0 84% 60%;
+    --destructive: 0 84% 60%; /* Red */
     --destructive-foreground: 0 0% 98%;
     --border: 240 5.9% 90%;
     --input: 240 5.9% 90%;
@@ -33,19 +33,19 @@
     --card-foreground: 0 0% 80%;
     --popover: 0 0% 8%;
     --popover-foreground: 0 0% 80%;
-    --primary: 0 0% 98%; /* White */
+    --primary: 120 60% 50%; /* Brighter Green */
     --primary-foreground: 0 0% 9%;
-    --secondary: 120 39% 17%; /* Military Green */
+    --secondary: 0 0% 15%; /* Dark Grey */
     --secondary-foreground: 0 0% 98%;
     --muted: 0 0% 15%;
     --muted-foreground: 0 0% 60%;
-    --accent: 120 39% 22%; /* Darker Military Green */
+    --accent: 120 60% 50%; /* Brighter Green */
     --accent-foreground: 0 0% 98%;
-    --destructive: 0 63% 31%; /* Darker Red */
+    --destructive: 0 72% 51%; /* Red */
     --destructive-foreground: 0 0% 98%;
     --border: 0 0% 20%;
     --input: 0 0% 18%;
-    --ring: 120 39% 17%; /* Military Green */
+    --ring: 120 60% 50%; /* Brighter Green */
   }
 }
 
