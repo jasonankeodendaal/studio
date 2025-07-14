@@ -77,7 +77,7 @@ export default function PlayerDashboardPage() {
             />
             <div className="absolute inset-0 bg-gradient-to-b from-black/80 to-background" />
 
-            <div className="relative z-10 p-4 md:p-8">
+            <div className="relative z-10 p-4 md:p-8 overflow-y-auto h-screen">
                 <header className="flex justify-between items-center mb-8">
                     <div>
                         <Button variant="outline" size="sm" onClick={() => router.push('/')} className="mb-2">

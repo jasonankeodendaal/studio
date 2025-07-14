@@ -194,100 +194,105 @@ export default function AdminDashboardPage() {
   }
 
   return (
-    <div className="relative min-h-screen bg-background text-foreground">
+    <div className="h-screen flex flex-col">
       <div 
         className="absolute inset-0 bg-cover bg-center bg-no-repeat bg-fixed"
         style={{ backgroundImage: "url('https://iili.io/FVlDXn9.png')" }}
       />
       <IconMarquee />
       <div className="absolute inset-0 bg-black/80" />
-      <div className="relative z-10 p-4 md:p-8">
-        <header className="mb-4 flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="w-full flex justify-between items-start">
-             <div>
-                <Button variant="outline" size="sm" onClick={() => router.push('/')} className="mb-2">
-                    <LogOut />
-                    Logout
-                </Button>
-                <div className="flex items-center gap-4">
-                  <ShieldAlert className="h-8 w-8 text-destructive" />
-                  <h1 className="font-headline text-2xl md:text-4xl font-bold tracking-wider text-white">
-                    ADMIN COMMAND
-                  </h1>
-                </div>
-             </div>
-             <div className="w-full md:w-1/3 grid grid-cols-2 gap-2">
-                <RealTimeFeed />
-                <CommandersLog initialNotes={logNotes} onSave={handleSaveLog} />
-             </div>
-          </div>
-        </header>
-
-        <main className="mt-4">
-          <Tabs defaultValue="missions">
-            <TabsList className="grid w-full grid-cols-4 bg-black/50 border border-white/20">
-              <TabsTrigger value="missions">Manage Missions</TabsTrigger>
-              <TabsTrigger value="logs">Player Logs</TabsTrigger>
-              <TabsTrigger value="promotions">Rank Promotions</TabsTrigger>
-              <TabsTrigger value="config">Configuration</TabsTrigger>
-            </TabsList>
-            <TabsContent value="missions" className="mt-6">
-              <ManageMissions 
-                missions={missions}
-                missionTypes={missionTypes} 
-                missionThemes={missionThemes}
-                locations={locations.map(l => l.name)}
-                requiredGearItems={requiredGearItems}
-                onMissionAdd={handleAddMission}
-                onMissionDelete={handleDeleteMission}
-              />
-            </TabsContent>
-            <TabsContent value="logs" className="mt-6">
-              <PlayerLogs 
-                players={players}
-                onSuspendPlayer={handleSuspendPlayer}
-              />
-            </TabsContent>
-            <TabsContent value="promotions" className="mt-6">
-              <RankPromotions 
-                players={players} 
-                onPromotePlayer={handlePromotePlayer}
-              />
-            </TabsContent>
-            <TabsContent value="config" className="mt-6">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                  <ConfigCard className="lg:col-span-1">
-                      <ManageMissionTypes
-                        missionTypes={missionTypes}
-                        onAdd={handleAddMissionType}
-                        onDelete={handleDeleteMissionType}
-                      />
-                  </ConfigCard>
-                  <ConfigCard className="lg:col-span-1">
-                      <ManageMissionThemes
-                        missionThemes={missionThemes}
-                        onAdd={handleAddMissionTheme}
-                        onDelete={handleDeleteMissionTheme}
-                      />
-                  </ConfigCard>
-                  <ConfigCard className="lg:col-span-1">
-                      <ManageLocations 
-                        locations={locations}
-                        onAdd={handleAddLocation}
-                        onDelete={handleDeleteLocation}
-                      />
-                  </ConfigCard>
-                  <ConfigCard className="lg:col-span-1">
-                      <ManageRequiredGear
-                        gearItems={requiredGearItems}
-                        onAdd={handleAddRequiredGear}
-                        onDelete={handleDeleteRequiredGear}
-                      />
-                  </ConfigCard>
+      
+      <div className="relative z-10 flex flex-col flex-grow overflow-hidden">
+        <div className="flex-grow overflow-y-auto">
+          <div className="p-4 md:p-8">
+            <header className="mb-4 flex flex-col md:flex-row items-center justify-between gap-4">
+              <div className="w-full flex justify-between items-start">
+                 <div>
+                    <Button variant="outline" size="sm" onClick={() => router.push('/')} className="mb-2">
+                        <LogOut />
+                        Logout
+                    </Button>
+                    <div className="flex items-center gap-4">
+                      <ShieldAlert className="h-8 w-8 text-destructive" />
+                      <h1 className="font-headline text-2xl md:text-4xl font-bold tracking-wider text-white">
+                        ADMIN COMMAND
+                      </h1>
+                    </div>
+                 </div>
+                 <div className="w-full md:w-1/3 grid grid-cols-2 gap-2">
+                    <RealTimeFeed />
+                    <CommandersLog initialNotes={logNotes} onSave={handleSaveLog} />
+                 </div>
               </div>
-            </TabsContent>
-          </Tabs>
-        </main>
+            </header>
+
+            <main className="mt-4">
+              <Tabs defaultValue="missions">
+                <TabsList className="grid w-full grid-cols-4 bg-black/50 border border-white/20">
+                  <TabsTrigger value="missions">Manage Missions</TabsTrigger>
+                  <TabsTrigger value="logs">Player Logs</TabsTrigger>
+                  <TabsTrigger value="promotions">Rank Promotions</TabsTrigger>
+                  <TabsTrigger value="config">Configuration</TabsTrigger>
+                </TabsList>
+                <TabsContent value="missions" className="mt-6">
+                  <ManageMissions 
+                    missions={missions}
+                    missionTypes={missionTypes} 
+                    missionThemes={missionThemes}
+                    locations={locations.map(l => l.name)}
+                    requiredGearItems={requiredGearItems}
+                    onMissionAdd={handleAddMission}
+                    onMissionDelete={handleDeleteMission}
+                  />
+                </TabsContent>
+                <TabsContent value="logs" className="mt-6">
+                  <PlayerLogs 
+                    players={players}
+                    onSuspendPlayer={handleSuspendPlayer}
+                  />
+                </TabsContent>
+                <TabsContent value="promotions" className="mt-6">
+                  <RankPromotions 
+                    players={players} 
+                    onPromotePlayer={handlePromotePlayer}
+                  />
+                </TabsContent>
+                <TabsContent value="config" className="mt-6">
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                      <ConfigCard className="lg:col-span-1">
+                          <ManageMissionTypes
+                            missionTypes={missionTypes}
+                            onAdd={handleAddMissionType}
+                            onDelete={handleDeleteMissionType}
+                          />
+                      </ConfigCard>
+                      <ConfigCard className="lg:col-span-1">
+                          <ManageMissionThemes
+                            missionThemes={missionThemes}
+                            onAdd={handleAddMissionTheme}
+                            onDelete={handleDeleteMissionTheme}
+                          />
+                      </ConfigCard>
+                      <ConfigCard className="lg:col-span-1">
+                          <ManageLocations 
+                            locations={locations}
+                            onAdd={handleAddLocation}
+                            onDelete={handleDeleteLocation}
+                          />
+                      </ConfigCard>
+                      <ConfigCard className="lg:col-span-1">
+                          <ManageRequiredGear
+                            gearItems={requiredGearItems}
+                            onAdd={handleAddRequiredGear}
+                            onDelete={handleDeleteRequiredGear}
+                          />
+                      </ConfigCard>
+                  </div>
+                </TabsContent>
+              </Tabs>
+            </main>
+          </div>
+        </div>
       </div>
     </div>
   );
