@@ -120,7 +120,7 @@
     animation: bg-pan-zoom 20s ease-in-out infinite;
   }
 
-  @keyframes marquee {
+  @keyframes marquee-left {
     from {
       transform: translateX(0);
     }
@@ -129,8 +129,21 @@
     }
   }
 
-  .animate-marquee {
-    animation: marquee 30s linear infinite;
+  .animate-marquee-left {
+    animation: marquee-left 30s linear infinite;
+  }
+
+  @keyframes marquee-right {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+
+  .animate-marquee-right {
+    animation: marquee-right 30s linear infinite;
   }
 
 }

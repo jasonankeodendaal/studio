@@ -15,40 +15,44 @@ const icons = [
   { src: "https://iili.io/FVlDhGe.png", alt: "Icon 9" },
 ];
 
-// We duplicate the icons to create a seamless looping effect
-const allIcons = [...icons, ...icons];
+const MarqueeRow = ({ icons, animationClass }: { icons: typeof icons, animationClass: string }) => (
+  <div className={`flex min-w-full shrink-0 items-center justify-around ${animationClass}`}>
+    {icons.map((icon, index) => (
+      <div key={index} className="flex-shrink-0 mx-8">
+        <Image
+          src={icon.src}
+          alt={icon.alt}
+          width={60}
+          height={60}
+          className="object-contain h-16 w-auto"
+          data-ai-hint="weapon icon"
+        />
+      </div>
+    ))}
+  </div>
+);
 
 export function IconMarquee() {
+  const allIcons = [...icons, ...icons];
+
   return (
-    <div className="relative flex w-full overflow-hidden py-4 my-4 bg-black/30 border-y border-destructive/50">
-      <div className="flex min-w-full shrink-0 items-center justify-around animate-marquee">
-        {allIcons.map((icon, index) => (
-          <div key={index} className="flex-shrink-0 mx-4">
-            <Image
-              src={icon.src}
-              alt={icon.alt}
-              width={80}
-              height={80}
-              className="object-contain h-20 w-auto"
-              data-ai-hint="weapon icon"
-            />
-          </div>
-        ))}
-      </div>
-       <div className="absolute top-0 left-0 flex min-w-full shrink-0 items-center justify-around animate-marquee [animation-delay:-15s]">
-         {allIcons.map((icon, index) => (
-          <div key={index} className="flex-shrink-0 mx-4">
-            <Image
-              src={icon.src}
-              alt={icon.alt}
-              width={80}
-              height={80}
-              className="object-contain h-20 w-auto"
-              data-ai-hint="weapon icon"
-            />
-          </div>
-        ))}
-      </div>
+    <div className="absolute inset-0 z-0 flex flex-col justify-around h-full w-full overflow-hidden opacity-10 space-y-4 py-8">
+       <div className="relative flex w-full overflow-hidden">
+        <MarqueeRow icons={allIcons} animationClass="animate-marquee-left" />
+        <MarqueeRow icons={allIcons} animationClass="animate-marquee-left" />
+       </div>
+       <div className="relative flex w-full overflow-hidden">
+        <MarqueeRow icons={allIcons} animationClass="animate-marquee-right" />
+        <MarqueeRow icons={allIcons} animationClass="animate-marquee-right" />
+       </div>
+       <div className="relative flex w-full overflow-hidden">
+        <MarqueeRow icons={allIcons} animationClass="animate-marquee-left" />
+        <MarqueeRow icons={allIcons} animationClass="animate-marquee-left" />
+       </div>
+        <div className="relative flex w-full overflow-hidden md:hidden lg:flex">
+        <MarqueeRow icons={allIcons} animationClass="animate-marquee-right" />
+        <MarqueeRow icons={allIcons} animationClass="animate-marquee-right" />
+       </div>
     </div>
   );
 }

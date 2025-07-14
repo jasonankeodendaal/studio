@@ -177,12 +177,13 @@ export default function AdminDashboardPage() {
   }
 
   return (
-    <div className="relative min-h-screen bg-background text-foreground">
+    <div className="relative min-h-screen bg-background text-foreground overflow-hidden">
       <div 
         className="absolute inset-0 bg-cover bg-center bg-no-repeat bg-fixed"
         style={{ backgroundImage: "url('https://iili.io/FVlDXn9.png')" }}
       />
-      <div className="absolute inset-0 bg-black/70" />
+      <IconMarquee />
+      <div className="absolute inset-0 bg-black/80" />
       <div className="relative z-10 p-4 md:p-8">
         <header className="mb-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
@@ -195,8 +196,6 @@ export default function AdminDashboardPage() {
             <RealTimeFeed />
           </div>
         </header>
-
-        <IconMarquee />
 
         <main className="mt-4">
           <Tabs defaultValue="missions">
