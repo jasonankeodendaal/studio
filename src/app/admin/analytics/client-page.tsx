@@ -5,7 +5,7 @@ import * as React from 'react';
 import { useData } from '@/services/localDataService';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Loader2, ArrowLeft, BarChart, Users, DollarSign, Trophy } from 'lucide-react';
+import { Loader2, ArrowLeft, BarChart, Users, DollarSign, Trophy, Calendar, ClipboardList } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import {
   ChartContainer,
@@ -16,20 +16,57 @@ import { Bar, BarChart as RechartsBarChart, XAxis, YAxis, Tooltip, Legend, Respo
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Search } from '@/components/ui/search';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 const kpiCardClasses = "bg-card/50 backdrop-blur-sm border-primary/20";
 
-const calculateMissionRevenue = (mission: any) => {
-    return mission.registeredPlayers?.reduce((total: number, player: any) => {
-        let playerFee = mission.gameFee || 0;
+const calculateMissionRevenueDetails = (mission: any) => {
+    const attendance = mission.registeredPlayers?.length || 0;
+    if (attendance === 0) {
+        return {
+            totalRevenue: 0,
+            gameFeesTotal: 0,
+            rentalRevenueTotal: 0,
+            rentalQuantities: { guns: 0, vests: 0, gloves: 0, bbBullets: 0 },
+        };
+    }
+
+    let gameFeesTotal = 0;
+    let rentalRevenueTotal = 0;
+    const rentalQuantities = { guns: 0, vests: 0, gloves: 0, bbBullets: 0 };
+
+    mission.registeredPlayers.forEach((player: any) => {
+        gameFeesTotal += mission.gameFee || 0;
         if (player.rentals) {
-            if (player.rentals.guns) playerFee += mission.gearRentals.guns.price || 0;
-            if (player.rentals.vests) playerFee += mission.gearRentals.vests.price || 0;
-            if (player.rentals.gloves) playerFee += mission.gearRentals.gloves.price || 0;
-            if (player.rentals.bbBullets) playerFee += mission.gearRentals.bbBullets.price || 0;
+            if (player.rentals.guns && mission.gearRentals?.guns?.available) {
+                const price = mission.gearRentals.guns.price || 0;
+                rentalRevenueTotal += price;
+                rentalQuantities.guns += 1;
+            }
+            if (player.rentals.vests && mission.gearRentals?.vests?.available) {
+                const price = mission.gearRentals.vests.price || 0;
+                rentalRevenueTotal += price;
+                rentalQuantities.vests += 1;
+            }
+            if (player.rentals.gloves && mission.gearRentals?.gloves?.available) {
+                const price = mission.gearRentals.gloves.price || 0;
+                rentalRevenueTotal += price;
+                rentalQuantities.gloves += 1;
+            }
+            if (player.rentals.bbBullets && mission.gearRentals?.bbBullets?.available) {
+                const price = mission.gearRentals.bbBullets.price || 0;
+                rentalRevenueTotal += price;
+                rentalQuantities.bbBullets += 1;
+            }
         }
-        return total + playerFee;
-    }, 0) || 0;
+    });
+
+    return {
+        totalRevenue: gameFeesTotal + rentalRevenueTotal,
+        gameFeesTotal,
+        rentalRevenueTotal,
+        rentalQuantities,
+    };
 };
 
 export default function AnalyticsClientPage() {
@@ -41,17 +78,23 @@ export default function AnalyticsClientPage() {
         if (!dataLoaded) return null;
 
         const completedMissions = missions.filter(m => m.status === 'Completed');
-        const totalRevenue = completedMissions.reduce((sum, m) => sum + calculateMissionRevenue(m), 0);
-        const totalAttendance = completedMissions.reduce((sum, m) => sum + (m.registeredPlayers?.length || 0), 0);
         const topPlayer = players.length > 0 ? players.reduce((prev, current) => (prev.xp > current.xp) ? prev : current) : null;
         
-        const missionPerformance = missions.map(m => ({
-            name: m.name,
-            revenue: calculateMissionRevenue(m),
-            attendance: m.registeredPlayers?.length || 0,
-            rpp: (m.registeredPlayers?.length || 0) > 0 ? calculateMissionRevenue(m) / (m.registeredPlayers?.length || 1) : 0,
-            status: m.status
-        }));
+        const missionPerformance = missions.map(m => {
+            const revenueDetails = calculateMissionRevenueDetails(m);
+            const attendance = m.registeredPlayers?.length || 0;
+            return {
+                name: m.name,
+                ...revenueDetails,
+                attendance,
+                rpp: attendance > 0 ? revenueDetails.totalRevenue / attendance : 0,
+                status: m.status,
+                month: new Date(m.date).toLocaleString('default', { month: 'long', year: 'numeric' }),
+            }
+        });
+
+        const totalRevenue = missionPerformance.reduce((sum, m) => sum + m.totalRevenue, 0);
+        const totalAttendance = missionPerformance.reduce((sum, m) => sum + m.attendance, 0);
         
         const playerLeaderboard = players.map(p => {
              const attendedMissions = missions.filter(m => m.registeredPlayers?.some(rp => rp.id === p.id));
@@ -63,6 +106,38 @@ export default function AnalyticsClientPage() {
              }
         }).sort((a,b) => b.xp - a.xp);
 
+        const monthlySummary = missionPerformance.reduce((acc, mission) => {
+            if (mission.status !== 'Completed') return acc;
+            
+            const month = mission.month;
+            if (!acc[month]) {
+                acc[month] = {
+                    totalRevenue: 0,
+                    gameFeesTotal: 0,
+                    rentalRevenueTotal: 0,
+                    attendance: 0,
+                    missions: 0,
+                };
+            }
+            acc[month].totalRevenue += mission.totalRevenue;
+            acc[month].gameFeesTotal += mission.gameFeesTotal;
+            acc[month].rentalRevenueTotal += mission.rentalRevenueTotal;
+            acc[month].attendance += mission.attendance;
+            acc[month].missions += 1;
+
+            return acc;
+        }, {} as Record<string, { totalRevenue: number; gameFeesTotal: number, rentalRevenueTotal: number, attendance: number, missions: number }>);
+
+         const grandTotals = missionPerformance.reduce((acc, mission) => {
+            if (mission.status !== 'Completed') return acc;
+            acc.totalRevenue += mission.totalRevenue;
+            acc.gameFeesTotal += mission.gameFeesTotal;
+            acc.rentalRevenueTotal += mission.rentalRevenueTotal;
+            acc.attendance += mission.attendance;
+            acc.missions += 1;
+            return acc;
+        }, { totalRevenue: 0, gameFeesTotal: 0, rentalRevenueTotal: 0, attendance: 0, missions: 0 });
+
         return {
             totalRevenue,
             totalAttendance,
@@ -71,6 +146,8 @@ export default function AnalyticsClientPage() {
             topPlayer,
             missionPerformance,
             playerLeaderboard,
+            monthlySummary,
+            grandTotals,
         };
     }, [missions, players, dataLoaded]);
 
@@ -91,8 +168,7 @@ export default function AnalyticsClientPage() {
     const filteredLeaderboard = analytics.playerLeaderboard.filter(p => p.codename.toLowerCase().includes(search.toLowerCase()));
 
     return (
-        <div className="min-h-screen text-foreground">
-            <div className="relative z-10">
+        <div className="text-foreground">
                 <header className="mb-8">
                     <h1 className="font-headline text-3xl md:text-5xl font-bold tracking-wider text-white">Analytics & Performance</h1>
                     <p className="text-muted-foreground">Deep dive into mission and player statistics.</p>
@@ -106,7 +182,7 @@ export default function AnalyticsClientPage() {
                             <DollarSign className="h-4 w-4 text-muted-foreground" />
                         </CardHeader>
                         <CardContent>
-                            <div className="text-2xl font-bold">R{analytics.totalRevenue.toLocaleString()}</div>
+                            <div className="text-2xl font-bold">R{analytics.grandTotals.totalRevenue.toLocaleString()}</div>
                         </CardContent>
                     </Card>
                      <Card className={kpiCardClasses}>
@@ -149,15 +225,15 @@ export default function AnalyticsClientPage() {
                             </CardHeader>
                             <CardContent>
                                 <ChartContainer config={chartConfig} className="w-full h-80">
-                                    <RechartsBarChart accessibilityLayer data={analytics.missionPerformance}>
+                                    <RechartsBarChart accessibilityLayer data={analytics.missionPerformance} barGap={4}>
                                         <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="hsl(var(--border)/.5)" />
                                         <XAxis dataKey="name" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} tickLine={false} axisLine={false} />
                                         <YAxis yAxisId="left" orientation="left" stroke="hsl(var(--primary))" tick={{ fill: 'hsl(var(--primary))', fontSize: 12 }} label={{ value: 'Revenue (R)', angle: -90, position: 'insideLeft', fill: 'hsl(var(--primary))' }} />
                                         <YAxis yAxisId="right" orientation="right" stroke="hsl(var(--destructive))" tick={{ fill: 'hsl(var(--destructive))', fontSize: 12 }} label={{ value: 'Attendance', angle: 90, position: 'insideRight', fill: 'hsl(var(--destructive))' }} />
                                         <Tooltip content={<ChartTooltipContent />} />
                                         <Legend />
-                                        <Bar yAxisId="left" dataKey="revenue" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-                                        <Bar yAxisId="right" dataKey="attendance" fill="hsl(var(--destructive))" radius={[4, 4, 0, 0]} />
+                                        <Bar yAxisId="left" dataKey="totalRevenue" name="Revenue" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                                        <Bar yAxisId="right" dataKey="attendance" name="Attendance" fill="hsl(var(--destructive))" radius={[4, 4, 0, 0]} />
                                     </RechartsBarChart>
                                 </ChartContainer>
                             </CardContent>
@@ -174,9 +250,9 @@ export default function AnalyticsClientPage() {
                                         <TableRow>
                                             <TableHead>Mission</TableHead>
                                             <TableHead>Status</TableHead>
-                                            <TableHead>Attendance</TableHead>
-                                            <TableHead>Revenue</TableHead>
-                                            <TableHead>Revenue/Player</TableHead>
+                                            <TableHead>Game Fees</TableHead>
+                                            <TableHead>Rental Revenue</TableHead>
+                                            <TableHead>Total Revenue</TableHead>
                                         </TableRow>
                                     </TableHeader>
                                     <TableBody>
@@ -184,9 +260,9 @@ export default function AnalyticsClientPage() {
                                             <TableRow key={m.name}>
                                                 <TableCell className="font-medium">{m.name}</TableCell>
                                                 <TableCell>{m.status}</TableCell>
-                                                <TableCell>{m.attendance}</TableCell>
-                                                <TableCell>R{m.revenue.toLocaleString()}</TableCell>
-                                                <TableCell>R{m.rpp.toFixed(2)}</TableCell>
+                                                <TableCell>R{m.gameFeesTotal.toLocaleString()}</TableCell>
+                                                <TableCell>R{m.rentalRevenueTotal.toLocaleString()}</TableCell>
+                                                <TableCell className="font-bold">R{m.totalRevenue.toLocaleString()}</TableCell>
                                             </TableRow>
                                         ))}
                                     </TableBody>
@@ -195,7 +271,7 @@ export default function AnalyticsClientPage() {
                         </Card>
                     </div>
 
-                    <div className="lg:col-span-2">
+                    <div className="lg:col-span-2 space-y-8">
                          {/* Player Leaderboard */}
                         <Card className={kpiCardClasses}>
                             <CardHeader>
@@ -208,7 +284,7 @@ export default function AnalyticsClientPage() {
                                 </div>
                             </CardHeader>
                             <CardContent>
-                                <div className="max-h-[800px] overflow-y-auto">
+                                <div className="max-h-[500px] overflow-y-auto">
                                 <Table>
                                     <TableHeader>
                                         <TableRow>
@@ -241,9 +317,48 @@ export default function AnalyticsClientPage() {
                                 </div>
                             </CardContent>
                         </Card>
+                        {/* Financial Summary */}
+                        <Card className={kpiCardClasses}>
+                             <CardHeader>
+                                <CardTitle className="font-headline text-destructive">Financial Summary</CardTitle>
+                                <CardDescription>Revenue totals for completed missions.</CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <Tabs defaultValue="monthly">
+                                    <TabsList className="grid w-full grid-cols-2">
+                                        <TabsTrigger value="monthly">Monthly</TabsTrigger>
+                                        <TabsTrigger value="grand">Grand Total</TabsTrigger>
+                                    </TabsList>
+                                    <TabsContent value="monthly" className="mt-4">
+                                        <div className="max-h-64 overflow-y-auto">
+                                        <Table>
+                                            <TableHeader>
+                                                <TableRow>
+                                                    <TableHead>Month</TableHead>
+                                                    <TableHead>Revenue</TableHead>
+                                                </TableRow>
+                                            </TableHeader>
+                                            <TableBody>
+                                                {Object.entries(analytics.monthlySummary).map(([month, summary]) => (
+                                                    <TableRow key={month}>
+                                                        <TableCell>{month}</TableCell>
+                                                        <TableCell>R{summary.totalRevenue.toLocaleString()}</TableCell>
+                                                    </TableRow>
+                                                ))}
+                                            </TableBody>
+                                        </Table>
+                                        </div>
+                                    </TabsContent>
+                                    <TabsContent value="grand" className="mt-4 space-y-2 text-sm">
+                                        <div className="flex justify-between"><span>Game Fees:</span> <span>R{analytics.grandTotals.gameFeesTotal.toLocaleString()}</span></div>
+                                        <div className="flex justify-between"><span>Rental Revenue:</span> <span>R{analytics.grandTotals.rentalRevenueTotal.toLocaleString()}</span></div>
+                                        <div className="flex justify-between font-bold border-t pt-2 mt-2"><span>Grand Total:</span> <span>R{analytics.grandTotals.totalRevenue.toLocaleString()}</span></div>
+                                    </TabsContent>
+                                </Tabs>
+                            </CardContent>
+                        </Card>
                     </div>
                 </div>
-            </div>
         </div>
     );
 }
