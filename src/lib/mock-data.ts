@@ -155,8 +155,8 @@ export const ranks: Rank[] = [
     { name: 'Civilian', xp: 0, icon: Circle },
     { name: 'Recruit', xp: 100, icon: BadgeIcon },
     { name: 'Cadet', xp: 250, icon: ChevronUp },
-    { name: 'Private', xp: 500, icon: ChevronsUp },
-    { name: 'Private First Class', xp: 750, icon: Award },
+    { name: 'Private', xp: 500, icon: Award },
+    { name: 'Private First Class', xp: 750, icon: ChevronsUp },
     { name: 'Lance Corporal', xp: 1000, icon: Star },
     { name: 'Corporal', xp: 1500, icon: ShieldCheck },
     
@@ -194,7 +194,7 @@ export const ranks: Rank[] = [
     { name: 'Executioner', xp: 90000, icon: Hammer },
     { name: 'Legend', xp: 100000, icon: Flame },
 
-    // Tier 5: Mythic Prestige (Conceptual - Not fully implemented in UI yet)
+    // Tier 5: Mythic Prestige (Conceptual)
     { name: 'Ghost Prestige', xp: 110000, icon: Atom },
     { name: 'Titan Prestige', xp: 125000, icon: Atom },
     { name: 'Bone Collector Prestige', xp: 145000, icon: Atom },
