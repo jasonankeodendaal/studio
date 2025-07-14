@@ -94,9 +94,9 @@ export default function PlayerDashboardPage() {
                     </Link>
                 </header>
 
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div className="grid grid-cols-1 gap-8 desktop:grid-cols-3">
                     {/* Player Info Card */}
-                    <Card className="lg:col-span-3 bg-black/30 backdrop-blur-sm border-white/20">
+                    <Card className="desktop:col-span-3 bg-black/30 backdrop-blur-sm border-white/20">
                         <CardHeader className="flex flex-col items-center text-center">
                            <Avatar className="h-24 w-24 mb-4 border-4 border-primary">
                                 <AvatarImage src={player.avatar} alt={player.codename} data-ai-hint="player avatar"/>
@@ -136,7 +136,7 @@ export default function PlayerDashboardPage() {
                     </Card>
 
                     {/* Rank Progression Card */}
-                    <Card className="lg:col-span-3 bg-black/30 backdrop-blur-sm border-white/20">
+                    <Card className="desktop:col-span-3 bg-black/30 backdrop-blur-sm border-white/20">
                         <CardHeader>
                             <CardTitle className="font-headline text-destructive flex items-center gap-2">
                                 <BarChart />

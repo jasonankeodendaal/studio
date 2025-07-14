@@ -45,7 +45,7 @@ export default function MissionsPage() {
                     <p className="text-muted-foreground mt-2 text-lg">Briefing room for all scheduled operations. Gear up and get ready.</p>
                 </header>
 
-                <main className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <main className="grid grid-cols-1 gap-8 tablet:grid-cols-2 desktop:grid-cols-3 tv:grid-cols-4">
                     {upcomingMissions.length > 0 ? (
                         upcomingMissions.map(mission => (
                             <Card key={mission.id} className="flex flex-col bg-card/80 backdrop-blur-sm hover:border-primary transition-all">
@@ -95,5 +95,3 @@ export default function MissionsPage() {
         </div>
     )
 }
-
-    

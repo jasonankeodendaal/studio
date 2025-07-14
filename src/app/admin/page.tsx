@@ -56,6 +56,7 @@ import { CommandersLog } from "@/components/admin/commanders-log";
 import { ManageRequiredGear } from "@/components/admin/manage-required-gear";
 import type { Mission, Player, RequiredGearItem } from "@/lib/types";
 import { MobileFooterNav } from "@/components/admin/mobile-footer-nav";
+import { Loader2 } from "lucide-react";
 
 export type LocationType = {
   id: string;
@@ -124,9 +125,11 @@ export default function AdminDashboardPage() {
   };
   
   const handleSuspendPlayer = async (playerId: string) => {
+    const player = players.find(p => p.id === playerId);
+    if (!player) return;
     try {
       await suspendPlayer(playerId);
-      toast({ title: "Player Suspended", variant: "destructive" });
+      toast({ title: "Player Suspended", description: `${player.codename} has been suspended.`, variant: "destructive" });
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to suspend player." });
     }
@@ -222,9 +225,18 @@ export default function AdminDashboardPage() {
   ]
   const [activeSection, setActiveSection] = React.useState("missions");
 
+   if (!dataLoaded) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <Loader2 className="h-8 w-8 animate-spin" />
+        <p className="ml-2">Loading Command Center...</p>
+      </div>
+    );
+  }
+
   return (
     <SidebarProvider>
-      <div className="relative flex flex-col min-h-screen bg-background text-foreground">
+      <div className="relative flex min-h-screen flex-col bg-background text-foreground">
         <div 
           className="absolute inset-0 bg-cover bg-center bg-no-repeat bg-fixed opacity-30"
           style={{ backgroundImage: "url('https://iili.io/FVlDXn9.png')" }}
@@ -274,13 +286,13 @@ export default function AdminDashboardPage() {
         <div className="flex flex-1 md:overflow-hidden">
             <SidebarInset className="flex-1 overflow-auto pb-20 md:pb-0">
                 <main className="p-4 md:p-8 space-y-8">
-                     <header className="flex items-center justify-between gap-4">
-                        <div className="flex items-center gap-2">
+                     <header className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                        <div>
                             <h1 className="font-headline text-2xl md:text-3xl font-bold tracking-wider text-white">
                                {sections.find(s => s.id === activeSection)?.title}
                             </h1>
                         </div>
-                         <div className="hidden md:grid w-full md:w-1/3 grid-cols-2 gap-2">
+                         <div className="grid w-full md:w-1/3 grid-cols-2 gap-2">
                             <RealTimeFeed />
                             <CommandersLog initialNotes={logNotes} onSave={handleSaveLog} />
                          </div>
@@ -321,7 +333,7 @@ export default function AdminDashboardPage() {
 
                         <div className={activeSection === 'config' ? 'block' : 'hidden'}>
                              <Section title="Configuration" description="Manage game parameters, locations, and gear.">
-                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                                <div className="grid grid-cols-1 gap-8 tablet:grid-cols-2 desktop:grid-cols-2 tv:grid-cols-4">
                                     <ConfigCard className="lg:col-span-1">
                                         <ManageMissionTypes
                                             missionTypes={missionTypes}
