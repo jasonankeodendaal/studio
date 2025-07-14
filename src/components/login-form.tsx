@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from 'react';
@@ -31,7 +32,7 @@ export function LoginForm() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      username: "bosjol",
+      username: "Bosjol",
       password: "",
     },
   });
@@ -40,9 +41,15 @@ export function LoginForm() {
     setIsLoading(true);
     // Simulate API call
     setTimeout(() => {
-      if (values.username === 'bosjol' && values.password === 'tactical123') {
-        router.push('/dashboard');
-      } else {
+      // Admin Login
+      if (values.username.toLowerCase() === 'bosjol' && values.password === 'tactical123') {
+        router.push('/admin');
+      } 
+      // Basic Player Login (for prototype purposes)
+      else if (values.password === 'player') {
+         router.push('/dashboard');
+      }
+      else {
         toast({
           variant: "destructive",
           title: "Authentication Failed",
@@ -63,7 +70,7 @@ export function LoginForm() {
             <FormItem>
               <FormLabel>Username</FormLabel>
               <FormControl>
-                <Input placeholder="bosjol" {...field} disabled={isLoading} />
+                <Input placeholder="Enter your username" {...field} disabled={isLoading} />
               </FormControl>
               <FormMessage />
             </FormItem>
