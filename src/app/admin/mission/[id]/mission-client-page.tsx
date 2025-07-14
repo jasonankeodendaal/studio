@@ -4,7 +4,7 @@
 import * as React from "react";
 import Image from "next/image";
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { ArrowLeft, Loader2, Award } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MissionHeader } from "@/components/admin/mission/mission-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,12 +12,12 @@ import { MissionInfoCard } from "@/components/admin/mission/mission-info-card";
 import { RegisteredPlayers, type RegisteredPlayer } from "@/components/admin/mission/registered-players";
 import { AssignXpDialog } from "@/components/admin/assign-xp-dialog";
 import { RegisterPlayerDialog } from "@/components/admin/mission/register-player-dialog";
-import { MissionType, Theme } from "@/components/admin/manage-mission-types";
+import { MissionType, Theme, XPAction } from "@/components/admin/manage-mission-types";
 import type { Mission, Player } from "@/lib/types";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { missions as mockMissions, players as mockPlayers } from "@/lib/mock-data";
-import { TrackDeathDialog } from "@/components/admin/mission/track-death-dialog";
 import { MissionLog, type MissionLogEvent } from "@/components/admin/mission/mission-log";
+import { useToast } from "@/hooks/use-toast";
 
 
 const initialMissionTypes: MissionType[] = [
@@ -56,6 +56,7 @@ const initialMissionThemes: Theme[] = [
 
 export default function MissionClientPage({ missionId }: { missionId: string }) {
     const router = useRouter();
+    const { toast } = useToast();
 
     const [missions, setMissions] = useLocalStorage<Mission[]>('missions', mockMissions);
     const [players, setPlayers] = useLocalStorage<Player[]>('players', mockPlayers);
@@ -70,7 +71,6 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
     const [selectedPlayer, setSelectedPlayer] = React.useState<Player | null>(null);
     const [isXpDialogOpen, setIsXpDialogOpen] = React.useState(false);
     const [isRegisterDialogOpen, setIsRegisterDialogOpen] = React.useState(false);
-    const [isDeathDialogOpen, setIsDeathDialogOpen] = React.useState(false);
 
     React.useEffect(() => {
         setIsMounted(true);
@@ -85,13 +85,50 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
         setIsXpDialogOpen(true);
     };
 
-    const handleAssignXp = async (playerId: string, xpToAdd: number) => {
+    const handleAssignXp = async (playerId: string, xpToAdd: number, actions: { name: string, quantity: number, value: number }[]) => {
+        // Update player's total XP
         setPlayers(prev => prev.map(p => {
             if (p.id === playerId) {
                 return { ...p, xp: p.xp + xpToAdd };
             }
             return p;
         }));
+        
+        const player = players.find(p => p.id === playerId);
+        if (!player) return;
+
+        // Create log entries for each positive XP action
+        const newLogEvents: MissionLogEvent[] = actions
+            .filter(a => a.value > 0 && a.quantity > 0)
+            .map(a => ({
+                id: `log-${Date.now()}-${a.name}`,
+                type: 'achievement' as const,
+                message: `${a.name} (${a.quantity > 1 ? `x${a.quantity}` : `+${a.value * a.quantity}`})`,
+                timestamp: new Date().toISOString(),
+                playerCodename: player.codename,
+                xpChange: a.value * a.quantity
+            }));
+        
+        // Create a single log entry for negative XP from eliminations
+        const eliminationsAction = actions.find(a => a.name === "Times Eliminated");
+        if (eliminationsAction && eliminationsAction.quantity > 0) {
+            newLogEvents.push({
+                id: `log-${Date.now()}-elimination`,
+                type: 'elimination' as const,
+                message: `Eliminated ${eliminationsAction.quantity} time(s)`,
+                timestamp: new Date().toISOString(),
+                playerCodename: player.codename,
+                xpChange: eliminationsAction.value * eliminationsAction.quantity // value is negative
+            });
+        }
+        
+        // Prepend new events to the existing log
+        setMissionLog(prev => [...newLogEvents, ...prev]);
+
+        toast({
+            title: "XP Assigned!",
+            description: `${xpToAdd} XP has been awarded to ${player.codename}.`,
+        });
     };
 
     const handleRegisterPlayer = async (registration: RegisteredPlayer) => {
@@ -113,32 +150,6 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
             }
             return m;
         }));
-    };
-
-    const handleTrackDeath = (playerId: string) => {
-        if (!mission) return;
-        
-        const player = players.find(p => p.id === playerId);
-        if (!player) return;
-
-        // Deduct XP
-        setPlayers(prev => prev.map(p => {
-            if (p.id === playerId) {
-                return { ...p, xp: p.xp - (mission.deathPenalty || 0) };
-            }
-            return p;
-        }));
-
-        // Add to log
-        const newLogEvent: MissionLogEvent = {
-            id: `log-${Date.now()}`,
-            type: 'elimination',
-            message: `${player.codename} was eliminated.`,
-            timestamp: new Date().toISOString(),
-            playerCodename: player.codename,
-            xpChange: -(mission.deathPenalty || 0)
-        };
-        setMissionLog(prev => [newLogEvent, ...prev]);
     };
 
     if (!isMounted) {
@@ -189,7 +200,6 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
                 <MissionHeader 
                     mission={mission}
                     onStatusChange={handleMissionStatusChange}
-                    onTrackDeathClick={() => setIsDeathDialogOpen(true)}
                 />
 
                 <div className="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -234,14 +244,6 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
                     mission={mission}
                     availablePlayers={availablePlayers}
                     onRegister={handleRegisterPlayer}
-                />
-            )}
-            {mission && (
-                <TrackDeathDialog
-                    isOpen={isDeathDialogOpen}
-                    onOpenChange={setIsDeathDialogOpen}
-                    registeredPlayers={playersWithDetails}
-                    onConfirm={handleTrackDeath}
                 />
             )}
         </>

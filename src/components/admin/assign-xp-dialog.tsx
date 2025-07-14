@@ -44,7 +44,7 @@ type AssignXpDialogProps = {
   mission: Mission;
   missionTypes: MissionType[];
   missionThemes: Theme[];
-  onAssignXp: (playerId: string, xpToAdd: number) => void;
+  onAssignXp: (playerId: string, xpToAdd: number, actions: { name: string, quantity: number, value: number }[]) => void;
 };
 
 export function AssignXpDialog({ 
@@ -122,11 +122,26 @@ export function AssignXpDialog({
   async function onSubmit() {
     setIsSubmitting(true);
     try {
-        onAssignXp(player.id, totalXp);
-        toast({
-            title: "XP Assigned!",
-            description: `${totalXp} XP has been awarded to ${player.codename} for mission: ${mission.name}.`,
+        const { booleanActions, numericActions, timesEliminated } = form.getValues();
+        const actionsSummary: { name: string, quantity: number, value: number }[] = [];
+
+        booleanActions.forEach(actionId => {
+            const action = booleanXpActions.find(a => `${a.action}-${a.value}` === actionId);
+            if(action) actionsSummary.push({ name: action.action, quantity: 1, value: action.value });
         });
+        
+        Object.entries(numericActions).forEach(([actionId, quantity]) => {
+            if (quantity && quantity > 0) {
+                const action = numericXpActions.find(a => `${a.action}-${a.value}` === actionId);
+                if (action) actionsSummary.push({ name: action.action, quantity: quantity, value: action.value });
+            }
+        });
+
+        if (timesEliminated > 0) {
+            actionsSummary.push({ name: "Times Eliminated", quantity: timesEliminated, value: -deathPenalty });
+        }
+
+        onAssignXp(player.id, totalXp, actionsSummary);
         onOpenChange(false);
         form.reset();
     } catch (error) {
@@ -246,16 +261,16 @@ export function AssignXpDialog({
                     <Calculator className="h-5 w-5" />
                     Total XP to Award:
                 </div>
-                <div className="text-2xl font-headline text-primary">{totalXp} XP</div>
+                <div className={`text-2xl font-headline ${totalXp >= 0 ? 'text-primary' : 'text-destructive'}`}>{totalXp} XP</div>
             </div>
 
             <DialogFooter>
               <DialogClose asChild>
                 <Button type="button" variant="secondary" disabled={isSubmitting}>Cancel</Button>
               </DialogClose>
-              <Button type="submit" disabled={totalXp === 0 || isSubmitting}>
+              <Button type="submit" disabled={isSubmitting}>
                 {isSubmitting ? 'Assigning...' : 'Assign XP'}
-                <Award className="mr-2" />
+                <Award />
               </Button>
             </DialogFooter>
           </form>
