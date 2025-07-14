@@ -5,11 +5,9 @@
 import * as React from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
 import { BarChart } from "lucide-react";
-import type { Player, Rank } from "@/lib/types";
+import type { Player } from "@/lib/types";
 import { RankIcon } from "../rank-icon";
-import { useToast } from "@/hooks/use-toast";
 import { ranks } from "@/lib/mock-data";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
@@ -20,97 +18,40 @@ type RankPromotionsProps = {
 };
 
 export function RankPromotions({ players, onPromotePlayer }: RankPromotionsProps) {
-  const sortedPlayers = [...players].sort((a, b) => b.xp - a.xp);
-
-  const getNextRank = (currentRankName: string): Rank | null => {
-    const currentRankIndex = ranks.findIndex(r => r.name === currentRankName);
-    if (currentRankIndex === -1 || currentRankIndex + 1 >= ranks.length) {
-      return null;
-    }
-    return ranks[currentRankIndex + 1];
-  }
-
-  const isEligibleForPromotion = (player: Player): boolean => {
-    const nextRank = getNextRank(player.rank);
-    if (!nextRank) return false;
-    return player.xp >= nextRank.xp;
-  };
-
+  
   return (
     <Card className="bg-black/50 backdrop-blur-sm border-white/20">
         <CardHeader>
-            <CardTitle className="font-headline text-destructive">Rank Promotions</CardTitle>
-            <CardDescription>Promotions are now automatic based on XP. This table shows player progress.</CardDescription>
+            <div className="flex items-center gap-2 mb-4">
+                <BarChart className="h-5 w-5 text-destructive" />
+                <CardTitle className="font-headline text-destructive">Rank Structure</CardTitle>
+            </div>
+            <CardDescription>This is the complete list of all available ranks and the XP required to achieve them. Promotions are awarded automatically as players earn XP.</CardDescription>
         </CardHeader>
         <CardContent>
-             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <div className="lg:col-span-1 border-r border-white/20 pr-8">
-                    <div className="flex items-center gap-2 mb-4">
-                        <BarChart className="h-5 w-5 text-destructive" />
-                        <h3 className="font-headline text-destructive">Rank Structure</h3>
-                    </div>
-                     <ScrollArea className="h-96">
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>Rank</TableHead>
-                                    <TableHead className="text-right">XP Needed</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {ranks.map(rank => (
-                                    <TableRow key={rank.name}>
-                                        <TableCell>
-                                            <div className="flex items-center gap-2">
-                                                <RankIcon rankName={rank.name} className="h-6 w-6"/>
-                                                <span className="text-xs">{rank.name}</span>
-                                            </div>
-                                        </TableCell>
-                                        <TableCell className="text-right font-mono text-xs">{rank.xp}</TableCell>
-                                    </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
-                    </ScrollArea>
-                </div>
-                <div className="lg:col-span-2">
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                            <TableHead>Codename</TableHead>
+             <ScrollArea className="h-96">
+                <Table>
+                    <TableHeader>
+                        <TableRow>
                             <TableHead>Rank</TableHead>
-                            <TableHead>XP Progress</TableHead>
-                            <TableHead>Status</TableHead>
+                            <TableHead className="text-right">XP Needed</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {ranks.map(rank => (
+                            <TableRow key={rank.name}>
+                                <TableCell>
+                                    <div className="flex items-center gap-2">
+                                        <RankIcon rankName={rank.name} className="h-6 w-6"/>
+                                        <span className="text-sm">{rank.name}</span>
+                                    </div>
+                                </TableCell>
+                                <TableCell className="text-right font-mono text-sm">{rank.xp}</TableCell>
                             </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {sortedPlayers.map(player => {
-                                const nextRank = getNextRank(player.rank);
-                                const eligible = isEligibleForPromotion(player);
-                                return (
-                                    <TableRow key={player.id} className={eligible ? "bg-primary/20" : ""}>
-                                        <TableCell className="font-medium">{player.codename}</TableCell>
-                                        <TableCell>
-                                            <div className="flex items-center gap-2">
-                                                <RankIcon rankName={player.rank} />
-                                                <Badge variant="outline">{player.rank}</Badge>
-                                            </div>
-                                        </TableCell>
-                                        <TableCell>{player.xp} / {nextRank ? nextRank.xp : 'Max'}</TableCell>
-                                        <TableCell>
-                                            {eligible ? (
-                                                <Badge variant="default" className="animate-pulse">Eligible for Promotion</Badge>
-                                            ) : (
-                                                <span className="text-muted-foreground">Sufficient</span>
-                                            )}
-                                        </TableCell>
-                                    </TableRow>
-                                )
-                            })}
-                        </TableBody>
-                    </Table>
-                </div>
-            </div>
+                        ))}
+                    </TableBody>
+                </Table>
+            </ScrollArea>
         </CardContent>
     </Card>
   );
