@@ -29,6 +29,13 @@ const imageTypes = {
   "website-banner": { label: "Website Banner (3:1)", width: 1500, height: 500 },
 };
 
+const examplePrompts: Record<string, string> = {
+    "mission-promo": "A dynamic, photorealistic action shot of an airsoft player in full tactical gear sliding into cover. Jungle environment, cinematic lighting, intense mood.",
+    "social-square": "Close-up shot of a player's tactical helmet and goggles, reflecting a fiery explosion. Gritty, textured, high-detail, dramatic lighting. Square aspect ratio.",
+    "social-story": "Vertical shot of a sniper in a ghillie suit looking through their scope. The background is a blurred-out industrial wasteland. Tense, focused, and immersive.",
+    "website-banner": "Wide, panoramic banner of a diverse squad of airsoft players standing heroically on a ridge overlooking a foggy valley at sunrise. Epic, cinematic, team-focused.",
+};
+
 export function MarketingImageGenerator() {
   const [isGenerating, setIsGenerating] = React.useState(false);
   const [generatedImage, setGeneratedImage] = React.useState<string | null>(null);
@@ -38,10 +45,18 @@ export function MarketingImageGenerator() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      prompt: "A dynamic, photorealistic action shot of an airsoft player in full tactical gear sliding into cover. Jungle environment, cinematic lighting, intense mood.",
+      prompt: examplePrompts["mission-promo"],
       imageType: "mission-promo",
     },
   });
+
+  const selectedImageType = form.watch("imageType");
+
+  React.useEffect(() => {
+    if (selectedImageType && examplePrompts[selectedImageType]) {
+        form.setValue("prompt", examplePrompts[selectedImageType]);
+    }
+  }, [selectedImageType, form]);
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -136,7 +151,7 @@ export function MarketingImageGenerator() {
                         ))}
                       </SelectContent>
                     </Select>
-                     <FormDescription>Choose the format that best fits your needs.</FormDescription>
+                     <FormDescription>Choose the format that best fits your needs. An example prompt will be provided.</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
