@@ -9,7 +9,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { type Player } from "@/lib/types";
 import { MessageSquare, Ban } from "lucide-react";
-import { Search } from "@/components/ui/search";
 import { RankIcon } from "../rank-icon";
 import {
   AlertDialog,
@@ -23,6 +22,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { useToast } from "@/hooks/use-toast";
+import { PlayerLogsFilters } from "./player-logs-filters";
 
 type PlayerLogsProps = {
   players: Player[];
@@ -30,13 +30,11 @@ type PlayerLogsProps = {
 };
 
 export function PlayerLogs({ players, onSuspendPlayer }: PlayerLogsProps) {
-  const [search, setSearch] = React.useState("");
   const { toast } = useToast();
+  const [searchTerm, setSearchTerm] = React.useState("");
+  const [rankFilter, setRankFilter] = React.useState("All");
+  const [sortOrder, setSortOrder] = React.useState<"newest" | "oldest">("newest");
 
-  const filteredPlayers = players.filter(player =>
-    player.codename.toLowerCase().includes(search.toLowerCase())
-  );
-  
   const handleSuspend = async (playerId: string) => {
     try {
         await onSuspendPlayer(playerId);
@@ -49,6 +47,32 @@ export function PlayerLogs({ players, onSuspendPlayer }: PlayerLogsProps) {
     }
   }
 
+  const filteredAndSortedPlayers = React.useMemo(() => {
+    let filtered = players;
+
+    if (searchTerm) {
+      filtered = filtered.filter(player =>
+        player.codename.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    }
+
+    if (rankFilter !== "All") {
+      filtered = filtered.filter(player => player.rank === rankFilter);
+    }
+    
+    // The mock data doesn't have a signup date, so we'll sort by ID for now.
+    // In a real app, you'd sort by a 'createdAt' timestamp.
+    const sorted = [...filtered].sort((a, b) => {
+        if (sortOrder === 'newest') {
+            return b.id.localeCompare(a.id);
+        } else {
+            return a.id.localeCompare(b.id);
+        }
+    });
+
+    return sorted;
+  }, [players, searchTerm, rankFilter, sortOrder]);
+
   return (
     <>
       <Card className="border-destructive/30">
@@ -58,10 +82,13 @@ export function PlayerLogs({ players, onSuspendPlayer }: PlayerLogsProps) {
         </CardHeader>
         <CardContent>
           <div className="mb-6">
-            <Search
-              placeholder="Search by codename..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
+            <PlayerLogsFilters
+              searchTerm={searchTerm}
+              onSearchChange={setSearchTerm}
+              rankFilter={rankFilter}
+              onRankChange={setRankFilter}
+              sortOrder={sortOrder}
+              onSortChange={setSortOrder}
             />
           </div>
            <div className="overflow-x-auto">
@@ -75,7 +102,7 @@ export function PlayerLogs({ players, onSuspendPlayer }: PlayerLogsProps) {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredPlayers.map((player) => (
+                  {filteredAndSortedPlayers.map((player) => (
                     <TableRow key={player.id} className={player.status === 'suspended' ? 'bg-destructive/20' : ''}>
                       <TableCell>
                         <div className="flex items-center gap-4">
@@ -118,6 +145,13 @@ export function PlayerLogs({ players, onSuspendPlayer }: PlayerLogsProps) {
                       </TableCell>
                     </TableRow>
                   ))}
+                  {filteredAndSortedPlayers.length === 0 && (
+                    <TableRow>
+                        <TableCell colSpan={4} className="h-24 text-center">
+                            No players found matching your criteria.
+                        </TableCell>
+                    </TableRow>
+                  )}
                 </TableBody>
               </Table>
           </div>
