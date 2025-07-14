@@ -22,9 +22,9 @@ const MarqueeRow = ({ icons, animationClass }: { icons: typeof icons, animationC
         <Image
           src={icon.src}
           alt={icon.alt}
-          width={60}
-          height={60}
-          className="object-contain h-16 w-auto"
+          width={80}
+          height={80}
+          className="object-contain h-20 w-auto"
           data-ai-hint="weapon icon"
         />
       </div>
@@ -33,10 +33,10 @@ const MarqueeRow = ({ icons, animationClass }: { icons: typeof icons, animationC
 );
 
 export function IconMarquee() {
-  const allIcons = [...icons, ...icons];
+  const allIcons = [...icons, ...icons, ...icons]; // Triple the icons for smoother loop
 
   return (
-    <div className="absolute inset-0 z-0 flex flex-col justify-around h-full w-full overflow-hidden opacity-10 space-y-4 py-8">
+    <div className="absolute inset-0 z-0 flex flex-col justify-around h-full w-full overflow-hidden opacity-5 space-y-4 py-8">
        <div className="relative flex w-full overflow-hidden">
         <MarqueeRow icons={allIcons} animationClass="animate-marquee-left" />
         <MarqueeRow icons={allIcons} animationClass="animate-marquee-left" />
@@ -49,9 +49,13 @@ export function IconMarquee() {
         <MarqueeRow icons={allIcons} animationClass="animate-marquee-left" />
         <MarqueeRow icons={allIcons} animationClass="animate-marquee-left" />
        </div>
-        <div className="relative flex w-full overflow-hidden md:hidden lg:flex">
+       <div className="relative flex w-full overflow-hidden">
         <MarqueeRow icons={allIcons} animationClass="animate-marquee-right" />
         <MarqueeRow icons={allIcons} animationClass="animate-marquee-right" />
+       </div>
+        <div className="relative flex w-full overflow-hidden">
+        <MarqueeRow icons={allIcons} animationClass="animate-marquee-left" />
+        <MarqueeRow icons={allIcons} animationClass="animate-marquee-left" />
        </div>
     </div>
   );

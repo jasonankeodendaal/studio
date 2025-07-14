@@ -130,7 +130,7 @@
   }
 
   .animate-marquee-left {
-    animation: marquee-left 30s linear infinite;
+    animation: marquee-left 60s linear infinite;
   }
 
   @keyframes marquee-right {
@@ -143,7 +143,7 @@
   }
 
   .animate-marquee-right {
-    animation: marquee-right 30s linear infinite;
+    animation: marquee-right 60s linear infinite;
   }
 
 }

@@ -2,11 +2,16 @@ import Image from 'next/image';
 import { LoginForm } from '@/components/login-form';
 import { CamoBackground } from '@/components/camo-background';
 import { Crosshair } from 'lucide-react';
+import { IconMarquee } from '@/components/icon-marquee';
 
 export default function Home() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background p-4">
-      <div className="relative grid w-full max-w-6xl grid-cols-1 overflow-hidden rounded-lg border shadow-2xl md:grid-cols-2">
+    <main className="relative flex min-h-screen items-center justify-center bg-background p-4 overflow-hidden">
+      <div className="absolute inset-0">
+        <IconMarquee />
+      </div>
+       <div className="absolute inset-0 bg-black/60" />
+      <div className="relative z-10 grid w-full max-w-6xl grid-cols-1 overflow-hidden rounded-lg border shadow-2xl md:grid-cols-2">
         <div className="bg-card p-8 md:p-12">
           <div className="flex items-center gap-4 mb-6">
             <Crosshair className="h-10 w-10 text-primary" />
