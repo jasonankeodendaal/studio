@@ -76,7 +76,7 @@ export default function AnalyticsClientPage() {
 
     if (!dataLoaded || !analytics) {
         return (
-            <div className="flex items-center justify-center min-h-screen bg-background">
+            <div className="flex items-center justify-center min-h-[50vh]">
                 <Loader2 className="h-8 w-8 animate-spin" />
                 <p className="ml-4">Loading Analytics...</p>
             </div>
@@ -91,20 +91,8 @@ export default function AnalyticsClientPage() {
     const filteredLeaderboard = analytics.playerLeaderboard.filter(p => p.codename.toLowerCase().includes(search.toLowerCase()));
 
     return (
-        <div className="min-h-screen bg-background text-foreground p-4 md:p-8">
-            <div 
-                className="absolute inset-0 bg-cover bg-center bg-no-repeat bg-fixed opacity-10"
-                style={{ backgroundImage: "url('https://iili.io/FVlDXn9.png')" }}
-                data-ai-hint="camo background"
-            />
-            <div className="absolute inset-0 bg-black/70" />
-
+        <div className="min-h-screen text-foreground">
             <div className="relative z-10">
-                <Button variant="outline" size="sm" onClick={() => router.push('/admin')} className="mb-6">
-                    <ArrowLeft />
-                    Back to Admin Dashboard
-                </Button>
-
                 <header className="mb-8">
                     <h1 className="font-headline text-3xl md:text-5xl font-bold tracking-wider text-white">Analytics & Performance</h1>
                     <p className="text-muted-foreground">Deep dive into mission and player statistics.</p>
