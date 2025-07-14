@@ -1,0 +1,195 @@
+
+"use client";
+
+import * as React from "react";
+import Image from "next/image";
+import { useRouter } from 'next/navigation';
+import { ArrowLeft, Award, Ban, BarChart, Calendar, Edit, Gem, Hash, Loader2, Mail, Phone, Shield, User, UserCheck } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { Separator } from "@/components/ui/separator";
+import type { Player } from "@/lib/types";
+import { ranks } from "@/lib/mock-data";
+import { useData, suspendPlayer, updatePlayer, promotePlayer } from "@/services/localDataService";
+import { useToast } from "@/hooks/use-toast";
+import { EditPlayerForm } from "@/components/admin/edit-player-form";
+
+const InfoItem = ({ icon: Icon, label, value }: { icon: React.ElementType, label: string, value?: React.ReactNode }) => (
+    <div className="flex items-start gap-3">
+        <Icon className="h-4 w-4 text-muted-foreground mt-1" />
+        <div>
+            <p className="text-sm font-semibold text-foreground">{label}</p>
+            <p className="text-sm text-muted-foreground">{value || 'N/A'}</p>
+        </div>
+    </div>
+);
+
+export default function PlayerClientPage({ playerId }: { playerId: string }) {
+    const router = useRouter();
+    const { toast } = useToast();
+    const { players, missions, dataLoaded } = useData();
+    const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
+
+    const player = React.useMemo(() => players.find(p => p.id === playerId), [players, playerId]);
+
+    React.useEffect(() => {
+        if (!player && dataLoaded) {
+            toast({ variant: "destructive", title: "Error", description: "Player not found." });
+            router.push('/admin');
+        }
+    }, [player, dataLoaded, router, toast]);
+
+    const handleToggleSuspend = async () => {
+        if (!player) return;
+        try {
+            await suspendPlayer(player.id);
+            toast({ 
+                title: `Player ${player.status === 'active' ? 'Suspended' : 'Reactivated'}`, 
+                description: `${player.codename} is now ${player.status === 'active' ? 'suspended' : 'active'}.`,
+                variant: player.status === 'active' ? "destructive" : "default"
+            });
+        } catch (error) {
+            toast({ variant: "destructive", title: "Error", description: "Failed to update player status." });
+        }
+    };
+
+     const handleEditPlayer = async (updatedPlayerData: Partial<Omit<Player, 'id' | 'avatar'>>) => {
+        if (!player) return;
+        try {
+            await updatePlayer(player.id, updatedPlayerData);
+            toast({ title: "Player Updated", description: "The player's details have been saved." });
+            setIsEditDialogOpen(false);
+        } catch (error) {
+            toast({ variant: "destructive", title: "Error", description: "Failed to update player." });
+        }
+    };
+    
+    if (!player || !dataLoaded) {
+        return (
+            <div className="flex items-center justify-center min-h-screen">
+                <Loader2 className="h-8 w-8 animate-spin" />
+                <p className="ml-4">Loading player data...</p>
+            </div>
+        );
+    }
+    
+    const currentRank = ranks.find(r => r.name === player.rank);
+    const nextRankIndex = ranks.findIndex(r => r.name === player.rank) + 1;
+    const nextRank = nextRankIndex < ranks.length ? ranks[nextRankIndex] : null;
+
+    const xpForNextRank = nextRank ? nextRank.xp - (currentRank?.xp || 0) : 0;
+    const xpGainedInCurrentRank = player.xp - (currentRank?.xp || 0);
+    const progressPercentage = xpForNextRank > 0 ? (xpGainedInCurrentRank / xpForNextRank) * 100 : 100;
+    
+    const missionsAttended = missions.filter(m => m.registeredPlayers?.some(rp => rp.id === player.id));
+
+    return (
+        <>
+            <div className="min-h-screen bg-background text-foreground p-4 md:p-8">
+                <Button variant="outline" size="sm" onClick={() => router.push('/admin?tab=logs')} className="mb-6">
+                    <ArrowLeft />
+                    Back to Player Logs
+                </Button>
+                
+                <header className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-8">
+                    <div className="flex items-center gap-4">
+                         <Avatar className="h-24 w-24 border-4 border-primary">
+                            <AvatarImage src={player.avatar} alt={player.codename} data-ai-hint="player avatar"/>
+                            <AvatarFallback>{player.codename.charAt(0)}</AvatarFallback>
+                        </Avatar>
+                        <div>
+                            <h1 className="font-headline text-3xl md:text-5xl font-bold tracking-wider">{player.codename}</h1>
+                            <p className="text-muted-foreground">{player.fullName}</p>
+                            <Badge variant={player.status === 'active' ? 'default' : 'destructive'} className="mt-2">
+                                {player.status === 'active' ? 'Active' : 'Suspended'}
+                            </Badge>
+                        </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <Button variant="outline" onClick={() => setIsEditDialogOpen(true)}>
+                            <Edit /> Edit Player
+                        </Button>
+                        <Button variant="destructive" onClick={handleToggleSuspend}>
+                            {player.status === 'active' ? <Ban/> : <UserCheck />}
+                            {player.status === 'active' ? 'Suspend' : 'Reactivate'}
+                        </Button>
+                    </div>
+                </header>
+
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <div className="lg:col-span-2 space-y-8">
+                         <Card>
+                            <CardHeader>
+                                <CardTitle className="font-headline text-destructive flex items-center gap-2">
+                                    <BarChart />
+                                    Player Stats
+                                </CardTitle>
+                            </CardHeader>
+                            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <InfoItem icon={Shield} label="Rank" value={player.rank} />
+                                    <InfoItem icon={Award} label="Total XP" value={player.xp.toLocaleString()} />
+                                </div>
+                                <div>
+                                    <p className="text-sm font-semibold text-foreground mb-2">Progress to {nextRank?.name || 'Max Rank'}</p>
+                                    <Progress value={progressPercentage} className="mb-1" />
+                                    <p className="text-xs text-muted-foreground text-right">
+                                        {xpGainedInCurrentRank.toLocaleString()} / {xpForNextRank.toLocaleString()} XP
+                                    </p>
+                                </div>
+                            </CardContent>
+                        </Card>
+                         <Card>
+                            <CardHeader>
+                                <CardTitle className="font-headline text-destructive">Mission History</CardTitle>
+                                <CardDescription>All missions this player has attended.</CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                {missionsAttended.length > 0 ? (
+                                    <ul className="space-y-3">
+                                        {missionsAttended.map(mission => (
+                                            <li key={mission.id} className="flex items-center justify-between p-3 rounded-md bg-muted/50">
+                                                <div>
+                                                    <p className="font-semibold">{mission.name}</p>
+                                                    <p className="text-xs text-muted-foreground">{new Date(mission.date).toLocaleDateString()}</p>
+                                                </div>
+                                                <Badge variant={mission.status === 'Completed' ? 'secondary' : 'default'}>{mission.status}</Badge>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                ) : (
+                                    <p className="text-muted-foreground text-center py-4">No missions attended yet.</p>
+                                )}
+                            </CardContent>
+                        </Card>
+                    </div>
+                    <div className="lg:col-span-1">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Player Dossier</CardTitle>
+                            </CardHeader>
+                            <CardContent className="space-y-4">
+                                <InfoItem icon={Hash} label="Player Code" value={player.playerCode} />
+                                <InfoItem icon={Mail} label="Email" value={player.email} />
+                                <InfoItem icon={Phone} label="Phone" value={player.phone} />
+                                <InfoItem icon={Calendar} label="Age" value={`${player.age} years`} />
+                                <Separator />
+                                <InfoItem icon={User} label="Bio" value={player.bio || 'No bio provided.'} />
+                            </CardContent>
+                        </Card>
+                    </div>
+                </div>
+
+            </div>
+             <EditPlayerForm
+                isOpen={isEditDialogOpen}
+                onOpenChange={setIsEditDialogOpen}
+                player={player}
+                onPlayerSubmit={handleEditPlayer}
+            />
+        </>
+    );
+}

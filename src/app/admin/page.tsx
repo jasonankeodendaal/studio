@@ -3,6 +3,7 @@
 "use client";
 
 import * as React from "react";
+import { useSearchParams } from 'next/navigation';
 import { useRouter } from 'next/navigation';
 
 import { ManageMissions } from "@/components/admin/manage-missions";
@@ -64,11 +65,18 @@ const Section = ({ title, description, children }: { title: string, description:
 )
 
 
-export default function AdminDashboardPage() {
+function AdminDashboard() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { toast } = useToast();
   
   const { dataLoaded, missions, players, missionTypes, missionThemes, locations, requiredGearItems } = useData();
+
+  const tab = searchParams.get('tab') || 'missions';
+
+  const handleTabChange = (value: string) => {
+    router.push(`/admin?tab=${value}`, { scroll: false });
+  };
   
   const handleAddMission = async (newMission: Omit<Mission, 'id'>) => {
     try {
@@ -233,7 +241,7 @@ export default function AdminDashboardPage() {
               </div>
             </header>
             
-            <Tabs defaultValue="missions" className="w-full">
+            <Tabs value={tab} onValueChange={handleTabChange} className="w-full">
               <TabsList className="grid w-full grid-cols-4">
                 <TabsTrigger value="missions">Manage Missions</TabsTrigger>
                 <TabsTrigger value="logs">Player Logs</TabsTrigger>
@@ -313,4 +321,13 @@ export default function AdminDashboardPage() {
         </main>
       </div>
   );
+}
+
+
+export default function AdminDashboardPage() {
+    return (
+        <React.Suspense fallback={<div>Loading...</div>}>
+            <AdminDashboard />
+        </React.Suspense>
+    );
 }

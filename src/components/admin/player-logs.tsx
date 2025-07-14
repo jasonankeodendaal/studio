@@ -3,13 +3,14 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { type Player, type Rank } from "@/lib/types";
-import { MessageSquare, Ban, UserPlus, ArrowUpCircle } from "lucide-react";
+import { Ban, UserPlus, ArrowUpCircle, Settings } from "lucide-react";
 import { RankIcon } from "../rank-icon";
 import {
   AlertDialog,
@@ -24,7 +25,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { useToast } from "@/hooks/use-toast";
 import { PlayerLogsFilters } from "./player-logs-filters";
-import { AddPlayerForm } from "../signup-form";
+import { SignUpForm } from "../signup-form";
 import { ranks } from "@/lib/mock-data";
 
 
@@ -152,7 +153,12 @@ export function PlayerLogs({ players, onSuspendPlayer, onAddPlayer, onPromotePla
                         </TableCell>
                         <TableCell>{player.xp}</TableCell>
                         <TableCell className="text-right space-x-2">
-                           <Button variant="outline" size="sm"><MessageSquare /> Message</Button>
+                           <Button asChild variant="outline" size="sm">
+                               <Link href={`/admin/player/${player.id}`}>
+                                   <Settings />
+                                   Manage
+                                </Link>
+                           </Button>
                            {isEligible && nextRank ? (
                              <Button size="sm" variant="default" className="animate-pulse" onClick={() => onPromotePlayer(player.id, nextRank.name)}>
                                 <ArrowUpCircle/>

@@ -351,6 +351,15 @@ export const addPlayer = async (player: Omit<Player, 'id'>): Promise<string> => 
     return newPlayer.id;
 };
 
+export const updatePlayer = async (playerId: string, playerData: Partial<Omit<Player, 'id'>>) => {
+    const data = getData();
+    const index = data.players.findIndex(p => p.id === playerId);
+    if (index !== -1) {
+        data.players[index] = { ...data.players[index], ...playerData };
+        saveData(data);
+    }
+};
+
 export const promotePlayer = async (playerId: string, newRank: string) => {
     const data = getData();
     const player = data.players.find(p => p.id === playerId);
@@ -364,7 +373,7 @@ export const suspendPlayer = async (playerId: string) => {
     const data = getData();
     const player = data.players.find(p => p.id === playerId);
     if (player) {
-        player.status = 'suspended';
+        player.status = player.status === 'suspended' ? 'active' : 'suspended';
         saveData(data);
     }
 };
