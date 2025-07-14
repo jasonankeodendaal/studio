@@ -56,7 +56,7 @@ export function PlayerLogs({ players, onSuspendPlayer }: PlayerLogsProps) {
 
   return (
     <>
-      <Card className="border-destructive/30">
+      <Card className="bg-black/50 backdrop-blur-sm border-white/20">
         <CardHeader>
           <CardTitle className="font-headline text-destructive">Player Logs</CardTitle>
           <CardDescription>Review player activity and manage users.</CardDescription>

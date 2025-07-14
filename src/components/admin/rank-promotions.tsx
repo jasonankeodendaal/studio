@@ -54,7 +54,7 @@ export function RankPromotions({ players, onPromotePlayer }: RankPromotionsProps
   }
 
   return (
-    <Card className="border-destructive/30">
+    <Card className="bg-black/50 backdrop-blur-sm border-white/20">
       <CardHeader>
         <CardTitle className="font-headline text-destructive">Rank Promotions</CardTitle>
         <CardDescription>Approve promotions for eligible operators based on XP.</CardDescription>

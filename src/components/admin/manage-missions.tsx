@@ -58,7 +58,7 @@ export function ManageMissions({ missions, missionTypes, missionThemes, location
 
   return (
     <>
-      <Card className="border-destructive/30">
+      <Card className="bg-black/50 backdrop-blur-sm border-white/20">
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
             <CardTitle className="font-headline text-destructive">Manage Missions</CardTitle>

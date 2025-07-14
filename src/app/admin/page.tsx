@@ -108,7 +108,7 @@ export type LocationType = {
 };
 
 const ConfigCard = ({ children, className }: { children: React.ReactNode, className?: string }) => (
-    <Card className={`border-destructive/30 lg:col-span-1 overflow-hidden relative ${className}`}>
+    <Card className={`bg-black/50 backdrop-blur-sm border-white/20 lg:col-span-1 overflow-hidden relative ${className}`}>
         <div className="relative z-20 h-full flex flex-col">
             {children}
         </div>
@@ -210,7 +210,7 @@ export default function AdminDashboardPage() {
 
         <main className="mt-4">
           <Tabs defaultValue="missions">
-            <TabsList className="grid w-full grid-cols-4">
+            <TabsList className="grid w-full grid-cols-4 bg-black/50 border border-white/20">
               <TabsTrigger value="missions">Manage Missions</TabsTrigger>
               <TabsTrigger value="logs">Player Logs</TabsTrigger>
               <TabsTrigger value="promotions">Rank Promotions</TabsTrigger>
