@@ -13,6 +13,7 @@ export type MissionLogEvent = {
     timestamp: string;
     playerCodename: string;
     xpChange: number;
+    playerId?: string;
 };
 
 type MissionLogProps = {

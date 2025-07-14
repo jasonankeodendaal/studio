@@ -33,6 +33,7 @@ import {
     Diamond
 } from 'lucide-react';
 import type { Mission, Player, Rank } from './types';
+import type { MissionLogEvent } from '@/components/admin/mission/mission-log';
 
 
 export const missions: Mission[] = [
@@ -100,8 +101,45 @@ export const missions: Mission[] = [
     status: 'Completed',
     location: 'Aridian Wastes',
     missionType: 'Domination',
-    registeredPlayers: []
+    registeredPlayers: [
+        { id: 'alpha123', rentals: { guns: false, vests: false, gloves: false, bbBullets: false } },
+        { id: 'charlie789', rentals: { guns: false, vests: false, gloves: false, bbBullets: false } },
+        { id: 'delta101', rentals: { guns: false, vests: false, gloves: false, bbBullets: false } },
+        { id: 'echo212', rentals: { guns: false, vests: false, gloves: false, bbBullets: false } },
+        { id: 'foxtrot313', rentals: { guns: false, vests: false, gloves: false, bbBullets: false } }
+    ]
   },
+];
+
+// Mock log for the completed mission 'op-003'
+export const missionLog: MissionLogEvent[] = [
+    {
+        id: 'log-1',
+        type: 'elimination',
+        message: 'Eliminated',
+        timestamp: new Date(new Date().getTime() - 10 * 60000).toISOString(), // 10 minutes ago
+        playerCodename: 'Viper',
+        xpChange: -10,
+        playerId: 'charlie789'
+    },
+    {
+        id: 'log-2',
+        type: 'elimination',
+        message: 'Eliminated',
+        timestamp: new Date(new Date().getTime() - 20 * 60000).toISOString(), // 20 minutes ago
+        playerCodename: 'Rook',
+        xpChange: -10,
+        playerId: 'echo212'
+    },
+    {
+        id: 'log-3',
+        type: 'elimination',
+        message: 'Eliminated',
+        timestamp: new Date(new Date().getTime() - 35 * 60000).toISOString(), // 35 minutes ago
+        playerCodename: 'Viper',
+        xpChange: -10,
+        playerId: 'charlie789'
+    }
 ];
 
 // 🪖 Tier 1: Recruits (0–1,500 XP)

@@ -4,7 +4,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Mission } from "@/lib/mock-data";
-import { Play, Square, CheckCircle, MoreVertical, Pencil, Copy, Trash2, RotateCw, Skull } from "lucide-react";
+import { Play, Square, CheckCircle, MoreVertical, Pencil, Copy, Trash2, RotateCw, Skull, ClipboardCheck } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -32,9 +32,10 @@ type MissionHeaderProps = {
   onClone: () => void;
   onDelete: () => void;
   onTrackDeath: () => void;
+  onFinalizeScores: () => void;
 };
 
-export function MissionHeader({ mission, onStatusChange, onEdit, onClone, onDelete, onTrackDeath }: MissionHeaderProps) {
+export function MissionHeader({ mission, onStatusChange, onEdit, onClone, onDelete, onTrackDeath, onFinalizeScores }: MissionHeaderProps) {
   const getStatusVariant = (status: Mission['status']) => {
     switch (status) {
       case 'Active': return 'default';
@@ -69,9 +70,14 @@ export function MissionHeader({ mission, onStatusChange, onEdit, onClone, onDele
           </>
         )}
          {mission.status === 'Completed' && (
-          <Button onClick={() => onStatusChange('Upcoming')} variant="outline">
-            <RotateCw /> Restart Mission
-          </Button>
+          <>
+            <Button onClick={onFinalizeScores} variant="default">
+              <ClipboardCheck /> Finalize Scores
+            </Button>
+            <Button onClick={() => onStatusChange('Upcoming')} variant="outline">
+              <RotateCw /> Restart Mission
+            </Button>
+          </>
         )}
         <AlertDialog>
           <DropdownMenu>

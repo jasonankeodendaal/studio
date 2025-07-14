@@ -15,7 +15,7 @@ import { RegisterPlayerDialog } from "@/components/admin/mission/register-player
 import { MissionType, Theme } from "@/components/admin/manage-mission-types";
 import type { Mission, Player } from "@/lib/types";
 import { useLocalStorage } from "@/hooks/use-local-storage";
-import { missions as mockMissions, players as mockPlayers, ranks } from "@/lib/mock-data";
+import { missions as mockMissions, players as mockPlayers, ranks, missionLog as mockMissionLog } from "@/lib/mock-data";
 import { MissionLog, type MissionLogEvent } from "@/components/admin/mission/mission-log";
 import { useToast } from "@/hooks/use-toast";
 import { AddMissionForm } from "@/components/admin/add-mission-form";
@@ -73,7 +73,10 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
     const [missionTypes] = useLocalStorage<MissionType[]>('missionTypes', initialMissionTypes);
     const [missionThemes] = useLocalStorage<Theme[]>('missionThemes', initialMissionThemes);
     const [locations] = useLocalStorage<LocationType[]>('locations', initialLocations);
-    const [missionLog, setMissionLog] = useLocalStorage<MissionLogEvent[]>(`missionLog-${missionId}`, []);
+    
+    // Initialize mission log with mock data if it's the specific completed mission
+    const initialLog = missionId === 'op-003' ? mockMissionLog : [];
+    const [missionLog, setMissionLog] = useLocalStorage<MissionLogEvent[]>(`missionLog-${missionId}`, initialLog);
 
     const [isMounted, setIsMounted] = React.useState(false);
     const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
@@ -135,8 +138,6 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
         const penalty = mission.deathPenalty || 10;
         
         if (!player) return;
-
-        setPlayers(prev => prev.map(p => p.id === playerId ? { ...p, xp: p.xp - penalty } : p));
         
         const newLogEvent: MissionLogEvent = {
             id: `log-${Date.now()}-elimination`,
@@ -144,10 +145,44 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
             message: `Eliminated`,
             timestamp: new Date().toISOString(),
             playerCodename: player.codename,
-            xpChange: -penalty
+            xpChange: -penalty,
+            playerId: player.id // Store player ID for final tally
         };
 
         setMissionLog(prev => [newLogEvent, ...prev]);
+        toast({
+            title: "Elimination Logged",
+            description: `${player.codename} was eliminated. Penalty will be applied upon mission completion.`,
+        });
+    };
+
+    const handleFinalizeScores = () => {
+        if (!mission) return;
+        
+        const penaltyMap: { [playerId: string]: number } = {};
+
+        // Calculate total penalty for each player from the log
+        missionLog.forEach(event => {
+            if (event.type === 'elimination' && event.playerId) {
+                penaltyMap[event.playerId] = (penaltyMap[event.playerId] || 0) + mission.deathPenalty;
+            }
+        });
+
+        // Apply penalties
+        setPlayers(prevPlayers => {
+            return prevPlayers.map(player => {
+                if (penaltyMap[player.id]) {
+                    const totalPenalty = penaltyMap[player.id];
+                    return { ...player, xp: player.xp - totalPenalty };
+                }
+                return player;
+            });
+        });
+
+        toast({
+            title: "Scores Finalized!",
+            description: "All elimination penalties have been applied to player XP.",
+        });
     };
 
     const handleRegisterPlayer = async (registration: RegisteredPlayer) => {
@@ -254,6 +289,7 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
                     onClone={handleCloneMission}
                     onDelete={handleDeleteMission}
                     onTrackDeath={() => setIsDeathDialogOpen(true)}
+                    onFinalizeScores={handleFinalizeScores}
                 />
 
                 <div className="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
