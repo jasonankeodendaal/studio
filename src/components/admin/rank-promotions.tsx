@@ -26,7 +26,9 @@ export function RankPromotions({ players, onPromotePlayer }: RankPromotionsProps
                 <BarChart className="h-5 w-5 text-destructive" />
                 <CardTitle className="font-headline text-destructive">Rank Structure</CardTitle>
             </div>
-            <CardDescription>This is the complete list of all available ranks and the XP required to achieve them. Promotions are awarded automatically as players earn XP.</CardDescription>
+            <CardDescription>
+                The rank system is fully automated based on player XP. As players participate in missions and earn experience, they will automatically be promoted to the next rank upon reaching the required XP threshold. This table serves as a reference for the entire rank structure and the XP needed for each level.
+            </CardDescription>
         </CardHeader>
         <CardContent>
              <ScrollArea className="h-96">
@@ -46,7 +48,7 @@ export function RankPromotions({ players, onPromotePlayer }: RankPromotionsProps
                                         <span className="text-sm">{rank.name}</span>
                                     </div>
                                 </TableCell>
-                                <TableCell className="text-right font-mono text-sm">{rank.xp}</TableCell>
+                                <TableCell className="text-right font-mono text-sm">{rank.xp.toLocaleString()}</TableCell>
                             </TableRow>
                         ))}
                     </TableBody>
