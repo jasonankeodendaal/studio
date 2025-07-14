@@ -173,7 +173,7 @@ export default function AdminDashboardPage() {
   }
 
   return (
-    <div className="relative min-h-screen bg-background text-foreground overflow-hidden">
+    <div className="relative min-h-screen bg-background text-foreground">
       <div 
         className="absolute inset-0 bg-cover bg-center bg-no-repeat bg-fixed"
         style={{ backgroundImage: "url('https://iili.io/FVlDXn9.png')" }}
@@ -263,5 +263,3 @@ export default function AdminDashboardPage() {
     </div>
   );
 }
-
-    

@@ -4,7 +4,7 @@ import { AnimatedBackground } from '@/components/background/AnimatedBackground';
 
 export default function Home() {
   return (
-    <main className="relative flex min-h-screen items-center justify-center bg-black p-4 overflow-hidden">
+    <main className="relative flex min-h-screen items-center justify-center bg-black p-4">
       <AnimatedBackground />
       <div className="relative z-20 grid w-full max-w-6xl grid-cols-1 overflow-hidden rounded-lg border border-primary/20 shadow-2xl md:grid-cols-2">
         <div className="bg-card/50 p-8 md:p-12 backdrop-blur-sm">

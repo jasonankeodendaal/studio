@@ -69,7 +69,7 @@ export default function PlayerDashboardPage() {
     }
 
     return (
-        <div className="relative min-h-screen bg-background text-foreground overflow-hidden">
+        <div className="relative min-h-screen bg-background text-foreground">
              <div 
                 className="absolute inset-0 bg-cover bg-center bg-no-repeat bg-fixed opacity-20"
                 style={{ backgroundImage: "url('https://iili.io/FVxP3ap.jpg')" }}
@@ -172,5 +172,3 @@ export default function PlayerDashboardPage() {
         </div>
     );
 }
-
-    
