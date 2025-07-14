@@ -42,7 +42,6 @@ import type { Mission } from "@/lib/types";
 import { Textarea } from "@/components/ui/textarea";
 import type { MissionType, Theme } from "./manage-mission-types";
 import { useToast } from "@/hooks/use-toast";
-import { generateMissionDetails } from "@/ai/flows/generate-mission-details-flow";
 import { uploadImage } from "@/services/localDataService";
 
 
@@ -83,7 +82,6 @@ type AddMissionFormProps = {
 };
 
 export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThemes, locations, onMissionSubmit, mission }: AddMissionFormProps) {
-  const [isAiLoading, setIsAiLoading] = React.useState(false);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
   const { toast } = useToast();
@@ -112,6 +110,10 @@ export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThem
     },
   });
 
+  const selectedMissionTypeName = form.watch("missionType");
+  const selectedThemeName = form.watch("theme");
+  const deathPenaltyValue = form.watch("deathPenalty");
+
   React.useEffect(() => {
     if (isOpen) {
         form.reset(isEditMode && mission ? {
@@ -137,38 +139,44 @@ export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThem
         });
     }
   }, [isOpen, isEditMode, mission, form]);
-
-  const selectedMissionTypeName = form.watch("missionType");
-  const selectedThemeName = form.watch("theme");
-  const deathPenaltyValue = form.watch("deathPenalty");
-
-  const handleGenerateDetails = React.useCallback(async () => {
+  
+  React.useEffect(() => {
     const missionTypeObj = missionTypes.find(t => t.name === selectedMissionTypeName);
     const themeObj = missionThemes.find(t => t.name === selectedThemeName);
-    
+
     if (!missionTypeObj || !themeObj) {
-        form.setValue("details", "");
-        return;
-    };
-    
-    setIsAiLoading(true);
-    try {
-        const result = await generateMissionDetails({
-            missionType: missionTypeObj,
-            theme: themeObj,
-            deathPenalty: deathPenaltyValue,
-        });
-        form.setValue("details", result.details, { shouldValidate: true });
-    } catch (error) {
-        toast({
-            variant: "destructive",
-            title: "Failed to Generate Briefing",
-            description: "An error occurred while contacting the AI.",
-        });
-    } finally {
-        setIsAiLoading(false);
+      form.setValue("details", "");
+      return;
     }
-  }, [selectedMissionTypeName, selectedThemeName, deathPenaltyValue, missionTypes, missionThemes, form, toast]);
+
+    const briefingParts = [];
+    
+    briefingParts.push(`**Mission Intel**`);
+    briefingParts.push(`Objective: ${missionTypeObj.name} - ${missionTypeObj.description}`);
+    briefingParts.push(`Atmosphere: ${themeObj.name} - ${themeObj.description}`);
+    briefingParts.push(``);
+
+    briefingParts.push(`**RULES OF ENGAGEMENT:**`);
+    briefingParts.push(`- Elimination Penalty: -${deathPenaltyValue} XP`);
+    if (missionTypeObj.rules) {
+        missionTypeObj.rules.forEach(rule => briefingParts.push(`- ${rule}`));
+    }
+    if (themeObj.rules) {
+        themeObj.rules.forEach(rule => briefingParts.push(`- ${rule}`));
+    }
+    briefingParts.push(``);
+
+    briefingParts.push(`**XP AWARDS:**`);
+    if (missionTypeObj.xpActions) {
+        missionTypeObj.xpActions.forEach(xp => briefingParts.push(`- ${xp.action}: +${xp.value} XP`));
+    }
+    if (themeObj.xpActions) {
+        themeObj.xpActions.forEach(xp => briefingParts.push(`- ${xp.action}: +${xp.value} XP`));
+    }
+
+    form.setValue("details", briefingParts.join('\n'));
+
+  }, [selectedMissionTypeName, selectedThemeName, deathPenaltyValue, missionTypes, missionThemes, form]);
 
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
@@ -210,7 +218,7 @@ export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThem
       setIsSubmitting(false);
     }
   }
-  const isLoading = isSubmitting || isAiLoading;
+  const isLoading = isSubmitting;
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -406,12 +414,9 @@ export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThem
                   <FormItem>
                     <div className="flex items-center justify-between mb-2">
                         <FormLabel>Mission Briefing</FormLabel>
-                        <Button type="button" size="sm" onClick={handleGenerateDetails} disabled={isLoading || !selectedMissionTypeName || !selectedThemeName}>
-                           {isAiLoading ? <Loader2 className="animate-spin" /> : 'Generate with AI'}
-                        </Button>
                     </div>
                     <FormControl>
-                      <Textarea placeholder="Select a Mission Type and Theme, then click Generate to create a briefing." {...field} rows={10} disabled={isLoading} />
+                      <Textarea placeholder="Select a Mission Type and Theme to automatically generate a briefing." {...field} rows={10} disabled={isLoading} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -577,5 +582,3 @@ export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThem
     </Dialog>
   );
 }
-
-    

@@ -1,9 +1,8 @@
 
 'use server';
 /**
- * @fileOverview Generates a mission briefing for an airsoft game.
- *
- * - generateMissionDetails - A function that creates a mission briefing.
+ * @fileOverview This file is no longer used for mission generation.
+ * The logic has been moved to the AddMissionForm component for automatic generation.
  */
 
 import { ai } from '@/ai/genkit';
@@ -11,42 +10,17 @@ import { GenerateMissionDetailsInputSchema, GenerateMissionDetailsOutputSchema, 
 
 
 export async function generateMissionDetails(input: GenerateMissionDetailsInput): Promise<GenerateMissionDetailsOutput> {
-  return generateMissionDetailsFlow(input);
+  // This function is deprecated and should not be used.
+  // The logic is now handled client-side in AddMissionForm.tsx
+  return Promise.resolve({ details: "Please select a mission type and theme in the form." });
 }
 
 const prompt = ai.definePrompt({
   name: 'generateMissionDetailsPrompt',
   input: { schema: GenerateMissionDetailsInputSchema },
   output: { schema: GenerateMissionDetailsOutputSchema },
-  system: `You are a helpful assistant that populates a template. Do not deviate from the template structure.`,
-  prompt: `
-You are a creative mission designer for a tactical airsoft event. Your task is to write a compelling and detailed mission briefing for the players.
-Start with a 2-3 sentence story that sets the scene by combining the Mission Type and Theme. Then, list all rules and XP actions from both the theme and the type in a structured format.
-
-**Mission Intel**
-Objective: {{missionType.name}} - {{missionType.description}}
-Atmosphere: {{theme.name}} - {{theme.description}}
-
-**Briefing:**
-[Generate a 2-3 sentence narrative that combines the theme and type here.]
-
-**RULES OF ENGAGEMENT:**
-- Elimination Penalty: -{{deathPenalty}} XP
-{{#each missionType.rules}}
-- {{this}}
-{{/each}}
-{{#each theme.rules}}
-- {{this}}
-{{/each}}
-
-**XP AWARDS:**
-{{#each missionType.xpActions}}
-- {{this.action}}: +{{this.value}} XP
-{{/each}}
-{{#each theme.xpActions}}
-- {{this.action}}: +{{this.value}} XP
-{{/each}}
-`,
+  system: `This prompt is deprecated and should not be used.`,
+  prompt: `This prompt is deprecated and should not be used.`,
 });
 
 const generateMissionDetailsFlow = ai.defineFlow(
@@ -56,9 +30,8 @@ const generateMissionDetailsFlow = ai.defineFlow(
     outputSchema: GenerateMissionDetailsOutputSchema,
   },
   async (input) => {
-    const { output } = await prompt(input);
     return {
-        details: output!.details.trim()
+        details: "This flow is deprecated."
     };
   }
 );
