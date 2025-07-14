@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import * as React from "react";
@@ -7,8 +8,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { type Player } from "@/lib/types";
-import { MessageSquare, Ban, UserPlus } from "lucide-react";
+import { type Player, type Rank } from "@/lib/types";
+import { MessageSquare, Ban, UserPlus, ArrowUpCircle } from "lucide-react";
 import { RankIcon } from "../rank-icon";
 import {
   AlertDialog,
@@ -23,15 +24,18 @@ import {
 } from "@/components/ui/alert-dialog"
 import { useToast } from "@/hooks/use-toast";
 import { PlayerLogsFilters } from "./player-logs-filters";
-import { AddPlayerForm } from "./add-player-form";
+import { AddPlayerForm } from "../signup-form";
+import { ranks } from "@/lib/mock-data";
+
 
 type PlayerLogsProps = {
   players: Player[];
   onSuspendPlayer: (playerId: string) => void;
   onAddPlayer: (player: Omit<Player, 'id'>) => Promise<void>;
+  onPromotePlayer: (playerId: string, newRank: string) => void;
 };
 
-export function PlayerLogs({ players, onSuspendPlayer, onAddPlayer }: PlayerLogsProps) {
+export function PlayerLogs({ players, onSuspendPlayer, onAddPlayer, onPromotePlayer }: PlayerLogsProps) {
   const { toast } = useToast();
   const [isAddPlayerOpen, setIsAddPlayerOpen] = React.useState(false);
   const [searchTerm, setSearchTerm] = React.useState("");
@@ -49,6 +53,14 @@ export function PlayerLogs({ players, onSuspendPlayer, onAddPlayer }: PlayerLogs
         variant: "destructive"
         });
     }
+  }
+
+  const getNextRank = (currentRankName: string): Rank | null => {
+    const currentRankIndex = ranks.findIndex(r => r.name === currentRankName);
+    if (currentRankIndex === -1 || currentRankIndex + 1 >= ranks.length) {
+      return null;
+    }
+    return ranks[currentRankIndex + 1];
   }
 
   const filteredAndSortedPlayers = React.useMemo(() => {
@@ -85,11 +97,9 @@ export function PlayerLogs({ players, onSuspendPlayer, onAddPlayer }: PlayerLogs
   return (
     <>
       <Card className="border-destructive/30">
-        <CardHeader className="flex flex-row items-center justify-between">
-          <div>
+        <CardHeader>
             <CardTitle className="font-headline text-destructive">Player Roster</CardTitle>
             <CardDescription>Review player activity and manage users.</CardDescription>
-          </div>
         </CardHeader>
         <CardContent>
           <div className="mb-6">
@@ -115,50 +125,62 @@ export function PlayerLogs({ players, onSuspendPlayer, onAddPlayer }: PlayerLogs
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredAndSortedPlayers.map((player) => (
-                    <TableRow key={player.id} className={player.status === 'suspended' ? 'bg-destructive/20' : ''}>
-                      <TableCell>
-                        <div className="flex items-center gap-4">
-                          <Avatar>
-                            <AvatarImage src={player.avatar} alt={player.codename} data-ai-hint="player avatar" />
-                            <AvatarFallback>{player.codename.charAt(0)}</AvatarFallback>
-                          </Avatar>
-                          <div className="flex flex-col">
-                            <span className="font-medium">{player.codename}</span>
-                             <span className="text-xs text-muted-foreground">{player.fullName}</span>
-                            {player.status === 'suspended' && <Badge variant="destructive" className="w-fit mt-1">Suspended</Badge>}
+                  {filteredAndSortedPlayers.map((player) => {
+                    const nextRank = getNextRank(player.rank);
+                    const isEligible = nextRank && player.xp >= nextRank.xp;
+
+                    return (
+                      <TableRow key={player.id} className={player.status === 'suspended' ? 'bg-destructive/20' : ''}>
+                        <TableCell>
+                          <div className="flex items-center gap-4">
+                            <Avatar>
+                              <AvatarImage src={player.avatar} alt={player.codename} data-ai-hint="player avatar" />
+                              <AvatarFallback>{player.codename.charAt(0)}</AvatarFallback>
+                            </Avatar>
+                            <div className="flex flex-col">
+                              <span className="font-medium">{player.codename}</span>
+                               <span className="text-xs text-muted-foreground">{player.fullName}</span>
+                              {player.status === 'suspended' && <Badge variant="destructive" className="w-fit mt-1">Suspended</Badge>}
+                            </div>
                           </div>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-2">
-                            <RankIcon rankName={player.rank} />
-                            <Badge variant="secondary">{player.rank}</Badge>
-                        </div>
-                      </TableCell>
-                      <TableCell>{player.xp}</TableCell>
-                      <TableCell className="text-right space-x-2">
-                         <Button variant="outline" size="sm"><MessageSquare /> Message</Button>
-                          <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                               <Button variant="destructive" size="sm" disabled={player.status === 'suspended'}><Ban /> Suspend</Button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                                <AlertDialogHeader>
-                                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                                    <AlertDialogDescription>
-                                        This will mark the player as suspended. They will not be able to register for missions.
-                                    </AlertDialogDescription>
-                                </AlertDialogHeader>
-                                <AlertDialogFooter>
-                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                    <AlertDialogAction onClick={() => handleSuspend(player.id)}>Suspend Player</AlertDialogAction>
-                                </AlertDialogFooter>
-                            </AlertDialogContent>
-                        </AlertDialog>
-                      </TableCell>
-                    </TableRow>
-                  ))}
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-2">
+                              <RankIcon rankName={player.rank} />
+                              <Badge variant="secondary">{player.rank}</Badge>
+                          </div>
+                        </TableCell>
+                        <TableCell>{player.xp}</TableCell>
+                        <TableCell className="text-right space-x-2">
+                           <Button variant="outline" size="sm"><MessageSquare /> Message</Button>
+                           {isEligible && nextRank ? (
+                             <Button size="sm" variant="default" className="animate-pulse" onClick={() => onPromotePlayer(player.id, nextRank.name)}>
+                                <ArrowUpCircle/>
+                                Promote to {nextRank.name}
+                             </Button>
+                           ) : (
+                            <AlertDialog>
+                              <AlertDialogTrigger asChild>
+                                 <Button variant="destructive" size="sm" disabled={player.status === 'suspended'}><Ban /> Suspend</Button>
+                              </AlertDialogTrigger>
+                              <AlertDialogContent>
+                                  <AlertDialogHeader>
+                                      <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                      <AlertDialogDescription>
+                                          This will mark the player as suspended. They will not be able to register for missions.
+                                      </AlertDialogDescription>
+                                  </AlertDialogHeader>
+                                  <AlertDialogFooter>
+                                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                      <AlertDialogAction onClick={() => handleSuspend(player.id)}>Suspend Player</AlertDialogAction>
+                                  </AlertDialogFooter>
+                              </AlertDialogContent>
+                            </AlertDialog>
+                           )}
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
                   {filteredAndSortedPlayers.length === 0 && (
                     <TableRow>
                         <TableCell colSpan={4} className="h-24 text-center">
@@ -171,11 +193,6 @@ export function PlayerLogs({ players, onSuspendPlayer, onAddPlayer }: PlayerLogs
           </div>
         </CardContent>
       </Card>
-      <AddPlayerForm
-        isOpen={isAddPlayerOpen}
-        onOpenChange={setIsAddPlayerOpen}
-        onPlayerSubmit={onAddPlayer}
-      />
     </>
   );
 }

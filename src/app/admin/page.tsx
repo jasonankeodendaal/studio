@@ -261,6 +261,7 @@ export default function AdminDashboardPage() {
                         players={players}
                         onSuspendPlayer={handleSuspendPlayer}
                         onAddPlayer={handleAddPlayer}
+                        onPromotePlayer={handlePromotePlayer}
                     />
                 </Section>
               </TabsContent>

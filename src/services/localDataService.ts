@@ -22,6 +22,28 @@ type AppData = {
     broadcasts: Broadcast[];
 };
 
+// --- Helper Functions ---
+const getNextRank = (currentRankName: string): Rank | null => {
+    const currentRankIndex = mockRanks.findIndex(r => r.name === currentRankName);
+    if (currentRankIndex === -1 || currentRankIndex + 1 >= mockRanks.length) {
+        return null;
+    }
+    return mockRanks[currentRankIndex + 1];
+};
+
+const checkAndPromotePlayer = (player: Player): Player => {
+    let nextRank = getNextRank(player.rank);
+    let promotedPlayer = { ...player };
+
+    // Keep promoting until the player's XP is no longer sufficient for the next rank
+    while (nextRank && promotedPlayer.xp >= nextRank.xp) {
+        promotedPlayer.rank = nextRank.name;
+        nextRank = getNextRank(promotedPlayer.rank);
+    }
+    return promotedPlayer;
+};
+
+
 // --- Data Initialization ---
 const initialMissionTypes: MissionType[] = [
     {
@@ -298,7 +320,8 @@ export const finalizeScores = async (missionId: string) => {
     data.players = data.players.map(player => {
         if (penaltyMap.has(player.id)) {
             const totalPenalty = penaltyMap.get(player.id) || 0;
-            return { ...player, xp: player.xp - totalPenalty };
+            const updatedPlayer = { ...player, xp: player.xp - totalPenalty };
+            return checkAndPromotePlayer(updatedPlayer);
         }
         return player;
     });
@@ -308,9 +331,11 @@ export const finalizeScores = async (missionId: string) => {
 
 export const updatePlayerXP = async (playerId: string, xpChange: number) => {
     const data = getData();
-    const player = data.players.find(p => p.id === playerId);
-    if (player) {
+    const playerIndex = data.players.findIndex(p => p.id === playerId);
+    if (playerIndex !== -1) {
+        const player = data.players[playerIndex];
         player.xp += xpChange;
+        data.players[playerIndex] = checkAndPromotePlayer(player);
         saveData(data);
     }
 };
