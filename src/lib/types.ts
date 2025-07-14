@@ -46,3 +46,9 @@ export type RequiredGearItem = {
     id: string;
     label: string;
 };
+
+export type Broadcast = {
+    id: string;
+    message: string;
+    timestamp: string;
+};

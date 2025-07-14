@@ -5,7 +5,7 @@ import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from 'next/navigation';
-import type { Player, Rank } from "@/lib/types";
+import type { Player } from "@/lib/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
@@ -20,11 +20,12 @@ import {
 import { Bar, XAxis, YAxis, CartesianGrid, BarChart as RechartsBarChart } from "recharts";
 import { useData } from "@/services/localDataService";
 import { ranks } from "@/lib/mock-data";
+import { RecentBroadcasts } from "@/components/dashboard/recent-broadcasts";
 
 
 export default function PlayerDashboardPage() {
     const router = useRouter();
-    const { players, dataLoaded } = useData();
+    const { players, broadcasts, dataLoaded } = useData();
     
     // For now, let's assume the logged-in player is 'Ghost_07'
     const loggedInPlayerId = 'alpha123';
@@ -135,8 +136,10 @@ export default function PlayerDashboardPage() {
                         </CardContent>
                     </Card>
 
+                    <RecentBroadcasts broadcasts={broadcasts} />
+
                     {/* Rank Progression Card */}
-                    <Card className="desktop:col-span-3 bg-black/30 backdrop-blur-sm border-white/20">
+                    <Card className="desktop:col-span-2 bg-black/30 backdrop-blur-sm border-white/20">
                         <CardHeader>
                             <CardTitle className="font-headline text-destructive flex items-center gap-2">
                                 <BarChart />
@@ -172,5 +175,3 @@ export default function PlayerDashboardPage() {
         </div>
     );
 }
-
-    

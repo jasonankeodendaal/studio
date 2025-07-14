@@ -2,7 +2,7 @@
 "use client";
 
 import * as React from 'react';
-import type { Mission, Player, Rank, RequiredGearItem } from "@/lib/types";
+import type { Broadcast, Mission, Player, Rank, RequiredGearItem } from "@/lib/types";
 import { missions as mockMissions, players as mockPlayers, ranks as mockRanks, missionLog as mockLog } from "@/lib/mock-data";
 import { MissionType, Theme } from "@/components/admin/manage-mission-types";
 import { LocationType } from "@/app/admin/page";
@@ -19,7 +19,7 @@ type AppData = {
     locations: LocationType[];
     requiredGearItems: RequiredGearItem[];
     missionLogs: MissionLogEvent[];
-    commandersLog: string;
+    broadcasts: Broadcast[];
 };
 
 // --- Data Initialization ---
@@ -106,6 +106,12 @@ const initialRequiredGear: RequiredGearItem[] = [
     { id: "gear-chrono", label: "All guns must be chronographed" },
 ];
 
+const initialBroadcasts: Broadcast[] = [
+    { id: 'broadcast-1', message: "Welcome to the new Tactical Ops Center. All systems are online.", timestamp: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString() },
+    { id: 'broadcast-2', message: "Reminder: Chrono opens at 8:00 AM sharp for Operation Serpent Strike.", timestamp: new Date(Date.now() - 1000 * 60 * 30).toISOString() },
+];
+
+
 // --- Core Service ---
 
 function getInitialData(): AppData {
@@ -117,7 +123,7 @@ function getInitialData(): AppData {
         locations: [],
         requiredGearItems: [],
         missionLogs: [], 
-        commandersLog: "" 
+        broadcasts: [] 
     };
 }
 
@@ -143,7 +149,7 @@ function getData(): AppData {
         locations: initialLocations,
         requiredGearItems: initialRequiredGear,
         missionLogs: mockLog,
-        commandersLog: "Commander's Log: All systems nominal. Ready for next operation."
+        broadcasts: initialBroadcasts
     };
     localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(initialData));
     return initialData;
@@ -327,9 +333,17 @@ export const suspendPlayer = async (playerId: string) => {
     }
 };
 
-export const saveCommandersLog = async (notes: string) => {
+export const sendBroadcast = async (message: string) => {
     const data = getData();
-    data.commandersLog = notes;
+    const newBroadcast: Broadcast = {
+        id: generateId('broadcast'),
+        message,
+        timestamp: new Date().toISOString(),
+    };
+    // Add to the beginning of the array
+    data.broadcasts.unshift(newBroadcast);
+    // Keep only the latest 20 broadcasts
+    data.broadcasts = data.broadcasts.slice(0, 20);
     saveData(data);
 };
 

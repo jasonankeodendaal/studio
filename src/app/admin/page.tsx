@@ -29,14 +29,13 @@ import { ManageMissionTypes, MissionType, Theme } from "@/components/admin/manag
 import { ManageMissionThemes } from "@/components/admin/manage-mission-themes";
 import { ManageLocations } from "@/components/admin/manage-locations";
 import { Card } from "@/components/ui/card";
-import { RealTimeFeed } from "@/components/ui/real-time-feed";
+import { PlayerLogs } from "@/components/ui/player-logs";
 import {
     useData,
     addMission,
     deleteMission,
     promotePlayer,
     suspendPlayer,
-    saveCommandersLog,
     addLocation,
     deleteLocation,
     addMissionType,
@@ -45,14 +44,14 @@ import {
     deleteMissionTheme,
     addRequiredGearItem,
     deleteRequiredGearItem,
+    sendBroadcast,
 } from "@/services/localDataService";
 import { useToast } from "@/hooks/use-toast";
-import { CommandersLog } from "@/components/admin/commanders-log";
+import { BroadcastForm } from "@/components/admin/broadcast-form";
 import { ManageRequiredGear } from "@/components/admin/manage-required-gear";
-import type { Mission, Player, RequiredGearItem } from "@/lib/types";
+import type { Mission, RequiredGearItem } from "@/lib/types";
 import { MobileFooterNav } from "@/components/admin/mobile-footer-nav";
 import { Loader2 } from "lucide-react";
-import { PlayerLogs } from "@/components/ui/player-logs";
 
 export type LocationType = {
   id: string;
@@ -85,13 +84,8 @@ export default function AdminDashboardPage() {
   const router = useRouter();
   const { toast } = useToast();
   
-  const { dataLoaded, missions, players, missionTypes, missionThemes, locations, commandersLog, requiredGearItems } = useData();
-  const [logNotes, setLogNotes] = React.useState(commandersLog);
+  const { dataLoaded, missions, players, missionTypes, missionThemes, locations, requiredGearItems } = useData();
   
-  React.useEffect(() => {
-    setLogNotes(commandersLog);
-  }, [commandersLog]);
-
   const handleAddMission = async (newMission: Omit<Mission, 'id'>) => {
     try {
       await addMission(newMission);
@@ -203,13 +197,12 @@ export default function AdminDashboardPage() {
     }
   };
 
-  const handleSaveLog = async (notes: string) => {
+  const handleSendBroadcast = async (message: string) => {
     try {
-        await saveCommandersLog(notes);
-        setLogNotes(notes);
-        toast({ title: "Commander's Log Saved" });
+        await sendBroadcast(message);
+        toast({ title: "Broadcast Sent!", description: "Your message has been sent to all players." });
     } catch (error) {
-        toast({ variant: "destructive", title: "Failed to save log." });
+        toast({ variant: "destructive", title: "Failed to send broadcast." });
     }
   };
 
@@ -288,9 +281,8 @@ export default function AdminDashboardPage() {
                                {sections.find(s => s.id === activeSection)?.title}
                             </h1>
                         </div>
-                         <div className="grid w-full md:w-1/3 grid-cols-2 gap-2">
-                            <RealTimeFeed />
-                            <CommandersLog initialNotes={logNotes} onSave={handleSaveLog} />
+                         <div className="grid w-full md:w-1/3 grid-cols-1 gap-2">
+                           <BroadcastForm onSend={handleSendBroadcast} />
                          </div>
                     </header>
                     
@@ -376,5 +368,3 @@ export default function AdminDashboardPage() {
     </SidebarProvider>
   );
 }
-
-    

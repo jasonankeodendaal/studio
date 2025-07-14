@@ -1,0 +1,49 @@
+
+"use client";
+
+import * as React from "react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import type { Broadcast } from "@/lib/types";
+import { Megaphone } from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
+
+type RecentBroadcastsProps = {
+    broadcasts: Broadcast[];
+};
+
+export function RecentBroadcasts({ broadcasts }: RecentBroadcastsProps) {
+    const sortedBroadcasts = React.useMemo(() => {
+        return [...broadcasts].sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+    }, [broadcasts]);
+
+  return (
+    <Card className="desktop:col-span-1 bg-black/30 backdrop-blur-sm border-white/20">
+        <CardHeader>
+            <CardTitle className="font-headline text-destructive flex items-center gap-2">
+                <Megaphone />
+                Recent Broadcasts
+            </CardTitle>
+            <CardDescription>Updates from Command.</CardDescription>
+        </CardHeader>
+        <CardContent>
+            <ScrollArea className="h-80">
+                 {sortedBroadcasts.length > 0 ? (
+                    <ul className="space-y-4">
+                        {sortedBroadcasts.map((broadcast) => (
+                            <li key={broadcast.id} className="text-sm">
+                                <p className="text-foreground">{broadcast.message}</p>
+                                <p className="text-xs text-muted-foreground mt-1">
+                                    {formatDistanceToNow(new Date(broadcast.timestamp), { addSuffix: true })}
+                                </p>
+                            </li>
+                        ))}
+                    </ul>
+                 ) : (
+                    <p className="text-center text-muted-foreground py-8">No recent broadcasts.</p>
+                 )}
+            </ScrollArea>
+        </CardContent>
+    </Card>
+  );
+}
