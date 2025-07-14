@@ -8,8 +8,8 @@ export async function generateStaticParams() {
   }));
 }
 
-export default function MissionControlPage({ params }: { params: { id: string } }) {
+export default function MissionControlPage({ params: { id } }: { params: { id: string } }) {
     // This is now a Server Component.
     // We can pass the initial mission ID to the client component.
-    return <MissionClientPage missionId={params.id} />;
+    return <MissionClientPage missionId={id} />;
 }
