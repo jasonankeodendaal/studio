@@ -1,6 +1,6 @@
-
 'use server';
 
+import '@/ai/dev';
 import { db } from "@/lib/firebase/config";
 import { doc, updateDoc, serverTimestamp, collection, addDoc, getDoc, setDoc } from "firebase/firestore";
 
