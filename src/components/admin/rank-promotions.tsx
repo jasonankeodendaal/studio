@@ -4,8 +4,7 @@
 
 import * as React from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { BarChart } from "lucide-react";
+import { BarChart, Check, ChevronRight, ChevronsRight, Star } from "lucide-react";
 import type { Player } from "@/lib/types";
 import { RankIcon } from "../rank-icon";
 import { ranks } from "@/lib/mock-data";
@@ -19,19 +18,55 @@ type RankPromotionsProps = {
 
 export function RankPromotions({ players, onPromotePlayer }: RankPromotionsProps) {
   
+  // We'll show a subset of ranks for the visual gallery
+  const rankGallery = ranks.filter(r => 
+    ['Recruit', 'Private First Class', 'Corporal', 'Sergeant', 'Warrant Officer', 'Commander', 'Spec Ops', 'Legend', 'Titan Prestige']
+    .includes(r.name)
+  );
+
   return (
     <Card className="bg-black/50 backdrop-blur-sm border-white/20">
         <CardHeader>
-            <div className="flex items-center gap-2 mb-4">
-                <BarChart className="h-5 w-5 text-destructive" />
-                <CardTitle className="font-headline text-destructive">Rank Structure</CardTitle>
-            </div>
-            <CardDescription>
-                The rank system is fully automated based on player XP. As players participate in missions and earn experience, they will automatically be promoted to the next rank upon reaching the required XP threshold. This table serves as a reference for the entire rank structure and the XP needed for each level.
-            </CardDescription>
+            <CardTitle className="font-headline text-destructive text-3xl">RANK UP!</CardTitle>
         </CardHeader>
+        <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="space-y-4">
+                <p className="text-muted-foreground">
+                    Play in official missions to gain XP and rank up your profile. Your XP is determined by your performance and completing objectives.
+                </p>
+                 <p className="text-muted-foreground">
+                    Each rank requires a specific amount of total XP. As players accumulate XP, they are automatically promoted to the next rank. New mission types and themes can introduce unique ways to earn bonus XP.
+                </p>
+                <div className="flex items-center gap-4 rounded-lg bg-muted/50 p-4">
+                    <RankIcon rankName="Sergeant" className="h-16 w-16" />
+                    <div className="flex-1">
+                        <div className="h-4 w-full rounded-full bg-secondary mb-2">
+                            <div className="h-4 w-3/4 rounded-full bg-primary"></div>
+                        </div>
+                        <div className="flex justify-between text-xs font-mono">
+                            <span className="text-primary-foreground/80">2150 Current XP</span>
+                             <span className="text-primary/80">+400 Mission Completion</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div className="space-y-4">
+                <div className="grid grid-cols-3 gap-4">
+                    {rankGallery.map(rank => (
+                        <div key={rank.name} className="flex flex-col items-center justify-center gap-2 rounded-md bg-muted/50 p-4">
+                            <RankIcon rankName={rank.name} className="h-10 w-10"/>
+                            <span className="text-xs text-center">{rank.name}</span>
+                        </div>
+                    ))}
+                </div>
+                 <CardDescription>
+                    This is a preview of the rank structure. See the full list below for details.
+                </CardDescription>
+            </div>
+        </CardContent>
         <CardContent>
-             <ScrollArea className="h-96">
+            <h3 className="font-headline text-xl text-destructive mb-4">Full Rank Structure</h3>
+            <ScrollArea className="h-96">
                 <Table>
                     <TableHeader>
                         <TableRow>
