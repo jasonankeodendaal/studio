@@ -20,7 +20,7 @@ import { Search } from '@/components/ui/search';
 const kpiCardClasses = "bg-card/50 backdrop-blur-sm border-primary/20";
 
 const calculateMissionRevenue = (mission: any) => {
-    return mission.registeredPlayers.reduce((total: number, player: any) => {
+    return mission.registeredPlayers?.reduce((total: number, player: any) => {
         let playerFee = mission.gameFee || 0;
         if (player.rentals) {
             if (player.rentals.guns) playerFee += mission.gearRentals.guns.price || 0;
@@ -29,7 +29,7 @@ const calculateMissionRevenue = (mission: any) => {
             if (player.rentals.bbBullets) playerFee += mission.gearRentals.bbBullets.price || 0;
         }
         return total + playerFee;
-    }, 0);
+    }, 0) || 0;
 };
 
 export default function AnalyticsClientPage() {
@@ -42,14 +42,14 @@ export default function AnalyticsClientPage() {
 
         const completedMissions = missions.filter(m => m.status === 'Completed');
         const totalRevenue = completedMissions.reduce((sum, m) => sum + calculateMissionRevenue(m), 0);
-        const totalAttendance = completedMissions.reduce((sum, m) => sum + m.registeredPlayers.length, 0);
+        const totalAttendance = completedMissions.reduce((sum, m) => sum + (m.registeredPlayers?.length || 0), 0);
         const topPlayer = players.length > 0 ? players.reduce((prev, current) => (prev.xp > current.xp) ? prev : current) : null;
         
         const missionPerformance = missions.map(m => ({
             name: m.name,
             revenue: calculateMissionRevenue(m),
-            attendance: m.registeredPlayers.length,
-            rpp: m.registeredPlayers.length > 0 ? calculateMissionRevenue(m) / m.registeredPlayers.length : 0,
+            attendance: m.registeredPlayers?.length || 0,
+            rpp: (m.registeredPlayers?.length || 0) > 0 ? calculateMissionRevenue(m) / (m.registeredPlayers?.length || 1) : 0,
             status: m.status
         }));
         
