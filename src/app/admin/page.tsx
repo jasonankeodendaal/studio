@@ -37,6 +37,7 @@ import { Loader2 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { MissionAnalytics } from "@/components/admin/mission-analytics";
 
 export type LocationType = {
   id: string;
@@ -250,16 +251,23 @@ function AdminDashboard() {
               </TabsList>
               
               <TabsContent value="missions" className="mt-6">
-                <Section title="Manage Missions" description="Create, edit, and deploy new operations.">
-                    <ManageMissions 
-                        missions={missions}
-                        missionTypes={missionTypes} 
-                        missionThemes={missionThemes}
-                        locations={locations.map(l => l.name)}
-                        requiredGearItems={requiredGearItems}
-                        onMissionAdd={handleAddMission}
-                        onMissionDelete={handleDeleteMission}
-                    />
+                <Section title="Missions Overview" description="Create, edit, and deploy new operations, and view key analytics.">
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <div className="lg:col-span-2">
+                             <ManageMissions 
+                                missions={missions}
+                                missionTypes={missionTypes} 
+                                missionThemes={missionThemes}
+                                locations={locations.map(l => l.name)}
+                                requiredGearItems={requiredGearItems}
+                                onMissionAdd={handleAddMission}
+                                onMissionDelete={handleDeleteMission}
+                            />
+                        </div>
+                         <div className="lg:col-span-1">
+                           <MissionAnalytics missions={missions} players={players} />
+                        </div>
+                    </div>
                 </Section>
               </TabsContent>
 
@@ -275,7 +283,7 @@ function AdminDashboard() {
               </TabsContent>
 
               <TabsContent value="promotions" className="mt-6">
-                <Section title="Rank Promotions" description="Approve promotions for eligible operators based on XP.">
+                <Section title="Rank Promotions" description="This is the complete list of all available ranks and the XP required to achieve them. Promotions are awarded automatically as players earn XP.">
                      <RankPromotions 
                         players={players} 
                         onPromotePlayer={handlePromotePlayer}
