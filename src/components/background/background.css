@@ -1,6 +1,6 @@
 body {
   margin: 0;
-  overflow: hidden; /* Prevent scrollbars */
+  /* Prevent scrollbars */
 }
 @keyframes slow-pulse {
   0%, 100% {
