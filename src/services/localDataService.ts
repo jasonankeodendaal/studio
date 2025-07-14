@@ -205,9 +205,9 @@ export const deleteMission = async (missionId: string) => {
     saveData(data);
 };
 
-export const addMission as cloneMissionService = async (missionData: Omit<Mission, 'id'>): Promise<string> => {
+export const cloneMissionService = async (missionData: Omit<Mission, 'id'>): Promise<string> => {
     return addMission(missionData);
-}
+};
 
 export const updateMissionStatus = async (missionId: string, status: "Upcoming" | "Active" | "Completed") => {
     const data = getData();
@@ -342,5 +342,3 @@ export const deleteMissionTheme = async (themeId: string) => {
     data.missionThemes = data.missionThemes.filter(t => t.id !== themeId);
     saveData(data);
 };
-
-    
