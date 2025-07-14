@@ -285,35 +285,39 @@ function AdminDashboard() {
 
               <TabsContent value="config" className="mt-6">
                  <Section title="Configuration" description="Manage game parameters, locations, and gear.">
-                    <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-8">
-                        <ConfigCard>
-                            <ManageMissionTypes
-                                missionTypes={missionTypes}
-                                onAdd={handleAddMissionType}
-                                onDelete={handleDeleteMissionType}
-                            />
-                        </ConfigCard>
-                        <ConfigCard>
-                            <ManageMissionThemes
-                                missionThemes={missionThemes}
-                                onAdd={handleAddMissionTheme}
-                                onDelete={handleDeleteMissionTheme}
-                            />
-                        </ConfigCard>
-                        <ConfigCard>
-                            <ManageLocations 
-                                locations={locations}
-                                onAdd={handleAddLocation}
-                                onDelete={handleDeleteLocation}
-                            />
-                        </ConfigCard>
-                        <ConfigCard>
-                            <ManageRequiredGear
-                                gearItems={requiredGearItems}
-                                onAdd={handleAddRequiredGear}
-                                onDelete={handleDeleteRequiredGear}
-                            />
-                        </ConfigCard>
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <div className="lg:col-span-2 space-y-8">
+                             <ConfigCard>
+                                <ManageMissionTypes
+                                    missionTypes={missionTypes}
+                                    onAdd={handleAddMissionType}
+                                    onDelete={handleDeleteMissionType}
+                                />
+                            </ConfigCard>
+                             <ConfigCard>
+                                <ManageMissionThemes
+                                    missionThemes={missionThemes}
+                                    onAdd={handleAddMissionTheme}
+                                    onDelete={handleDeleteMissionTheme}
+                                />
+                            </ConfigCard>
+                        </div>
+                        <div className="lg:col-span-1 space-y-8">
+                            <ConfigCard>
+                                <ManageLocations 
+                                    locations={locations}
+                                    onAdd={handleAddLocation}
+                                    onDelete={handleDeleteLocation}
+                                />
+                            </ConfigCard>
+                            <ConfigCard>
+                                <ManageRequiredGear
+                                    gearItems={requiredGearItems}
+                                    onAdd={handleAddRequiredGear}
+                                    onDelete={handleDeleteRequiredGear}
+                                />
+                            </ConfigCard>
+                        </div>
                     </div>
                 </Section>
               </TabsContent>
