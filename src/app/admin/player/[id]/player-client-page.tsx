@@ -4,7 +4,7 @@
 import * as React from "react";
 import Image from "next/image";
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Award, Ban, BarChart, Calendar, Edit, Gem, Hash, Loader2, Mail, Phone, Shield, User, UserCheck } from "lucide-react";
+import { ArrowLeft, Award, Ban, BarChart, Calendar, Edit, Gem, Hash, Loader2, Mail, Phone, Shield, User, UserCheck, Swords, History } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -82,7 +82,7 @@ export default function PlayerClientPage({ playerId }: { playerId: string }) {
 
     const xpForNextRank = nextRank ? nextRank.xp - (currentRank?.xp || 0) : 0;
     const xpGainedInCurrentRank = player.xp - (currentRank?.xp || 0);
-    const progressPercentage = xpForNextRank > 0 ? (xpGainedInCurrentRank / xpForNextRank) * 100 : 100;
+    const progressPercentage = xpForNextRank > 0 ? Math.min((xpGainedInCurrentRank / xpForNextRank) * 100, 100) : 100;
     
     const missionsAttended = missions.filter(m => m.registeredPlayers?.some(rp => rp.id === player.id));
 
@@ -120,7 +120,8 @@ export default function PlayerClientPage({ playerId }: { playerId: string }) {
                 </header>
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                    <div className="lg:col-span-2 space-y-8">
+                    {/* Left Column: Stats */}
+                    <div className="lg:col-span-1 space-y-8">
                          <Card>
                             <CardHeader>
                                 <CardTitle className="font-headline text-destructive flex items-center gap-2">
@@ -128,30 +129,50 @@ export default function PlayerClientPage({ playerId }: { playerId: string }) {
                                     Player Stats
                                 </CardTitle>
                             </CardHeader>
-                            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                <div>
-                                    <InfoItem icon={Shield} label="Rank" value={player.rank} />
-                                    <InfoItem icon={Award} label="Total XP" value={player.xp.toLocaleString()} />
-                                </div>
-                                <div>
-                                    <p className="text-sm font-semibold text-foreground mb-2">Progress to {nextRank?.name || 'Max Rank'}</p>
-                                    <Progress value={progressPercentage} className="mb-1" />
-                                    <p className="text-xs text-muted-foreground text-right">
-                                        {xpGainedInCurrentRank.toLocaleString()} / {xpForNextRank.toLocaleString()} XP
-                                    </p>
-                                </div>
+                            <CardContent className="grid grid-cols-2 gap-6">
+                               <InfoItem icon={Shield} label="Rank" value={player.rank} />
+                               <InfoItem icon={Award} label="Total XP" value={player.xp.toLocaleString()} />
+                               <InfoItem icon={Swords} label="Missions Attended" value={missionsAttended.length} />
+                               <InfoItem icon={Hash} label="Player Code" value={player.playerCode} />
+                            </CardContent>
+                            <CardContent>
+                                <Separator className="my-4" />
+                                <p className="text-sm font-semibold text-foreground mb-2">Progress to {nextRank?.name || 'Max Rank'}</p>
+                                <Progress value={progressPercentage} className="mb-1 h-2" />
+                                <p className="text-xs text-muted-foreground text-right">
+                                    {xpGainedInCurrentRank < 0 ? 0 : xpGainedInCurrentRank.toLocaleString()} / {xpForNextRank.toLocaleString()} XP
+                                </p>
                             </CardContent>
                         </Card>
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Player Dossier</CardTitle>
+                            </CardHeader>
+                            <CardContent className="space-y-4">
+                                <InfoItem icon={Mail} label="Email" value={player.email} />
+                                <InfoItem icon={Phone} label="Phone" value={player.phone} />
+                                <InfoItem icon={Calendar} label="Age" value={`${player.age} years`} />
+                                <Separator />
+                                <InfoItem icon={User} label="Bio" value={player.bio || 'No bio provided.'} />
+                            </CardContent>
+                        </Card>
+                    </div>
+
+                     {/* Right Column: Mission History */}
+                    <div className="lg:col-span-2">
                          <Card>
                             <CardHeader>
-                                <CardTitle className="font-headline text-destructive">Mission History</CardTitle>
+                                <CardTitle className="font-headline text-destructive flex items-center gap-2">
+                                    <History />
+                                    Mission History
+                                </CardTitle>
                                 <CardDescription>All missions this player has attended.</CardDescription>
                             </CardHeader>
                             <CardContent>
                                 {missionsAttended.length > 0 ? (
                                     <ul className="space-y-3">
                                         {missionsAttended.map(mission => (
-                                            <li key={mission.id} className="flex items-center justify-between p-3 rounded-md bg-muted/50">
+                                            <li key={mission.id} className="flex items-center justify-between p-3 rounded-md bg-muted/50 transition-colors hover:bg-muted">
                                                 <div>
                                                     <p className="font-semibold">{mission.name}</p>
                                                     <p className="text-xs text-muted-foreground">{new Date(mission.date).toLocaleDateString()}</p>
@@ -163,21 +184,6 @@ export default function PlayerClientPage({ playerId }: { playerId: string }) {
                                 ) : (
                                     <p className="text-muted-foreground text-center py-4">No missions attended yet.</p>
                                 )}
-                            </CardContent>
-                        </Card>
-                    </div>
-                    <div className="lg:col-span-1">
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>Player Dossier</CardTitle>
-                            </CardHeader>
-                            <CardContent className="space-y-4">
-                                <InfoItem icon={Hash} label="Player Code" value={player.playerCode} />
-                                <InfoItem icon={Mail} label="Email" value={player.email} />
-                                <InfoItem icon={Phone} label="Phone" value={player.phone} />
-                                <InfoItem icon={Calendar} label="Age" value={`${player.age} years`} />
-                                <Separator />
-                                <InfoItem icon={User} label="Bio" value={player.bio || 'No bio provided.'} />
                             </CardContent>
                         </Card>
                     </div>
