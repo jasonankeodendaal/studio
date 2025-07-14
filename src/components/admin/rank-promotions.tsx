@@ -4,6 +4,7 @@
 
 import * as React from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { BarChart, Check, ChevronRight, ChevronsRight, Star } from "lucide-react";
 import type { Player } from "@/lib/types";
 import { RankIcon } from "../rank-icon";
