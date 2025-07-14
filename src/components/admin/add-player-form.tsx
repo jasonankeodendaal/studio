@@ -28,6 +28,9 @@ import { Loader2 } from "lucide-react";
 import type { Player } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
 
+// This component is no longer used for public sign-up, but kept for potential admin use.
+// The main sign up logic is in `signup-form.tsx`.
+
 const formSchema = z.object({
   codename: z.string().min(1, "Codename is required."),
   fullName: z.string().min(1, "Full name is required."),

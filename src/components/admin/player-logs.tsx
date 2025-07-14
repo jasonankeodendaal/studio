@@ -90,10 +90,6 @@ export function PlayerLogs({ players, onSuspendPlayer, onAddPlayer }: PlayerLogs
             <CardTitle className="font-headline text-destructive">Player Roster</CardTitle>
             <CardDescription>Review player activity and manage users.</CardDescription>
           </div>
-           <Button onClick={() => setIsAddPlayerOpen(true)}>
-            <UserPlus />
-            Create Player
-          </Button>
         </CardHeader>
         <CardContent>
           <div className="mb-6">

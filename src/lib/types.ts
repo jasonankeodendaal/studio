@@ -35,9 +35,12 @@ export type Player = {
     playerCode: string;
     rank: string;
     xp: number;
-    missionsCompleted?: string[];
+    missionsCompleted: string[];
     avatar: string;
     status: 'active' | 'suspended';
+    location?: string;
+    bio?: string;
+    pin?: string;
 };
 
 export type Rank = {
