@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { type Player } from "@/lib/types";
-import { MessageSquare, Ban } from "lucide-react";
+import { MessageSquare, Ban, Hash } from "lucide-react";
 import { Search } from "@/components/ui/search";
 import { RankIcon } from "../rank-icon";
 import {
@@ -89,7 +89,11 @@ export function PlayerLogs({ players, onSuspendPlayer }: PlayerLogsProps) {
                       </Avatar>
                       <div className="flex flex-col">
                         <span className="font-medium">{player.codename}</span>
-                        {player.status === 'suspended' && <Badge variant="destructive" className="w-fit">Suspended</Badge>}
+                         <div className="flex items-center gap-1 text-xs text-muted-foreground font-mono">
+                            <Hash className="h-3 w-3" />
+                            <span>{player.playerCode}</span>
+                        </div>
+                        {player.status === 'suspended' && <Badge variant="destructive" className="w-fit mt-1">Suspended</Badge>}
                       </div>
                     </div>
                   </TableCell>
