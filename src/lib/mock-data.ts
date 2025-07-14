@@ -142,25 +142,26 @@ export const missionLog: MissionLogEvent[] = [
     }
 ];
 
-// 🪖 Tier 1: Recruits (0–1,500 XP)
+// 🪖 Tiers based on your provided system
 export const ranks: Rank[] = [
-    { name: 'Civilian', xp: 0, icon: User },
-    { name: 'Recruit', xp: 100, icon: Circle },
+    // Tier 1: Recruits
+    { name: 'Civilian', xp: 0, icon: Circle },
+    { name: 'Recruit', xp: 100, icon: Badge },
     { name: 'Cadet', xp: 250, icon: ChevronUp },
     { name: 'Private', xp: 500, icon: ChevronsUp },
     { name: 'Private First Class', xp: 750, icon: Award },
-    { name: 'Lance Corporal', xp: 1000, icon: Badge },
+    { name: 'Lance Corporal', xp: 1000, icon: Star },
     { name: 'Corporal', xp: 1500, icon: ShieldCheck },
-// 🪖 Tier 2: Fighters (2,000–7,500 XP)
+    // Tier 2: Fighters
     { name: 'Sergeant', xp: 2000, icon: GalleryVertical },
     { name: 'Staff Sergeant', xp: 2500, icon: Star },
     { name: 'Gunnery Sgt.', xp: 3000, icon: Rocket },
     { name: 'Warrant Officer', xp: 3500, icon: Shield },
     { name: 'Field Sergeant', xp: 4000, icon: Crown },
-    { name: 'Enforcer', xp: 5000, icon: Crosshair },
+    { name: 'Enforcer', xp: 5000, icon: Swords },
     { name: 'Elite Trooper', xp: 6000, icon: Skull },
     { name: 'Drill Commander', xp: 7500, icon: UserCog },
-// 🦅 Tier 3: Leaders (8,000–20,000 XP)
+    // Tier 3: Leaders
     { name: 'Lieutenant', xp: 8000, icon: Star },
     { name: 'Captain', xp: 9000, icon: ShieldHalf },
     { name: 'Tactical Captain', xp: 10000, icon: Star },
@@ -170,7 +171,7 @@ export const ranks: Rank[] = [
     { name: 'War Chief', xp: 15000, icon: Shield },
     { name: 'Commander', xp: 17500, icon: Gem },
     { name: 'General', xp: 20000, icon: Swords },
-// 🧠 Tier 4: Legends (25,000–100,000 XP)
+    // Tier 4: Legends
     { name: 'Spec Ops', xp: 25000, icon: Crosshair },
     { name: 'Recon Ghost', xp: 30000, icon: Ghost },
     { name: 'Juggernaut', xp: 35000, icon: Gem },
@@ -184,13 +185,14 @@ export const ranks: Rank[] = [
     { name: 'Legend', xp: 100000, icon: Flame }
 ];
 
+
 export const players: Player[] = [
     { id: 'alpha123', codename: 'Ghost_07', playerCode: 'ALPHA-123', rank: 'Sergeant', xp: 2150, missionsCompleted: ['op-001', 'op-003'], avatar: 'https://placehold.co/100x100/555/fff.png?text=G', status: 'active' },
     { id: 'bravo456', codename: 'Blaze', playerCode: 'BRAVO-456', rank: 'Private', xp: 450, missionsCompleted: ['op-002'], avatar: 'https://placehold.co/100x100/555/fff.png?text=B', status: 'active' },
     { id: 'charlie789', codename: 'Viper', playerCode: 'CHARLIE-789', rank: 'Corporal', xp: 1800, missionsCompleted: ['op-001', 'op-002', 'op-003'], avatar: 'https://placehold.co/100x100/555/fff.png?text=V', status: 'active' },
-    { id: 'delta101', codename: 'Doc', playerCode: 'DELTA-101', rank: 'Private', xp: 750, missionsCompleted: ['op-001', 'op-003'], avatar: 'https://placehold.co/100x100/555/fff.png?text=D', status: 'active' },
+    { id: 'delta101', codename: 'Doc', playerCode: 'DELTA-101', rank: 'Private First Class', xp: 750, missionsCompleted: ['op-001', 'op-003'], avatar: 'https://placehold.co/100x100/555/fff.png?text=D', status: 'active' },
     { id: 'echo212', codename: 'Rook', playerCode: 'ECHO-212', rank: 'Recruit', xp: 150, missionsCompleted: ['op-003'], avatar: 'https://placehold.co/100x100/555/fff.png?text=R', status: 'active' },
-    { id: 'foxtrot313', codename: 'Titan', playerCode: 'FOXTROT-313', rank: 'Sergeant', xp: 2600, missionsCompleted: ['op-001', 'op-002', 'op-003'], avatar: 'https://placehold.co/100x100/555/fff.png?text=T', status: 'active' },
+    { id: 'foxtrot313', codename: 'Titan', playerCode: 'FOXTROT-313', rank: 'Staff Sergeant', xp: 2600, missionsCompleted: ['op-001', 'op-002', 'op-003'], avatar: 'https://placehold.co/100x100/555/fff.png?text=T', status: 'active' },
     { id: 'golf414', codename: 'Jason Odendaal', playerCode: 'GOLF-414', rank: 'Civilian', xp: 0, missionsCompleted: [], avatar: 'https://placehold.co/100x100/555/fff.png?text=J', status: 'active' },
     { id: 'hotel515', codename: 'Nightshade', playerCode: 'HOTEL-515', rank: 'Civilian', xp: 0, missionsCompleted: [], avatar: 'https://placehold.co/100x100/555/fff.png?text=N', status: 'active' },
     { id: 'india616', codename: 'Warlock', playerCode: 'INDIA-616', rank: 'Civilian', xp: 0, missionsCompleted: [], avatar: 'https://placehold.co/100x100/555/fff.png?text=W', status: 'active' }
