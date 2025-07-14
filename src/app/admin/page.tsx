@@ -2,6 +2,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from 'next/navigation';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ManageMissions } from "@/components/admin/manage-missions";
 import { PlayerLogs } from "@/components/ui/player-logs";
@@ -10,9 +11,10 @@ import { RealTimeFeed } from "@/components/ui/real-time-feed";
 import { ManageMissionTypes, MissionType, Theme } from "@/components/admin/manage-mission-types";
 import { ManageMissionThemes } from "@/components/admin/manage-mission-themes";
 import { ManageLocations } from "@/components/admin/manage-locations";
-import { ShieldAlert, Loader2 } from "lucide-react";
+import { ShieldAlert, Loader2, LogOut } from "lucide-react";
 import type { Mission, Player } from "@/lib/types";
 import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { 
     missions as mockMissions, 
@@ -114,6 +116,7 @@ const ConfigCard = ({ children, className }: { children: React.ReactNode, classN
 );
 
 export default function AdminDashboardPage() {
+  const router = useRouter();
   const [missions, setMissions] = useLocalStorage<Mission[]>('missions', mockMissions);
   const [players, setPlayers] = useLocalStorage<Player[]>('players', mockPlayers);
   const [missionTypes, setMissionTypes] = useLocalStorage<MissionType[]>('missionTypes', initialMissionTypes);
@@ -185,15 +188,23 @@ export default function AdminDashboardPage() {
       <IconMarquee />
       <div className="absolute inset-0 bg-black/80" />
       <div className="relative z-10 p-4 md:p-8">
-        <header className="mb-4 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <ShieldAlert className="h-8 w-8 text-destructive" />
-            <h1 className="font-headline text-2xl md:text-4xl font-bold tracking-wider text-white">
-              ADMIN COMMAND
-            </h1>
-          </div>
-          <div className="w-1/3">
-            <RealTimeFeed />
+        <header className="mb-4 flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="w-full flex justify-between items-start">
+             <div>
+                <Button variant="outline" size="sm" onClick={() => router.push('/')} className="mb-2">
+                    <LogOut />
+                    Logout
+                </Button>
+                <div className="flex items-center gap-4">
+                  <ShieldAlert className="h-8 w-8 text-destructive" />
+                  <h1 className="font-headline text-2xl md:text-4xl font-bold tracking-wider text-white">
+                    ADMIN COMMAND
+                  </h1>
+                </div>
+             </div>
+             <div className="w-full md:w-1/3">
+                <RealTimeFeed />
+             </div>
           </div>
         </header>
 
