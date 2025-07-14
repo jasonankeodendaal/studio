@@ -12,7 +12,6 @@ import { MissionInfoCard } from "@/components/admin/mission/mission-info-card";
 import { RegisteredPlayers, type RegisteredPlayer } from "@/components/admin/mission/registered-players";
 import { AssignXpDialog } from "@/components/admin/assign-xp-dialog";
 import { RegisterPlayerDialog } from "@/components/admin/mission/register-player-dialog";
-import { MissionType, Theme } from "@/components/admin/manage-mission-types";
 import type { Mission, Player } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
 import { AddMissionForm } from "@/components/admin/add-mission-form";
@@ -27,7 +26,8 @@ import {
     updatePlayerXP,
     addMissionLogEvent,
     finalizeScores as finalizeScoresService,
-    addMission as cloneMissionService
+    addMission as cloneMissionService,
+    deleteMission
 } from "@/services/localDataService";
 import { MissionLog, type MissionLogEvent } from "@/components/admin/mission/mission-log";
 
@@ -78,7 +78,7 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
         if (!player) return;
 
         try {
-            await updatePlayerXP(playerId, xpToAdd, actions);
+            await updatePlayerXP(playerId, xpToAdd);
 
             const newLogEvents: Omit<MissionLogEvent, 'id'>[] = actions
                 .filter(a => a.value !== 0 && a.quantity > 0)
@@ -128,7 +128,7 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
     const handleFinalizeScores = async () => {
         if (!mission) return;
         try {
-            await finalizeScoresService(missionId, mission.deathPenalty);
+            await finalizeScoresService(missionId);
             toast({ title: "Scores Finalized!", description: "All elimination penalties have been applied to player XP." });
         } catch (error) {
              toast({ variant: "destructive", title: "Error", description: "Failed to finalize scores." });
@@ -153,7 +153,7 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
         }
     };
 
-    const handleEditMission = async (updatedMissionData: Partial<Omit<Mission, 'id'>>) => {
+    const handleEditMission = async (updatedMissionData: Partial<Omit<Mission, 'id' | 'imageUrl' | 'registeredPlayers'>>) => {
          try {
             await updateMission(missionId, updatedMissionData);
             toast({ title: "Mission Updated", description: "The mission details have been saved." });
@@ -301,3 +301,5 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
         </>
     );
 }
+
+    

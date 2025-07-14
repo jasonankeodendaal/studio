@@ -56,23 +56,6 @@ export function ManageMissions({ missions, missionTypes, missionThemes, location
     }
   }
 
-  const handleMissionSubmit = async (missionData: Omit<Mission, 'id'>) => {
-    try {
-        await onMissionAdd(missionData);
-        setIsAddMissionOpen(false);
-        toast({
-            title: "Mission Created",
-            description: `Operation ${missionData.name} has been added to the roster.`,
-        });
-    } catch (error) {
-        toast({
-            title: "Error Creating Mission",
-            description: "Could not create the mission. Please try again.",
-            variant: "destructive"
-        });
-    }
-  };
-
   return (
     <>
       <Card className="bg-black/50 backdrop-blur-sm border-white/20">
@@ -148,8 +131,10 @@ export function ManageMissions({ missions, missionTypes, missionThemes, location
         missionTypes={missionTypes}
         missionThemes={missionThemes}
         locations={locations}
-        onMissionSubmit={handleMissionSubmit}
+        onMissionSubmit={onMissionAdd}
       />
     </>
   );
 }
+
+    

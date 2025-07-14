@@ -12,18 +12,11 @@ import { Calendar, MapPin, ArrowRight, Home, Loader2 } from "lucide-react";
 import { useData } from "@/services/localDataService";
 
 export default function MissionsPage() {
-    const { missions } = useData();
-    const [isLoading, setIsLoading] = React.useState(true);
+    const { missions, dataLoaded } = useData();
 
     const upcomingMissions = React.useMemo(() => missions.filter(m => m.status === 'Upcoming'), [missions]);
 
-    React.useEffect(() => {
-        if (missions.length > 0) {
-            setIsLoading(false);
-        }
-    }, [missions]);
-
-    if (isLoading) {
+    if (!dataLoaded) {
         return (
             <div className="flex items-center justify-center min-h-screen">
                 <Loader2 className="h-8 w-8 animate-spin" />
@@ -102,3 +95,5 @@ export default function MissionsPage() {
         </div>
     )
 }
+
+    

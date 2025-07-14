@@ -126,30 +126,35 @@ function getData(): AppData {
 function saveData(data: AppData) {
     if (typeof window !== 'undefined') {
         localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(data));
-        notifySubscribers();
+        // Use a custom event to notify other tabs/windows of changes
+        window.dispatchEvent(new Event('local-storage'));
     }
 }
 
 // --- Data Hooks ---
-// This simple pub/sub model allows components to react to data changes.
-type Subscriber = () => void;
-const subscribers = new Set<Subscriber>();
-
-function notifySubscribers() {
-    subscribers.forEach(sub => sub());
-}
-
 export function useData() {
-    const [data, setData] = React.useState<AppData>(() => getData());
+    const [data, setData] = React.useState<AppData & { dataLoaded: boolean }>({
+        ...getData(),
+        dataLoaded: typeof window !== 'undefined'
+    });
 
     React.useEffect(() => {
-        const subscriber = () => {
-            setData(getData());
+        const handleStorageChange = () => {
+            setData({ ...getData(), dataLoaded: true });
         };
-        subscribers.add(subscriber);
-        // Initial sync just in case
-        subscriber();
-        return () => subscribers.delete(subscriber);
+
+        // Listen for changes from other tabs
+        window.addEventListener('local-storage', handleStorageChange);
+        // Also listen for direct storage events (e.g., from dev tools)
+        window.addEventListener('storage', handleStorageChange);
+        
+        // Initial sync on mount
+        handleStorageChange();
+
+        return () => {
+            window.removeEventListener('local-storage', handleStorageChange);
+            window.removeEventListener('storage', handleStorageChange);
+        };
     }, []);
 
     return data;
@@ -157,7 +162,19 @@ export function useData() {
 
 // --- Service Functions ---
 
-const generateId = (prefix: string) => `${prefix}-${new Date().getTime()}`;
+const generateId = (prefix: string) => `${prefix}-${new Date().getTime()}-${Math.random().toString(36).substr(2, 9)}`;
+
+
+export const uploadImage = async (file: File, path: string): Promise<string> => {
+    // In a real Firebase setup, this would upload to Firebase Storage.
+    // For local storage, we'll convert the image to a Base64 Data URL.
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = (error) => reject(error);
+        reader.readAsDataURL(file);
+    });
+};
 
 export const addMission = async (mission: Omit<Mission, 'id'>): Promise<string> => {
     const data = getData();
@@ -229,14 +246,17 @@ export const addMissionLogEvent = async (log: Omit<MissionLogEvent, 'id'>) => {
     saveData(data);
 };
 
-export const finalizeScores = async (missionId: string, deathPenalty: number) => {
+export const finalizeScores = async (missionId: string) => {
     const data = getData();
+    const mission = data.missions.find(m => m.id === missionId);
+    if (!mission) return;
+
     const logsForMission = data.missionLogs.filter(log => log.missionId === missionId && log.type === 'elimination' && log.playerId);
     
     const penaltyMap = new Map<string, number>();
     logsForMission.forEach(log => {
         if(log.playerId) {
-            penaltyMap.set(log.playerId, (penaltyMap.get(log.playerId) || 0) + deathPenalty);
+            penaltyMap.set(log.playerId, (penaltyMap.get(log.playerId) || 0) + mission.deathPenalty);
         }
     });
 
@@ -251,7 +271,7 @@ export const finalizeScores = async (missionId: string, deathPenalty: number) =>
     saveData(data);
 };
 
-export const updatePlayerXP = async (playerId: string, xpChange: number, actions: { name: string, quantity: number, value: number }[]) => {
+export const updatePlayerXP = async (playerId: string, xpChange: number) => {
     const data = getData();
     const player = data.players.find(p => p.id === playerId);
     if (player) {
@@ -276,10 +296,6 @@ export const suspendPlayer = async (playerId: string) => {
         player.status = 'suspended';
         saveData(data);
     }
-};
-
-export const getCommandersLog = async (): Promise<string> => {
-    return getData().commandersLog;
 };
 
 export const saveCommandersLog = async (notes: string) => {
@@ -326,3 +342,5 @@ export const deleteMissionTheme = async (themeId: string) => {
     data.missionThemes = data.missionThemes.filter(t => t.id !== themeId);
     saveData(data);
 };
+
+    

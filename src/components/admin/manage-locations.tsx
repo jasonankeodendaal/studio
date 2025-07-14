@@ -6,10 +6,12 @@ import Image from "next/image";
 import { CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { PlusCircle, Trash2, MapPin, Link as LinkIcon, UploadCloud } from "lucide-react";
+import { PlusCircle, Trash2, MapPin, Link as LinkIcon } from "lucide-react";
 import type { LocationType } from "@/app/admin/page";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import { uploadImage } from "@/services/localDataService";
+import { useToast } from "@/hooks/use-toast";
 
 type ManageLocationsProps = {
   locations: LocationType[];
@@ -21,19 +23,14 @@ export function ManageLocations({ locations, onAdd, onDelete }: ManageLocationsP
   const [newLocationName, setNewLocationName] = React.useState("");
   const [newLocationAddress, setNewLocationAddress] = React.useState("");
   const [newLocationMapUrl, setNewLocationMapUrl] = React.useState("");
-  const [newLocationImage, setNewLocationImage] = React.useState<File | null>(null);
-  const [newLocationImagePreview, setNewLocationImagePreview] = React.useState<string | null>(null);
+  const [newLocationImageFile, setNewLocationImageFile] = React.useState<File | null>(null);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const { toast } = useToast();
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      setNewLocationImage(file);
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setNewLocationImagePreview(reader.result as string);
-      };
-      reader.readAsDataURL(file);
+      setNewLocationImageFile(file);
     }
   };
 
@@ -41,7 +38,21 @@ export function ManageLocations({ locations, onAdd, onDelete }: ManageLocationsP
     if (newLocationName.trim() && newLocationAddress.trim() && !isSubmitting) {
       setIsSubmitting(true);
       
-      let imageUrl = newLocationImagePreview || "https://placehold.co/600x400.png/555/fff?text=New+Location";
+      let imageUrl = "https://placehold.co/600x400.png";
+
+      if (newLocationImageFile) {
+        try {
+            imageUrl = await uploadImage(newLocationImageFile, `locations/${newLocationName.replace(/\s+/g, '-')}-${Date.now()}`);
+        } catch (error) {
+            toast({
+                variant: "destructive",
+                title: "Image Upload Failed",
+                description: "Could not upload location image. Please try again.",
+            });
+            setIsSubmitting(false);
+            return;
+        }
+      }
 
       const newLocation: Omit<LocationType, 'id'> = {
         name: newLocationName.trim(),
@@ -55,8 +66,7 @@ export function ManageLocations({ locations, onAdd, onDelete }: ManageLocationsP
         setNewLocationName("");
         setNewLocationAddress("");
         setNewLocationMapUrl("");
-        setNewLocationImage(null);
-        setNewLocationImagePreview(null);
+        setNewLocationImageFile(null);
       } finally {
         setIsSubmitting(false);
       }
@@ -105,25 +115,9 @@ export function ManageLocations({ locations, onAdd, onDelete }: ManageLocationsP
             </div>
             <div>
                 <Label htmlFor="location-image-upload">Field Image</Label>
-                <div className="relative flex justify-center w-full h-32 px-6 pt-5 pb-6 mt-1 border-2 border-dashed rounded-md">
-                    {newLocationImagePreview ? (
-                        <Image src={newLocationImagePreview} alt="Location preview" fill className="object-cover rounded-md" data-ai-hint="field preview" />
-                    ) : (
-                        <div className="space-y-1 text-center">
-                            <UploadCloud className="w-12 h-12 mx-auto text-muted-foreground" />
-                            <div className="flex text-sm text-muted-foreground">
-                                <label htmlFor="location-image-upload" className="relative font-medium bg-transparent rounded-md cursor-pointer text-primary focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-ring">
-                                    <span>Upload a file</span>
-                                    <Input id="location-image-upload" name="location-image-upload" type="file" className="sr-only" onChange={handleImageChange} accept="image/*" disabled={isSubmitting} />
-                                </label>
-                                <p className="pl-1">or drag and drop</p>
-                            </div>
-                            <p className="text-xs">PNG, JPG, GIF up to 10MB</p>
-                        </div>
-                    )}
-                </div>
+                <Input id="location-image-upload" type="file" onChange={handleImageChange} accept="image/*" disabled={isSubmitting} />
             </div>
-            <Button onClick={handleAddLocation} className="w-full" disabled={isSubmitting}>
+            <Button onClick={handleAddLocation} className="w-full" disabled={isSubmitting || !newLocationName || !newLocationAddress}>
                 <PlusCircle />
                 {isSubmitting ? "Adding..." : "Add Location"}
             </Button>
@@ -180,3 +174,5 @@ export function ManageLocations({ locations, onAdd, onDelete }: ManageLocationsP
     </>
   );
 }
+
+    

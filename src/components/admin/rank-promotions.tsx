@@ -95,7 +95,7 @@ export function RankPromotions({ players, onPromotePlayer }: RankPromotionsProps
                   </TableCell>
                   <TableCell className="text-right">
                     {eligible && (
-                      <Button size="sm" onClick={() => handlePromote(player)}>
+                      <Button size="sm" onClick={() => handlePromote(player)} disabled={!nextRank}>
                         <ArrowUpCircle />
                         Promote
                       </Button>
@@ -110,3 +110,5 @@ export function RankPromotions({ players, onPromotePlayer }: RankPromotionsProps
     </Card>
   );
 }
+
+    

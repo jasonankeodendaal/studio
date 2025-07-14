@@ -40,25 +40,22 @@ export default function MissionDetailPage() {
     const missionId = params.id as string;
     const { toast } = useToast();
 
-    const { missions, players } = useData();
-    const [isLoading, setIsLoading] = React.useState(true);
+    const { missions, players, dataLoaded } = useData();
     
     const loggedInPlayerId = 'alpha123';
 
     const mission = React.useMemo(() => missions.find(m => m.id === missionId), [missions, missionId]);
 
     React.useEffect(() => {
-        if (mission) {
-            setIsLoading(false);
-        } else if (missions.length > 0) {
-            // If missions are loaded but this one isn't found
+        if (!mission && dataLoaded) {
+            // If data is loaded but this mission isn't found
             toast({ variant: "destructive", title: "Mission not found" });
             router.push('/missions');
         }
-    }, [mission, missions, missionId, router, toast]);
+    }, [mission, dataLoaded, missionId, router, toast]);
 
 
-    if (isLoading || !mission) {
+    if (!dataLoaded || !mission) {
         return (
             <div className="flex items-center justify-center min-h-screen">
                 <Loader2 className="h-8 w-8 animate-spin" />
@@ -198,3 +195,5 @@ export default function MissionDetailPage() {
         </div>
     )
 }
+
+    

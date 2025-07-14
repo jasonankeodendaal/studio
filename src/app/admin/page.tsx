@@ -5,7 +5,7 @@ import * as React from "react";
 import { useRouter } from 'next/navigation';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ManageMissions } from "@/components/admin/manage-missions";
-import { PlayerLogs } from "@/components/ui/player-logs";
+import { PlayerLogs } from "@/components/admin/player-logs";
 import { RankPromotions } from "@/components/admin/rank-promotions";
 import { ManageMissionTypes, MissionType, Theme } from "@/components/admin/manage-mission-types";
 import { ManageMissionThemes } from "@/components/admin/manage-mission-themes";
@@ -54,16 +54,12 @@ export default function AdminDashboardPage() {
   const router = useRouter();
   const { toast } = useToast();
   
-  const { missions, players, missionTypes, missionThemes, locations, commandersLog } = useData();
+  const { dataLoaded, missions, players, missionTypes, missionThemes, locations, commandersLog } = useData();
   const [logNotes, setLogNotes] = React.useState(commandersLog);
-  const [isLoading, setIsLoading] = React.useState(true);
-
+  
   React.useEffect(() => {
-    if (players && players.length > 0) {
-      setIsLoading(false);
-    }
     setLogNotes(commandersLog);
-  }, [players, commandersLog]);
+  }, [commandersLog]);
 
   const handleAddMission = async (newMission: Omit<Mission, 'id'>) => {
     try {
@@ -167,7 +163,7 @@ export default function AdminDashboardPage() {
   };
 
 
-  if (isLoading) {
+  if (!dataLoaded) {
     return (
         <div className="flex items-center justify-center min-h-screen">
             <Loader2 className="h-8 w-8 animate-spin" />
@@ -267,3 +263,5 @@ export default function AdminDashboardPage() {
     </div>
   );
 }
+
+    

@@ -33,7 +33,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { CalendarIcon, Loader2, UploadCloud } from "lucide-react";
+import { CalendarIcon, Loader2 } from "lucide-react";
 import { format } from "date-fns";
 import { Calendar } from "@/components/ui/calendar";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -43,6 +43,8 @@ import { Textarea } from "@/components/ui/textarea";
 import type { MissionType, Theme } from "./manage-mission-types";
 import { useToast } from "@/hooks/use-toast";
 import { generateMissionDetails } from "@/ai/flows/generate-mission-details-flow";
+import { uploadImage } from "@/services/localDataService";
+
 
 const formSchema = z.object({
   name: z.string().min(1, "Mission name is required."),
@@ -67,7 +69,7 @@ const formSchema = z.object({
     gloves: { available: false },
     bbBullets: { available: false },
   }),
-  image: z.any().optional(),
+  imageFile: z.instanceof(File).optional(),
 });
 
 type AddMissionFormProps = {
@@ -76,12 +78,14 @@ type AddMissionFormProps = {
   missionTypes: MissionType[];
   missionThemes: Theme[];
   locations: string[];
-  onMissionSubmit: (mission: Omit<Mission, 'id'> | Partial<Omit<Mission, 'id'>>) => void;
+  onMissionSubmit: (mission: Omit<Mission, 'id'>) => Promise<void>;
   mission?: Mission;
 };
 
 export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThemes, locations, onMissionSubmit, mission }: AddMissionFormProps) {
-  const [isLoading, setIsLoading] = React.useState(false);
+  const [isAiLoading, setIsAiLoading] = React.useState(false);
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
+
   const { toast } = useToast();
   const isEditMode = !!mission;
 
@@ -147,7 +151,7 @@ export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThem
         return;
     };
     
-    setIsLoading(true);
+    setIsAiLoading(true);
     try {
         const result = await generateMissionDetails({
             missionType: missionTypeObj,
@@ -162,20 +166,31 @@ export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThem
             description: "An error occurred while contacting the AI.",
         });
     } finally {
-        setIsLoading(false);
+        setIsAiLoading(false);
     }
   }, [selectedMissionTypeName, selectedThemeName, deathPenaltyValue, missionTypes, missionThemes, form, toast]);
 
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    setIsLoading(true);
+    setIsSubmitting(true);
     
     let imageUrl = isEditMode ? mission.imageUrl : 'https://placehold.co/800x600.png';
-    if (values.image instanceof File) {
-        imageUrl = URL.createObjectURL(values.image);
+    
+    if (values.imageFile) {
+        try {
+            imageUrl = await uploadImage(values.imageFile, `missions/${values.name.replace(/\s+/g, '-')}-${Date.now()}`);
+        } catch (error) {
+            toast({
+                variant: "destructive",
+                title: "Image Upload Failed",
+                description: "Could not upload mission image. Please try again.",
+            });
+            setIsSubmitting(false);
+            return;
+        }
     }
     
-    const missionData = {
+    const missionData: Omit<Mission, 'id'> = {
       ...values,
       date: format(values.date, "yyyy-MM-dd"), // format date to string
       imageUrl,
@@ -183,7 +198,7 @@ export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThem
     };
     
     try {
-      onMissionSubmit(missionData);
+      await onMissionSubmit(missionData);
       onOpenChange(false);
     } catch (error) {
        toast({
@@ -192,9 +207,10 @@ export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThem
           description: `An error occurred while ${isEditMode ? 'saving' : 'creating'} the mission.`,
       });
     } finally {
-      setIsLoading(false);
+      setIsSubmitting(false);
     }
   }
+  const isLoading = isSubmitting || isAiLoading;
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -391,7 +407,7 @@ export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThem
                     <div className="flex items-center justify-between mb-2">
                         <FormLabel>Mission Briefing</FormLabel>
                         <Button type="button" size="sm" onClick={handleGenerateDetails} disabled={isLoading || !selectedMissionTypeName || !selectedThemeName}>
-                           {isLoading ? <Loader2 className="animate-spin" /> : 'Generate with AI'}
+                           {isAiLoading ? <Loader2 className="animate-spin" /> : 'Generate with AI'}
                         </Button>
                     </div>
                     <FormControl>
@@ -529,32 +545,17 @@ export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThem
             </div>
              <FormField
                 control={form.control}
-                name="image"
-                render={({ field: { onChange, ...rest }}) => (
+                name="imageFile"
+                render={({ field }) => (
                   <FormItem>
                     <FormLabel>Display Image</FormLabel>
                      <FormControl>
-                        <div className="relative flex justify-center w-full h-32 px-6 pt-5 pb-6 border-2 border-dashed rounded-md">
-                            <div className="space-y-1 text-center">
-                                <UploadCloud className="w-12 h-12 mx-auto text-muted-foreground" />
-                                <div className="flex text-sm text-muted-foreground">
-                                    <label htmlFor="file-upload" className="relative font-medium bg-transparent rounded-md cursor-pointer text-primary focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-ring">
-                                        <span>Upload a file</span>
-                                        <Input 
-                                            id="file-upload" 
-                                            type="file" 
-                                            className="sr-only" 
-                                            onChange={(e) => onChange(e.target.files?.[0])}
-                                            accept="image/png, image/jpeg, image/gif"
-                                            {...rest}
-                                            disabled={isLoading}
-                                        />
-                                    </label>
-                                    <p className="pl-1">or drag and drop</p>
-                                </div>
-                                <p className="text-xs">PNG, JPG, GIF up to 10MB</p>
-                            </div>
-                        </div>
+                        <Input 
+                            type="file" 
+                            onChange={(e) => field.onChange(e.target.files?.[0])}
+                            accept="image/png, image/jpeg, image/gif"
+                            disabled={isLoading}
+                        />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -566,8 +567,8 @@ export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThem
                 <Button type="button" variant="secondary" disabled={isLoading}>Cancel</Button>
               </DialogClose>
               <Button type="submit" disabled={isLoading}>
-                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {isLoading ? (isEditMode ? 'Saving...' : 'Creating...') : (isEditMode ? 'Save Changes' : 'Create Event')}
+                {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {isSubmitting ? (isEditMode ? 'Saving...' : 'Creating...') : (isEditMode ? 'Save Changes' : 'Create Event')}
               </Button>
             </DialogFooter>
           </form>
@@ -576,3 +577,5 @@ export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThem
     </Dialog>
   );
 }
+
+    

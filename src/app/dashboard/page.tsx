@@ -24,19 +24,12 @@ import { ranks } from "@/lib/mock-data";
 
 export default function PlayerDashboardPage() {
     const router = useRouter();
-    const { players } = useData();
-    const [isLoading, setIsLoading] = React.useState(true);
+    const { players, dataLoaded } = useData();
     
     // For now, let's assume the logged-in player is 'Ghost_07'
     const loggedInPlayerId = 'alpha123';
     
-    React.useEffect(() => {
-        if (players.length > 0) {
-            setIsLoading(false);
-        }
-    }, [players]);
-
-    if (isLoading) {
+    if (!dataLoaded) {
         return (
              <div className="flex items-center justify-center min-h-screen">
                 <Loader2 className="h-8 w-8 animate-spin" />
@@ -179,3 +172,5 @@ export default function PlayerDashboardPage() {
         </div>
     );
 }
+
+    
