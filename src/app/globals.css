@@ -69,11 +69,6 @@
     scrollbar-width: none; /* Firefox */
   }
 
-  /* Apply no-scrollbar utility to all elements */
-  * {
-    @apply no-scrollbar;
-  }
-
   .fog-layer {
     position: absolute;
     width: 100%;
