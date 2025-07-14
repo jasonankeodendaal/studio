@@ -61,17 +61,23 @@ export default function AdminDashboardPage() {
       { name: "locations", setter: setLocations },
     ];
 
+    let initialLoads = collections.length;
+
     const unsubscribes = collections.map(({ name, setter }) => {
       const q = query(collection(db, name));
       return onSnapshot(q, (querySnapshot) => {
         const items = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as any));
         setter(items);
+        if (initialLoads > 0) {
+          initialLoads--;
+          if (initialLoads === 0) {
+            setIsLoading(false);
+          }
+        }
       });
     });
     
     getCommandersLog().then(setCommandersLog);
-
-    setIsLoading(false);
 
     return () => unsubscribes.forEach(unsub => unsub());
   }, []);
