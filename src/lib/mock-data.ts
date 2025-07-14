@@ -12,7 +12,7 @@ import {
     Rocket, 
     Skull,
     Circle,
-    Badge,
+    Badge as BadgeIcon,
     Award,
     ShieldCheck,
     Crosshair,
@@ -30,7 +30,14 @@ import {
     HeartPulse,
     MountainSnow,
     User,
-    Diamond
+    Diamond,
+    Wrench,
+    Binary,
+    Eye,
+    Landmark,
+    Hammer,
+    Bot,
+    Atom
 } from 'lucide-react';
 import type { Mission, Player, Rank } from './types';
 import type { MissionLogEvent } from '@/components/admin/mission/mission-log';
@@ -142,16 +149,17 @@ export const missionLog: MissionLogEvent[] = [
     }
 ];
 
-// 🪖 Tiers based on your provided system
+// 🎖️ Airsoft XP Rank & Badge System
 export const ranks: Rank[] = [
     // Tier 1: Recruits
     { name: 'Civilian', xp: 0, icon: Circle },
-    { name: 'Recruit', xp: 100, icon: Badge },
+    { name: 'Recruit', xp: 100, icon: BadgeIcon },
     { name: 'Cadet', xp: 250, icon: ChevronUp },
     { name: 'Private', xp: 500, icon: ChevronsUp },
     { name: 'Private First Class', xp: 750, icon: Award },
     { name: 'Lance Corporal', xp: 1000, icon: Star },
     { name: 'Corporal', xp: 1500, icon: ShieldCheck },
+    
     // Tier 2: Fighters
     { name: 'Sergeant', xp: 2000, icon: GalleryVertical },
     { name: 'Staff Sergeant', xp: 2500, icon: Star },
@@ -161,8 +169,9 @@ export const ranks: Rank[] = [
     { name: 'Enforcer', xp: 5000, icon: Swords },
     { name: 'Elite Trooper', xp: 6000, icon: Skull },
     { name: 'Drill Commander', xp: 7500, icon: UserCog },
+
     // Tier 3: Leaders
-    { name: 'Lieutenant', xp: 8000, icon: Star },
+    { name: 'Lieutenant', xp: 8000, icon: Landmark },
     { name: 'Captain', xp: 9000, icon: ShieldHalf },
     { name: 'Tactical Captain', xp: 10000, icon: Star },
     { name: 'Battle Planner', xp: 11000, icon: Map },
@@ -171,6 +180,7 @@ export const ranks: Rank[] = [
     { name: 'War Chief', xp: 15000, icon: Shield },
     { name: 'Commander', xp: 17500, icon: Gem },
     { name: 'General', xp: 20000, icon: Swords },
+
     // Tier 4: Legends
     { name: 'Spec Ops', xp: 25000, icon: Crosshair },
     { name: 'Recon Ghost', xp: 30000, icon: Ghost },
@@ -178,11 +188,18 @@ export const ranks: Rank[] = [
     { name: 'Slayer', xp: 40000, icon: Skull },
     { name: 'Beast', xp: 45000, icon: Bone },
     { name: 'Warlord', xp: 50000, icon: Crown },
-    { name: 'Iron Phantom', xp: 60000, icon: Diamond },
+    { name: 'Iron Phantom', xp: 60000, icon: Bot },
     { name: 'Apex', xp: 70000, icon: MountainSnow },
-    { name: 'Overwatch', xp: 80000, icon: BrainCircuit },
-    { name: 'Executioner', xp: 90000, icon: Swords },
-    { name: 'Legend', xp: 100000, icon: Flame }
+    { name: 'Overwatch', xp: 80000, icon: Eye },
+    { name: 'Executioner', xp: 90000, icon: Hammer },
+    { name: 'Legend', xp: 100000, icon: Flame },
+
+    // Tier 5: Mythic Prestige (Conceptual - Not fully implemented in UI yet)
+    { name: 'Ghost Prestige', xp: 110000, icon: Atom },
+    { name: 'Titan Prestige', xp: 125000, icon: Atom },
+    { name: 'Bone Collector Prestige', xp: 145000, icon: Atom },
+    { name: 'Mastermind Prestige', xp: 170000, icon: Atom },
+    { name: 'The Warden Prestige', xp: 200000, icon: Atom },
 ];
 
 
