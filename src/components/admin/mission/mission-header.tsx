@@ -4,7 +4,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Mission } from "@/lib/mock-data";
-import { Play, Square, CheckCircle, MoreVertical, Pencil, Copy, Trash2 } from "lucide-react";
+import { Play, Square, CheckCircle, MoreVertical, Pencil, Copy, Trash2, RotateCw } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -63,8 +63,8 @@ export function MissionHeader({ mission, onStatusChange, onEdit, onClone, onDele
           </Button>
         )}
          {mission.status === 'Completed' && (
-          <Button disabled variant="outline">
-            <CheckCircle /> Mission Complete
+          <Button onClick={() => onStatusChange('Upcoming')} variant="outline">
+            <RotateCw /> Restart Mission
           </Button>
         )}
         <AlertDialog>
