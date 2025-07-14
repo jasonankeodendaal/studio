@@ -3,19 +3,38 @@
 
 import * as React from "react";
 import { useRouter } from 'next/navigation';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+    Sidebar,
+    SidebarContent,
+    SidebarHeader,
+    SidebarMenu,
+    SidebarMenuItem,
+    SidebarMenuButton,
+    SidebarInset,
+    SidebarTrigger,
+    SidebarFooter,
+    SidebarProvider
+} from "@/components/ui/sidebar";
+import {
+    FileCog,
+    Home,
+    LogOut,
+    ShieldAlert,
+    BarChart,
+    ChevronUp,
+    Users,
+    ClipboardList,
+} from "lucide-react";
+
 import { ManageMissions } from "@/components/admin/manage-missions";
-import { PlayerLogs } from "@/components/admin/player-logs";
+import { PlayerLogs } from "@/components/ui/player-logs";
 import { RankPromotions } from "@/components/admin/rank-promotions";
 import { ManageMissionTypes, MissionType, Theme } from "@/components/admin/manage-mission-types";
 import { ManageMissionThemes } from "@/components/admin/manage-mission-themes";
 import { ManageLocations } from "@/components/admin/manage-locations";
-import { ShieldAlert, Loader2, LogOut } from "lucide-react";
-import type { Mission, Player, RequiredGearItem } from "@/lib/types";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { IconMarquee } from "@/components/icon-marquee";
-import { RealTimeFeed } from "@/components/admin/real-time-feed";
+import { RealTimeFeed } from "@/components/ui/real-time-feed";
 import {
     useData,
     addMission,
@@ -35,7 +54,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { CommandersLog } from "@/components/admin/commanders-log";
 import { ManageRequiredGear } from "@/components/admin/manage-required-gear";
-
+import type { Mission, Player, RequiredGearItem } from "@/lib/types";
 
 export type LocationType = {
   id: string;
@@ -46,12 +65,23 @@ export type LocationType = {
 };
 
 const ConfigCard = ({ children, className }: { children: React.ReactNode, className?: string }) => (
-    <Card className={`bg-black/50 backdrop-blur-sm border-white/20 lg:col-span-1 overflow-hidden relative ${className}`}>
+    <Card className={`bg-black/50 backdrop-blur-sm border-white/20 overflow-hidden relative ${className}`}>
         <div className="relative z-20 h-full flex flex-col">
             {children}
         </div>
     </Card>
 );
+
+const Section = ({ title, description, children }: { title: string, description: string, children: React.ReactNode }) => (
+    <div id={title.toLowerCase().replace(/\s/g, '-')}>
+        <header className="mb-4">
+            <h2 className="text-2xl font-headline text-destructive">{title}</h2>
+            <p className="text-muted-foreground">{description}</p>
+        </header>
+        {children}
+    </div>
+)
+
 
 export default function AdminDashboardPage() {
   const router = useRouter();
@@ -183,117 +213,151 @@ export default function AdminDashboardPage() {
     }
   };
 
-
-  if (!dataLoaded) {
-    return (
-        <div className="flex items-center justify-center min-h-screen">
-            <Loader2 className="h-8 w-8 animate-spin" />
-            <p className="ml-4">Loading Command Center Data...</p>
-        </div>
-    );
-  }
+  const sections = [
+    { id: "missions", title: "Manage Missions", icon: ClipboardList },
+    { id: "logs", title: "Player Logs", icon: Users },
+    { id: "promotions", title: "Rank Promotions", icon: ChevronUp },
+    { id: "config", title: "Configuration", icon: FileCog },
+  ]
+  const [activeSection, setActiveSection] = React.useState("missions");
 
   return (
-    <div className="h-screen flex flex-col">
-      <div 
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat bg-fixed"
-        style={{ backgroundImage: "url('https://iili.io/FVlDXn9.png')" }}
-      />
-      <IconMarquee />
-      <div className="absolute inset-0 bg-black/80" />
-      
-      <div className="relative z-10 flex flex-col flex-grow overflow-hidden">
-        <div className="flex-grow overflow-y-auto">
-          <div className="p-4 md:p-8">
-            <header className="mb-4 flex flex-col md:flex-row items-center justify-between gap-4">
-              <div className="w-full flex justify-between items-start">
-                 <div>
-                    <Button variant="outline" size="sm" onClick={() => router.push('/')} className="mb-2">
-                        <LogOut />
-                        Logout
-                    </Button>
-                    <div className="flex items-center gap-4">
-                      <ShieldAlert className="h-8 w-8 text-destructive" />
-                      <h1 className="font-headline text-2xl md:text-4xl font-bold tracking-wider text-white">
-                        ADMIN COMMAND
-                      </h1>
-                    </div>
-                 </div>
-                 <div className="w-full md:w-1/3 grid grid-cols-2 gap-2">
-                    <RealTimeFeed />
-                    <CommandersLog initialNotes={logNotes} onSave={handleSaveLog} />
-                 </div>
-              </div>
-            </header>
+    <SidebarProvider>
+      <div className="relative min-h-screen bg-background text-foreground">
+        <div 
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat bg-fixed opacity-30"
+          style={{ backgroundImage: "url('https://iili.io/FVlDXn9.png')" }}
+          data-ai-hint="camo background"
+        />
+        <div className="absolute inset-0 bg-black/70" />
 
-            <main className="mt-4">
-              <Tabs defaultValue="missions">
-                <TabsList className="grid w-full grid-cols-4 bg-black/50 border border-white/20">
-                  <TabsTrigger value="missions">Manage Missions</TabsTrigger>
-                  <TabsTrigger value="logs">Player Logs</TabsTrigger>
-                  <TabsTrigger value="promotions">Rank Promotions</TabsTrigger>
-                  <TabsTrigger value="config">Configuration</TabsTrigger>
-                </TabsList>
-                <TabsContent value="missions" className="mt-6">
-                  <ManageMissions 
-                    missions={missions}
-                    missionTypes={missionTypes} 
-                    missionThemes={missionThemes}
-                    locations={locations.map(l => l.name)}
-                    requiredGearItems={requiredGearItems}
-                    onMissionAdd={handleAddMission}
-                    onMissionDelete={handleDeleteMission}
-                  />
-                </TabsContent>
-                <TabsContent value="logs" className="mt-6">
-                  <PlayerLogs 
-                    players={players}
-                    onSuspendPlayer={handleSuspendPlayer}
-                  />
-                </TabsContent>
-                <TabsContent value="promotions" className="mt-6">
-                  <RankPromotions 
-                    players={players} 
-                    onPromotePlayer={handlePromotePlayer}
-                  />
-                </TabsContent>
-                <TabsContent value="config" className="mt-6">
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                      <ConfigCard className="lg:col-span-1">
-                          <ManageMissionTypes
-                            missionTypes={missionTypes}
-                            onAdd={handleAddMissionType}
-                            onDelete={handleDeleteMissionType}
-                          />
-                      </ConfigCard>
-                      <ConfigCard className="lg:col-span-1">
-                          <ManageMissionThemes
-                            missionThemes={missionThemes}
-                            onAdd={handleAddMissionTheme}
-                            onDelete={handleDeleteMissionTheme}
-                          />
-                      </ConfigCard>
-                      <ConfigCard className="lg:col-span-1">
-                          <ManageLocations 
-                            locations={locations}
-                            onAdd={handleAddLocation}
-                            onDelete={handleDeleteLocation}
-                          />
-                      </ConfigCard>
-                      <ConfigCard className="lg:col-span-1">
-                          <ManageRequiredGear
-                            gearItems={requiredGearItems}
-                            onAdd={handleAddRequiredGear}
-                            onDelete={handleDeleteRequiredGear}
-                          />
-                      </ConfigCard>
-                  </div>
-                </TabsContent>
-              </Tabs>
+        <Sidebar>
+            <SidebarHeader>
+                 <div className="flex items-center gap-2">
+                    <ShieldAlert className="h-6 w-6 text-destructive" />
+                    <h1 className="font-headline text-lg font-bold tracking-wider text-white">
+                        ADMIN COMMAND
+                    </h1>
+                </div>
+            </SidebarHeader>
+            <SidebarContent>
+                <SidebarMenu>
+                    {sections.map(section => (
+                         <SidebarMenuItem key={section.id}>
+                            <SidebarMenuButton
+                                onClick={() => setActiveSection(section.id)}
+                                isActive={activeSection === section.id}
+                                asChild
+                            >
+                                <a href={`#${section.id}`}>
+                                    <section.icon />
+                                    {section.title}
+                                </a>
+                            </SidebarMenuButton>
+                        </SidebarMenuItem>
+                    ))}
+                </SidebarMenu>
+            </SidebarContent>
+             <SidebarFooter>
+                <SidebarMenu>
+                     <SidebarMenuItem>
+                        <SidebarMenuButton onClick={() => router.push('/')}>
+                           <LogOut />
+                           Logout
+                        </SidebarMenuButton>
+                     </SidebarMenuItem>
+                </SidebarMenu>
+            </SidebarFooter>
+        </Sidebar>
+
+        <SidebarInset>
+            <main className="p-4 md:p-8 space-y-8">
+                 <header className="flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-2">
+                         <SidebarTrigger className="md:hidden" />
+                        <h1 className="font-headline text-2xl md:text-3xl font-bold tracking-wider text-white">
+                           {sections.find(s => s.id === activeSection)?.title}
+                        </h1>
+                    </div>
+                     <div className="w-full md:w-1/3 grid grid-cols-2 gap-2">
+                        <RealTimeFeed />
+                        <CommandersLog initialNotes={logNotes} onSave={handleSaveLog} />
+                     </div>
+                </header>
+                
+                <div className="space-y-12">
+                     <div className={activeSection === 'missions' ? 'block' : 'hidden'}>
+                        <Section title="Manage Missions" description="Create, edit, and deploy new operations.">
+                            <ManageMissions 
+                                missions={missions}
+                                missionTypes={missionTypes} 
+                                missionThemes={missionThemes}
+                                locations={locations.map(l => l.name)}
+                                requiredGearItems={requiredGearItems}
+                                onMissionAdd={handleAddMission}
+                                onMissionDelete={handleDeleteMission}
+                            />
+                        </Section>
+                    </div>
+
+                    <div className={activeSection === 'logs' ? 'block' : 'hidden'}>
+                        <Section title="Player Logs" description="Review player activity and manage users.">
+                            <PlayerLogs 
+                                players={players}
+                                onSuspendPlayer={handleSuspendPlayer}
+                            />
+                        </Section>
+                    </div>
+
+                    <div className={activeSection === 'promotions' ? 'block' : 'hidden'}>
+                        <Section title="Rank Promotions" description="Approve promotions for eligible operators based on XP.">
+                             <RankPromotions 
+                                players={players} 
+                                onPromotePlayer={handlePromotePlayer}
+                            />
+                        </Section>
+                    </div>
+
+                    <div className={activeSection === 'config' ? 'block' : 'hidden'}>
+                         <Section title="Configuration" description="Manage game parameters, locations, and gear.">
+                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                                <ConfigCard className="lg:col-span-1">
+                                    <ManageMissionTypes
+                                        missionTypes={missionTypes}
+                                        onAdd={handleAddMissionType}
+                                        onDelete={handleDeleteMissionType}
+                                    />
+                                </ConfigCard>
+                                <ConfigCard className="lg:col-span-1">
+                                    <ManageMissionThemes
+                                        missionThemes={missionThemes}
+                                        onAdd={handleAddMissionTheme}
+                                        onDelete={handleDeleteMissionTheme}
+                                    />
+                                </ConfigCard>
+                                <ConfigCard className="lg:col-span-1">
+                                    <ManageLocations 
+                                        locations={locations}
+                                        onAdd={handleAddLocation}
+                                        onDelete={handleDeleteLocation}
+                                    />
+                                </ConfigCard>
+                                <ConfigCard className="lg:col-span-1">
+                                    <ManageRequiredGear
+                                        gearItems={requiredGearItems}
+                                        onAdd={handleAddRequiredGear}
+                                        onDelete={handleDeleteRequiredGear}
+                                    />
+                                </ConfigCard>
+                            </div>
+                        </Section>
+                    </div>
+                </div>
             </main>
-          </div>
-        </div>
+        </SidebarInset>
       </div>
-    </div>
+    </SidebarProvider>
   );
 }
+
+    

@@ -77,7 +77,7 @@ export default function PlayerDashboardPage() {
             />
             <div className="absolute inset-0 bg-gradient-to-b from-black/80 to-background" />
 
-            <div className="relative z-10 p-4 md:p-8 overflow-y-auto h-screen">
+            <div className="relative z-10 p-4 md:p-8">
                 <header className="flex justify-between items-center mb-8">
                     <div>
                         <Button variant="outline" size="sm" onClick={() => router.push('/')} className="mb-2">
@@ -96,7 +96,7 @@ export default function PlayerDashboardPage() {
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                     {/* Player Info Card */}
-                    <Card className="lg:col-span-1 bg-black/30 backdrop-blur-sm border-white/20">
+                    <Card className="lg:col-span-3 bg-black/30 backdrop-blur-sm border-white/20">
                         <CardHeader className="flex flex-col items-center text-center">
                            <Avatar className="h-24 w-24 mb-4 border-4 border-primary">
                                 <AvatarImage src={player.avatar} alt={player.codename} data-ai-hint="player avatar"/>
@@ -128,7 +128,7 @@ export default function PlayerDashboardPage() {
                                 <Link href="/missions">
                                     <Button size="lg" className="w-full">
                                         <Swords/>
-                                        View & Register for Missions
+                                        View &amp; Register for Missions
                                     </Button>
                                 </Link>
                             </div>
@@ -136,7 +136,7 @@ export default function PlayerDashboardPage() {
                     </Card>
 
                     {/* Rank Progression Card */}
-                    <Card className="lg:col-span-2 bg-black/30 backdrop-blur-sm border-white/20">
+                    <Card className="lg:col-span-3 bg-black/30 backdrop-blur-sm border-white/20">
                         <CardHeader>
                             <CardTitle className="font-headline text-destructive flex items-center gap-2">
                                 <BarChart />
@@ -172,3 +172,5 @@ export default function PlayerDashboardPage() {
         </div>
     );
 }
+
+    
