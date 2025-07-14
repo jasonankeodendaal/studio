@@ -11,16 +11,13 @@ import {
     SidebarMenuItem,
     SidebarMenuButton,
     SidebarInset,
-    SidebarTrigger,
     SidebarFooter,
     SidebarProvider
 } from "@/components/ui/sidebar";
 import {
     FileCog,
-    Home,
     LogOut,
     ShieldAlert,
-    BarChart,
     ChevronUp,
     Users,
     ClipboardList,
@@ -32,8 +29,7 @@ import { RankPromotions } from "@/components/admin/rank-promotions";
 import { ManageMissionTypes, MissionType, Theme } from "@/components/admin/manage-mission-types";
 import { ManageMissionThemes } from "@/components/admin/manage-mission-themes";
 import { ManageLocations } from "@/components/admin/manage-locations";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { RealTimeFeed } from "@/components/ui/real-time-feed";
 import {
     useData,
@@ -284,8 +280,8 @@ export default function AdminDashboardPage() {
         </Sidebar>
 
         <div className="flex flex-1 md:overflow-hidden">
-            <SidebarInset className="flex-1 overflow-auto pb-20 md:pb-0">
-                <main className="p-4 md:p-8 space-y-8">
+            <SidebarInset className="flex-1 pb-20 md:pb-0">
+                <main className="p-4 md:p-8 space-y-8 h-full overflow-y-auto">
                      <header className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                         <div>
                             <h1 className="font-headline text-2xl md:text-3xl font-bold tracking-wider text-white">
@@ -340,28 +336,28 @@ export default function AdminDashboardPage() {
                                             onAdd={handleAddMissionType}
                                             onDelete={handleDeleteMissionType}
                                         />
-                                    </ConfigCard>
+                                    </Card>
                                     <ConfigCard className="lg:col-span-1">
                                         <ManageMissionThemes
                                             missionThemes={missionThemes}
                                             onAdd={handleAddMissionTheme}
                                             onDelete={handleDeleteMissionTheme}
                                         />
-                                    </ConfigCard>
+                                    </Card>
                                     <ConfigCard className="lg:col-span-1">
                                         <ManageLocations 
                                             locations={locations}
                                             onAdd={handleAddLocation}
                                             onDelete={handleDeleteLocation}
                                         />
-                                    </ConfigCard>
+                                    </Card>
                                     <ConfigCard className="lg:col-span-1">
                                         <ManageRequiredGear
                                             gearItems={requiredGearItems}
                                             onAdd={handleAddRequiredGear}
                                             onDelete={handleDeleteRequiredGear}
                                         />
-                                    </ConfigCard>
+                                    </Card>
                                 </div>
                             </Section>
                         </div>
