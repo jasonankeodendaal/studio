@@ -8,7 +8,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { RankIcon } from "@/components/rank-icon";
 import type { Player, Mission } from "@/lib/mock-data";
-import { Award, Hash, Trash2, UserPlus } from "lucide-react";
+import { Award, Hash, Trash2, UserPlus, Gamepad2, Shirt, Hand, Target } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+
 
 export type RegisteredPlayer = {
     id: string;
@@ -26,6 +28,22 @@ type RegisteredPlayersProps = {
     onAssignXpClick: (player: Player) => void;
     onRegisterClick: () => void;
     onRemovePlayer: (playerId: string) => void;
+};
+
+const RentalIcon = ({ icon: Icon, label, isRented }: { icon: React.ElementType, label: string, isRented: boolean }) => {
+    if (!isRented) return null;
+    return (
+        <TooltipProvider>
+            <Tooltip>
+                <TooltipTrigger>
+                    <Icon className="h-4 w-4 text-muted-foreground" />
+                </TooltipTrigger>
+                <TooltipContent>
+                    <p>{label}</p>
+                </TooltipContent>
+            </Tooltip>
+        </TooltipProvider>
+    );
 };
 
 export function RegisteredPlayers({ players, mission, onAssignXpClick, onRegisterClick, onRemovePlayer }: RegisteredPlayersProps) {
@@ -61,6 +79,7 @@ export function RegisteredPlayers({ players, mission, onAssignXpClick, onRegiste
                         <TableRow>
                             <TableHead>Player</TableHead>
                             <TableHead>Rank</TableHead>
+                            <TableHead>Rentals</TableHead>
                             <TableHead>Fees (R)</TableHead>
                             <TableHead>XP</TableHead>
                             <TableHead className="text-right">Actions</TableHead>
@@ -90,6 +109,14 @@ export function RegisteredPlayers({ players, mission, onAssignXpClick, onRegiste
                                         <Badge variant="secondary">{player.rank}</Badge>
                                     </div>
                                 </TableCell>
+                                <TableCell>
+                                    <div className="flex items-center gap-2">
+                                        <RentalIcon icon={Gamepad2} label="Gun" isRented={player.rentals.guns} />
+                                        <RentalIcon icon={Shirt} label="Vest" isRented={player.rentals.vests} />
+                                        <RentalIcon icon={Hand} label="Gloves" isRented={player.rentals.gloves} />
+                                        <RentalIcon icon={Target} label="BBs" isRented={player.rentals.bbBullets} />
+                                    </div>
+                                </TableCell>
                                  <TableCell className="font-mono">R{calculateTotalFee(player)}</TableCell>
                                 <TableCell>{player.xp}</TableCell>
                                 <TableCell className="text-right space-x-2">
@@ -105,7 +132,7 @@ export function RegisteredPlayers({ players, mission, onAssignXpClick, onRegiste
                         ))}
                          {players.length === 0 && (
                             <TableRow>
-                                <TableCell colSpan={5} className="text-center text-muted-foreground">
+                                <TableCell colSpan={6} className="text-center text-muted-foreground">
                                     No players registered for this mission yet.
                                 </TableCell>
                             </TableRow>
