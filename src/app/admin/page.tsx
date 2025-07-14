@@ -176,11 +176,17 @@ export default function AdminDashboardPage() {
   }
 
   return (
-    <div className="relative min-h-screen bg-background text-foreground p-4 md:p-8">
+    <div className="relative min-h-screen bg-background text-foreground">
+      <div 
+        className="absolute inset-0 bg-cover bg-center bg-no-repeat bg-fixed"
+        style={{ backgroundImage: "url('https://iili.io/FVlDXn9.png')" }}
+      />
+      <div className="absolute inset-0 bg-black/70" />
+      <div className="relative z-10 p-4 md:p-8">
         <header className="mb-8 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <ShieldAlert className="h-8 w-8 text-destructive" />
-            <h1 className="font-headline text-2xl md:text-4xl font-bold tracking-wider">
+            <h1 className="font-headline text-2xl md:text-4xl font-bold tracking-wider text-white">
               ADMIN COMMAND
             </h1>
           </div>
@@ -246,7 +252,7 @@ export default function AdminDashboardPage() {
             </TabsContent>
           </Tabs>
         </main>
+      </div>
     </div>
   );
 }
-
