@@ -7,7 +7,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ManageMissions } from "@/components/admin/manage-missions";
 import { PlayerLogs } from "@/components/ui/player-logs";
 import { RankPromotions } from "@/components/admin/rank-promotions";
-import { RealTimeFeed } from "@/components/ui/real-time-feed";
 import { ManageMissionTypes, MissionType, Theme } from "@/components/admin/manage-mission-types";
 import { ManageMissionThemes } from "@/components/admin/manage-mission-themes";
 import { ManageLocations } from "@/components/admin/manage-locations";
@@ -22,6 +21,7 @@ import {
     ranks as mockRanks
 } from "@/lib/mock-data";
 import { IconMarquee } from "@/components/icon-marquee";
+import { RealTimeFeed } from "@/components/admin/real-time-feed";
 
 const initialMissionTypes: MissionType[] = [
     {
