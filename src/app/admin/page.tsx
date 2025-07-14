@@ -37,6 +37,7 @@ import { Loader2 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export type LocationType = {
   id: string;
@@ -75,12 +76,7 @@ function AdminDashboard() {
   const tab = searchParams.get('tab') || 'missions';
 
   const handleTabChange = (value: string) => {
-    // Navigate to analytics page if that tab is clicked, otherwise switch tabs on current page.
-    if (value === 'analytics') {
-        router.push('/admin/analytics');
-    } else {
-        router.push(`/admin?tab=${value}`, { scroll: false });
-    }
+    router.push(`/admin?tab=${value}`, { scroll: false });
   };
   
   const handleAddMission = async (newMission: Omit<Mission, 'id'>) => {
@@ -249,7 +245,17 @@ function AdminDashboard() {
             <Tabs value={tab} onValueChange={handleTabChange} className="w-full">
               <TabsList className="grid w-full grid-cols-5">
                 <TabsTrigger value="missions">Manage Missions</TabsTrigger>
-                <TabsTrigger value="analytics">Analytics</TabsTrigger>
+                {/* The Analytics tab is now a button that navigates directly */}
+                <Button 
+                    variant="ghost" 
+                    onClick={() => router.push('/admin/analytics')} 
+                    className={cn(
+                        "inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+                        "hover:bg-accent-foreground/10"
+                    )}
+                >
+                    Analytics
+                </Button>
                 <TabsTrigger value="logs">Player Logs</TabsTrigger>
                 <TabsTrigger value="promotions">Rank Promotions</TabsTrigger>
                 <TabsTrigger value="config">Configuration</TabsTrigger>
