@@ -44,6 +44,13 @@ import type { MissionType, Theme } from "./manage-mission-types";
 import { useToast } from "@/hooks/use-toast";
 import { uploadImage } from "@/services/localDataService";
 
+const requiredGearItems = [
+    { id: "goggles", label: "ANSI Z87.1 Rated Goggles" },
+    { id: "facepro", label: "Lower Face Protection (Mesh/Hard)" },
+    { id: "comms", label: "Radio Communication Device" },
+    { id: "boots", label: "Boots (Ankle Support)" },
+    { id: "chrono", label: "All guns must be chronographed" },
+] as const;
 
 const formSchema = z.object({
   name: z.string().min(1, "Mission name is required."),
@@ -52,7 +59,9 @@ const formSchema = z.object({
   date: z.date({ required_error: "A date is required." }),
   missionType: z.string().min(1, "A mission type is required."),
   commander: z.string().min(1, "Event host is required."),
-  gear: z.string().min(1, "Required gear is required."),
+  gear: z.array(z.string()).refine((value) => value.some((item) => item), {
+    message: "You must select at least one required gear item.",
+  }),
   details: z.string().min(1, "Mission details are required."),
   status: z.enum(["Upcoming", "Active", "Completed"]),
   gameFee: z.coerce.number().min(0, "Game fee must be a positive number."),
@@ -97,7 +106,7 @@ export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThem
       location: "",
       commander: "Cmdr. van der Merwe",
       status: "Upcoming",
-      gear: "",
+      gear: [],
       details: "",
       gameFee: 0,
       deathPenalty: 10,
@@ -126,7 +135,7 @@ export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThem
             location: "",
             commander: "Cmdr. van der Merwe",
             status: "Upcoming",
-            gear: "",
+            gear: [],
             details: "",
             gameFee: 0,
             deathPenalty: 10,
@@ -395,18 +404,57 @@ export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThem
             </div>
 
             <FormField
-                control={form.control}
-                name="gear"
-                render={({ field }) => (
-                  <FormItem>
+              control={form.control}
+              name="gear"
+              render={() => (
+                <FormItem>
+                  <div className="mb-4">
                     <FormLabel>Player's Own Gear (Required)</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g., ANSI Z87.1 Goggles, Vest, Comms" {...field} disabled={isLoading} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
+                    <FormDescription>
+                      Select all gear that players must bring themselves.
+                    </FormDescription>
+                  </div>
+                  <div className="space-y-2 p-4 border rounded-md">
+                    {requiredGearItems.map((item) => (
+                      <FormField
+                        key={item.id}
+                        control={form.control}
+                        name="gear"
+                        render={({ field }) => {
+                          return (
+                            <FormItem
+                              key={item.id}
+                              className="flex flex-row items-start space-x-3 space-y-0"
+                            >
+                              <FormControl>
+                                <Checkbox
+                                  checked={field.value?.includes(item.label)}
+                                  onCheckedChange={(checked) => {
+                                    return checked
+                                      ? field.onChange([...(field.value || []), item.label])
+                                      : field.onChange(
+                                          field.value?.filter(
+                                            (value) => value !== item.label
+                                          )
+                                        );
+                                  }}
+                                  disabled={isLoading}
+                                />
+                              </FormControl>
+                              <FormLabel className="font-normal">
+                                {item.label}
+                              </FormLabel>
+                            </FormItem>
+                          );
+                        }}
+                      />
+                    ))}
+                  </div>
+                  <FormMessage />
+                </FormItem>
+              )}
             />
+
              <FormField
                 control={form.control}
                 name="details"

@@ -6,7 +6,7 @@ import Image from "next/image";
 import { useParams, useRouter } from 'next/navigation';
 import type { Mission, Player } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, ArrowLeft, Calendar, MapPin, User, Tag, Shield, Gem, MinusCircle, UserPlus, CheckCircle } from "lucide-react";
+import { Loader2, ArrowLeft, Calendar, MapPin, User, Tag, Shield, Gem, MinusCircle, UserPlus, CheckCircle, Axe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -161,6 +161,21 @@ export default function MissionDetailPage() {
                             <InfoItem icon={Gem} label="Game Fee" value={`R${mission.gameFee}`} />
                             <InfoItem icon={MinusCircle} label="Death Penalty" value={`${mission.deathPenalty} XP`} />
 
+                             {mission.gear && mission.gear.length > 0 && (
+                                <div>
+                                    <Separator className="my-4" />
+                                    <InfoItem
+                                        icon={Axe}
+                                        label="Required Gear"
+                                        value={
+                                            <ul className="list-disc pl-5">
+                                                {mission.gear.map((item, index) => <li key={index}>{item}</li>)}
+                                            </ul>
+                                        }
+                                    />
+                                </div>
+                            )}
+
                             {hasRentals && (
                                 <div>
                                     <Separator className="my-4" />
@@ -195,5 +210,3 @@ export default function MissionDetailPage() {
         </div>
     )
 }
-
-    

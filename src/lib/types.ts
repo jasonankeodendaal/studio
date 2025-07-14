@@ -9,7 +9,7 @@ export type Mission = {
   location: string;
   date: string;
   missionType: string;
-  gear: string; 
+  gear: string[]; 
   gearRentals: {
     guns: { available: boolean, price?: number };
     vests: { available: boolean, price?: number };
