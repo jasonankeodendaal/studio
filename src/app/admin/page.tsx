@@ -19,9 +19,10 @@ import { RealTimeFeed } from "@/components/admin/real-time-feed";
 import { collection, onSnapshot, query } from "firebase/firestore";
 import { db } from "@/lib/firebase/config";
 import { addMission, deleteMission } from "@/services/missionService";
-import { promotePlayer, suspendPlayer } from "@/services/playerService";
+import { promotePlayer, suspendPlayer, saveCommandersLog, getCommandersLog } from "@/services/playerService";
 import { addLocation, deleteLocation, addMissionType, deleteMissionType, addMissionTheme, deleteMissionTheme } from "@/services/configService";
 import { useToast } from "@/hooks/use-toast";
+import { CommandersLog } from "@/components/admin/commanders-log";
 
 
 export type LocationType = {
@@ -49,6 +50,7 @@ export default function AdminDashboardPage() {
   const [missionTypes, setMissionTypes] = React.useState<MissionType[]>([]);
   const [missionThemes, setMissionThemes] = React.useState<Theme[]>([]);
   const [locations, setLocations] = React.useState<LocationType[]>([]);
+  const [commandersLog, setCommandersLog] = React.useState("");
   const [isLoading, setIsLoading] = React.useState(true);
   
   React.useEffect(() => {
@@ -68,6 +70,8 @@ export default function AdminDashboardPage() {
       });
     });
     
+    getCommandersLog().then(setCommandersLog);
+
     setIsLoading(false);
 
     return () => unsubscribes.forEach(unsub => unsub());
@@ -164,6 +168,16 @@ export default function AdminDashboardPage() {
     }
   };
 
+  const handleSaveLog = async (notes: string) => {
+    try {
+        await saveCommandersLog(notes);
+        setCommandersLog(notes);
+        toast({ title: "Commander's Log Saved" });
+    } catch (error) {
+        toast({ variant: "destructive", title: "Failed to save log." });
+    }
+  };
+
 
   if (isLoading) {
     return (
@@ -197,8 +211,9 @@ export default function AdminDashboardPage() {
                   </h1>
                 </div>
              </div>
-             <div className="w-full md:w-1/3">
+             <div className="w-full md:w-1/3 grid grid-cols-2 gap-2">
                 <RealTimeFeed />
+                <CommandersLog initialNotes={commandersLog} onSave={handleSaveLog} />
              </div>
           </div>
         </header>

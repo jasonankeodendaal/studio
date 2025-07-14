@@ -1,6 +1,8 @@
 
+'use server';
+
 import { db } from "@/lib/firebase/config";
-import { doc, updateDoc, serverTimestamp, collection, addDoc, getDoc } from "firebase/firestore";
+import { doc, updateDoc, serverTimestamp, collection, addDoc, getDoc, setDoc } from "firebase/firestore";
 
 export const updatePlayerXP = async (playerId: string, newXp: number) => {
     const playerRef = doc(db, "players", playerId);
@@ -46,3 +48,17 @@ export const suspendPlayer = async (playerId: string) => {
         });
     }
 }
+
+export const getCommandersLog = async (): Promise<string> => {
+    const configRef = doc(db, "app_config", "commanders_log");
+    const docSnap = await getDoc(configRef);
+    if (docSnap.exists()) {
+        return docSnap.data().notes || "";
+    }
+    return "";
+};
+
+export const saveCommandersLog = async (notes: string) => {
+    const configRef = doc(db, "app_config", "commanders_log");
+    await setDoc(configRef, { notes, lastUpdated: serverTimestamp() });
+};
