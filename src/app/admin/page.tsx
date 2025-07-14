@@ -24,7 +24,6 @@ import {
 } from "lucide-react";
 
 import { ManageMissions } from "@/components/admin/manage-missions";
-import { PlayerLogs } from "@/components/ui/player-logs";
 import { RankPromotions } from "@/components/admin/rank-promotions";
 import { ManageMissionTypes, MissionType, Theme } from "@/components/admin/manage-mission-types";
 import { ManageMissionThemes } from "@/components/admin/manage-mission-themes";
@@ -53,6 +52,7 @@ import { ManageRequiredGear } from "@/components/admin/manage-required-gear";
 import type { Mission, Player, RequiredGearItem } from "@/lib/types";
 import { MobileFooterNav } from "@/components/admin/mobile-footer-nav";
 import { Loader2 } from "lucide-react";
+import { PlayerLogs } from "@/components/ui/player-logs";
 
 export type LocationType = {
   id: string;
@@ -336,28 +336,28 @@ export default function AdminDashboardPage() {
                                             onAdd={handleAddMissionType}
                                             onDelete={handleDeleteMissionType}
                                         />
-                                    </Card>
+                                    </ConfigCard>
                                     <ConfigCard className="lg:col-span-1">
                                         <ManageMissionThemes
                                             missionThemes={missionThemes}
                                             onAdd={handleAddMissionTheme}
                                             onDelete={handleDeleteMissionTheme}
                                         />
-                                    </Card>
+                                    </ConfigCard>
                                     <ConfigCard className="lg:col-span-1">
                                         <ManageLocations 
                                             locations={locations}
                                             onAdd={handleAddLocation}
                                             onDelete={handleDeleteLocation}
                                         />
-                                    </Card>
+                                    </ConfigCard>
                                     <ConfigCard className="lg:col-span-1">
                                         <ManageRequiredGear
                                             gearItems={requiredGearItems}
                                             onAdd={handleAddRequiredGear}
                                             onDelete={handleDeleteRequiredGear}
                                         />
-                                    </Card>
+                                    </ConfigCard>
                                 </div>
                             </Section>
                         </div>
@@ -376,3 +376,5 @@ export default function AdminDashboardPage() {
     </SidebarProvider>
   );
 }
+
+    
