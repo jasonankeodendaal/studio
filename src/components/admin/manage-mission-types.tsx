@@ -10,7 +10,6 @@ import { Separator } from "@/components/ui/separator";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { useToast } from "@/hooks/use-toast";
 
 export type XPAction = {
   action: string;
@@ -35,8 +34,8 @@ export type Theme = {
 
 type ManageMissionTypesProps = {
   missionTypes: MissionType[];
-  onAdd: (type: Omit<MissionType, 'id'>) => void;
-  onDelete: (typeId: string) => void;
+  onAdd: (type: Omit<MissionType, 'id'>) => Promise<void>;
+  onDelete: (typeId: string) => Promise<void>;
 };
 
 export function ManageMissionTypes({
@@ -50,7 +49,6 @@ export function ManageMissionTypes({
   const [currentTypeRule, setCurrentTypeRule] = React.useState("");
   const [newTypeXPActions, setNewTypeXPActions] = React.useState<XPAction[]>([]);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
-  const { toast } = useToast();
   
   const handleAddTypeRule = () => {
     if (currentTypeRule.trim()) {
@@ -92,30 +90,18 @@ export function ManageMissionTypes({
       };
 
       try {
-        onAdd(newType);
-        toast({ title: "Mission Type Added" });
+        await onAdd(newType);
         setNewTypeName("");
         setNewTypeDescription("");
         setNewTypeRules([]);
         setCurrentTypeRule("");
         setNewTypeXPActions([]);
-      } catch (error) {
-        toast({ variant: "destructive", title: "Failed to Add Mission Type" });
       } finally {
         setIsSubmitting(false);
       }
     }
   };
   
-  const handleRemoveType = async (typeId: string) => {
-    try {
-        onDelete(typeId);
-        toast({ title: "Mission Type Removed", variant: "destructive" });
-    } catch (error) {
-        toast({ variant: "destructive", title: "Failed to Remove Mission Type" });
-    }
-  };
-
   return (
     <>
       <CardHeader>
@@ -214,10 +200,10 @@ export function ManageMissionTypes({
           <Separator className="my-4"/>
           <Accordion type="single" collapsible className="w-full">
             {missionTypes.map((type) => (
-              <AccordionItem value={type.name} key={type.name}>
+              <AccordionItem value={type.name} key={type.id}>
                  <div className="flex items-center justify-between">
                     <AccordionTrigger className="flex-grow">{type.name}</AccordionTrigger>
-                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0" onClick={() => handleRemoveType(type.id!)}>
+                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0" onClick={() => onDelete(type.id!)}>
                         <Trash2 size={16} />
                     </Button>
                  </div>

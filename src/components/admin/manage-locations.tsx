@@ -10,12 +10,11 @@ import { PlusCircle, Trash2, MapPin, Link, UploadCloud } from "lucide-react";
 import type { LocationType } from "@/app/admin/page";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { useToast } from "@/hooks/use-toast";
 
 type ManageLocationsProps = {
   locations: LocationType[];
-  onAdd: (location: Omit<LocationType, 'id'>) => void;
-  onDelete: (locationId: string) => void;
+  onAdd: (location: Omit<LocationType, 'id'>) => Promise<void>;
+  onDelete: (locationId: string) => Promise<void>;
 };
 
 export function ManageLocations({ locations, onAdd, onDelete }: ManageLocationsProps) {
@@ -25,7 +24,6 @@ export function ManageLocations({ locations, onAdd, onDelete }: ManageLocationsP
   const [newLocationImage, setNewLocationImage] = React.useState<File | null>(null);
   const [newLocationImagePreview, setNewLocationImagePreview] = React.useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
-  const { toast } = useToast();
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -43,12 +41,9 @@ export function ManageLocations({ locations, onAdd, onDelete }: ManageLocationsP
     if (newLocationName.trim() && newLocationAddress.trim() && !isSubmitting) {
       setIsSubmitting(true);
       
-      let imageUrl = "https://placehold.co/600x400.png/555/fff?text=New+Location";
-      
-      // Since this is a static app, we can't upload. We'll use the preview if available.
-      if (newLocationImagePreview) {
-          imageUrl = newLocationImagePreview;
-      }
+      // In a real app, you would upload the image to Firebase Storage and get the URL.
+      // For now, we'll use a placeholder or the local preview.
+      let imageUrl = newLocationImagePreview || "https://placehold.co/600x400.png/555/fff?text=New+Location";
 
       const newLocation: Omit<LocationType, 'id'> = {
         name: newLocationName.trim(),
@@ -58,30 +53,18 @@ export function ManageLocations({ locations, onAdd, onDelete }: ManageLocationsP
       };
 
       try {
-        onAdd(newLocation);
-        toast({ title: "Location Added" });
+        await onAdd(newLocation);
         setNewLocationName("");
         setNewLocationAddress("");
         setNewLocationMapUrl("");
         setNewLocationImage(null);
         setNewLocationImagePreview(null);
-      } catch (error) {
-        toast({ variant: "destructive", title: "Failed to Add Location" });
       } finally {
         setIsSubmitting(false);
       }
     }
   };
   
-  const handleRemoveLocation = async (id: string) => {
-    try {
-        onDelete(id);
-        toast({ title: "Location Removed", variant: "destructive" });
-    } catch(error) {
-        toast({ variant: "destructive", title: "Failed to Remove Location" });
-    }
-  };
-
   return (
     <>
       <CardHeader>
@@ -181,7 +164,7 @@ export function ManageLocations({ locations, onAdd, onDelete }: ManageLocationsP
                                           </a>
                                         )}
                                     </div>
-                                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0" onClick={() => handleRemoveLocation(location.id)}>
+                                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0" onClick={() => onDelete(location.id)}>
                                         <Trash2 size={16} />
                                     </Button>
                                 </div>

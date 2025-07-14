@@ -4,17 +4,37 @@
 import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useLocalStorage } from "@/hooks/use-local-storage";
 import type { Mission } from "@/lib/types";
-import { missions as mockMissions } from "@/lib/mock-data";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, MapPin, ArrowRight, Home } from "lucide-react";
+import { Calendar, MapPin, ArrowRight, Home, Loader2 } from "lucide-react";
+import { collection, onSnapshot, query, where } from "firebase/firestore";
+import { db } from "@/lib/firebase/config";
 
 export default function MissionsPage() {
-    const [missions] = useLocalStorage<Mission[]>('missions', mockMissions);
-    const upcomingMissions = missions.filter(m => m.status === 'Upcoming');
+    const [missions, setMissions] = React.useState<Mission[]>([]);
+    const [isLoading, setIsLoading] = React.useState(true);
+
+    React.useEffect(() => {
+        const q = query(collection(db, "missions"), where("status", "==", "Upcoming"));
+        const unsubscribe = onSnapshot(q, (querySnapshot) => {
+            const upcomingMissions = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Mission));
+            setMissions(upcomingMissions);
+            setIsLoading(false);
+        });
+
+        return () => unsubscribe();
+    }, []);
+
+    if (isLoading) {
+        return (
+            <div className="flex items-center justify-center min-h-screen">
+                <Loader2 className="h-8 w-8 animate-spin" />
+                <p className="ml-4">Loading missions...</p>
+            </div>
+        );
+    }
 
     return (
         <div className="relative min-h-screen bg-background text-foreground p-4 md:p-8">
@@ -37,8 +57,8 @@ export default function MissionsPage() {
                 </header>
 
                 <main className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    {upcomingMissions.length > 0 ? (
-                        upcomingMissions.map(mission => (
+                    {missions.length > 0 ? (
+                        missions.map(mission => (
                             <Card key={mission.id} className="flex flex-col bg-card/80 backdrop-blur-sm hover:border-primary transition-all">
                                 {mission.imageUrl && (
                                     <div className="relative h-48 w-full">

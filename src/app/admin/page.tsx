@@ -14,89 +14,14 @@ import { ShieldAlert, Loader2, LogOut } from "lucide-react";
 import type { Mission, Player } from "@/lib/types";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { useLocalStorage } from "@/hooks/use-local-storage";
-import { 
-    missions as mockMissions, 
-    players as mockPlayers,
-    ranks as mockRanks
-} from "@/lib/mock-data";
 import { IconMarquee } from "@/components/icon-marquee";
 import { RealTimeFeed } from "@/components/admin/real-time-feed";
-
-const initialMissionTypes: MissionType[] = [
-    {
-      id: "search-destroy",
-      name: "Search & Destroy",
-      description: "Classic tactical mission—Team A plants a bomb, Team B defends.",
-      rules: [
-        "One life per round.",
-        "Team A must plant and detonate the bomb.",
-        "Team B defuses or eliminates all attackers."
-      ],
-      xpActions: [
-        { action: "Planting Bomb", value: 100 },
-        { action: "Bomb Detonation", value: 250 },
-        { action: "Defusing Bomb", value: 200 },
-        { action: "Kill", value: 50 },
-        { action: "Survived Round", value: 50 },
-      ],
-    },
-    {
-      id: "capture-flag",
-      name: "Capture the Flag",
-      description: "Steal the enemy flag and return it to your base.",
-      rules: [
-        "Respawn allowed every 1–2 minutes.",
-        "You must hold the flag for 30 seconds before capture is counted."
-      ],
-      xpActions: [
-        { action: "Capturing Flag", value: 300 },
-        { action: "Returning Flag", value: 150 },
-        { action: "Flag Carrier Elimination", value: 75 },
-        { action: "Flag Defense Kill", value: 50 },
-      ],
-    },
-];
-
-const initialMissionThemes: Theme[] = [
-    {
-      id: "urban-raid",
-      name: "Urban Raid",
-      description: "Concrete buildings, tight corridors, plywood \"rooms\", urban props (cars, barrels).",
-      rules: [
-        "No full-auto indoors.",
-        "Grenades & smokes allowed.",
-        "3-minute respawn waves.",
-        "Setup Tip: Use spray-painted “breach doors”",
-        "Setup Tip: Set up upstairs sniper windows (ladders/crates)",
-      ],
-      xpActions: [
-        { action: "Confirmed kill inside building", value: 50 },
-        { action: "Room clear leader", value: 100 }
-      ]
-    },
-     {
-      id: 'bush-war',
-      name: "Bush War Recon (Woodland)",
-      description: "Dense bush, trees, hidden trenches, natural cover.",
-      rules: [
-        "Stealth kills worth double.",
-        "Hit = go down, must be revived in 3 mins or bleed out.",
-        "Setup Tip: Bury comms boxes / maps for recon targets",
-        "Setup Tip: Ghillie suits encouraged",
-      ],
-      xpActions: [
-        { action: "Undetected recon", value: 100 },
-        { action: "Revive under fire", value: 50 }
-      ]
-    },
-];
-
-const initialLocations = [
-    { id: "loc-1", name: "Blackwood Forest", address: "123 Forest Drive", mapUrl: "https://maps.app.goo.gl/", imageUrl: "https://placehold.co/600x400/555555/ffffff.png?text=Forest" },
-    { id: "loc-2", name: "Delta Industrial Park", address: "456 Industrial Ave", imageUrl: "https://placehold.co/600x400/555555/ffffff.png?text=Industrial" },
-    { id: "loc-3", name: "Aridian Wastes", address: "789 Desert Road", imageUrl: "https://placehold.co/600x400/555555/ffffff.png?text=Desert" },
-];
+import { collection, onSnapshot, query } from "firebase/firestore";
+import { db } from "@/lib/firebase/config";
+import { addMission, deleteMission } from "@/services/missionService";
+import { promotePlayer, suspendPlayer } from "@/services/playerService";
+import { addLocation, deleteLocation, addMissionType, deleteMissionType, addMissionTheme, deleteMissionTheme } from "@/services/configService";
+import { useToast } from "@/hooks/use-toast";
 
 
 export type LocationType = {
@@ -117,60 +42,130 @@ const ConfigCard = ({ children, className }: { children: React.ReactNode, classN
 
 export default function AdminDashboardPage() {
   const router = useRouter();
-  const [missions, setMissions] = useLocalStorage<Mission[]>('missions', mockMissions);
-  const [players, setPlayers] = useLocalStorage<Player[]>('players', mockPlayers);
-  const [missionTypes, setMissionTypes] = useLocalStorage<MissionType[]>('missionTypes', initialMissionTypes);
-  const [missionThemes, setMissionThemes] = useLocalStorage<Theme[]>('missionThemes', initialMissionThemes);
-  const [locations, setLocations] = useLocalStorage<LocationType[]>('locations', initialLocations);
-  const [isMounted, setIsMounted] = React.useState(false);
-
+  const { toast } = useToast();
+  
+  const [missions, setMissions] = React.useState<Mission[]>([]);
+  const [players, setPlayers] = React.useState<Player[]>([]);
+  const [missionTypes, setMissionTypes] = React.useState<MissionType[]>([]);
+  const [missionThemes, setMissionThemes] = React.useState<Theme[]>([]);
+  const [locations, setLocations] = React.useState<LocationType[]>([]);
+  const [isLoading, setIsLoading] = React.useState(true);
+  
   React.useEffect(() => {
-    setIsMounted(true);
+    const collections = [
+      { name: "missions", setter: setMissions },
+      { name: "players", setter: setPlayers },
+      { name: "missionTypes", setter: setMissionTypes },
+      { name: "missionThemes", setter: setMissionThemes },
+      { name: "locations", setter: setLocations },
+    ];
+
+    const unsubscribes = collections.map(({ name, setter }) => {
+      const q = query(collection(db, name));
+      return onSnapshot(q, (querySnapshot) => {
+        const items = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as any));
+        setter(items);
+      });
+    });
+    
+    setIsLoading(false);
+
+    return () => unsubscribes.forEach(unsub => unsub());
   }, []);
 
-  const handleAddMission = (newMission: Omit<Mission, 'id'>) => {
-    const missionWithId = { ...newMission, id: `op-${Date.now()}` };
-    setMissions(prev => [...prev, missionWithId]);
+  const handleAddMission = async (newMission: Omit<Mission, 'id'>) => {
+    try {
+      await addMission(newMission);
+      toast({ title: "Mission Created!", description: `Operation ${newMission.name} has been created.` });
+    } catch (error) {
+      toast({ variant: "destructive", title: "Operation Failed", description: `An error occurred while creating the mission.` });
+    }
   };
   
-  const handleDeleteMission = (missionId: string) => {
-    setMissions(prev => prev.filter(m => m.id !== missionId));
+  const handleDeleteMission = async (missionId: string) => {
+    try {
+      await deleteMission(missionId);
+      toast({ title: "Mission Deleted", variant: "destructive" });
+    } catch (error) {
+      toast({ variant: "destructive", title: "Failed to delete mission." });
+    }
   };
   
-  const handlePromotePlayer = (playerId: string, newRank: string) => {
-    setPlayers(prev => prev.map(p => p.id === playerId ? { ...p, rank: newRank } : p));
+  const handlePromotePlayer = async (playerId: string, newRank: string) => {
+     try {
+      await promotePlayer(playerId, newRank);
+      const player = players.find(p => p.id === playerId);
+      toast({ title: "Player Promoted!", description: `${player?.codename} promoted to ${newRank}.` });
+    } catch (error) {
+      toast({ variant: "destructive", title: "Failed to promote player." });
+    }
   };
   
-  const handleSuspendPlayer = (playerId: string) => {
-    setPlayers(prev => prev.map(p => p.id === playerId ? { ...p, status: 'suspended' } : p));
+  const handleSuspendPlayer = async (playerId: string) => {
+    try {
+      await suspendPlayer(playerId);
+      toast({ title: "Player Suspended", variant: "destructive" });
+    } catch (error) {
+      toast({ variant: "destructive", title: "Failed to suspend player." });
+    }
   };
 
-  const handleAddMissionType = (newType: Omit<MissionType, 'id'>) => {
-    setMissionTypes(prev => [...prev, { ...newType, id: `type-${Date.now()}` }]);
+  const handleAddMissionType = async (newType: Omit<MissionType, 'id'>) => {
+    try {
+      await addMissionType(newType);
+      toast({ title: "Mission Type Added" });
+    } catch (error) {
+      toast({ variant: "destructive", title: "Failed to add Mission Type." });
+    }
   };
   
-  const handleDeleteMissionType = (typeId: string) => {
-    setMissionTypes(prev => prev.filter(t => t.id !== typeId));
+  const handleDeleteMissionType = async (typeId: string) => {
+     try {
+      await deleteMissionType(typeId);
+      toast({ title: "Mission Type Deleted", variant: "destructive" });
+    } catch (error) {
+      toast({ variant: "destructive", title: "Failed to delete Mission Type." });
+    }
   };
   
-  const handleAddMissionTheme = (newTheme: Omit<Theme, 'id'>) => {
-    setMissionThemes(prev => [...prev, { ...newTheme, id: `theme-${Date.now()}` }]);
+  const handleAddMissionTheme = async (newTheme: Omit<Theme, 'id'>) => {
+    try {
+      await addMissionTheme(newTheme);
+      toast({ title: "Mission Theme Added" });
+    } catch (error) {
+      toast({ variant: "destructive", title: "Failed to add Mission Theme." });
+    }
   };
 
-  const handleDeleteMissionTheme = (themeId: string) => {
-    setMissionThemes(prev => prev.filter(t => t.id !== themeId));
+  const handleDeleteMissionTheme = async (themeId: string) => {
+    try {
+      await deleteMissionTheme(themeId);
+      toast({ title: "Mission Theme Deleted", variant: "destructive" });
+    } catch (error) {
+      toast({ variant: "destructive", title: "Failed to delete Mission Theme." });
+    }
   };
   
-  const handleAddLocation = (newLocation: Omit<LocationType, 'id'>) => {
-    setLocations(prev => [...prev, { ...newLocation, id: `loc-${Date.now()}` }]);
+  const handleAddLocation = async (newLocation: Omit<LocationType, 'id'>) => {
+    try {
+      await addLocation(newLocation);
+      toast({ title: "Location Added" });
+    } catch (error) {
+      toast({ variant: "destructive", title: "Failed to add location." });
+    }
   };
   
-  const handleDeleteLocation = (locationId: string) => {
-    setLocations(prev => prev.filter(l => l.id !== locationId));
+  const handleDeleteLocation = async (locationId: string) => {
+     try {
+      await deleteLocation(locationId);
+      toast({ title: "Location Deleted", variant: "destructive" });
+    } catch (error) {
+      toast({ variant: "destructive", title: "Failed to delete location." });
+    }
   };
 
 
-  if (!isMounted) {
+  if (isLoading) {
     return (
         <div className="flex items-center justify-center min-h-screen">
             <Loader2 className="h-8 w-8 animate-spin" />

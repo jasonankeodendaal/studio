@@ -4,15 +4,16 @@
 import * as React from "react";
 import Image from "next/image";
 import { useParams, useRouter } from 'next/navigation';
-import { useLocalStorage } from "@/hooks/use-local-storage";
-import { missions as mockMissions, players as mockPlayers } from "@/lib/mock-data";
-import type { Mission } from "@/lib/types";
+import type { Mission, Player } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, ArrowLeft, Calendar, MapPin, User, Tag, Shield, Gem, MinusCircle, UserPlus, CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { collection, doc, onSnapshot } from "firebase/firestore";
+import { db } from "@/lib/firebase/config";
+import { registerPlayer } from "@/services/missionService";
 
 const InfoItem = ({ icon: Icon, label, value }: { icon: React.ElementType, label: string, value: React.ReactNode }) => (
     <div className="flex items-start gap-4">
@@ -41,20 +42,35 @@ export default function MissionDetailPage() {
     const missionId = params.id as string;
     const { toast } = useToast();
 
-    const [missions, setMissions] = useLocalStorage<Mission[]>('missions', mockMissions);
-    const [players] = useLocalStorage('players', mockPlayers);
-    const [isMounted, setIsMounted] = React.useState(false);
+    const [mission, setMission] = React.useState<Mission | null>(null);
+    const [players, setPlayers] = React.useState<Player[]>([]);
+    const [isLoading, setIsLoading] = React.useState(true);
     
     // For now, let's assume the logged-in player is 'Ghost_07'
     const loggedInPlayerId = 'alpha123';
 
     React.useEffect(() => {
-        setIsMounted(true);
-    }, []);
+        setIsLoading(true);
+        const unsubMission = onSnapshot(doc(db, "missions", missionId), (doc) => {
+            if (doc.exists()) {
+                setMission({ id: doc.id, ...doc.data() } as Mission);
+            } else {
+                toast({ variant: "destructive", title: "Mission not found" });
+                router.push('/missions');
+            }
+        });
+        const unsubPlayers = onSnapshot(collection(db, "players"), (snapshot) => {
+            setPlayers(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Player)));
+            setIsLoading(false);
+        });
 
-    const mission = missions.find(m => m.id === missionId);
+        return () => {
+            unsubMission();
+            unsubPlayers();
+        };
+    }, [missionId, router, toast]);
 
-    if (!isMounted) {
+    if (isLoading) {
         return (
             <div className="flex items-center justify-center min-h-screen">
                 <Loader2 className="h-8 w-8 animate-spin" />
@@ -68,26 +84,22 @@ export default function MissionDetailPage() {
     }
 
     const isPlayerRegistered = mission.registeredPlayers.some(p => p.id === loggedInPlayerId);
-    const hasRentals = Object.values(mission.gearRentals).some(item => item.available);
+    const hasRentals = mission.gearRentals && Object.values(mission.gearRentals).some(item => item.available);
     const registeredPlayerDetails = mission.registeredPlayers.map(rp => players.find(p => p.id === rp.id)).filter(Boolean);
 
-    const handleRegister = () => {
+    const handleRegister = async () => {
         if (isPlayerRegistered) return;
 
-        setMissions(prevMissions => prevMissions.map(m => {
-            if (m.id === missionId) {
-                // For simplicity, auto-registration doesn't include rentals.
-                // A more complex implementation would have a dialog here.
-                const newRegistration = { id: loggedInPlayerId, rentals: { guns: false, vests: false, gloves: false, bbBullets: false }};
-                return { ...m, registeredPlayers: [...m.registeredPlayers, newRegistration] };
-            }
-            return m;
-        }));
-
-        toast({
-            title: "Registration Successful!",
-            description: `You are now registered for ${mission.name}.`,
-        });
+        try {
+            const newRegistration = { id: loggedInPlayerId, rentals: { guns: false, vests: false, gloves: false, bbBullets: false }};
+            await registerPlayer(missionId, newRegistration);
+            toast({
+                title: "Registration Successful!",
+                description: `You are now registered for ${mission.name}.`,
+            });
+        } catch (error) {
+            toast({ variant: "destructive", title: "Registration Failed" });
+        }
     }
 
     return (

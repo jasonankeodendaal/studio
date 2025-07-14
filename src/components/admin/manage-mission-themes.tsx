@@ -11,12 +11,11 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import type { Theme, XPAction } from "./manage-mission-types";
-import { useToast } from "@/hooks/use-toast";
 
 type ManageMissionThemesProps = {
   missionThemes: Theme[];
-  onAdd: (theme: Omit<Theme, 'id'>) => void;
-  onDelete: (themeId: string) => void;
+  onAdd: (theme: Omit<Theme, 'id'>) => Promise<void>;
+  onDelete: (themeId: string) => Promise<void>;
 };
 
 export function ManageMissionThemes({
@@ -30,7 +29,6 @@ export function ManageMissionThemes({
   const [currentThemeRule, setCurrentThemeRule] = React.useState("");
   const [newThemeXPActions, setNewThemeXPActions] = React.useState<XPAction[]>([]);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
-  const { toast } = useToast();
 
   const handleAddThemeRule = () => {
     if (currentThemeRule.trim()) {
@@ -73,27 +71,15 @@ export function ManageMissionThemes({
       };
 
       try {
-        onAdd(newTheme);
-        toast({ title: "Mission Theme Added" });
+        await onAdd(newTheme);
         setNewThemeName("");
         setNewThemeDescription("");
         setNewThemeRules([]);
         setCurrentThemeRule("");
         setNewThemeXPActions([]);
-      } catch (error) {
-         toast({ variant: "destructive", title: "Failed to Add Theme" });
       } finally {
         setIsSubmitting(false);
       }
-    }
-  };
-
-  const handleRemoveTheme = async (themeId: string) => {
-    try {
-      onDelete(themeId);
-      toast({ title: "Mission Theme Removed", variant: "destructive" });
-    } catch(error) {
-      toast({ variant: "destructive", title: "Failed to Remove Theme" });
     }
   };
 
@@ -195,10 +181,10 @@ export function ManageMissionThemes({
           <Separator className="my-4"/>
           <Accordion type="single" collapsible className="w-full">
             {missionThemes.map((theme) => (
-              <AccordionItem value={theme.name} key={theme.name}>
+              <AccordionItem value={theme.name} key={theme.id}>
                  <div className="flex items-center justify-between">
                     <AccordionTrigger className="flex-grow">{theme.name}</AccordionTrigger>
-                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0" onClick={() => handleRemoveTheme(theme.id!)}>
+                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0" onClick={() => onDelete(theme.id!)}>
                         <Trash2 size={16} />
                     </Button>
                  </div>

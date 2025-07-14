@@ -31,8 +31,8 @@ type ManageMissionsProps = {
   missionTypes: MissionType[];
   missionThemes: Theme[];
   locations: string[];
-  onMissionAdd: (mission: Omit<Mission, 'id'>) => void;
-  onMissionDelete: (missionId: string) => void;
+  onMissionAdd: (mission: Omit<Mission, 'id'>) => Promise<void>;
+  onMissionDelete: (missionId: string) => Promise<void>;
 };
 
 export function ManageMissions({ missions, missionTypes, missionThemes, locations, onMissionAdd, onMissionDelete }: ManageMissionsProps) {
@@ -41,12 +41,7 @@ export function ManageMissions({ missions, missionTypes, missionThemes, location
   
   const handleDelete = async (missionId: string) => {
     try {
-        onMissionDelete(missionId);
-        toast({
-            title: "Mission Deleted",
-            description: "The mission has been removed from the session.",
-            variant: "destructive"
-        })
+        await onMissionDelete(missionId);
     } catch (error) {
          toast({
             title: "Error Deleting Mission",
@@ -55,6 +50,19 @@ export function ManageMissions({ missions, missionTypes, missionThemes, location
         })
     }
   }
+
+  const handleMissionSubmit = async (missionData: Omit<Mission, 'id'>) => {
+    try {
+        await onMissionAdd(missionData);
+        setIsAddMissionOpen(false);
+    } catch (error) {
+        toast({
+            title: "Error Creating Mission",
+            description: "Could not create the mission. Please try again.",
+            variant: "destructive"
+        });
+    }
+  };
 
   return (
     <>
@@ -102,7 +110,7 @@ export function ManageMissions({ missions, missionTypes, missionThemes, location
                                 <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
                                 <AlertDialogDescription>
                                     This action cannot be undone. This will permanently delete the mission
-                                    from the current session.
+                                    and all associated log data.
                                 </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>
@@ -124,7 +132,7 @@ export function ManageMissions({ missions, missionTypes, missionThemes, location
         missionTypes={missionTypes}
         missionThemes={missionThemes}
         locations={locations}
-        onMissionSubmit={onMissionAdd}
+        onMissionSubmit={handleMissionSubmit}
       />
     </>
   );

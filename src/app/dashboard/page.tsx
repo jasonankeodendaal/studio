@@ -5,30 +5,64 @@ import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from 'next/navigation';
-import { useLocalStorage } from "@/hooks/use-local-storage";
-import { players as mockPlayers, ranks as mockRanks } from "@/lib/mock-data";
 import type { Player, Rank } from "@/lib/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { RankIcon } from "@/components/rank-icon";
-import { BarChart, LogOut, Shield, Swords, Hash } from "lucide-react";
+import { BarChart, LogOut, Shield, Swords, Hash, Loader2 } from "lucide-react";
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart"
-import { Bar, XAxis, YAxis, CartesianGrid, BarChart as RechartsBarChart } from "recharts"
+import { Bar, XAxis, YAxis, CartesianGrid, BarChart as RechartsBarChart } from "recharts";
+import { collection, onSnapshot, query } from "firebase/firestore";
+import { db } from "@/lib/firebase/config";
 
 
 export default function PlayerDashboardPage() {
     const router = useRouter();
-    const [players] = useLocalStorage<Player[]>('players', mockPlayers);
-    const [ranks] = useLocalStorage<Rank[]>('ranks', mockRanks);
+    const [players, setPlayers] = React.useState<Player[]>([]);
+    const [ranks, setRanks] = React.useState<Rank[]>([]);
+    const [isLoading, setIsLoading] = React.useState(true);
     
     // For now, let's assume the logged-in player is 'Ghost_07'
-    const player = players.find(p => p.id === 'alpha123');
+    const loggedInPlayerId = 'alpha123';
+    
+    React.useEffect(() => {
+        const playerQuery = query(collection(db, "players"));
+        const rankQuery = query(collection(db, "ranks"));
+
+        const unsubPlayers = onSnapshot(playerQuery, (snapshot) => {
+            setPlayers(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Player)));
+            setIsLoading(false);
+        });
+
+        const unsubRanks = onSnapshot(rankQuery, (snapshot) => {
+            const fetchedRanks = snapshot.docs.map(doc => ({ ...doc.data() } as Rank));
+            // Ensure ranks are sorted by XP
+            fetchedRanks.sort((a, b) => a.xp - b.xp);
+            setRanks(fetchedRanks);
+        });
+
+        return () => {
+            unsubPlayers();
+            unsubRanks();
+        };
+    }, []);
+
+    if (isLoading) {
+        return (
+             <div className="flex items-center justify-center min-h-screen">
+                <Loader2 className="h-8 w-8 animate-spin" />
+                <p className="ml-4">Loading Player Data...</p>
+            </div>
+        );
+    }
+    
+    const player = players.find(p => p.id === loggedInPlayerId);
 
     if (!player) {
         return <div>Player not found.</div>;

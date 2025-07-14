@@ -7,9 +7,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ArrowUpCircle } from "lucide-react";
-import { ranks, type Player } from "@/lib/types";
+import type { Player, Rank } from "@/lib/types";
 import { RankIcon } from "../rank-icon";
 import { useToast } from "@/hooks/use-toast";
+import { collection, onSnapshot, query } from "firebase/firestore";
+import { db } from "@/lib/firebase/config";
 
 type RankPromotionsProps = {
   players: Player[];
@@ -18,9 +20,21 @@ type RankPromotionsProps = {
 
 export function RankPromotions({ players, onPromotePlayer }: RankPromotionsProps) {
   const { toast } = useToast();
+  const [ranks, setRanks] = React.useState<Rank[]>([]);
   const sortedPlayers = [...players].sort((a, b) => b.xp - a.xp);
 
+  React.useEffect(() => {
+    const q = query(collection(db, "ranks"));
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+        const fetchedRanks = snapshot.docs.map(doc => ({ ...doc.data() } as Rank));
+        fetchedRanks.sort((a, b) => a.xp - b.xp);
+        setRanks(fetchedRanks);
+    });
+    return () => unsubscribe();
+  }, []);
+
   const getNextRank = (currentRankName: string) => {
+    if (ranks.length === 0) return null;
     const currentRankIndex = ranks.findIndex(r => r.name === currentRankName);
     if (currentRankIndex === -1 || currentRankIndex + 1 >= ranks.length) {
       return null;
@@ -40,10 +54,6 @@ export function RankPromotions({ players, onPromotePlayer }: RankPromotionsProps
 
     try {
         onPromotePlayer(player.id, nextRank.name);
-        toast({
-            title: "Player Promoted!",
-            description: `${player.codename} has been promoted to ${nextRank.name}.`
-        });
     } catch(error) {
         toast({
             variant: "destructive",

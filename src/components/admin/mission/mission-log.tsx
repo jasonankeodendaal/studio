@@ -8,6 +8,7 @@ import { formatDistanceToNow } from "date-fns";
 
 export type MissionLogEvent = {
     id: string;
+    missionId: string;
     type: 'elimination' | 'achievement';
     message: string;
     timestamp: string;
