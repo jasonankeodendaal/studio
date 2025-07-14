@@ -2,7 +2,7 @@
 "use client";
 
 import * as React from 'react';
-import type { Mission, Player, Rank } from "@/lib/types";
+import type { Mission, Player, Rank, RequiredGearItem } from "@/lib/types";
 import { missions as mockMissions, players as mockPlayers, ranks as mockRanks, missionLog as mockLog } from "@/lib/mock-data";
 import { MissionType, Theme } from "@/components/admin/manage-mission-types";
 import { LocationType } from "@/app/admin/page";
@@ -17,6 +17,7 @@ type AppData = {
     missionTypes: MissionType[];
     missionThemes: Theme[];
     locations: LocationType[];
+    requiredGearItems: RequiredGearItem[];
     missionLogs: MissionLogEvent[];
     commandersLog: string;
 };
@@ -97,6 +98,13 @@ const initialLocations: LocationType[] = [
     { id: "aridian-wastes", name: "Aridian Wastes", address: "789 Desert Road", imageUrl: "https://placehold.co/600x400/C19A6B/FFFFFF?text=Aridian" },
 ];
 
+const initialRequiredGear: RequiredGearItem[] = [
+    { id: "gear-goggles", label: "ANSI Z87.1 Rated Goggles" },
+    { id: "gear-facepro", label: "Lower Face Protection (Mesh/Hard)" },
+    { id: "gear-comms", label: "Radio Communication Device" },
+    { id: "gear-boots", label: "Boots (Ankle Support)" },
+    { id: "gear-chrono", label: "All guns must be chronographed" },
+];
 
 // --- Core Service ---
 
@@ -106,7 +114,8 @@ function getInitialData(): AppData {
         players: [], 
         missionTypes: [], 
         missionThemes: [], 
-        locations: [], 
+        locations: [],
+        requiredGearItems: [],
         missionLogs: [], 
         commandersLog: "" 
     };
@@ -132,6 +141,7 @@ function getData(): AppData {
         missionTypes: initialMissionTypes,
         missionThemes: initialMissionThemes,
         locations: initialLocations,
+        requiredGearItems: initialRequiredGear,
         missionLogs: mockLog,
         commandersLog: "Commander's Log: All systems nominal. Ready for next operation."
     };
@@ -156,18 +166,21 @@ export function useData() {
     React.useEffect(() => {
         const handleStorageChange = () => {
             setData(getData());
-            setDataLoaded(true);
         };
         
-        // Initial load
-        handleStorageChange();
+        // Initial load.
+        // Use a timeout to ensure this runs after the initial render, preventing hydration mismatches.
+        const timer = setTimeout(() => {
+            handleStorageChange();
+            setDataLoaded(true);
+        }, 0);
 
-        // Listen for changes from other tabs
+
         window.addEventListener('local-storage', handleStorageChange);
-        // Also listen for direct storage events (e.g., from dev tools)
         window.addEventListener('storage', handleStorageChange);
         
         return () => {
+            clearTimeout(timer);
             window.removeEventListener('local-storage', handleStorageChange);
             window.removeEventListener('storage', handleStorageChange);
         };
@@ -356,5 +369,18 @@ export const addMissionTheme = async (missionTheme: Omit<Theme, 'id'>) => {
 export const deleteMissionTheme = async (themeId: string) => {
     const data = getData();
     data.missionThemes = data.missionThemes.filter(t => t.id !== themeId);
+    saveData(data);
+};
+
+export const addRequiredGearItem = async (item: Omit<RequiredGearItem, 'id'>) => {
+    const data = getData();
+    const newItem: RequiredGearItem = { ...item, id: generateId('gear') };
+    data.requiredGearItems.push(newItem);
+    saveData(data);
+};
+
+export const deleteRequiredGearItem = async (itemId: string) => {
+    const data = getData();
+    data.requiredGearItems = data.requiredGearItems.filter(i => i.id !== itemId);
     saveData(data);
 };

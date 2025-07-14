@@ -11,7 +11,7 @@ import { ManageMissionTypes, MissionType, Theme } from "@/components/admin/manag
 import { ManageMissionThemes } from "@/components/admin/manage-mission-themes";
 import { ManageLocations } from "@/components/admin/manage-locations";
 import { ShieldAlert, Loader2, LogOut } from "lucide-react";
-import type { Mission, Player } from "@/lib/types";
+import type { Mission, Player, RequiredGearItem } from "@/lib/types";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { IconMarquee } from "@/components/icon-marquee";
@@ -29,9 +29,12 @@ import {
     deleteMissionType,
     addMissionTheme,
     deleteMissionTheme,
+    addRequiredGearItem,
+    deleteRequiredGearItem,
 } from "@/services/localDataService";
 import { useToast } from "@/hooks/use-toast";
 import { CommandersLog } from "@/components/admin/commanders-log";
+import { ManageRequiredGear } from "@/components/admin/manage-required-gear";
 
 
 export type LocationType = {
@@ -54,7 +57,7 @@ export default function AdminDashboardPage() {
   const router = useRouter();
   const { toast } = useToast();
   
-  const { dataLoaded, missions, players, missionTypes, missionThemes, locations, commandersLog } = useData();
+  const { dataLoaded, missions, players, missionTypes, missionThemes, locations, commandersLog, requiredGearItems } = useData();
   const [logNotes, setLogNotes] = React.useState(commandersLog);
   
   React.useEffect(() => {
@@ -152,6 +155,24 @@ export default function AdminDashboardPage() {
     }
   };
 
+  const handleAddRequiredGear = async (newItem: Omit<RequiredGearItem, 'id'>) => {
+    try {
+      await addRequiredGearItem(newItem);
+      toast({ title: "Gear Item Added" });
+    } catch (error) {
+      toast({ variant: "destructive", title: "Failed to add gear item." });
+    }
+  };
+
+  const handleDeleteRequiredGear = async (itemId: string) => {
+     try {
+      await deleteRequiredGearItem(itemId);
+      toast({ title: "Gear Item Deleted", variant: "destructive" });
+    } catch (error) {
+      toast({ variant: "destructive", title: "Failed to delete gear item." });
+    }
+  };
+
   const handleSaveLog = async (notes: string) => {
     try {
         await saveCommandersLog(notes);
@@ -216,6 +237,7 @@ export default function AdminDashboardPage() {
                 missionTypes={missionTypes} 
                 missionThemes={missionThemes}
                 locations={locations.map(l => l.name)}
+                requiredGearItems={requiredGearItems}
                 onMissionAdd={handleAddMission}
                 onMissionDelete={handleDeleteMission}
               />
@@ -233,26 +255,33 @@ export default function AdminDashboardPage() {
               />
             </TabsContent>
             <TabsContent value="config" className="mt-6">
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                  <ConfigCard>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                  <ConfigCard className="lg:col-span-1">
                       <ManageMissionTypes
                         missionTypes={missionTypes}
                         onAdd={handleAddMissionType}
                         onDelete={handleDeleteMissionType}
                       />
                   </ConfigCard>
-                  <ConfigCard>
+                  <ConfigCard className="lg:col-span-1">
                       <ManageMissionThemes
                         missionThemes={missionThemes}
                         onAdd={handleAddMissionTheme}
                         onDelete={handleDeleteMissionTheme}
                       />
                   </ConfigCard>
-                  <ConfigCard>
+                  <ConfigCard className="lg:col-span-1">
                       <ManageLocations 
                         locations={locations}
                         onAdd={handleAddLocation}
                         onDelete={handleDeleteLocation}
+                      />
+                  </ConfigCard>
+                  <ConfigCard className="lg:col-span-1">
+                      <ManageRequiredGear
+                        gearItems={requiredGearItems}
+                        onAdd={handleAddRequiredGear}
+                        onDelete={handleDeleteRequiredGear}
                       />
                   </ConfigCard>
               </div>

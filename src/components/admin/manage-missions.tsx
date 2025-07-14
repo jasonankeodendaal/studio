@@ -9,7 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { PlusCircle } from "lucide-react";
 import { AddMissionForm } from "@/components/admin/add-mission-form";
-import type { Mission } from "@/lib/types";
+import type { Mission, RequiredGearItem } from "@/lib/types";
 import type { MissionType, Theme } from "./manage-mission-types";
 import {
   AlertDialog,
@@ -31,11 +31,12 @@ type ManageMissionsProps = {
   missionTypes: MissionType[];
   missionThemes: Theme[];
   locations: string[];
+  requiredGearItems: RequiredGearItem[];
   onMissionAdd: (mission: Omit<Mission, 'id'>) => Promise<void>;
   onMissionDelete: (missionId: string) => Promise<void>;
 };
 
-export function ManageMissions({ missions, missionTypes, missionThemes, locations, onMissionAdd, onMissionDelete }: ManageMissionsProps) {
+export function ManageMissions({ missions, missionTypes, missionThemes, locations, requiredGearItems, onMissionAdd, onMissionDelete }: ManageMissionsProps) {
   const [isAddMissionOpen, setIsAddMissionOpen] = React.useState(false);
   const { toast } = useToast();
   
@@ -131,10 +132,9 @@ export function ManageMissions({ missions, missionTypes, missionThemes, location
         missionTypes={missionTypes}
         missionThemes={missionThemes}
         locations={locations}
+        requiredGearItems={requiredGearItems}
         onMissionSubmit={onMissionAdd}
       />
     </>
   );
 }
-
-    

@@ -38,19 +38,11 @@ import { format } from "date-fns";
 import { Calendar } from "@/components/ui/calendar";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
-import type { Mission } from "@/lib/types";
+import type { Mission, RequiredGearItem } from "@/lib/types";
 import { Textarea } from "@/components/ui/textarea";
 import type { MissionType, Theme } from "./manage-mission-types";
 import { useToast } from "@/hooks/use-toast";
 import { uploadImage } from "@/services/localDataService";
-
-const requiredGearItems = [
-    { id: "goggles", label: "ANSI Z87.1 Rated Goggles" },
-    { id: "facepro", label: "Lower Face Protection (Mesh/Hard)" },
-    { id: "comms", label: "Radio Communication Device" },
-    { id: "boots", label: "Boots (Ankle Support)" },
-    { id: "chrono", label: "All guns must be chronographed" },
-] as const;
 
 const formSchema = z.object({
   name: z.string().min(1, "Mission name is required."),
@@ -86,11 +78,12 @@ type AddMissionFormProps = {
   missionTypes: MissionType[];
   missionThemes: Theme[];
   locations: string[];
+  requiredGearItems: RequiredGearItem[];
   onMissionSubmit: (mission: Omit<Mission, 'id'>) => Promise<void>;
   mission?: Mission;
 };
 
-export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThemes, locations, onMissionSubmit, mission }: AddMissionFormProps) {
+export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThemes, locations, requiredGearItems, onMissionSubmit, mission }: AddMissionFormProps) {
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
   const { toast } = useToast();

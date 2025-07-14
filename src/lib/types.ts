@@ -41,3 +41,8 @@ export type Rank = {
   xp: number;
   icon: LucideIcon;
 };
+
+export type RequiredGearItem = {
+    id: string;
+    label: string;
+};
