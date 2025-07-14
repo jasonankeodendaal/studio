@@ -23,14 +23,10 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { Player } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
 import { Skull } from "lucide-react";
-
-const formSchema = z.object({
-  playerId: z.string().min(1, { message: "You must select a player." }),
-});
+import { Input } from "@/components/ui/input";
 
 type TrackDeathDialogProps = {
   isOpen: boolean;
@@ -45,13 +41,24 @@ export function TrackDeathDialog({
   registeredPlayers,
   onConfirm,
 }: TrackDeathDialogProps) {
+  const { toast } = useToast();
+
+  // Create a Zod schema that dynamically validates against the list of registered players.
+  const formSchema = z.object({
+    playerCodename: z.string()
+      .min(1, { message: "Player codename is required." })
+      .refine(
+        (codename) => registeredPlayers.some(p => p.codename.toLowerCase() === codename.toLowerCase()),
+        { message: "This codename is not registered for the mission." }
+      ),
+  });
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      playerId: "",
+      playerCodename: "",
     },
   });
-  const { toast } = useToast();
 
   React.useEffect(() => {
     if (isOpen) {
@@ -60,14 +67,25 @@ export function TrackDeathDialog({
   }, [isOpen, form]);
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    onConfirm(values.playerId);
-    const player = registeredPlayers.find(p => p.id === values.playerId);
-    toast({
-      title: "Elimination Logged",
-      description: `${player?.codename} has been marked as eliminated.`,
-      variant: "destructive",
-    });
-    onOpenChange(false);
+    const player = registeredPlayers.find(p => p.codename.toLowerCase() === values.playerCodename.toLowerCase());
+
+    if (player) {
+      onConfirm(player.id);
+      toast({
+        title: "Elimination Logged",
+        description: `${player.codename} has been marked as eliminated.`,
+        variant: "destructive",
+      });
+      onOpenChange(false);
+    } 
+    // The Zod resolver should prevent this case, but it's good practice to handle it.
+    else {
+        toast({
+            title: "Player Not Found",
+            description: `Could not find a player with the codename "${values.playerCodename}".`,
+            variant: "destructive",
+        });
+    }
   }
 
   return (
@@ -79,37 +97,24 @@ export function TrackDeathDialog({
             Track Player Elimination
           </DialogTitle>
           <DialogDescription>
-            Select a player to confirm their elimination and apply the XP penalty.
+            Enter a player's codename to confirm their elimination and apply the XP penalty.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <FormField
               control={form.control}
-              name="playerId"
+              name="playerCodename"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Select Player</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Choose a player..." />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {registeredPlayers.length > 0 ? (
-                        registeredPlayers.map((p) => (
-                          <SelectItem key={p.id} value={p.id}>
-                            {p.codename} ({p.rank})
-                          </SelectItem>
-                        ))
-                      ) : (
-                        <SelectItem value="none" disabled>
-                          No players registered for this mission.
-                        </SelectItem>
-                      )}
-                    </SelectContent>
-                  </Select>
+                  <FormLabel>Player Codename</FormLabel>
+                   <FormControl>
+                     <Input
+                        placeholder="e.g., Ghost_07"
+                        autoComplete="off"
+                        {...field}
+                      />
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
