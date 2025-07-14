@@ -9,12 +9,6 @@ export default {
     './src/app/**/*.{js,ts,jsx,tsx,mdx}',
   ],
   theme: {
-    screens: {
-      'mobile': '320px',
-      'tablet': '600px',
-      'desktop': '1024px',
-      'tv': '1920px',
-    },
     extend: {
       backgroundImage: {
         'gradient-radial': 'radial-gradient(ellipse at center, var(--tw-gradient-stops))',
