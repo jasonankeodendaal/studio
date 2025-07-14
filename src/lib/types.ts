@@ -1,6 +1,18 @@
 
 import type { LucideIcon } from "lucide-react";
-import type { RegisteredPlayer } from "@/components/admin/mission/registered-players";
+
+export type RegisteredPlayer = {
+    id: string;
+    rentals: {
+        guns: boolean;
+        vests: boolean;
+        gloves: boolean;
+        bbBullets: boolean;
+    };
+    paymentStatus: 'Paid' | 'Unpaid';
+    paymentMethod: 'Cash' | 'Card' | 'EFT' | 'Unspecified';
+    totalFee: number;
+};
 
 export type Mission = {
   id: string;

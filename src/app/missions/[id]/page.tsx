@@ -4,7 +4,7 @@
 import * as React from "react";
 import Image from "next/image";
 import { useParams, useRouter } from 'next/navigation';
-import type { Mission, Player } from "@/lib/types";
+import type { Mission, Player, RegisteredPlayer } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, ArrowLeft, Calendar, MapPin, User, Tag, Shield, Gem, MinusCircle, UserPlus, CheckCircle, Axe } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -73,7 +73,13 @@ export default function MissionDetailPage() {
         if (isPlayerRegistered) return;
 
         try {
-            const newRegistration = { id: loggedInPlayerId, rentals: { guns: false, vests: false, gloves: false, bbBullets: false }};
+            const newRegistration: RegisteredPlayer = { 
+                id: loggedInPlayerId, 
+                rentals: { guns: false, vests: false, gloves: false, bbBullets: false },
+                paymentStatus: 'Unpaid',
+                paymentMethod: 'Unspecified',
+                totalFee: mission.gameFee, // Base fee, rentals would be added in a more complex flow
+            };
             await registerPlayerService(missionId, newRegistration);
             toast({
                 title: "Registration Successful!",

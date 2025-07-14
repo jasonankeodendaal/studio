@@ -108,11 +108,11 @@ export const missions: Mission[] = [
     status: 'Completed',
     location: 'Aridian Wastes',
     registeredPlayers: [
-        { id: 'alpha123', rentals: { guns: false, vests: false, gloves: false, bbBullets: false } },
-        { id: 'charlie789', rentals: { guns: false, vests: false, gloves: false, bbBullets: false } },
-        { id: 'delta101', rentals: { guns: false, vests: false, gloves: false, bbBullets: false } },
-        { id: 'echo212', rentals: { guns: false, vests: false, gloves: false, bbBullets: false } },
-        { id: 'foxtrot313', rentals: { guns: false, vests: false, gloves: false, bbBullets: false } }
+        { id: 'alpha123', rentals: { guns: false, vests: false, gloves: false, bbBullets: false }, paymentStatus: 'Paid', paymentMethod: 'Card', totalFee: 200 },
+        { id: 'charlie789', rentals: { guns: false, vests: false, gloves: false, bbBullets: false }, paymentStatus: 'Paid', paymentMethod: 'Cash', totalFee: 200 },
+        { id: 'delta101', rentals: { guns: true, vests: false, gloves: false, bbBullets: true }, paymentStatus: 'Unpaid', paymentMethod: 'Unspecified', totalFee: 300 },
+        { id: 'echo212', rentals: { guns: false, vests: false, gloves: false, bbBullets: false }, paymentStatus: 'Paid', paymentMethod: 'EFT', totalFee: 200 },
+        { id: 'foxtrot313', rentals: { guns: false, vests: false, gloves: false, bbBullets: false }, paymentStatus: 'Paid', paymentMethod: 'Card', totalFee: 200 }
     ]
   },
 ];
@@ -216,5 +216,3 @@ export const players: Player[] = [
     { id: 'hotel515', codename: 'Nightshade', fullName: 'Nora Hill', email: 'n.hill@email.com', phone: '555-0108', age: 27, playerCode: 'NITE-515', rank: 'Civilian', xp: 0, missionsCompleted: [], avatar: 'https://iili.io/FVlDO4b.png', status: 'active', location: 'Port Elizabeth, Eastern Cape', pin: '1234' },
     { id: 'india616', codename: 'Warlock', fullName: 'Ian Jones', email: 'i.jones@email.com', phone: '555-0109', age: 33, playerCode: 'WRLK-616', rank: 'Civilian', xp: 0, missionsCompleted: [], avatar: 'https://iili.io/FVlDPn1.png', status: 'active', location: 'Johannesburg, Gauteng', pin: '1234' }
 ];
-
-    

@@ -2,11 +2,10 @@
 "use client";
 
 import * as React from 'react';
-import type { Broadcast, Mission, Player, Rank, RequiredGearItem } from "@/lib/types";
+import type { Broadcast, Mission, Player, Rank, RequiredGearItem, RegisteredPlayer } from "@/lib/types";
 import { missions as mockMissions, players as mockPlayers, ranks as mockRanks, missionLog as mockLog } from "@/lib/mock-data";
 import { MissionType, Theme } from "@/components/admin/manage-mission-types";
 import { LocationType } from "@/app/admin/page";
-import type { RegisteredPlayer } from "@/components/admin/mission/registered-players";
 import type { MissionLogEvent } from "@/components/admin/mission/mission-log";
 
 const LOCAL_STORAGE_KEY = 'bosjol-tactical-ops-data';
@@ -290,6 +289,24 @@ export const removePlayer = async (missionId: string, playerId: string) => {
     if (mission) {
         mission.registeredPlayers = mission.registeredPlayers.filter(p => p.id !== playerId);
         saveData(data);
+    }
+};
+
+export const togglePlayerPaymentStatus = async (missionId: string, playerId: string) => {
+    const data = getData();
+    const mission = data.missions.find(m => m.id === missionId);
+    if (mission) {
+        const playerReg = mission.registeredPlayers.find(p => p.id === playerId);
+        if (playerReg) {
+            playerReg.paymentStatus = playerReg.paymentStatus === 'Paid' ? 'Unpaid' : 'Paid';
+             if (playerReg.paymentStatus === 'Unpaid') {
+                playerReg.paymentMethod = 'Unspecified';
+            } else if (playerReg.paymentMethod === 'Unspecified') {
+                // Default to cash if marking as paid from an unspecified state
+                playerReg.paymentMethod = 'Cash';
+            }
+            saveData(data);
+        }
     }
 };
 

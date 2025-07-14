@@ -21,7 +21,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 const kpiCardClasses = "bg-card/50 backdrop-blur-sm border-primary/20";
 
 const calculateMissionRevenueDetails = (mission: any) => {
-    const attendance = mission.registeredPlayers?.length || 0;
+    const paidPlayers = mission.registeredPlayers?.filter((p: any) => p.paymentStatus === 'Paid') || [];
+    const attendance = paidPlayers.length || 0;
     if (attendance === 0) {
         return {
             totalRevenue: 0,
@@ -35,7 +36,7 @@ const calculateMissionRevenueDetails = (mission: any) => {
     let rentalRevenueTotal = 0;
     const rentalQuantities = { guns: 0, vests: 0, gloves: 0, bbBullets: 0 };
 
-    mission.registeredPlayers.forEach((player: any) => {
+    paidPlayers.forEach((player: any) => {
         gameFeesTotal += mission.gameFee || 0;
         if (player.rentals) {
             if (player.rentals.guns && mission.gearRentals?.guns?.available) {

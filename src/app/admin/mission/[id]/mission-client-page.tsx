@@ -9,13 +9,12 @@ import { Button } from "@/components/ui/button";
 import { MissionHeader } from "@/components/admin/mission/mission-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { MissionInfoCard } from "@/components/admin/mission/mission-info-card";
-import { RegisteredPlayers, type RegisteredPlayer } from "@/components/admin/mission/registered-players";
+import { RegisteredPlayers } from "@/components/admin/mission/registered-players";
 import { AssignXpDialog } from "@/components/admin/assign-xp-dialog";
 import { RegisterPlayerDialog } from "@/components/admin/mission/register-player-dialog";
-import type { Mission, Player } from "@/lib/types";
+import type { Mission, Player, RegisteredPlayer } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
 import { AddMissionForm } from "@/components/admin/add-mission-form";
-import { LocationType } from "../../page";
 import { TrackDeathDialog } from "@/components/admin/mission/track-death-dialog";
 import {
     useData,
@@ -27,7 +26,8 @@ import {
     addMissionLogEvent,
     finalizeScores as finalizeScoresService,
     addMission as cloneMissionService,
-    deleteMission
+    deleteMission,
+    togglePlayerPaymentStatus
 } from "@/services/localDataService";
 import { MissionLog, type MissionLogEvent } from "@/components/admin/mission/mission-log";
 
@@ -152,6 +152,15 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
             toast({ variant: "destructive", title: "Error", description: "Failed to remove player." });
         }
     };
+    
+    const handleTogglePayment = async (playerId: string) => {
+        try {
+            await togglePlayerPaymentStatus(missionId, playerId);
+            toast({ title: "Payment Status Updated" });
+        } catch (error) {
+            toast({ variant: "destructive", title: "Error", description: "Failed to update payment status." });
+        }
+    };
 
     const handleEditMission = async (updatedMissionData: Partial<Omit<Mission, 'id' | 'imageUrl' | 'registeredPlayers'>>) => {
          try {
@@ -251,6 +260,7 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
                             onAssignXpClick={handleOpenXpDialog}
                             onRegisterClick={() => setIsRegisterDialogOpen(true)}
                             onRemovePlayer={handleRemovePlayer}
+                            onTogglePayment={handleTogglePayment}
                         />
                          <MissionLog events={missionLog} />
                     </div>

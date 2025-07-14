@@ -8,26 +8,17 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { RankIcon } from "@/components/rank-icon";
 import type { Player, Mission } from "@/lib/mock-data";
-import { Award, Hash, Trash2, UserPlus, Gamepad2, Shirt, Hand, Target } from "lucide-react";
+import { Award, Hash, Trash2, UserPlus, Gamepad2, Shirt, Hand, Target, CheckCircle, XCircle } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-
-
-export type RegisteredPlayer = {
-    id: string;
-    rentals: {
-        guns: boolean;
-        vests: boolean;
-        gloves: boolean;
-        bbBullets: boolean;
-    }
-};
+import type { RegisteredPlayer as RegisteredPlayerType } from "@/lib/types";
 
 type RegisteredPlayersProps = {
-    players: (Player & RegisteredPlayer)[];
+    players: (Player & RegisteredPlayerType)[];
     mission: Mission;
     onAssignXpClick: (player: Player) => void;
     onRegisterClick: () => void;
     onRemovePlayer: (playerId: string) => void;
+    onTogglePayment: (playerId: string) => void;
 };
 
 const RentalIcon = ({ icon: Icon, label, isRented }: { icon: React.ElementType, label: string, isRented: boolean }) => {
@@ -46,22 +37,10 @@ const RentalIcon = ({ icon: Icon, label, isRented }: { icon: React.ElementType, 
     );
 };
 
-export function RegisteredPlayers({ players, mission, onAssignXpClick, onRegisterClick, onRemovePlayer }: RegisteredPlayersProps) {
-    const calculateTotalFee = (player: RegisteredPlayer) => {
-        let total = mission.gameFee;
-        if (player.rentals.guns && mission.gearRentals.guns.available) {
-            total += mission.gearRentals.guns.price || 0;
-        }
-        if (player.rentals.vests && mission.gearRentals.vests.available) {
-            total += mission.gearRentals.vests.price || 0;
-        }
-        if (player.rentals.gloves && mission.gearRentals.gloves.available) {
-            total += mission.gearRentals.gloves.price || 0;
-        }
-        if (player.rentals.bbBullets && mission.gearRentals.bbBullets.available) {
-            total += mission.gearRentals.bbBullets.price || 0;
-        }
-        return total;
+export function RegisteredPlayers({ players, mission, onAssignXpClick, onRegisterClick, onRemovePlayer, onTogglePayment }: RegisteredPlayersProps) {
+
+    const getPaymentStatusVariant = (status: 'Paid' | 'Unpaid') => {
+        return status === 'Paid' ? 'default' : 'destructive';
     };
     
     return (
@@ -80,7 +59,8 @@ export function RegisteredPlayers({ players, mission, onAssignXpClick, onRegiste
                             <TableHead>Player</TableHead>
                             <TableHead>Rank</TableHead>
                             <TableHead>Rentals</TableHead>
-                            <TableHead>Fees (R)</TableHead>
+                            <TableHead>Fee (R)</TableHead>
+                            <TableHead>Payment</TableHead>
                             <TableHead>XP</TableHead>
                             <TableHead className="text-right">Actions</TableHead>
                         </TableRow>
@@ -117,9 +97,27 @@ export function RegisteredPlayers({ players, mission, onAssignXpClick, onRegiste
                                         <RentalIcon icon={Target} label="BBs" isRented={player.rentals.bbBullets} />
                                     </div>
                                 </TableCell>
-                                 <TableCell className="font-mono">R{calculateTotalFee(player)}</TableCell>
+                                 <TableCell className="font-mono">R{player.totalFee}</TableCell>
+                                 <TableCell>
+                                    <Badge variant={getPaymentStatusVariant(player.paymentStatus)}>
+                                       {player.paymentStatus} ({player.paymentMethod})
+                                    </Badge>
+                                </TableCell>
                                 <TableCell>{player.xp}</TableCell>
                                 <TableCell className="text-right space-x-2">
+                                    <TooltipProvider>
+                                        <Tooltip>
+                                            <TooltipTrigger asChild>
+                                                 <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => onTogglePayment(player.id)}>
+                                                    {player.paymentStatus === 'Paid' ? <XCircle className="text-destructive" /> : <CheckCircle className="text-primary" />}
+                                                </Button>
+                                            </TooltipTrigger>
+                                            <TooltipContent>
+                                                <p>Mark as {player.paymentStatus === 'Paid' ? 'Unpaid' : 'Paid'}</p>
+                                            </TooltipContent>
+                                        </Tooltip>
+                                    </TooltipProvider>
+
                                     <Button variant="outline" size="sm" onClick={() => onAssignXpClick(player)}>
                                         <Award />
                                         Assign XP
@@ -132,7 +130,7 @@ export function RegisteredPlayers({ players, mission, onAssignXpClick, onRegiste
                         ))}
                          {players.length === 0 && (
                             <TableRow>
-                                <TableCell colSpan={6} className="text-center text-muted-foreground">
+                                <TableCell colSpan={7} className="text-center text-muted-foreground">
                                     No players registered for this mission yet.
                                 </TableCell>
                             </TableRow>

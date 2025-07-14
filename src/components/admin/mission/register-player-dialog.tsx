@@ -27,8 +27,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
 import type { Player, Mission } from "@/lib/types";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { RegisteredPlayer } from "./registered-players";
+import type { RegisteredPlayer } from "@/lib/types";
 import { Calculator } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
 
 const formSchema = z.object({
   playerId: z.string().min(1, "You must select a player."),
@@ -38,6 +39,8 @@ const formSchema = z.object({
     gloves: z.boolean().default(false),
     bbBullets: z.boolean().default(false),
   }).default({}),
+  paymentStatus: z.boolean().default(false),
+  paymentMethod: z.enum(['Cash', 'Card', 'EFT', 'Unspecified']).default('Unspecified'),
 });
 
 type RegisterPlayerDialogProps = {
@@ -65,6 +68,8 @@ export function RegisterPlayerDialog({
         gloves: false,
         bbBullets: false,
       },
+      paymentStatus: false,
+      paymentMethod: 'Cash',
     },
   });
 
@@ -127,7 +132,10 @@ export function RegisterPlayerDialog({
   function onSubmit(values: z.infer<typeof formSchema>) {
     const registrationData: RegisteredPlayer = {
       id: values.playerId,
-      rentals: values.rentals
+      rentals: values.rentals,
+      paymentStatus: values.paymentStatus ? 'Paid' : 'Unpaid',
+      paymentMethod: values.paymentStatus ? values.paymentMethod : 'Unspecified',
+      totalFee: totalFee,
     };
     onRegister(registrationData);
     onOpenChange(false);
@@ -181,13 +189,54 @@ export function RegisterPlayerDialog({
             </div>
             
             <Separator />
-            
-            <div className="flex justify-between items-center bg-muted p-3 rounded-md">
-                <div className="flex items-center gap-2 font-bold">
-                    <Calculator className="h-4 w-4" />
-                    Total Fee:
+
+             <div className="space-y-4">
+                <div className="flex justify-between items-center bg-muted p-3 rounded-md">
+                    <div className="flex items-center gap-2 font-bold">
+                        <Calculator className="h-4 w-4" />
+                        Total Fee:
+                    </div>
+                    <div className="text-xl font-headline text-primary">R{totalFee}</div>
                 </div>
-                <div className="text-xl font-headline text-primary">R{totalFee}</div>
+                 <FormField
+                    control={form.control}
+                    name="paymentStatus"
+                    render={({ field }) => (
+                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                            <FormLabel>Mark as Paid</FormLabel>
+                            <FormControl>
+                                <Switch
+                                    checked={field.value}
+                                    onCheckedChange={field.onChange}
+                                />
+                            </FormControl>
+                        </FormItem>
+                    )}
+                />
+                 {form.watch("paymentStatus") && (
+                     <FormField
+                        control={form.control}
+                        name="paymentMethod"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Payment Method</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl>
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="Select payment method" />
+                                        </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                        <SelectItem value="Cash">Cash</SelectItem>
+                                        <SelectItem value="Card">Card</SelectItem>
+                                        <SelectItem value="EFT">EFT</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                 )}
             </div>
 
             <DialogFooter>
