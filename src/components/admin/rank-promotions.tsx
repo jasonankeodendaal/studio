@@ -26,12 +26,12 @@ export function RankPromotions({ players, onPromotePlayer }: RankPromotionsProps
     .includes(r.name)
   );
 
-  const tiers = {
-    "TIER 1: RECRUITS": ranks.slice(0, 7),
-    "TIER 2: FIGHTERS": ranks.slice(7, 15),
-    "TIER 3: LEADERS": ranks.slice(15, 24),
-    "TIER 4: LEGENDS": ranks.slice(24, 35),
-    "TIER 5: MYTHIC PRESTIGE": ranks.slice(35),
+  const tiers: { [key: string]: typeof ranks } = {
+    "TIER 1: RECRUITS (0 - 1,500 XP)": ranks.slice(0, 7),
+    "TIER 2: FIGHTERS (2,000 - 7,500 XP)": ranks.slice(7, 15),
+    "TIER 3: LEADERS (8,000 - 20,000 XP)": ranks.slice(15, 24),
+    "TIER 4: LEGENDS (25,000 - 100,000 XP)": ranks.slice(24, 35),
+    "TIER 5: MYTHIC PRESTIGE (110,000+ XP)": ranks.slice(35),
   };
 
   return (
@@ -77,7 +77,7 @@ export function RankPromotions({ players, onPromotePlayer }: RankPromotionsProps
         <CardContent>
             <h3 className="font-headline text-xl text-destructive mb-4">Full Rank Structure</h3>
             <ScrollArea className="h-96">
-                 <Accordion type="multiple" defaultValue={["TIER 1: RECRUITS"]} className="w-full">
+                 <Accordion type="multiple" defaultValue={["TIER 1: RECRUITS (0 - 1,500 XP)"]} className="w-full">
                     {Object.entries(tiers).map(([tierName, tierRanks]) => (
                         <AccordionItem value={tierName} key={tierName}>
                             <AccordionTrigger className="text-lg font-headline hover:no-underline">{tierName}</AccordionTrigger>
