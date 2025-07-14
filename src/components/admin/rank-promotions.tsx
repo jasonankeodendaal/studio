@@ -10,6 +10,7 @@ import type { Player } from "@/lib/types";
 import { RankIcon } from "../rank-icon";
 import { ranks } from "@/lib/mock-data";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 
 type RankPromotionsProps = {
@@ -24,6 +25,14 @@ export function RankPromotions({ players, onPromotePlayer }: RankPromotionsProps
     ['Recruit', 'Private First Class', 'Corporal', 'Sergeant', 'Warrant Officer', 'Commander', 'Spec Ops', 'Legend', 'Titan Prestige']
     .includes(r.name)
   );
+
+  const tiers = {
+    "TIER 1: RECRUITS": ranks.slice(0, 7),
+    "TIER 2: FIGHTERS": ranks.slice(7, 15),
+    "TIER 3: LEADERS": ranks.slice(15, 24),
+    "TIER 4: LEGENDS": ranks.slice(24, 35),
+    "TIER 5: MYTHIC PRESTIGE": ranks.slice(35),
+  };
 
   return (
     <Card className="bg-black/50 backdrop-blur-sm border-white/20">
@@ -68,27 +77,36 @@ export function RankPromotions({ players, onPromotePlayer }: RankPromotionsProps
         <CardContent>
             <h3 className="font-headline text-xl text-destructive mb-4">Full Rank Structure</h3>
             <ScrollArea className="h-96">
-                <Table>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead>Rank</TableHead>
-                            <TableHead className="text-right">XP Needed</TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {ranks.map(rank => (
-                            <TableRow key={rank.name}>
-                                <TableCell>
-                                    <div className="flex items-center gap-2">
-                                        <RankIcon rankName={rank.name} className="h-6 w-6"/>
-                                        <span className="text-sm">{rank.name}</span>
-                                    </div>
-                                </TableCell>
-                                <TableCell className="text-right font-mono text-sm">{rank.xp.toLocaleString()}</TableCell>
-                            </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
+                 <Accordion type="multiple" defaultValue={["TIER 1: RECRUITS"]} className="w-full">
+                    {Object.entries(tiers).map(([tierName, tierRanks]) => (
+                        <AccordionItem value={tierName} key={tierName}>
+                            <AccordionTrigger className="text-lg font-headline hover:no-underline">{tierName}</AccordionTrigger>
+                            <AccordionContent>
+                                <Table>
+                                    <TableHeader>
+                                        <TableRow>
+                                            <TableHead>Rank</TableHead>
+                                            <TableHead className="text-right">XP Needed</TableHead>
+                                        </TableRow>
+                                    </TableHeader>
+                                    <TableBody>
+                                        {tierRanks.map(rank => (
+                                            <TableRow key={rank.name}>
+                                                <TableCell>
+                                                    <div className="flex items-center gap-2">
+                                                        <RankIcon rankName={rank.name} className="h-6 w-6"/>
+                                                        <span className="text-sm">{rank.name}</span>
+                                                    </div>
+                                                </TableCell>
+                                                <TableCell className="text-right font-mono text-sm">{rank.xp.toLocaleString()}</TableCell>
+                                            </TableRow>
+                                        ))}
+                                    </TableBody>
+                                </Table>
+                            </AccordionContent>
+                        </AccordionItem>
+                    ))}
+                </Accordion>
             </ScrollArea>
         </CardContent>
     </Card>
