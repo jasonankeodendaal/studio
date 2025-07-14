@@ -110,10 +110,10 @@ export function MarketingImageGenerator() {
           <CardHeader className="p-0 mb-6">
             <CardTitle className="font-headline text-destructive flex items-center gap-2">
                 <Sparkles />
-                Image Generation Studio
+                AI Image Studio
             </CardTitle>
             <CardDescription>
-                Describe the image you want to create. Be as specific as possible for the best results.
+                Use AI to generate unique promotional images for missions, social media, and more.
             </CardDescription>
           </CardHeader>
           <Form {...form}>
@@ -123,7 +123,7 @@ export function MarketingImageGenerator() {
                 name="imageType"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Image Dimensions</FormLabel>
+                    <FormLabel>1. Select Image Dimensions</FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isGenerating}>
                       <FormControl>
                         <SelectTrigger>
@@ -136,6 +136,7 @@ export function MarketingImageGenerator() {
                         ))}
                       </SelectContent>
                     </Select>
+                     <FormDescription>Choose the format that best fits your needs.</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -146,7 +147,7 @@ export function MarketingImageGenerator() {
                 name="prompt"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>AI Prompt</FormLabel>
+                    <FormLabel>2. Describe Your Image</FormLabel>
                     <FormControl>
                       <Textarea
                         placeholder="e.g., A dramatic photo of two airsoft squads clashing in a desert..."
@@ -155,6 +156,9 @@ export function MarketingImageGenerator() {
                         disabled={isGenerating}
                       />
                     </FormControl>
+                    <FormDescription>
+                        Be specific for best results. Mention subject, style (e.g., photorealistic, cinematic), and mood.
+                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -163,13 +167,15 @@ export function MarketingImageGenerator() {
               <FormField
                 control={form.control}
                 name="referenceImage"
-                render={({ field }) => (
+                render={() => (
                   <FormItem>
-                    <FormLabel>Reference Image (Optional)</FormLabel>
-                    <FormDescription>Upload an image to influence the style or subject.</FormDescription>
+                    <FormLabel>3. Add a Reference Image (Optional)</FormLabel>
                     <FormControl>
                       <Input type="file" accept="image/*" onChange={handleFileChange} disabled={isGenerating} />
                     </FormControl>
+                     <FormDescription>
+                        Upload an image to strongly influence the style, subject, or composition of the output.
+                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -191,10 +197,10 @@ export function MarketingImageGenerator() {
             <CardHeader className="p-0 mb-6">
                  <CardTitle className="font-headline text-destructive flex items-center gap-2">
                     <ImageIcon />
-                    Preview
+                    Output Preview
                  </CardTitle>
                 <CardDescription>
-                    Your generated image will appear here.
+                    Your generated image will appear here once complete.
                 </CardDescription>
             </CardHeader>
             <CardContent className="flex-grow flex items-center justify-center bg-muted/30 rounded-lg p-4 min-h-[300px] md:min-h-0">
@@ -212,7 +218,7 @@ export function MarketingImageGenerator() {
                 )}
                 {!isGenerating && !generatedImage && referencePreview && (
                      <div className="relative w-full h-full">
-                        <p className="text-xs text-center absolute -top-4 left-1/2 -translate-x-1/2 bg-muted px-2 py-1 rounded-full">Reference Image</p>
+                        <p className="text-xs text-center absolute -top-4 left-1/2 -translate-x-1/2 bg-muted px-2 py-1 rounded-full">Reference Image Preview</p>
                         <Image src={referencePreview} alt="Reference image preview" fill className="object-contain opacity-50" />
                     </div>
                 )}
@@ -223,7 +229,7 @@ export function MarketingImageGenerator() {
                     </div>
                 )}
             </CardContent>
-            {generatedImage && (
+            {generatedImage && !isGenerating && (
                  <CardFooter className="p-0 pt-4">
                     <Button asChild className="w-full">
                         <a href={generatedImage} download={`bosjol-marketing-image-${Date.now()}.png`}>
