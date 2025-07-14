@@ -124,7 +124,7 @@ export function ManageMissions({ missions, missionTypes, missionThemes, location
         missionTypes={missionTypes}
         missionThemes={missionThemes}
         locations={locations}
-        onMissionAdd={onMissionAdd}
+        onMissionSubmit={onMissionAdd}
       />
     </>
   );

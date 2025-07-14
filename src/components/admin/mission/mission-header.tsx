@@ -4,20 +4,36 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Mission } from "@/lib/mock-data";
-import { Play, Square, CheckCircle, MoreVertical } from "lucide-react";
+import { Play, Square, CheckCircle, MoreVertical, Pencil, Copy, Trash2 } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+
 
 type MissionHeaderProps = {
   mission: Mission;
   onStatusChange: (status: "Upcoming" | "Active" | "Completed") => void;
+  onEdit: () => void;
+  onClone: () => void;
+  onDelete: () => void;
 };
 
-export function MissionHeader({ mission, onStatusChange }: MissionHeaderProps) {
+export function MissionHeader({ mission, onStatusChange, onEdit, onClone, onDelete }: MissionHeaderProps) {
   const getStatusVariant = (status: Mission['status']) => {
     switch (status) {
       case 'Active': return 'default';
@@ -51,18 +67,44 @@ export function MissionHeader({ mission, onStatusChange }: MissionHeaderProps) {
             <CheckCircle /> Mission Complete
           </Button>
         )}
-        <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="icon">
-                    <MoreVertical />
-                </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent>
-                <DropdownMenuItem>Edit Mission</DropdownMenuItem>
-                <DropdownMenuItem>Clone Mission</DropdownMenuItem>
-                <DropdownMenuItem className="text-destructive">Delete Mission</DropdownMenuItem>
-            </DropdownMenuContent>
-        </DropdownMenu>
+        <AlertDialog>
+          <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="icon">
+                      <MoreVertical />
+                  </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                  <DropdownMenuItem onSelect={onEdit}>
+                    <Pencil className="mr-2 h-4 w-4" />
+                    <span>Edit Mission</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={onClone}>
+                    <Copy className="mr-2 h-4 w-4" />
+                    <span>Clone Mission</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <AlertDialogTrigger asChild>
+                    <DropdownMenuItem className="text-destructive" onSelect={(e) => e.preventDefault()}>
+                      <Trash2 className="mr-2 h-4 w-4" />
+                      <span>Delete Mission</span>
+                    </DropdownMenuItem>
+                  </AlertDialogTrigger>
+              </DropdownMenuContent>
+          </DropdownMenu>
+          <AlertDialogContent>
+              <AlertDialogHeader>
+                  <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                      This action cannot be undone. This will permanently delete this mission and all of its associated data.
+                  </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction onClick={onDelete}>Delete</AlertDialogAction>
+              </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     </header>
   );

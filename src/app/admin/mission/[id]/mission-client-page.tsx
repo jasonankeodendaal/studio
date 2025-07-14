@@ -4,7 +4,7 @@
 import * as React from "react";
 import Image from "next/image";
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Loader2, Award } from "lucide-react";
+import { ArrowLeft, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MissionHeader } from "@/components/admin/mission/mission-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,12 +12,14 @@ import { MissionInfoCard } from "@/components/admin/mission/mission-info-card";
 import { RegisteredPlayers, type RegisteredPlayer } from "@/components/admin/mission/registered-players";
 import { AssignXpDialog } from "@/components/admin/assign-xp-dialog";
 import { RegisterPlayerDialog } from "@/components/admin/mission/register-player-dialog";
-import { MissionType, Theme, XPAction } from "@/components/admin/manage-mission-types";
+import { MissionType, Theme } from "@/components/admin/manage-mission-types";
 import type { Mission, Player } from "@/lib/types";
 import { useLocalStorage } from "@/hooks/use-local-storage";
-import { missions as mockMissions, players as mockPlayers } from "@/lib/mock-data";
+import { missions as mockMissions, players as mockPlayers, ranks } from "@/lib/mock-data";
 import { MissionLog, type MissionLogEvent } from "@/components/admin/mission/mission-log";
 import { useToast } from "@/hooks/use-toast";
+import { AddMissionForm } from "@/components/admin/add-mission-form";
+import { LocationType } from "../../page";
 
 
 const initialMissionTypes: MissionType[] = [
@@ -54,6 +56,13 @@ const initialMissionThemes: Theme[] = [
     },
 ];
 
+const initialLocations = [
+    { id: "loc-1", name: "Blackwood Forest", address: "123 Forest Drive", mapUrl: "https://maps.app.goo.gl/", imageUrl: "https://placehold.co/600x400/555555/ffffff.png?text=Forest" },
+    { id: "loc-2", name: "Delta Industrial Park", address: "456 Industrial Ave", imageUrl: "https://placehold.co/600x400/555555/ffffff.png?text=Industrial" },
+    { id: "loc-3", name: "Aridian Wastes", address: "789 Desert Road", imageUrl: "https://placehold.co/600x400/555555/ffffff.png?text=Desert" },
+];
+
+
 export default function MissionClientPage({ missionId }: { missionId: string }) {
     const router = useRouter();
     const { toast } = useToast();
@@ -62,9 +71,11 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
     const [players, setPlayers] = useLocalStorage<Player[]>('players', mockPlayers);
     const [missionTypes] = useLocalStorage<MissionType[]>('missionTypes', initialMissionTypes);
     const [missionThemes] = useLocalStorage<Theme[]>('missionThemes', initialMissionThemes);
+    const [locations] = useLocalStorage<LocationType[]>('locations', initialLocations);
     const [missionLog, setMissionLog] = useLocalStorage<MissionLogEvent[]>(`missionLog-${missionId}`, []);
 
     const [isMounted, setIsMounted] = React.useState(false);
+    const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
 
     const mission = missions.find(m => m.id === missionId);
 
@@ -152,6 +163,37 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
         }));
     };
 
+    const handleEditMission = (updatedMissionData: Omit<Mission, 'id'>) => {
+        setMissions(prev => prev.map(m => m.id === missionId ? { ...m, ...updatedMissionData } : m));
+        toast({ title: "Mission Updated", description: "The mission details have been saved." });
+    };
+
+    const handleCloneMission = () => {
+        if (!mission) return;
+        const newMission: Mission = {
+            ...mission,
+            id: `op-${Date.now()}`,
+            name: `${mission.name} (Copy)`,
+            status: "Upcoming",
+            registeredPlayers: [],
+        };
+        setMissions(prev => [...prev, newMission]);
+        toast({
+            title: "Mission Cloned!",
+            description: `${newMission.name} has been created.`
+        });
+        router.push(`/admin/mission/${newMission.id}`);
+    };
+
+    const handleDeleteMission = () => {
+        setMissions(prev => prev.filter(m => m.id !== missionId));
+        toast({
+            title: "Mission Deleted",
+            variant: "destructive",
+        });
+        router.push('/admin');
+    };
+
     if (!isMounted) {
         return (
             <div className="flex items-center justify-center min-h-screen">
@@ -200,6 +242,9 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
                 <MissionHeader 
                     mission={mission}
                     onStatusChange={handleMissionStatusChange}
+                    onEdit={() => setIsEditDialogOpen(true)}
+                    onClone={handleCloneMission}
+                    onDelete={handleDeleteMission}
                 />
 
                 <div className="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -235,6 +280,17 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
                     missionTypes={missionTypes}
                     missionThemes={missionThemes}
                     onAssignXp={handleAssignXp}
+                />
+            )}
+            {mission && (
+                 <AddMissionForm
+                    isOpen={isEditDialogOpen}
+                    onOpenChange={setIsEditDialogOpen}
+                    missionTypes={missionTypes}
+                    missionThemes={missionThemes}
+                    locations={locations.map(l => l.name)}
+                    onMissionSubmit={handleEditMission}
+                    mission={mission}
                 />
             )}
             {mission && (

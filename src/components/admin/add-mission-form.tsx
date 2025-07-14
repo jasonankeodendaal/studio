@@ -75,12 +75,15 @@ type AddMissionFormProps = {
   missionTypes: MissionType[];
   missionThemes: Theme[];
   locations: string[];
-  onMissionAdd: (mission: Omit<Mission, 'id'>) => void;
+  onMissionSubmit: (mission: Omit<Mission, 'id'>) => void;
+  mission?: Mission;
 };
 
-export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThemes, locations, onMissionAdd }: AddMissionFormProps) {
+export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThemes, locations, onMissionSubmit, mission }: AddMissionFormProps) {
   const [isLoading, setIsLoading] = React.useState(false);
   const { toast } = useToast();
+  const isEditMode = !!mission;
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -101,11 +104,40 @@ export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThem
     },
   });
 
+  React.useEffect(() => {
+    if (isEditMode && mission) {
+      form.reset({
+        ...mission,
+        date: new Date(mission.date),
+      });
+    } else {
+      form.reset({
+          name: "",
+          location: "",
+          commander: "Cmdr. van der Merwe",
+          status: "Upcoming",
+          gear: "",
+          details: "",
+          gameFee: 0,
+          deathPenalty: 10,
+          gearRentals: {
+            guns: { available: false, price: 0 },
+            vests: { available: false, price: 0 },
+            gloves: { available: false, price: 0 },
+            bbBullets: { available: false, price: 0 },
+          },
+      });
+    }
+  }, [isEditMode, mission, form]);
+
+
   const selectedMissionTypeName = form.watch("missionType");
   const selectedThemeName = form.watch("theme");
   const deathPenaltyValue = form.watch("deathPenalty");
 
   React.useEffect(() => {
+    if (!form.formState.isDirty) return; // Don't auto-update if the user has manually changed details
+    
     const missionTypeObj = missionTypes.find(t => t.name === selectedMissionTypeName);
     const themeObj = missionThemes.find(t => t.name === selectedThemeName);
     
@@ -139,28 +171,28 @@ ${themeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
     
     // In a real app, you'd handle file upload here.
     // For this static version, we'll just use a placeholder.
-    let imageUrl = 'https://placehold.co/800x600/555555/ffffff.png?text=New+Mission';
+    let imageUrl = isEditMode ? mission.imageUrl : 'https://placehold.co/800x600/555555/ffffff.png?text=New+Mission';
     
     const missionData: Omit<Mission, 'id'> = {
       ...values,
       date: format(values.date, "yyyy-MM-dd"), // format date to string
       imageUrl,
-      registeredPlayers: [], // Initialize with empty array
+      registeredPlayers: isEditMode ? mission.registeredPlayers : [], // Initialize with empty array
     };
     
     try {
-      onMissionAdd(missionData);
+      onMissionSubmit(missionData);
       toast({
-          title: "Mission Created!",
-          description: `Operation ${values.name} is now live in the system.`,
+          title: isEditMode ? "Mission Updated!" : "Mission Created!",
+          description: `Operation ${values.name} has been ${isEditMode ? 'updated' : 'created'}.`,
       });
       onOpenChange(false);
       form.reset();
     } catch (error) {
        toast({
           variant: "destructive",
-          title: "Failed to Create Mission",
-          description: "An error occurred while saving the mission.",
+          title: "Operation Failed",
+          description: `An error occurred while ${isEditMode ? 'saving' : 'creating'} the mission.`,
       });
     } finally {
       setIsLoading(false);
@@ -171,9 +203,9 @@ ${themeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[700px]">
         <DialogHeader>
-          <DialogTitle>New Mission / Event Setup</DialogTitle>
+          <DialogTitle>{isEditMode ? 'Edit Mission / Event' : 'New Mission / Event Setup'}</DialogTitle>
           <DialogDescription>
-            Configure the parameters for the new operation.
+             {isEditMode ? 'Update the parameters for this operation.' : 'Configure the parameters for the new operation.'}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -198,7 +230,7 @@ ${themeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Location</FormLabel>
-                       <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isLoading}>
+                       <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isLoading} value={field.value}>
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="Select a location" />
@@ -220,7 +252,7 @@ ${themeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Mission Theme</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isLoading}>
+                      <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isLoading} value={field.value}>
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="Select a theme" />
@@ -240,7 +272,7 @@ ${themeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Mission Type</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isLoading}>
+                      <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isLoading} value={field.value}>
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="Select mission type" />
@@ -360,10 +392,10 @@ ${themeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
                 render={({ field }) => (
                   <FormItem>
                     <div className="flex items-center justify-between mb-2">
-                        <FormLabel>Mission Briefing (Auto-Generated)</FormLabel>
+                        <FormLabel>Mission Briefing</FormLabel>
                     </div>
                     <FormControl>
-                      <Textarea placeholder="Select a Mission Type and Theme to auto-generate the briefing..." {...field} rows={10} readOnly className="bg-muted/50" disabled={isLoading} />
+                      <Textarea placeholder="Select a Mission Type and Theme to auto-generate the briefing..." {...field} rows={10} disabled={isLoading} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -535,7 +567,7 @@ ${themeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
               </DialogClose>
               <Button type="submit" disabled={isLoading}>
                 {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {isLoading ? 'Creating...' : 'Create Event'}
+                {isLoading ? (isEditMode ? 'Saving...' : 'Creating...') : (isEditMode ? 'Save Changes' : 'Create Event')}
               </Button>
             </DialogFooter>
           </form>
