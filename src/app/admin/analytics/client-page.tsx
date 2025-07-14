@@ -12,7 +12,7 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
-import { Bar, BarChart as RechartsBarChart, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, Line, ComposedChart, CartesianGrid } from 'recharts';
+import { Bar, BarChart as RechartsBarChart, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, CartesianGrid, ComposedChart, Line } from 'recharts';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Search } from '@/components/ui/search';
@@ -161,16 +161,16 @@ export default function AnalyticsClientPage() {
                             </CardHeader>
                             <CardContent>
                                 <ChartContainer config={chartConfig} className="w-full h-80">
-                                    <ComposedChart data={analytics.missionPerformance}>
+                                    <RechartsBarChart accessibilityLayer data={analytics.missionPerformance}>
                                         <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="hsl(var(--border)/.5)" />
                                         <XAxis dataKey="name" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} tickLine={false} axisLine={false} />
                                         <YAxis yAxisId="left" orientation="left" stroke="hsl(var(--primary))" tick={{ fill: 'hsl(var(--primary))', fontSize: 12 }} label={{ value: 'Revenue (R)', angle: -90, position: 'insideLeft', fill: 'hsl(var(--primary))' }} />
                                         <YAxis yAxisId="right" orientation="right" stroke="hsl(var(--destructive))" tick={{ fill: 'hsl(var(--destructive))', fontSize: 12 }} label={{ value: 'Attendance', angle: 90, position: 'insideRight', fill: 'hsl(var(--destructive))' }} />
                                         <Tooltip content={<ChartTooltipContent />} />
                                         <Legend />
-                                        <Bar dataKey="revenue" yAxisId="left" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-                                        <Line type="monotone" dataKey="attendance" yAxisId="right" stroke="hsl(var(--destructive))" strokeWidth={2} dot={{r: 4, fill: "hsl(var(--destructive))"}} activeDot={{r: 6}} />
-                                    </ComposedChart>
+                                        <Bar yAxisId="left" dataKey="revenue" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                                        <Bar yAxisId="right" dataKey="attendance" fill="hsl(var(--destructive))" radius={[4, 4, 0, 0]} />
+                                    </RechartsBarChart>
                                 </ChartContainer>
                             </CardContent>
                         </Card>
