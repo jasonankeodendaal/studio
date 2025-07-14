@@ -64,61 +64,63 @@ export function PlayerLogs({ players, onSuspendPlayer }: PlayerLogsProps) {
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Player</TableHead>
-                <TableHead>Rank</TableHead>
-                <TableHead>Current XP</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredPlayers.map((player) => (
-                <TableRow key={player.id} className={player.status === 'suspended' ? 'bg-destructive/20' : ''}>
-                  <TableCell>
-                    <div className="flex items-center gap-4">
-                      <Avatar>
-                        <AvatarImage src={player.avatar} alt={player.codename} data-ai-hint="player avatar" />
-                        <AvatarFallback>{player.codename.charAt(0)}</AvatarFallback>
-                      </Avatar>
-                      <div className="flex flex-col">
-                        <span className="font-medium">{player.codename}</span>
-                        {player.status === 'suspended' && <Badge variant="destructive" className="w-fit">Suspended</Badge>}
-                      </div>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-2">
-                        <RankIcon rankName={player.rank} />
-                        <Badge variant="secondary">{player.rank}</Badge>
-                    </div>
-                  </TableCell>
-                  <TableCell>{player.xp}</TableCell>
-                  <TableCell className="text-right space-x-2">
-                     <Button variant="outline" size="sm"><MessageSquare /> Message</Button>
-                      <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                           <Button variant="destructive" size="sm" disabled={player.status === 'suspended'}><Ban /> Suspend</Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                            <AlertDialogHeader>
-                                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                                <AlertDialogDescription>
-                                    This will mark the player as suspended. They will not be able to register for missions.
-                                </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                <AlertDialogAction onClick={() => handleSuspend(player.id)}>Suspend Player</AlertDialogAction>
-                            </AlertDialogFooter>
-                        </AlertDialogContent>
-                    </AlertDialog>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+           <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Player</TableHead>
+                    <TableHead>Rank</TableHead>
+                    <TableHead>Current XP</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filteredPlayers.map((player) => (
+                    <TableRow key={player.id} className={player.status === 'suspended' ? 'bg-destructive/20' : ''}>
+                      <TableCell>
+                        <div className="flex items-center gap-4">
+                          <Avatar>
+                            <AvatarImage src={player.avatar} alt={player.codename} data-ai-hint="player avatar" />
+                            <AvatarFallback>{player.codename.charAt(0)}</AvatarFallback>
+                          </Avatar>
+                          <div className="flex flex-col">
+                            <span className="font-medium">{player.codename}</span>
+                            {player.status === 'suspended' && <Badge variant="destructive" className="w-fit">Suspended</Badge>}
+                          </div>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                            <RankIcon rankName={player.rank} />
+                            <Badge variant="secondary">{player.rank}</Badge>
+                        </div>
+                      </TableCell>
+                      <TableCell>{player.xp}</TableCell>
+                      <TableCell className="text-right space-x-2">
+                         <Button variant="outline" size="sm"><MessageSquare /> Message</Button>
+                          <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                               <Button variant="destructive" size="sm" disabled={player.status === 'suspended'}><Ban /> Suspend</Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                                <AlertDialogHeader>
+                                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                        This will mark the player as suspended. They will not be able to register for missions.
+                                    </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                    <AlertDialogAction onClick={() => handleSuspend(player.id)}>Suspend Player</AlertDialogAction>
+                                </AlertDialogFooter>
+                            </AlertDialogContent>
+                        </AlertDialog>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+          </div>
         </CardContent>
       </Card>
     </>
