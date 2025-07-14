@@ -340,10 +340,8 @@ export const sendBroadcast = async (message: string) => {
         message,
         timestamp: new Date().toISOString(),
     };
-    // Add to the beginning of the array
     data.broadcasts.unshift(newBroadcast);
-    // Keep only the latest 20 broadcasts
-    data.broadcasts = data.broadcasts.slice(0, 20);
+    data.broadcasts = data.broadcasts.slice(0, 20); // Keep only the latest 20 broadcasts
     saveData(data);
 };
 
