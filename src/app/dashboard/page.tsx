@@ -20,12 +20,12 @@ import {
 import { Bar, XAxis, YAxis, CartesianGrid, BarChart as RechartsBarChart } from "recharts";
 import { collection, onSnapshot, query } from "firebase/firestore";
 import { db } from "@/lib/firebase/config";
+import { ranks } from "@/lib/mock-data";
 
 
 export default function PlayerDashboardPage() {
     const router = useRouter();
     const [players, setPlayers] = React.useState<Player[]>([]);
-    const [ranks, setRanks] = React.useState<Rank[]>([]);
     const [isLoading, setIsLoading] = React.useState(true);
     
     // For now, let's assume the logged-in player is 'Ghost_07'
@@ -33,23 +33,14 @@ export default function PlayerDashboardPage() {
     
     React.useEffect(() => {
         const playerQuery = query(collection(db, "players"));
-        const rankQuery = query(collection(db, "ranks"));
-
+        
         const unsubPlayers = onSnapshot(playerQuery, (snapshot) => {
             setPlayers(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Player)));
             setIsLoading(false);
         });
 
-        const unsubRanks = onSnapshot(rankQuery, (snapshot) => {
-            const fetchedRanks = snapshot.docs.map(doc => ({ ...doc.data() } as Rank));
-            // Ensure ranks are sorted by XP
-            fetchedRanks.sort((a, b) => a.xp - b.xp);
-            setRanks(fetchedRanks);
-        });
-
         return () => {
             unsubPlayers();
-            unsubRanks();
         };
     }, []);
 

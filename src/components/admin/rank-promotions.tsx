@@ -10,8 +10,8 @@ import { ArrowUpCircle } from "lucide-react";
 import type { Player, Rank } from "@/lib/types";
 import { RankIcon } from "../rank-icon";
 import { useToast } from "@/hooks/use-toast";
-import { collection, onSnapshot, query } from "firebase/firestore";
-import { db } from "@/lib/firebase/config";
+import { ranks } from "@/lib/mock-data";
+
 
 type RankPromotionsProps = {
   players: Player[];
@@ -20,18 +20,7 @@ type RankPromotionsProps = {
 
 export function RankPromotions({ players, onPromotePlayer }: RankPromotionsProps) {
   const { toast } = useToast();
-  const [ranks, setRanks] = React.useState<Rank[]>([]);
   const sortedPlayers = [...players].sort((a, b) => b.xp - a.xp);
-
-  React.useEffect(() => {
-    const q = query(collection(db, "ranks"));
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-        const fetchedRanks = snapshot.docs.map(doc => ({ ...doc.data() } as Rank));
-        fetchedRanks.sort((a, b) => a.xp - b.xp);
-        setRanks(fetchedRanks);
-    });
-    return () => unsubscribe();
-  }, []);
 
   const getNextRank = (currentRankName: string) => {
     if (ranks.length === 0) return null;
