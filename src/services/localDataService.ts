@@ -100,14 +100,30 @@ const initialLocations: LocationType[] = [
 
 // --- Core Service ---
 
+function getInitialData(): AppData {
+     return { 
+        missions: [], 
+        players: [], 
+        missionTypes: [], 
+        missionThemes: [], 
+        locations: [], 
+        missionLogs: [], 
+        commandersLog: "" 
+    };
+}
+
 function getData(): AppData {
     if (typeof window === 'undefined') {
-        // Return empty structure for SSR to avoid errors
-        return { missions: [], players: [], missionTypes: [], missionThemes: [], locations: [], missionLogs: [], commandersLog: "" };
+        return getInitialData();
     }
     const data = localStorage.getItem(LOCAL_STORAGE_KEY);
     if (data) {
-        return JSON.parse(data);
+        try {
+             return JSON.parse(data);
+        } catch (e) {
+            console.error("Failed to parse data from local storage", e);
+            localStorage.removeItem(LOCAL_STORAGE_KEY);
+        }
     }
     // Initialize with mock data if nothing is in local storage
     const initialData: AppData = {
@@ -133,31 +149,31 @@ function saveData(data: AppData) {
 
 // --- Data Hooks ---
 export function useData() {
-    const [data, setData] = React.useState<AppData & { dataLoaded: boolean }>({
-        ...getData(),
-        dataLoaded: typeof window !== 'undefined'
-    });
+    const [data, setData] = React.useState<AppData>(getInitialData());
+    const [dataLoaded, setDataLoaded] = React.useState(false);
+
 
     React.useEffect(() => {
         const handleStorageChange = () => {
-            setData({ ...getData(), dataLoaded: true });
+            setData(getData());
+            setDataLoaded(true);
         };
+        
+        // Initial load
+        handleStorageChange();
 
         // Listen for changes from other tabs
         window.addEventListener('local-storage', handleStorageChange);
         // Also listen for direct storage events (e.g., from dev tools)
         window.addEventListener('storage', handleStorageChange);
         
-        // Initial sync on mount
-        handleStorageChange();
-
         return () => {
             window.removeEventListener('local-storage', handleStorageChange);
             window.removeEventListener('storage', handleStorageChange);
         };
     }, []);
 
-    return data;
+    return { ...data, dataLoaded };
 }
 
 // --- Service Functions ---
