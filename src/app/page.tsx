@@ -5,7 +5,7 @@ import { Crosshair } from 'lucide-react';
 
 export default function Home() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background p-4">
+    <main className="flex min-h-screen items-center justify-center bg-background p-4 gun-pattern-background">
       <div className="relative grid w-full max-w-6xl grid-cols-1 overflow-hidden rounded-lg border shadow-2xl md:grid-cols-2">
         <div className="bg-card p-8 md:p-12">
           <div className="flex items-center gap-4 mb-6">
