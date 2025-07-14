@@ -19,6 +19,7 @@ import {
     players as mockPlayers,
     ranks as mockRanks
 } from "@/lib/mock-data";
+import { IconMarquee } from "@/components/icon-marquee";
 
 const initialMissionTypes: MissionType[] = [
     {
@@ -183,7 +184,7 @@ export default function AdminDashboardPage() {
       />
       <div className="absolute inset-0 bg-black/70" />
       <div className="relative z-10 p-4 md:p-8">
-        <header className="mb-8 flex items-center justify-between">
+        <header className="mb-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <ShieldAlert className="h-8 w-8 text-destructive" />
             <h1 className="font-headline text-2xl md:text-4xl font-bold tracking-wider text-white">
@@ -195,7 +196,9 @@ export default function AdminDashboardPage() {
           </div>
         </header>
 
-        <main>
+        <IconMarquee />
+
+        <main className="mt-4">
           <Tabs defaultValue="missions">
             <TabsList className="grid w-full grid-cols-4">
               <TabsTrigger value="missions">Manage Missions</TabsTrigger>
