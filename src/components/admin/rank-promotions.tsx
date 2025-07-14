@@ -66,6 +66,35 @@ export function RankPromotions({ players, onPromotePlayer }: RankPromotionsProps
         </CardHeader>
         <CardContent>
              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div className="lg:col-span-1 border-r border-white/20 pr-8">
+                    <div className="flex items-center gap-2 mb-4">
+                        <BarChart className="h-5 w-5 text-destructive" />
+                        <h3 className="font-headline text-destructive">Rank Structure</h3>
+                    </div>
+                     <ScrollArea className="h-96">
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Rank</TableHead>
+                                    <TableHead className="text-right">XP Needed</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {ranks.map(rank => (
+                                    <TableRow key={rank.name}>
+                                        <TableCell>
+                                            <div className="flex items-center gap-2">
+                                                <RankIcon rankName={rank.name} className="h-6 w-6"/>
+                                                <span className="text-xs">{rank.name}</span>
+                                            </div>
+                                        </TableCell>
+                                        <TableCell className="text-right font-mono text-xs">{rank.xp}</TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    </ScrollArea>
+                </div>
                 <div className="lg:col-span-2">
                     <Table>
                         <TableHeader>
@@ -111,36 +140,6 @@ export function RankPromotions({ players, onPromotePlayer }: RankPromotionsProps
                             })}
                         </TableBody>
                     </Table>
-                </div>
-
-                <div className="lg:col-span-1 border-l border-white/20 pl-8">
-                    <div className="flex items-center gap-2 mb-4">
-                        <BarChart className="h-5 w-5 text-destructive" />
-                        <h3 className="font-headline text-destructive">Rank Structure</h3>
-                    </div>
-                     <ScrollArea className="h-96">
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>Rank</TableHead>
-                                    <TableHead className="text-right">XP Needed</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {ranks.map(rank => (
-                                    <TableRow key={rank.name}>
-                                        <TableCell>
-                                            <div className="flex items-center gap-2">
-                                                <RankIcon rankName={rank.name} className="h-6 w-6"/>
-                                                <span className="text-xs">{rank.name}</span>
-                                            </div>
-                                        </TableCell>
-                                        <TableCell className="text-right font-mono text-xs">{rank.xp}</TableCell>
-                                    </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
-                    </ScrollArea>
                 </div>
             </div>
         </CardContent>
