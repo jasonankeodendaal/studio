@@ -4,7 +4,7 @@
 import * as React from "react";
 import Image from "next/image";
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Award, Ban, BarChart, Calendar, Edit, Gem, Hash, Loader2, Mail, Phone, Shield, User, UserCheck, Swords, History } from "lucide-react";
+import { ArrowLeft, Award, Ban, BarChart, Calendar, Edit, Gem, Hash, KeyRound, Loader2, Mail, Phone, Shield, User, UserCheck, Swords, History } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -13,9 +13,10 @@ import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import type { Player } from "@/lib/types";
 import { ranks } from "@/lib/mock-data";
-import { useData, suspendPlayer, updatePlayer, promotePlayer } from "@/services/localDataService";
+import { useData, suspendPlayer, updatePlayer, resetPlayerPin } from "@/services/localDataService";
 import { useToast } from "@/hooks/use-toast";
 import { EditPlayerForm } from "@/components/admin/edit-player-form";
+import { ResetPinDialog } from "@/components/admin/reset-pin-dialog";
 
 const InfoItem = ({ icon: Icon, label, value }: { icon: React.ElementType, label: string, value?: React.ReactNode }) => (
     <div className="flex items-start gap-3">
@@ -32,6 +33,7 @@ export default function PlayerClientPage({ playerId }: { playerId: string }) {
     const { toast } = useToast();
     const { players, missions, dataLoaded } = useData();
     const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
+    const [isPinDialogOpen, setIsPinDialogOpen] = React.useState(false);
 
     const player = React.useMemo(() => players.find(p => p.id === playerId), [players, playerId]);
 
@@ -67,6 +69,17 @@ export default function PlayerClientPage({ playerId }: { playerId: string }) {
         }
     };
     
+    const handleResetPin = async (newPin: string) => {
+        if (!player) return;
+        try {
+            await resetPlayerPin(player.id, newPin);
+            toast({ title: "PIN Reset Successful", description: `${player.codename}'s PIN has been updated.` });
+            setIsPinDialogOpen(false);
+        } catch (error) {
+            toast({ variant: "destructive", title: "Error", description: "Failed to reset PIN." });
+        }
+    };
+
     if (!player || !dataLoaded) {
         return (
             <div className="flex items-center justify-center min-h-screen">
@@ -109,6 +122,9 @@ export default function PlayerClientPage({ playerId }: { playerId: string }) {
                         </div>
                     </div>
                     <div className="flex items-center gap-2">
+                         <Button variant="secondary" onClick={() => setIsPinDialogOpen(true)}>
+                            <KeyRound /> Reset PIN
+                        </Button>
                         <Button variant="outline" onClick={() => setIsEditDialogOpen(true)}>
                             <Edit /> Edit Player
                         </Button>
@@ -195,6 +211,12 @@ export default function PlayerClientPage({ playerId }: { playerId: string }) {
                 onOpenChange={setIsEditDialogOpen}
                 player={player}
                 onPlayerSubmit={handleEditPlayer}
+            />
+            <ResetPinDialog
+                isOpen={isPinDialogOpen}
+                onOpenChange={setIsPinDialogOpen}
+                playerCodename={player.codename}
+                onConfirm={handleResetPin}
             />
         </>
     );

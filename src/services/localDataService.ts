@@ -360,6 +360,15 @@ export const updatePlayer = async (playerId: string, playerData: Partial<Omit<Pl
     }
 };
 
+export const resetPlayerPin = async (playerId: string, newPin: string) => {
+    const data = getData();
+    const player = data.players.find(p => p.id === playerId);
+    if (player) {
+        player.pin = newPin;
+        saveData(data);
+    }
+};
+
 export const promotePlayer = async (playerId: string, newRank: string) => {
     const data = getData();
     const player = data.players.find(p => p.id === playerId);
