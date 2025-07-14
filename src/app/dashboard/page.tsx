@@ -18,31 +18,24 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart"
 import { Bar, XAxis, YAxis, CartesianGrid, BarChart as RechartsBarChart } from "recharts";
-import { collection, onSnapshot, query } from "firebase/firestore";
-import { db } from "@/lib/firebase/config";
+import { useData } from "@/services/localDataService";
 import { ranks } from "@/lib/mock-data";
 
 
 export default function PlayerDashboardPage() {
     const router = useRouter();
-    const [players, setPlayers] = React.useState<Player[]>([]);
+    const { players } = useData();
     const [isLoading, setIsLoading] = React.useState(true);
     
     // For now, let's assume the logged-in player is 'Ghost_07'
     const loggedInPlayerId = 'alpha123';
     
     React.useEffect(() => {
-        const playerQuery = query(collection(db, "players"));
-        
-        const unsubPlayers = onSnapshot(playerQuery, (snapshot) => {
-            setPlayers(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Player)));
+        // Data from useData is now synchronous after initial load
+        if (players.length > 0) {
             setIsLoading(false);
-        });
-
-        return () => {
-            unsubPlayers();
-        };
-    }, []);
+        }
+    }, [players]);
 
     if (isLoading) {
         return (
@@ -56,7 +49,7 @@ export default function PlayerDashboardPage() {
     const player = players.find(p => p.id === loggedInPlayerId);
 
     if (!player) {
-        return <div>Player not found.</div>;
+        return <div>Player not found. Please ensure player 'alpha123' exists in mock data.</div>;
     }
 
     const currentRank = ranks.find(r => r.name === player.rank);

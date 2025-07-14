@@ -6,7 +6,7 @@ import Image from "next/image";
 import { CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { PlusCircle, Trash2, MapPin, Link, UploadCloud } from "lucide-react";
+import { PlusCircle, Trash2, MapPin, Link as LinkIcon, UploadCloud } from "lucide-react";
 import type { LocationType } from "@/app/admin/page";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
@@ -41,8 +41,6 @@ export function ManageLocations({ locations, onAdd, onDelete }: ManageLocationsP
     if (newLocationName.trim() && newLocationAddress.trim() && !isSubmitting) {
       setIsSubmitting(true);
       
-      // In a real app, you would upload the image to Firebase Storage and get the URL.
-      // For now, we'll use a placeholder or the local preview.
       let imageUrl = newLocationImagePreview || "https://placehold.co/600x400.png/555/fff?text=New+Location";
 
       const newLocation: Omit<LocationType, 'id'> = {
@@ -159,7 +157,7 @@ export function ManageLocations({ locations, onAdd, onDelete }: ManageLocationsP
                                             rel="noopener noreferrer"
                                             className="text-xs text-primary hover:underline flex items-center gap-1 mt-1"
                                           >
-                                            <Link size={12} />
+                                            <LinkIcon size={12} />
                                             View on Map
                                           </a>
                                         )}

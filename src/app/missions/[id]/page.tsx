@@ -11,9 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { collection, doc, onSnapshot } from "firebase/firestore";
-import { db } from "@/lib/firebase/config";
-import { registerPlayer } from "@/services/missionService";
+import { useData, registerPlayer as registerPlayerService } from "@/services/localDataService";
 
 const InfoItem = ({ icon: Icon, label, value }: { icon: React.ElementType, label: string, value: React.ReactNode }) => (
     <div className="flex items-start gap-4">
@@ -42,35 +40,32 @@ export default function MissionDetailPage() {
     const missionId = params.id as string;
     const { toast } = useToast();
 
-    const [mission, setMission] = React.useState<Mission | null>(null);
-    const [players, setPlayers] = React.useState<Player[]>([]);
+    const { missions, players } = useData();
     const [isLoading, setIsLoading] = React.useState(true);
     
-    // For now, let's assume the logged-in player is 'Ghost_07'
     const loggedInPlayerId = 'alpha123';
 
+    const mission = React.useMemo(() => missions.find(m => m.id === missionId), [missions, missionId]);
+
     React.useEffect(() => {
-        setIsLoading(true);
-        const unsubMission = onSnapshot(doc(db, "missions", missionId), (doc) => {
-            if (doc.exists()) {
-                setMission({ id: doc.id, ...doc.data() } as Mission);
-            } else {
-                toast({ variant: "destructive", title: "Mission not found" });
-                router.push('/missions');
-            }
-        });
-        const unsubPlayers = onSnapshot(collection(db, "players"), (snapshot) => {
-            setPlayers(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Player)));
+        if (mission) {
             setIsLoading(false);
-        });
+        } else {
+             // Give a moment for data to load
+            setTimeout(() => {
+                const checkMission = missions.find(m => m.id === missionId);
+                if (!checkMission) {
+                    toast({ variant: "destructive", title: "Mission not found" });
+                    router.push('/missions');
+                } else {
+                    setIsLoading(false);
+                }
+            }, 500);
+        }
+    }, [mission, missionId, router, toast, missions]);
 
-        return () => {
-            unsubMission();
-            unsubPlayers();
-        };
-    }, [missionId, router, toast]);
 
-    if (isLoading) {
+    if (isLoading || !mission) {
         return (
             <div className="flex items-center justify-center min-h-screen">
                 <Loader2 className="h-8 w-8 animate-spin" />
@@ -78,21 +73,18 @@ export default function MissionDetailPage() {
             </div>
         );
     }
-    
-    if (!mission) {
-        return <div className="text-center py-10">Mission not found.</div>
-    }
 
     const isPlayerRegistered = mission.registeredPlayers.some(p => p.id === loggedInPlayerId);
     const hasRentals = mission.gearRentals && Object.values(mission.gearRentals).some(item => item.available);
-    const registeredPlayerDetails = mission.registeredPlayers.map(rp => players.find(p => p.id === rp.id)).filter(Boolean);
+    const registeredPlayerDetails = mission.registeredPlayers.map(rp => players.find(p => p.id === rp.id)).filter((p): p is Player => !!p);
+
 
     const handleRegister = async () => {
         if (isPlayerRegistered) return;
 
         try {
             const newRegistration = { id: loggedInPlayerId, rentals: { guns: false, vests: false, gloves: false, bbBullets: false }};
-            await registerPlayer(missionId, newRegistration);
+            await registerPlayerService(missionId, newRegistration);
             toast({
                 title: "Registration Successful!",
                 description: `You are now registered for ${mission.name}.`,

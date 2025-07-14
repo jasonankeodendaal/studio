@@ -18,10 +18,17 @@ import { useToast } from "@/hooks/use-toast";
 import { AddMissionForm } from "@/components/admin/add-mission-form";
 import { LocationType } from "../../page";
 import { TrackDeathDialog } from "@/components/admin/mission/track-death-dialog";
-import { collection, doc, onSnapshot, query, where } from "firebase/firestore";
-import { db } from "@/lib/firebase/config";
-import { updateMission, updateMissionStatus, registerPlayer, removePlayer, updatePlayerXP, addMissionLogEvent, finalizeScores as finalizeScoresService } from "@/services/missionService";
-import { addMission as cloneMissionService } from "@/services/missionService";
+import {
+    useData,
+    updateMission,
+    updateMissionStatus,
+    registerPlayer,
+    removePlayer,
+    updatePlayerXP,
+    addMissionLogEvent,
+    finalizeScores as finalizeScoresService,
+    addMission as cloneMissionService
+} from "@/services/localDataService";
 import { MissionLog, type MissionLogEvent } from "@/components/admin/mission/mission-log";
 
 
@@ -29,13 +36,7 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
     const router = useRouter();
     const { toast } = useToast();
     
-    const [mission, setMission] = React.useState<Mission | null>(null);
-    const [players, setPlayers] = React.useState<Player[]>([]);
-    const [missionTypes, setMissionTypes] = React.useState<MissionType[]>([]);
-    const [missionThemes, setMissionThemes] = React.useState<Theme[]>([]);
-    const [locations, setLocations] = React.useState<LocationType[]>([]);
-    const [missionLog, setMissionLog] = React.useState<MissionLogEvent[]>([]);
-    const [isLoading, setIsLoading] = React.useState(true);
+    const { missions, players, missionTypes, missionThemes, locations, missionLogs } = useData();
 
     const [selectedPlayer, setSelectedPlayer] = React.useState<Player | null>(null);
     const [isXpDialogOpen, setIsXpDialogOpen] = React.useState(false);
@@ -43,40 +44,25 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
     const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
     const [isDeathDialogOpen, setIsDeathDialogOpen] = React.useState(false);
 
+    const mission = React.useMemo(() => missions.find(m => m.id === missionId), [missions, missionId]);
+    const missionLog = React.useMemo(() => missionLogs
+        .filter(log => log.missionId === missionId)
+        .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()), 
+        [missionLogs, missionId]
+    );
+
     React.useEffect(() => {
-        setIsLoading(true);
-        const unsubscribes = [
-            onSnapshot(doc(db, "missions", missionId), (doc) => {
-                if (doc.exists()) {
-                    setMission({ id: doc.id, ...doc.data() } as Mission);
-                } else {
+        if (!mission) {
+            // Give a moment for data to load, then check again.
+            setTimeout(() => {
+                if (!missions.find(m => m.id === missionId)) {
                     toast({ variant: "destructive", title: "Error", description: "Mission not found." });
                     router.push('/admin');
                 }
-            }),
-            onSnapshot(collection(db, "players"), (snapshot) => {
-                setPlayers(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Player)));
-            }),
-            onSnapshot(collection(db, "missionTypes"), (snapshot) => {
-                setMissionTypes(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as MissionType)));
-            }),
-            onSnapshot(collection(db, "missionThemes"), (snapshot) => {
-                setMissionThemes(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Theme)));
-            }),
-            onSnapshot(collection(db, "locations"), (snapshot) => {
-                setLocations(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as LocationType)));
-            }),
-             onSnapshot(query(collection(db, "missionLogs"), where("missionId", "==", missionId)), (snapshot) => {
-                const logs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as MissionLogEvent))
-                    .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
-                setMissionLog(logs);
-            })
-        ];
+            }, 1000);
+        }
+    }, [mission, missionId, router, toast, missions]);
 
-        Promise.all(unsubscribes).then(() => setIsLoading(false)).catch(() => setIsLoading(false));
-
-        return () => unsubscribes.forEach(unsub => unsub());
-    }, [missionId, router, toast]);
 
     const handleMissionStatusChange = async (newStatus: "Upcoming" | "Active" | "Completed") => {
         try {
@@ -97,7 +83,9 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
         if (!player) return;
 
         try {
-            await updatePlayerXP(playerId, player.xp + xpToAdd);
+            // The new total XP is the player's current XP plus the calculated total from the dialog.
+            const newTotalXp = player.xp + xpToAdd;
+            await updatePlayerXP(playerId, newTotalXp, actions);
 
             const newLogEvents: Omit<MissionLogEvent, 'id'>[] = actions
                 .filter(a => a.value !== 0 && a.quantity > 0)
@@ -110,7 +98,9 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
                     xpChange: a.value * a.quantity
                 }));
             
-            await Promise.all(newLogEvents.map(log => addMissionLogEvent(log)));
+            for (const log of newLogEvents) {
+                await addMissionLogEvent(log);
+            }
 
             toast({ title: "XP Assigned!", description: `${xpToAdd} XP has been awarded to ${player.codename}.` });
         } catch (error) {
@@ -202,7 +192,7 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
         router.push('/admin');
     };
 
-    if (isLoading || !mission) {
+    if (!mission) {
         return (
             <div className="flex items-center justify-center min-h-screen">
                 <Loader2 className="h-8 w-8 animate-spin" />

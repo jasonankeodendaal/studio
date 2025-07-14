@@ -9,23 +9,20 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Calendar, MapPin, ArrowRight, Home, Loader2 } from "lucide-react";
-import { collection, onSnapshot, query, where } from "firebase/firestore";
-import { db } from "@/lib/firebase/config";
+import { useData } from "@/services/localDataService";
 
 export default function MissionsPage() {
-    const [missions, setMissions] = React.useState<Mission[]>([]);
+    const { missions } = useData();
     const [isLoading, setIsLoading] = React.useState(true);
 
-    React.useEffect(() => {
-        const q = query(collection(db, "missions"), where("status", "==", "Upcoming"));
-        const unsubscribe = onSnapshot(q, (querySnapshot) => {
-            const upcomingMissions = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Mission));
-            setMissions(upcomingMissions);
-            setIsLoading(false);
-        });
+    const upcomingMissions = React.useMemo(() => missions.filter(m => m.status === 'Upcoming'), [missions]);
 
-        return () => unsubscribe();
-    }, []);
+    React.useEffect(() => {
+        // Data from useData is now synchronous after initial load
+        if (missions.length > 0) {
+            setIsLoading(false);
+        }
+    }, [missions]);
 
     if (isLoading) {
         return (
@@ -57,8 +54,8 @@ export default function MissionsPage() {
                 </header>
 
                 <main className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    {missions.length > 0 ? (
-                        missions.map(mission => (
+                    {upcomingMissions.length > 0 ? (
+                        upcomingMissions.map(mission => (
                             <Card key={mission.id} className="flex flex-col bg-card/80 backdrop-blur-sm hover:border-primary transition-all">
                                 {mission.imageUrl && (
                                     <div className="relative h-48 w-full">

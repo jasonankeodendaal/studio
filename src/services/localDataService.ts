@@ -1,0 +1,346 @@
+
+"use client";
+
+import type { Mission, Player, Rank } from "@/lib/types";
+import { missions as mockMissions, players as mockPlayers, ranks } from "@/lib/mock-data";
+import { MissionType, Theme } from "@/components/admin/manage-mission-types";
+import { LocationType } from "@/app/admin/page";
+import type { RegisteredPlayer } from "@/components/admin/mission/registered-players";
+import type { MissionLogEvent } from "@/components/admin/mission/mission-log";
+
+const LOCAL_STORAGE_KEY = 'bosjol-tactical-ops-data';
+
+type AppData = {
+    missions: Mission[];
+    players: Player[];
+    missionTypes: MissionType[];
+    missionThemes: Theme[];
+    locations: LocationType[];
+    missionLogs: MissionLogEvent[];
+    commandersLog: string;
+};
+
+// --- Data Initialization ---
+const initialMissionTypes: MissionType[] = [
+    {
+      id: "search-destroy",
+      name: "Search & Destroy",
+      description: "Classic tactical mission—Team A plants a bomb, Team B defends.",
+      rules: [
+        "One life per round.",
+        "Team A must plant and detonate the bomb.",
+        "Team B defuses or eliminates all attackers."
+      ],
+      xpActions: [
+        { action: "Planting Bomb", value: 100 },
+        { action: "Bomb Detonation", value: 250 },
+        { action: "Defusing Bomb", value: 200 },
+        { action: "Kill", value: 50 },
+        { action: "Survived Round", value: 50 },
+      ],
+    },
+    {
+      id: "capture-flag",
+      name: "Capture the Flag",
+      description: "Steal the enemy flag and return it to your base.",
+      rules: [
+        "Respawn allowed every 1–2 minutes.",
+        "You must hold the flag for 30 seconds before capture is counted."
+      ],
+      xpActions: [
+        { action: "Capturing Flag", value: 300 },
+        { action: "Returning Flag", value: 150 },
+        { action: "Flag Carrier Elimination", value: 75 },
+        { action: "Flag Defense Kill", value: 50 },
+      ],
+    },
+];
+
+const initialMissionThemes: Theme[] = [
+    {
+      id: "urban-raid",
+      name: "Urban Raid",
+      description: "Concrete buildings, tight corridors, plywood \"rooms\", urban props (cars, barrels).",
+      rules: [
+        "No full-auto indoors.",
+        "Grenades & smokes allowed.",
+        "3-minute respawn waves.",
+        "Setup Tip: Use spray-painted “breach doors”",
+        "Setup Tip: Set up upstairs sniper windows (ladders/crates)",
+      ],
+      xpActions: [
+        { action: "Confirmed kill inside building", value: 50 },
+        { action: "Room clear leader", value: 100 }
+      ]
+    },
+    {
+      id: "bush-war",
+      name: "Bush War Recon (Woodland)",
+      description: "Dense bush, trees, hidden trenches, natural cover.",
+      rules: [
+        "Stealth kills worth double.",
+        "Hit = go down, must be revived in 3 mins or bleed out.",
+        "Setup Tip: Bury comms boxes / maps for recon targets",
+        "Setup Tip: Ghillie suits encouraged",
+      ],
+      xpActions: [
+        { action: "Undetected recon", value: 100 },
+        { action: "Revive under fire", value: 50 }
+      ]
+    },
+];
+
+const initialLocations: LocationType[] = [
+    { id: "blackwood-forest", name: "Blackwood Forest", address: "123 Forest Drive", mapUrl: "https://maps.app.goo.gl/", imageUrl: "https://placehold.co/600x400/2F4F2F/FFFFFF?text=Blackwood" },
+    { id: "delta-park", name: "Delta Industrial Park", address: "456 Industrial Ave", imageUrl: "https://placehold.co/600x400/465362/FFFFFF?text=Delta+Park" },
+    { id: "aridian-wastes", name: "Aridian Wastes", address: "789 Desert Road", imageUrl: "https://placehold.co/600x400/C19A6B/FFFFFF?text=Aridian" },
+];
+
+
+// --- Core Service ---
+
+function getData(): AppData {
+    if (typeof window === 'undefined') {
+        // Return empty structure for SSR
+        return { missions: [], players: [], missionTypes: [], missionThemes: [], locations: [], missionLogs: [], commandersLog: "" };
+    }
+    const data = localStorage.getItem(LOCAL_STORAGE_KEY);
+    if (data) {
+        return JSON.parse(data);
+    }
+    // Initialize with mock data if nothing is in local storage
+    const initialData: AppData = {
+        missions: mockMissions,
+        players: mockPlayers,
+        missionTypes: initialMissionTypes,
+        missionThemes: initialMissionThemes,
+        locations: initialLocations,
+        missionLogs: [],
+        commandersLog: "Commander's Log: All systems nominal. Ready for next operation."
+    };
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(initialData));
+    return initialData;
+}
+
+function saveData(data: AppData) {
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(data));
+}
+
+// --- Data Hooks ---
+// These hooks will allow components to subscribe to data changes.
+// For simplicity, we'll use a basic pub/sub model.
+type Subscriber = () => void;
+const subscribers = new Set<Subscriber>();
+
+function notifySubscribers() {
+    subscribers.forEach(sub => sub());
+}
+
+export function useData() {
+    const [data, setData] = React.useState(getData());
+
+    React.useEffect(() => {
+        const subscriber = () => setData(getData());
+        subscribers.add(subscriber);
+        return () => subscribers.delete(subscriber);
+    }, []);
+
+    return data;
+}
+
+// --- Mission Service Functions ---
+
+export const addMission = async (mission: Omit<Mission, 'id'>) => {
+    const data = getData();
+    const newMission: Mission = {
+        ...mission,
+        id: `op-${new Date().getTime()}`,
+        status: 'Upcoming',
+        registeredPlayers: [],
+    };
+    data.missions.push(newMission);
+    saveData(data);
+    notifySubscribers();
+    return newMission.id;
+};
+
+export const updateMission = async (missionId: string, missionData: Omit<Mission, 'id'>) => {
+    const data = getData();
+    const index = data.missions.findIndex(m => m.id === missionId);
+    if (index !== -1) {
+        data.missions[index] = { ...data.missions[index], ...missionData };
+        saveData(data);
+        notifySubscribers();
+    }
+};
+
+export const deleteMission = async (missionId: string) => {
+    const data = getData();
+    data.missions = data.missions.filter(m => m.id !== missionId);
+    data.missionLogs = data.missionLogs.filter(log => log.missionId !== missionId);
+    saveData(data);
+    notifySubscribers();
+};
+
+export const updateMissionStatus = async (missionId: string, status: "Upcoming" | "Active" | "Completed") => {
+    const data = getData();
+    const mission = data.missions.find(m => m.id === missionId);
+    if (mission) {
+        mission.status = status;
+        saveData(data);
+        notifySubscribers();
+    }
+};
+
+export const registerPlayer = async (missionId: string, registration: RegisteredPlayer) => {
+    const data = getData();
+    const mission = data.missions.find(m => m.id === missionId);
+    if (mission) {
+        mission.registeredPlayers.push(registration);
+        saveData(data);
+        notifySubscribers();
+    }
+};
+
+export const removePlayer = async (missionId: string, playerId: string) => {
+    const data = getData();
+    const mission = data.missions.find(m => m.id === missionId);
+    if (mission) {
+        mission.registeredPlayers = mission.registeredPlayers.filter(p => p.id !== playerId);
+        saveData(data);
+        notifySubscribers();
+    }
+};
+
+export const addMissionLogEvent = async (log: Omit<MissionLogEvent, 'id'>) => {
+    const data = getData();
+    const newLog: MissionLogEvent = {
+        ...log,
+        id: `log-${new Date().getTime()}`,
+    };
+    data.missionLogs.push(newLog);
+    saveData(data);
+    notifySubscribers();
+};
+
+export const finalizeScores = async (missionId: string, deathPenalty: number) => {
+    const data = getData();
+    const logs = data.missionLogs.filter(log => log.missionId === missionId && log.type === 'elimination');
+    
+    const penalties: { [key: string]: number } = {};
+    logs.forEach(log => {
+        if (log.playerId) {
+            penalties[log.playerId] = (penalties[log.playerId] || 0) + 1;
+        }
+    });
+
+    for (const playerId in penalties) {
+        const player = data.players.find(p => p.id === playerId);
+        if (player) {
+            player.xp -= (penalties[playerId] * deathPenalty);
+        }
+    }
+    
+    saveData(data);
+    notifySubscribers();
+};
+
+// --- Player Service Functions ---
+
+export const updatePlayerXP = async (playerId: string, newXp: number, actions: { name: string, quantity: number, value: number }[]) => {
+    const data = getData();
+    const player = data.players.find(p => p.id === playerId);
+    if (player) {
+        player.xp = newXp; // In this model, the new XP is calculated in the component.
+        saveData(data);
+        notifySubscribers();
+    }
+};
+
+
+export const promotePlayer = async (playerId: string, newRank: string) => {
+    const data = getData();
+    const player = data.players.find(p => p.id === playerId);
+    if (player) {
+        player.rank = newRank;
+        saveData(data);
+        notifySubscribers();
+    }
+};
+
+export const suspendPlayer = async (playerId: string) => {
+    const data = getData();
+    const player = data.players.find(p => p.id === playerId);
+    if (player) {
+        player.status = 'suspended';
+        saveData(data);
+        notifySubscribers();
+    }
+};
+
+// --- Config Service Functions ---
+
+export const getCommandersLog = async (): Promise<string> => {
+    return getData().commandersLog;
+};
+
+export const saveCommandersLog = async (notes: string) => {
+    const data = getData();
+    data.commandersLog = notes;
+    saveData(data);
+    notifySubscribers();
+};
+
+export const addLocation = async (location: Omit<LocationType, 'id'>) => {
+    const data = getData();
+    const newLocation: LocationType = {
+        ...location,
+        id: `loc-${new Date().getTime()}`,
+    };
+    data.locations.push(newLocation);
+    saveData(data);
+    notifySubscribers();
+};
+
+export const deleteLocation = async (locationId: string) => {
+    const data = getData();
+    data.locations = data.locations.filter(l => l.id !== locationId);
+    saveData(data);
+    notifySubscribers();
+};
+
+export const addMissionType = async (missionType: Omit<MissionType, 'id'>) => {
+    const data = getData();
+    const newType: MissionType = {
+        ...missionType,
+        id: `type-${new Date().getTime()}`,
+    };
+    data.missionTypes.push(newType);
+    saveData(data);
+    notifySubscribers();
+};
+
+export const deleteMissionType = async (typeId: string) => {
+    const data = getData();
+    data.missionTypes = data.missionTypes.filter(t => t.id !== typeId);
+    saveData(data);
+    notifySubscribers();
+};
+
+export const addMissionTheme = async (missionTheme: Omit<Theme, 'id'>) => {
+    const data = getData();
+    const newTheme: Theme = {
+        ...missionTheme,
+        id: `theme-${new Date().getTime()}`,
+    };
+    data.missionThemes.push(newTheme);
+    saveData(data);
+    notifySubscribers();
+};
+
+export const deleteMissionTheme = async (themeId: string) => {
+    const data = getData();
+    data.missionThemes = data.missionThemes.filter(t => t.id !== themeId);
+    saveData(data);
+    notifySubscribers();
+};

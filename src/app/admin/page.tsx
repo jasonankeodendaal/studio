@@ -16,10 +16,21 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { IconMarquee } from "@/components/icon-marquee";
 import { RealTimeFeed } from "@/components/admin/real-time-feed";
-import { collection, onSnapshot, query } from "firebase/firestore";
-import { db } from "@/lib/firebase/config";
-import { addMission, deleteMission, promotePlayer, suspendPlayer, saveCommandersLog, getCommandersLog } from "@/services/missionService";
-import { addLocation, deleteLocation, addMissionType, deleteMissionType, addMissionTheme, deleteMissionTheme } from "@/services/configService";
+import {
+    useData,
+    addMission,
+    deleteMission,
+    promotePlayer,
+    suspendPlayer,
+    saveCommandersLog,
+    getCommandersLog,
+    addLocation,
+    deleteLocation,
+    addMissionType,
+    deleteMissionType,
+    addMissionTheme,
+    deleteMissionTheme,
+} from "@/services/localDataService";
 import { useToast } from "@/hooks/use-toast";
 import { CommandersLog } from "@/components/admin/commanders-log";
 
@@ -44,43 +55,17 @@ export default function AdminDashboardPage() {
   const router = useRouter();
   const { toast } = useToast();
   
-  const [missions, setMissions] = React.useState<Mission[]>([]);
-  const [players, setPlayers] = React.useState<Player[]>([]);
-  const [missionTypes, setMissionTypes] = React.useState<MissionType[]>([]);
-  const [missionThemes, setMissionThemes] = React.useState<Theme[]>([]);
-  const [locations, setLocations] = React.useState<LocationType[]>([]);
-  const [commandersLog, setCommandersLog] = React.useState("");
+  const { missions, players, missionTypes, missionThemes, locations, commandersLog } = useData();
+  const [logNotes, setLogNotes] = React.useState(commandersLog);
   const [isLoading, setIsLoading] = React.useState(true);
-  
+
   React.useEffect(() => {
-    const collections = [
-      { name: "missions", setter: setMissions },
-      { name: "players", setter: setPlayers },
-      { name: "missionTypes", setter: setMissionTypes },
-      { name: "missionThemes", setter: setMissionThemes },
-      { name: "locations", setter: setLocations },
-    ];
-
-    let initialLoads = collections.length;
-
-    const unsubscribes = collections.map(({ name, setter }) => {
-      const q = query(collection(db, name));
-      return onSnapshot(q, (querySnapshot) => {
-        const items = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as any));
-        setter(items);
-        if (initialLoads > 0) {
-          initialLoads--;
-          if (initialLoads === 0) {
-            setIsLoading(false);
-          }
-        }
-      });
-    });
-    
-    getCommandersLog().then(setCommandersLog);
-
-    return () => unsubscribes.forEach(unsub => unsub());
-  }, []);
+    // With local data, loading is very fast. We can check if players array is populated.
+    if (players && players.length > 0) {
+      setIsLoading(false);
+    }
+     getCommandersLog().then(setLogNotes);
+  }, [players]);
 
   const handleAddMission = async (newMission: Omit<Mission, 'id'>) => {
     try {
@@ -176,7 +161,7 @@ export default function AdminDashboardPage() {
   const handleSaveLog = async (notes: string) => {
     try {
         await saveCommandersLog(notes);
-        setCommandersLog(notes);
+        setLogNotes(notes);
         toast({ title: "Commander's Log Saved" });
     } catch (error) {
         toast({ variant: "destructive", title: "Failed to save log." });
@@ -218,7 +203,7 @@ export default function AdminDashboardPage() {
              </div>
              <div className="w-full md:w-1/3 grid grid-cols-2 gap-2">
                 <RealTimeFeed />
-                <CommandersLog initialNotes={commandersLog} onSave={handleSaveLog} />
+                <CommandersLog initialNotes={logNotes} onSave={handleSaveLog} />
              </div>
           </div>
         </header>
@@ -284,5 +269,3 @@ export default function AdminDashboardPage() {
     </div>
   );
 }
-
-    
