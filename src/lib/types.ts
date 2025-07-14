@@ -28,6 +28,7 @@ export type Mission = {
 export type Player = {
     id: string;
     codename: string;
+    playerCode: string;
     rank: string;
     xp: number;
     missionsCompleted: string[];

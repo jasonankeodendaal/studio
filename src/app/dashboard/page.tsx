@@ -13,7 +13,7 @@ import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { RankIcon } from "@/components/rank-icon";
-import { BarChart, LogOut, Shield, Swords } from "lucide-react";
+import { BarChart, LogOut, Shield, Swords, Hash } from "lucide-react";
 import {
   ChartContainer,
   ChartTooltip,
@@ -93,7 +93,11 @@ export default function PlayerDashboardPage() {
                                 <AvatarFallback>{player.codename.charAt(0)}</AvatarFallback>
                             </Avatar>
                             <CardTitle className="font-headline text-3xl text-primary">{player.codename}</CardTitle>
-                            <CardDescription className="flex items-center gap-2">
+                             <div className="flex items-center gap-2 text-muted-foreground font-mono text-sm mt-1">
+                                <Hash className="h-4 w-4" />
+                                <span>{player.playerCode}</span>
+                             </div>
+                            <CardDescription className="flex items-center gap-2 mt-2">
                                 <RankIcon rankName={player.rank} />
                                 {player.rank}
                             </CardDescription>
