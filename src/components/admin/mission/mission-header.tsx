@@ -4,7 +4,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Mission } from "@/lib/mock-data";
-import { Play, Square, CheckCircle, MoreVertical, Pencil, Copy, Trash2, RotateCw } from "lucide-react";
+import { Play, Square, CheckCircle, MoreVertical, Pencil, Copy, Trash2, RotateCw, Skull } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -31,9 +31,10 @@ type MissionHeaderProps = {
   onEdit: () => void;
   onClone: () => void;
   onDelete: () => void;
+  onTrackDeath: () => void;
 };
 
-export function MissionHeader({ mission, onStatusChange, onEdit, onClone, onDelete }: MissionHeaderProps) {
+export function MissionHeader({ mission, onStatusChange, onEdit, onClone, onDelete, onTrackDeath }: MissionHeaderProps) {
   const getStatusVariant = (status: Mission['status']) => {
     switch (status) {
       case 'Active': return 'default';
@@ -58,9 +59,14 @@ export function MissionHeader({ mission, onStatusChange, onEdit, onClone, onDele
           </Button>
         )}
         {mission.status === 'Active' && (
-          <Button onClick={() => onStatusChange('Completed')} variant="destructive">
-            <Square /> End Mission
-          </Button>
+          <>
+            <Button onClick={onTrackDeath} variant="destructive">
+              <Skull /> Track Elimination
+            </Button>
+            <Button onClick={() => onStatusChange('Completed')} variant="outline">
+              <Square /> End Mission
+            </Button>
+          </>
         )}
          {mission.status === 'Completed' && (
           <Button onClick={() => onStatusChange('Upcoming')} variant="outline">

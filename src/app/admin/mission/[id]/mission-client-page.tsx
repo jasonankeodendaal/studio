@@ -20,6 +20,7 @@ import { MissionLog, type MissionLogEvent } from "@/components/admin/mission/mis
 import { useToast } from "@/hooks/use-toast";
 import { AddMissionForm } from "@/components/admin/add-mission-form";
 import { LocationType } from "../../page";
+import { TrackDeathDialog } from "@/components/admin/mission/track-death-dialog";
 
 
 const initialMissionTypes: MissionType[] = [
@@ -76,6 +77,7 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
 
     const [isMounted, setIsMounted] = React.useState(false);
     const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
+    const [isDeathDialogOpen, setIsDeathDialogOpen] = React.useState(false);
 
     const mission = missions.find(m => m.id === missionId);
 
@@ -97,7 +99,6 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
     };
 
     const handleAssignXp = async (playerId: string, xpToAdd: number, actions: { name: string, quantity: number, value: number }[]) => {
-        // Update player's total XP
         setPlayers(prev => prev.map(p => {
             if (p.id === playerId) {
                 return { ...p, xp: p.xp + xpToAdd };
@@ -108,38 +109,45 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
         const player = players.find(p => p.id === playerId);
         if (!player) return;
 
-        // Create log entries for each positive XP action
         const newLogEvents: MissionLogEvent[] = actions
-            .filter(a => a.value > 0 && a.quantity > 0)
+            .filter(a => a.value !== 0 && a.quantity > 0)
             .map(a => ({
                 id: `log-${Date.now()}-${a.name}`,
-                type: 'achievement' as const,
-                message: `${a.name} (${a.quantity > 1 ? `x${a.quantity}` : `+${a.value * a.quantity}`})`,
+                type: a.value > 0 ? 'achievement' : 'elimination',
+                message: a.name === "Times Eliminated" ? `Eliminated ${a.quantity} time(s)` : `${a.name} (${a.quantity > 1 ? `x${a.quantity}` : `+${a.value * a.quantity}`})`,
                 timestamp: new Date().toISOString(),
                 playerCodename: player.codename,
                 xpChange: a.value * a.quantity
             }));
         
-        // Create a single log entry for negative XP from eliminations
-        const eliminationsAction = actions.find(a => a.name === "Times Eliminated");
-        if (eliminationsAction && eliminationsAction.quantity > 0) {
-            newLogEvents.push({
-                id: `log-${Date.now()}-elimination`,
-                type: 'elimination' as const,
-                message: `Eliminated ${eliminationsAction.quantity} time(s)`,
-                timestamp: new Date().toISOString(),
-                playerCodename: player.codename,
-                xpChange: eliminationsAction.value * eliminationsAction.quantity // value is negative
-            });
-        }
-        
-        // Prepend new events to the existing log
         setMissionLog(prev => [...newLogEvents, ...prev]);
 
         toast({
             title: "XP Assigned!",
             description: `${xpToAdd} XP has been awarded to ${player.codename}.`,
         });
+    };
+
+    const handleTrackDeath = (playerId: string) => {
+        if (!mission) return;
+
+        const player = players.find(p => p.id === playerId);
+        const penalty = mission.deathPenalty || 10;
+        
+        if (!player) return;
+
+        setPlayers(prev => prev.map(p => p.id === playerId ? { ...p, xp: p.xp - penalty } : p));
+        
+        const newLogEvent: MissionLogEvent = {
+            id: `log-${Date.now()}-elimination`,
+            type: 'elimination',
+            message: `Eliminated`,
+            timestamp: new Date().toISOString(),
+            playerCodename: player.codename,
+            xpChange: -penalty
+        };
+
+        setMissionLog(prev => [newLogEvent, ...prev]);
     };
 
     const handleRegisterPlayer = async (registration: RegisteredPlayer) => {
@@ -245,6 +253,7 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
                     onEdit={() => setIsEditDialogOpen(true)}
                     onClone={handleCloneMission}
                     onDelete={handleDeleteMission}
+                    onTrackDeath={() => setIsDeathDialogOpen(true)}
                 />
 
                 <div className="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -300,6 +309,14 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
                     mission={mission}
                     availablePlayers={availablePlayers}
                     onRegister={handleRegisterPlayer}
+                />
+            )}
+             {mission && (
+                <TrackDeathDialog
+                    isOpen={isDeathDialogOpen}
+                    onOpenChange={setIsDeathDialogOpen}
+                    registeredPlayers={playersWithDetails}
+                    onConfirm={handleTrackDeath}
                 />
             )}
         </>
