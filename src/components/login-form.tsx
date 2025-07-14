@@ -41,7 +41,7 @@ export function LoginForm() {
     // Simulate API call
     setTimeout(() => {
       if (values.username === 'bosjol' && values.password === 'tactical123') {
-        router.push('/admin');
+        router.push('/dashboard');
       } else {
         toast({
           variant: "destructive",

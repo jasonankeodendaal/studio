@@ -1,0 +1,203 @@
+
+"use client";
+
+import * as React from "react";
+import Image from "next/image";
+import { useParams, useRouter } from 'next/navigation';
+import { useLocalStorage } from "@/hooks/use-local-storage";
+import { missions as mockMissions, players as mockPlayers } from "@/lib/mock-data";
+import type { Mission } from "@/lib/types";
+import { useToast } from "@/hooks/use-toast";
+import { Loader2, ArrowLeft, Calendar, MapPin, User, Tag, Shield, Gem, MinusCircle, UserPlus, CheckCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+
+const InfoItem = ({ icon: Icon, label, value }: { icon: React.ElementType, label: string, value: React.ReactNode }) => (
+    <div className="flex items-start gap-4">
+        <Icon className="h-5 w-5 text-primary mt-1" />
+        <div>
+            <p className="font-semibold text-foreground">{label}</p>
+            <p className="text-sm text-muted-foreground">{value}</p>
+        </div>
+    </div>
+);
+
+const RentalItem = ({ label, item }: { label: string, item: { available: boolean; price?: number } }) => {
+    if (!item.available) return null;
+    return (
+        <div className="flex items-center justify-between text-sm">
+            <p className="text-muted-foreground">{label}</p>
+            <p className="font-mono text-foreground">R{item.price || '0'}</p>
+        </div>
+    )
+};
+
+
+export default function MissionDetailPage() {
+    const params = useParams();
+    const router = useRouter();
+    const missionId = params.id as string;
+    const { toast } = useToast();
+
+    const [missions, setMissions] = useLocalStorage<Mission[]>('missions', mockMissions);
+    const [players] = useLocalStorage('players', mockPlayers);
+    const [isMounted, setIsMounted] = React.useState(false);
+    
+    // For now, let's assume the logged-in player is 'Ghost_07'
+    const loggedInPlayerId = 'alpha123';
+
+    React.useEffect(() => {
+        setIsMounted(true);
+    }, []);
+
+    const mission = missions.find(m => m.id === missionId);
+
+    if (!isMounted) {
+        return (
+            <div className="flex items-center justify-center min-h-screen">
+                <Loader2 className="h-8 w-8 animate-spin" />
+                <p className="ml-4">Loading mission data...</p>
+            </div>
+        );
+    }
+    
+    if (!mission) {
+        return <div className="text-center py-10">Mission not found.</div>
+    }
+
+    const isPlayerRegistered = mission.registeredPlayers.some(p => p.id === loggedInPlayerId);
+    const hasRentals = Object.values(mission.gearRentals).some(item => item.available);
+    const registeredPlayerDetails = mission.registeredPlayers.map(rp => players.find(p => p.id === rp.id)).filter(Boolean);
+
+    const handleRegister = () => {
+        if (isPlayerRegistered) return;
+
+        setMissions(prevMissions => prevMissions.map(m => {
+            if (m.id === missionId) {
+                // For simplicity, auto-registration doesn't include rentals.
+                // A more complex implementation would have a dialog here.
+                const newRegistration = { id: loggedInPlayerId, rentals: { guns: false, vests: false, gloves: false, bbBullets: false }};
+                return { ...m, registeredPlayers: [...m.registeredPlayers, newRegistration] };
+            }
+            return m;
+        }));
+
+        toast({
+            title: "Registration Successful!",
+            description: `You are now registered for ${mission.name}.`,
+        });
+    }
+
+    return (
+        <div className="min-h-screen bg-background text-foreground p-4 md:p-8">
+            <Button variant="outline" size="sm" onClick={() => router.push('/missions')} className="mb-6">
+                <ArrowLeft />
+                Back to Missions
+            </Button>
+            
+            {mission.imageUrl && (
+                <div className="relative w-full h-64 md:h-96 rounded-lg overflow-hidden mb-8 shadow-lg">
+                    <Image
+                        src={mission.imageUrl}
+                        alt={mission.name}
+                        fill
+                        className="object-cover"
+                        data-ai-hint="airsoft battle"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent" />
+                </div>
+            )}
+            
+            <header className="mb-8 text-center">
+                 <h1 className="font-headline text-4xl md:text-6xl font-bold tracking-wider">
+                    {mission.name}
+                </h1>
+                <p className="text-muted-foreground text-lg mt-2">Mission Dossier</p>
+            </header>
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                {/* Left Column: Details */}
+                <div className="lg:col-span-2 space-y-8">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="font-headline text-destructive">Mission Briefing</CardTitle>
+                        </CardHeader>
+                        <CardContent className="prose prose-invert max-w-none text-muted-foreground whitespace-pre-wrap">
+                            {mission.details}
+                        </CardContent>
+                    </Card>
+
+                     <Card>
+                        <CardHeader>
+                            <CardTitle className="font-headline text-destructive">Registered Players ({registeredPlayerDetails.length})</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                           {registeredPlayerDetails.length > 0 ? (
+                            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                                {registeredPlayerDetails.map(player => player && (
+                                    <div key={player.id} className="flex flex-col items-center gap-2">
+                                        <Avatar>
+                                            <AvatarImage src={player.avatar} alt={player.codename} data-ai-hint="player avatar" />
+                                            <AvatarFallback>{player.codename.charAt(0)}</AvatarFallback>
+                                        </Avatar>
+                                        <span className="text-sm font-medium">{player.codename}</span>
+                                    </div>
+                                ))}
+                            </div>
+                           ) : (
+                            <p className="text-muted-foreground text-center py-4">No players registered yet. Be the first!</p>
+                           )}
+                        </CardContent>
+                    </Card>
+                </div>
+                {/* Right Column: Info & Actions */}
+                <div className="lg:col-span-1 space-y-8">
+                     <Card className="sticky top-8">
+                        <CardHeader>
+                            <CardTitle>Operation Details</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-6">
+                            <InfoItem icon={MapPin} label="Location" value={mission.location} />
+                            <InfoItem icon={Calendar} label="Date" value={new Date(mission.date).toLocaleDateString('en-ZA', { year: 'numeric', month: 'long', day: 'numeric' })} />
+                            <InfoItem icon={User} label="Event Host" value={mission.commander} />
+                            <InfoItem icon={Tag} label="Mission Type" value={mission.missionType} />
+                            <InfoItem icon={Shield} label="Mission Theme" value={mission.theme} />
+                            <InfoItem icon={Gem} label="Game Fee" value={`R${mission.gameFee}`} />
+                            <InfoItem icon={MinusCircle} label="Death Penalty" value={`${mission.deathPenalty} XP`} />
+
+                            {hasRentals && (
+                                <div>
+                                    <Separator className="my-4" />
+                                    <h4 className="font-semibold mb-2">Gear Rentals</h4>
+                                    <div className="space-y-2">
+                                        <RentalItem label="Guns (AEGs/Pistols)" item={mission.gearRentals.guns} />
+                                        <RentalItem label="Vests / Plate Carriers" item={mission.gearRentals.vests} />
+                                        <RentalItem label="Gloves" item={mission.gearRentals.gloves} />
+                                        <RentalItem label="BBs / Ammunition" item={mission.gearRentals.bbBullets} />
+                                    </div>
+                                </div>
+                            )}
+                        </CardContent>
+                    </Card>
+                     <Card>
+                        <CardContent className="p-6">
+                            {isPlayerRegistered ? (
+                                <Button className="w-full" disabled>
+                                    <CheckCircle />
+                                    You are Registered
+                                </Button>
+                            ) : (
+                                <Button className="w-full" onClick={handleRegister}>
+                                    <UserPlus />
+                                    Register for Mission
+                                </Button>
+                            )}
+                        </CardContent>
+                    </Card>
+                </div>
+            </div>
+        </div>
+    )
+}
