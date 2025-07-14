@@ -42,6 +42,11 @@ export function ManageMissions({ missions, missionTypes, missionThemes, location
   const handleDelete = async (missionId: string) => {
     try {
         await onMissionDelete(missionId);
+        toast({
+            title: "Mission Deleted",
+            description: "The mission has been successfully removed.",
+            variant: "destructive"
+        })
     } catch (error) {
          toast({
             title: "Error Deleting Mission",
@@ -55,6 +60,10 @@ export function ManageMissions({ missions, missionTypes, missionThemes, location
     try {
         await onMissionAdd(missionData);
         setIsAddMissionOpen(false);
+        toast({
+            title: "Mission Created",
+            description: `Operation ${missionData.name} has been added to the roster.`,
+        });
     } catch (error) {
         toast({
             title: "Error Creating Mission",
@@ -122,6 +131,13 @@ export function ManageMissions({ missions, missionTypes, missionThemes, location
                   </TableCell>
                 </TableRow>
               ))}
+               {missions.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={4} className="text-center text-muted-foreground">
+                    No missions found.
+                  </TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
         </CardContent>

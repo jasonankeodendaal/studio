@@ -23,7 +23,6 @@ import {
     promotePlayer,
     suspendPlayer,
     saveCommandersLog,
-    getCommandersLog,
     addLocation,
     deleteLocation,
     addMissionType,
@@ -60,12 +59,11 @@ export default function AdminDashboardPage() {
   const [isLoading, setIsLoading] = React.useState(true);
 
   React.useEffect(() => {
-    // With local data, loading is very fast. We can check if players array is populated.
     if (players && players.length > 0) {
       setIsLoading(false);
     }
-     getCommandersLog().then(setLogNotes);
-  }, [players]);
+    setLogNotes(commandersLog);
+  }, [players, commandersLog]);
 
   const handleAddMission = async (newMission: Omit<Mission, 'id'>) => {
     try {

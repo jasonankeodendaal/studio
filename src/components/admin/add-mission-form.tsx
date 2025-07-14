@@ -42,6 +42,7 @@ import type { Mission } from "@/lib/types";
 import { Textarea } from "@/components/ui/textarea";
 import type { MissionType, Theme } from "./manage-mission-types";
 import { useToast } from "@/hooks/use-toast";
+import { generateMissionDetails } from "@/ai/flows/generate-mission-details-flow";
 
 const formSchema = z.object({
   name: z.string().min(1, "Mission name is required."),
@@ -75,7 +76,7 @@ type AddMissionFormProps = {
   missionTypes: MissionType[];
   missionThemes: Theme[];
   locations: string[];
-  onMissionSubmit: (mission: Omit<Mission, 'id'>) => void;
+  onMissionSubmit: (mission: Omit<Mission, 'id'> | Partial<Omit<Mission, 'id'>>) => void;
   mission?: Mission;
 };
 
@@ -86,7 +87,10 @@ export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThem
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
+    defaultValues: isEditMode && mission ? {
+        ...mission,
+        date: new Date(mission.date),
+    } : {
       name: "",
       location: "",
       commander: "Cmdr. van der Merwe",
@@ -105,39 +109,36 @@ export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThem
   });
 
   React.useEffect(() => {
-    if (isEditMode && mission) {
-      form.reset({
-        ...mission,
-        date: new Date(mission.date),
-      });
-    } else {
-      form.reset({
-          name: "",
-          location: "",
-          commander: "Cmdr. van der Merwe",
-          status: "Upcoming",
-          gear: "",
-          details: "",
-          gameFee: 0,
-          deathPenalty: 10,
-          gearRentals: {
-            guns: { available: false, price: 0 },
-            vests: { available: false, price: 0 },
-            gloves: { available: false, price: 0 },
-            bbBullets: { available: false, price: 0 },
-          },
-      });
+    if (isOpen) {
+        form.reset(isEditMode && mission ? {
+            ...mission,
+            date: new Date(mission.date),
+        } : {
+            name: "",
+            theme: "",
+            missionType: "",
+            location: "",
+            commander: "Cmdr. van der Merwe",
+            status: "Upcoming",
+            gear: "",
+            details: "",
+            gameFee: 0,
+            deathPenalty: 10,
+            gearRentals: {
+                guns: { available: false, price: 0 },
+                vests: { available: false, price: 0 },
+                gloves: { available: false, price: 0 },
+                bbBullets: { available: false, price: 0 },
+            },
+        });
     }
-  }, [isEditMode, mission, form]);
-
+  }, [isOpen, isEditMode, mission, form]);
 
   const selectedMissionTypeName = form.watch("missionType");
   const selectedThemeName = form.watch("theme");
   const deathPenaltyValue = form.watch("deathPenalty");
 
-  React.useEffect(() => {
-    if (!form.formState.isDirty) return; // Don't auto-update if the user has manually changed details
-    
+  const handleGenerateDetails = React.useCallback(async () => {
     const missionTypeObj = missionTypes.find(t => t.name === selectedMissionTypeName);
     const themeObj = missionThemes.find(t => t.name === selectedThemeName);
     
@@ -145,49 +146,45 @@ export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThem
         form.setValue("details", "");
         return;
     };
-
-    const generatedDetails = `
-**Mission Intel**
-Objective: ${missionTypeObj.name} - ${missionTypeObj.description}
-Atmosphere: ${themeObj.name} - ${themeObj.description}
-
-**RULES OF ENGAGEMENT:**
-- Elimination Penalty: -${deathPenaltyValue} XP
-${missionTypeObj.rules.map(rule => `- ${rule}`).join('\n')}
-${themeObj.rules.map(rule => `- ${rule}`).join('\n')}
-
-**XP AWARDS:**
-${missionTypeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
-${themeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
-    `.trim();
     
-    form.setValue("details", generatedDetails, { shouldValidate: true });
-
-  }, [selectedMissionTypeName, selectedThemeName, deathPenaltyValue, missionTypes, missionThemes, form]);
+    setIsLoading(true);
+    try {
+        const result = await generateMissionDetails({
+            missionType: missionTypeObj,
+            theme: themeObj,
+            deathPenalty: deathPenaltyValue,
+        });
+        form.setValue("details", result.details, { shouldValidate: true });
+    } catch (error) {
+        toast({
+            variant: "destructive",
+            title: "Failed to Generate Briefing",
+            description: "An error occurred while contacting the AI.",
+        });
+    } finally {
+        setIsLoading(false);
+    }
+  }, [selectedMissionTypeName, selectedThemeName, deathPenaltyValue, missionTypes, missionThemes, form, toast]);
 
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     
-    // In a real app, you'd handle file upload here.
-    // For this static version, we'll just use a placeholder.
-    let imageUrl = isEditMode ? mission.imageUrl : 'https://placehold.co/800x600/555555/ffffff.png?text=New+Mission';
+    let imageUrl = isEditMode ? mission.imageUrl : 'https://placehold.co/800x600.png';
+    if (values.image instanceof File) {
+        imageUrl = URL.createObjectURL(values.image);
+    }
     
-    const missionData: Omit<Mission, 'id'> = {
+    const missionData = {
       ...values,
       date: format(values.date, "yyyy-MM-dd"), // format date to string
       imageUrl,
-      registeredPlayers: isEditMode ? mission.registeredPlayers : [], // Initialize with empty array
+      registeredPlayers: isEditMode ? mission.registeredPlayers : [],
     };
     
     try {
       onMissionSubmit(missionData);
-      toast({
-          title: isEditMode ? "Mission Updated!" : "Mission Created!",
-          description: `Operation ${values.name} has been ${isEditMode ? 'updated' : 'created'}.`,
-      });
       onOpenChange(false);
-      form.reset();
     } catch (error) {
        toast({
           variant: "destructive",
@@ -393,9 +390,12 @@ ${themeObj.xpActions.map(xp => `- ${xp.action}: +${xp.value} XP`).join('\n')}
                   <FormItem>
                     <div className="flex items-center justify-between mb-2">
                         <FormLabel>Mission Briefing</FormLabel>
+                        <Button type="button" size="sm" onClick={handleGenerateDetails} disabled={isLoading || !selectedMissionTypeName || !selectedThemeName}>
+                           {isLoading ? <Loader2 className="animate-spin" /> : 'Generate with AI'}
+                        </Button>
                     </div>
                     <FormControl>
-                      <Textarea placeholder="Select a Mission Type and Theme to auto-generate the briefing..." {...field} rows={10} disabled={isLoading} />
+                      <Textarea placeholder="Select a Mission Type and Theme, then click Generate to create a briefing." {...field} rows={10} disabled={isLoading} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

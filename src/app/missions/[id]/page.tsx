@@ -50,19 +50,12 @@ export default function MissionDetailPage() {
     React.useEffect(() => {
         if (mission) {
             setIsLoading(false);
-        } else {
-             // Give a moment for data to load
-            setTimeout(() => {
-                const checkMission = missions.find(m => m.id === missionId);
-                if (!checkMission) {
-                    toast({ variant: "destructive", title: "Mission not found" });
-                    router.push('/missions');
-                } else {
-                    setIsLoading(false);
-                }
-            }, 500);
+        } else if (missions.length > 0) {
+            // If missions are loaded but this one isn't found
+            toast({ variant: "destructive", title: "Mission not found" });
+            router.push('/missions');
         }
-    }, [mission, missionId, router, toast, missions]);
+    }, [mission, missions, missionId, router, toast]);
 
 
     if (isLoading || !mission) {

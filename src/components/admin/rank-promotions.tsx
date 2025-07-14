@@ -22,8 +22,7 @@ export function RankPromotions({ players, onPromotePlayer }: RankPromotionsProps
   const { toast } = useToast();
   const sortedPlayers = [...players].sort((a, b) => b.xp - a.xp);
 
-  const getNextRank = (currentRankName: string) => {
-    if (ranks.length === 0) return null;
+  const getNextRank = (currentRankName: string): Rank | null => {
     const currentRankIndex = ranks.findIndex(r => r.name === currentRankName);
     if (currentRankIndex === -1 || currentRankIndex + 1 >= ranks.length) {
       return null;
@@ -31,7 +30,7 @@ export function RankPromotions({ players, onPromotePlayer }: RankPromotionsProps
     return ranks[currentRankIndex + 1];
   }
 
-  const isEligibleForPromotion = (player: Player) => {
+  const isEligibleForPromotion = (player: Player): boolean => {
     const nextRank = getNextRank(player.rank);
     if (!nextRank) return false;
     return player.xp >= nextRank.xp;
@@ -42,7 +41,11 @@ export function RankPromotions({ players, onPromotePlayer }: RankPromotionsProps
     if (!nextRank) return;
 
     try {
-        onPromotePlayer(player.id, nextRank.name);
+        await onPromotePlayer(player.id, nextRank.name);
+         toast({
+            title: "Player Promoted!",
+            description: `${player.codename} has been promoted to ${nextRank.name}.`,
+        });
     } catch(error) {
         toast({
             variant: "destructive",
@@ -70,33 +73,37 @@ export function RankPromotions({ players, onPromotePlayer }: RankPromotionsProps
             </TableRow>
           </TableHeader>
           <TableBody>
-            {sortedPlayers.map(player => (
-              <TableRow key={player.id} className={isEligibleForPromotion(player) ? "bg-secondary/30" : ""}>
-                <TableCell className="font-medium">{player.codename}</TableCell>
-                <TableCell>
-                  <div className="flex items-center gap-2">
-                    <RankIcon rankName={player.rank} />
-                    <Badge variant="outline">{player.rank}</Badge>
-                  </div>
-                </TableCell>
-                <TableCell>{player.xp}</TableCell>
-                <TableCell>
-                  {isEligibleForPromotion(player) ? (
-                    <span className="text-primary font-bold">Promotion to {getNextRank(player.rank)?.name}</span>
-                  ) : (
-                    <span className="text-muted-foreground">Sufficient</span>
-                  )}
-                </TableCell>
-                <TableCell className="text-right">
-                  {isEligibleForPromotion(player) && (
-                    <Button size="sm" onClick={() => handlePromote(player)}>
-                      <ArrowUpCircle />
-                      Promote
-                    </Button>
-                  )}
-                </TableCell>
-              </TableRow>
-            ))}
+            {sortedPlayers.map(player => {
+              const nextRank = getNextRank(player.rank);
+              const eligible = isEligibleForPromotion(player);
+              return (
+                <TableRow key={player.id} className={eligible ? "bg-secondary/30" : ""}>
+                  <TableCell className="font-medium">{player.codename}</TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-2">
+                      <RankIcon rankName={player.rank} />
+                      <Badge variant="outline">{player.rank}</Badge>
+                    </div>
+                  </TableCell>
+                  <TableCell>{player.xp} / {nextRank ? nextRank.xp : 'Max'}</TableCell>
+                  <TableCell>
+                    {eligible && nextRank ? (
+                      <span className="text-primary font-bold">Promotion to {nextRank.name}</span>
+                    ) : (
+                      <span className="text-muted-foreground">Sufficient</span>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    {eligible && (
+                      <Button size="sm" onClick={() => handlePromote(player)}>
+                        <ArrowUpCircle />
+                        Promote
+                      </Button>
+                    )}
+                  </TableCell>
+                </TableRow>
+              )
+            })}
           </TableBody>
         </Table>
       </CardContent>

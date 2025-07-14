@@ -52,14 +52,9 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
     );
 
     React.useEffect(() => {
-        if (!mission) {
-            // Give a moment for data to load, then check again.
-            setTimeout(() => {
-                if (!missions.find(m => m.id === missionId)) {
-                    toast({ variant: "destructive", title: "Error", description: "Mission not found." });
-                    router.push('/admin');
-                }
-            }, 1000);
+        if (!mission && missions.length > 0) {
+            toast({ variant: "destructive", title: "Error", description: "Mission not found." });
+            router.push('/admin');
         }
     }, [mission, missionId, router, toast, missions]);
 
@@ -83,26 +78,25 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
         if (!player) return;
 
         try {
-            // The new total XP is the player's current XP plus the calculated total from the dialog.
-            const newTotalXp = player.xp + xpToAdd;
-            await updatePlayerXP(playerId, newTotalXp, actions);
+            await updatePlayerXP(playerId, xpToAdd, actions);
 
             const newLogEvents: Omit<MissionLogEvent, 'id'>[] = actions
                 .filter(a => a.value !== 0 && a.quantity > 0)
                 .map(a => ({
                     missionId,
                     type: a.value > 0 ? 'achievement' : 'elimination',
-                    message: a.name === "Times Eliminated" ? `Eliminated ${a.quantity} time(s)` : `${a.name} (${a.quantity > 1 ? `x${a.quantity}` : `+${a.value * a.quantity}`})`,
+                    message: `${a.name} (${a.quantity > 1 ? `x${a.quantity}` : ''}${a.value > 0 ? `+${a.value * a.quantity}` : `${a.value * a.quantity}`})`,
                     timestamp: new Date().toISOString(),
                     playerCodename: player.codename,
-                    xpChange: a.value * a.quantity
+                    xpChange: a.value * a.quantity,
+                    playerId: player.id
                 }));
             
             for (const log of newLogEvents) {
                 await addMissionLogEvent(log);
             }
 
-            toast({ title: "XP Assigned!", description: `${xpToAdd} XP has been awarded to ${player.codename}.` });
+            toast({ title: "XP Assigned!", description: `${xpToAdd > 0 ? '+' : ''}${xpToAdd} XP has been awarded to ${player.codename}.` });
         } catch (error) {
             toast({ variant: "destructive", title: "Error", description: "Failed to assign XP." });
         }
@@ -159,10 +153,11 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
         }
     };
 
-    const handleEditMission = async (updatedMissionData: Omit<Mission, 'id'>) => {
+    const handleEditMission = async (updatedMissionData: Partial<Omit<Mission, 'id'>>) => {
          try {
             await updateMission(missionId, updatedMissionData);
             toast({ title: "Mission Updated", description: "The mission details have been saved." });
+            setIsEditDialogOpen(false);
         } catch (error)
         {
             toast({ variant: "destructive", title: "Error", description: "Failed to update mission." });
@@ -186,9 +181,10 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
         }
     };
 
-    const handleDeleteMission = () => {
-        // This should be handled on the main admin page to avoid sync issues.
-        // A redirect will trigger a re-fetch there.
+    const handleDeleteMission = async () => {
+        // A redirect will trigger a re-fetch on the main admin page.
+        await deleteMission(missionId);
+        toast({ title: "Mission Deleted", variant: "destructive" });
         router.push('/admin');
     };
 

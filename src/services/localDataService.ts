@@ -1,8 +1,9 @@
 
 "use client";
 
+import * as React from 'react';
 import type { Mission, Player, Rank } from "@/lib/types";
-import { missions as mockMissions, players as mockPlayers, ranks } from "@/lib/mock-data";
+import { missions as mockMissions, players as mockPlayers, ranks as mockRanks, missionLog as mockLog } from "@/lib/mock-data";
 import { MissionType, Theme } from "@/components/admin/manage-mission-types";
 import { LocationType } from "@/app/admin/page";
 import type { RegisteredPlayer } from "@/components/admin/mission/registered-players";
@@ -101,7 +102,7 @@ const initialLocations: LocationType[] = [
 
 function getData(): AppData {
     if (typeof window === 'undefined') {
-        // Return empty structure for SSR
+        // Return empty structure for SSR to avoid errors
         return { missions: [], players: [], missionTypes: [], missionThemes: [], locations: [], missionLogs: [], commandersLog: "" };
     }
     const data = localStorage.getItem(LOCAL_STORAGE_KEY);
@@ -115,7 +116,7 @@ function getData(): AppData {
         missionTypes: initialMissionTypes,
         missionThemes: initialMissionThemes,
         locations: initialLocations,
-        missionLogs: [],
+        missionLogs: mockLog,
         commandersLog: "Commander's Log: All systems nominal. Ready for next operation."
     };
     localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(initialData));
@@ -123,12 +124,14 @@ function getData(): AppData {
 }
 
 function saveData(data: AppData) {
-    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(data));
+    if (typeof window !== 'undefined') {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(data));
+        notifySubscribers();
+    }
 }
 
 // --- Data Hooks ---
-// These hooks will allow components to subscribe to data changes.
-// For simplicity, we'll use a basic pub/sub model.
+// This simple pub/sub model allows components to react to data changes.
 type Subscriber = () => void;
 const subscribers = new Set<Subscriber>();
 
@@ -137,40 +140,44 @@ function notifySubscribers() {
 }
 
 export function useData() {
-    const [data, setData] = React.useState(getData());
+    const [data, setData] = React.useState<AppData>(() => getData());
 
     React.useEffect(() => {
-        const subscriber = () => setData(getData());
+        const subscriber = () => {
+            setData(getData());
+        };
         subscribers.add(subscriber);
+        // Initial sync just in case
+        subscriber();
         return () => subscribers.delete(subscriber);
     }, []);
 
     return data;
 }
 
-// --- Mission Service Functions ---
+// --- Service Functions ---
 
-export const addMission = async (mission: Omit<Mission, 'id'>) => {
+const generateId = (prefix: string) => `${prefix}-${new Date().getTime()}`;
+
+export const addMission = async (mission: Omit<Mission, 'id'>): Promise<string> => {
     const data = getData();
     const newMission: Mission = {
         ...mission,
-        id: `op-${new Date().getTime()}`,
+        id: generateId('op'),
         status: 'Upcoming',
         registeredPlayers: [],
     };
     data.missions.push(newMission);
     saveData(data);
-    notifySubscribers();
     return newMission.id;
 };
 
-export const updateMission = async (missionId: string, missionData: Omit<Mission, 'id'>) => {
+export const updateMission = async (missionId: string, missionData: Partial<Omit<Mission, 'id'>>) => {
     const data = getData();
     const index = data.missions.findIndex(m => m.id === missionId);
     if (index !== -1) {
         data.missions[index] = { ...data.missions[index], ...missionData };
         saveData(data);
-        notifySubscribers();
     }
 };
 
@@ -179,8 +186,11 @@ export const deleteMission = async (missionId: string) => {
     data.missions = data.missions.filter(m => m.id !== missionId);
     data.missionLogs = data.missionLogs.filter(log => log.missionId !== missionId);
     saveData(data);
-    notifySubscribers();
 };
+
+export const addMission as cloneMissionService = async (missionData: Omit<Mission, 'id'>): Promise<string> => {
+    return addMission(missionData);
+}
 
 export const updateMissionStatus = async (missionId: string, status: "Upcoming" | "Active" | "Completed") => {
     const data = getData();
@@ -188,17 +198,15 @@ export const updateMissionStatus = async (missionId: string, status: "Upcoming" 
     if (mission) {
         mission.status = status;
         saveData(data);
-        notifySubscribers();
     }
 };
 
 export const registerPlayer = async (missionId: string, registration: RegisteredPlayer) => {
     const data = getData();
     const mission = data.missions.find(m => m.id === missionId);
-    if (mission) {
+    if (mission && !mission.registeredPlayers.some(p => p.id === registration.id)) {
         mission.registeredPlayers.push(registration);
         saveData(data);
-        notifySubscribers();
     }
 };
 
@@ -208,7 +216,6 @@ export const removePlayer = async (missionId: string, playerId: string) => {
     if (mission) {
         mission.registeredPlayers = mission.registeredPlayers.filter(p => p.id !== playerId);
         saveData(data);
-        notifySubscribers();
     }
 };
 
@@ -216,47 +223,42 @@ export const addMissionLogEvent = async (log: Omit<MissionLogEvent, 'id'>) => {
     const data = getData();
     const newLog: MissionLogEvent = {
         ...log,
-        id: `log-${new Date().getTime()}`,
+        id: generateId('log'),
     };
     data.missionLogs.push(newLog);
     saveData(data);
-    notifySubscribers();
 };
 
 export const finalizeScores = async (missionId: string, deathPenalty: number) => {
     const data = getData();
-    const logs = data.missionLogs.filter(log => log.missionId === missionId && log.type === 'elimination');
+    const logsForMission = data.missionLogs.filter(log => log.missionId === missionId && log.type === 'elimination' && log.playerId);
     
-    const penalties: { [key: string]: number } = {};
-    logs.forEach(log => {
-        if (log.playerId) {
-            penalties[log.playerId] = (penalties[log.playerId] || 0) + 1;
+    const penaltyMap = new Map<string, number>();
+    logsForMission.forEach(log => {
+        if(log.playerId) {
+            penaltyMap.set(log.playerId, (penaltyMap.get(log.playerId) || 0) + deathPenalty);
         }
     });
 
-    for (const playerId in penalties) {
-        const player = data.players.find(p => p.id === playerId);
-        if (player) {
-            player.xp -= (penalties[playerId] * deathPenalty);
+    data.players = data.players.map(player => {
+        if (penaltyMap.has(player.id)) {
+            const totalPenalty = penaltyMap.get(player.id) || 0;
+            return { ...player, xp: player.xp - totalPenalty };
         }
-    }
-    
+        return player;
+    });
+
     saveData(data);
-    notifySubscribers();
 };
 
-// --- Player Service Functions ---
-
-export const updatePlayerXP = async (playerId: string, newXp: number, actions: { name: string, quantity: number, value: number }[]) => {
+export const updatePlayerXP = async (playerId: string, xpChange: number, actions: { name: string, quantity: number, value: number }[]) => {
     const data = getData();
     const player = data.players.find(p => p.id === playerId);
     if (player) {
-        player.xp = newXp; // In this model, the new XP is calculated in the component.
+        player.xp += xpChange;
         saveData(data);
-        notifySubscribers();
     }
 };
-
 
 export const promotePlayer = async (playerId: string, newRank: string) => {
     const data = getData();
@@ -264,7 +266,6 @@ export const promotePlayer = async (playerId: string, newRank: string) => {
     if (player) {
         player.rank = newRank;
         saveData(data);
-        notifySubscribers();
     }
 };
 
@@ -274,11 +275,8 @@ export const suspendPlayer = async (playerId: string) => {
     if (player) {
         player.status = 'suspended';
         saveData(data);
-        notifySubscribers();
     }
 };
-
-// --- Config Service Functions ---
 
 export const getCommandersLog = async (): Promise<string> => {
     return getData().commandersLog;
@@ -288,59 +286,43 @@ export const saveCommandersLog = async (notes: string) => {
     const data = getData();
     data.commandersLog = notes;
     saveData(data);
-    notifySubscribers();
 };
 
 export const addLocation = async (location: Omit<LocationType, 'id'>) => {
     const data = getData();
-    const newLocation: LocationType = {
-        ...location,
-        id: `loc-${new Date().getTime()}`,
-    };
+    const newLocation: LocationType = { ...location, id: generateId('loc') };
     data.locations.push(newLocation);
     saveData(data);
-    notifySubscribers();
 };
 
 export const deleteLocation = async (locationId: string) => {
     const data = getData();
     data.locations = data.locations.filter(l => l.id !== locationId);
     saveData(data);
-    notifySubscribers();
 };
 
 export const addMissionType = async (missionType: Omit<MissionType, 'id'>) => {
     const data = getData();
-    const newType: MissionType = {
-        ...missionType,
-        id: `type-${new Date().getTime()}`,
-    };
+    const newType: MissionType = { ...missionType, id: generateId('type') };
     data.missionTypes.push(newType);
     saveData(data);
-    notifySubscribers();
 };
 
 export const deleteMissionType = async (typeId: string) => {
     const data = getData();
     data.missionTypes = data.missionTypes.filter(t => t.id !== typeId);
     saveData(data);
-    notifySubscribers();
 };
 
 export const addMissionTheme = async (missionTheme: Omit<Theme, 'id'>) => {
     const data = getData();
-    const newTheme: Theme = {
-        ...missionTheme,
-        id: `theme-${new Date().getTime()}`,
-    };
+    const newTheme: Theme = { ...missionTheme, id: generateId('theme') };
     data.missionThemes.push(newTheme);
     saveData(data);
-    notifySubscribers();
 };
 
 export const deleteMissionTheme = async (themeId: string) => {
     const data = getData();
     data.missionThemes = data.missionThemes.filter(t => t.id !== themeId);
     saveData(data);
-    notifySubscribers();
 };

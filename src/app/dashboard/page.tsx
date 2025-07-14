@@ -31,7 +31,6 @@ export default function PlayerDashboardPage() {
     const loggedInPlayerId = 'alpha123';
     
     React.useEffect(() => {
-        // Data from useData is now synchronous after initial load
         if (players.length > 0) {
             setIsLoading(false);
         }
@@ -154,7 +153,7 @@ export default function PlayerDashboardPage() {
                         </CardHeader>
                         <CardContent>
                              <ChartContainer config={chartConfig} className="w-full h-80">
-                                <RechartsBarChart accessibilityLayer data={rankProgressionData} layout="vertical" margin={{ left: 20 }}>
+                                <RechartsBarChart accessibilityLayer data={rankProgressionData} layout="vertical" margin={{ left: 120 }}>
                                     <CartesianGrid horizontal={false} />
                                     <XAxis type="number" dataKey="xp" hide/>
                                     <YAxis 

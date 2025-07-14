@@ -21,23 +21,41 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
+} from "@/components/ui/alert-dialog";
+import { useToast } from "@/hooks/use-toast";
 
 type PlayerLogsProps = {
   players: Player[];
-  onSuspendPlayer: (playerId: string) => Promise<void>;
+  onSuspendPlayer: (playerId: string) => void;
 };
 
 export function PlayerLogs({ players, onSuspendPlayer }: PlayerLogsProps) {
   const [search, setSearch] = React.useState("");
+  const { toast } = useToast();
 
   const filteredPlayers = players.filter(player =>
     player.codename.toLowerCase().includes(search.toLowerCase())
   );
+  
+  const handleSuspend = async (player: Player) => {
+    try {
+        await onSuspendPlayer(player.id);
+        toast({
+            title: "Player Suspended",
+            description: `${player.codename} has been suspended.`,
+            variant: "destructive"
+        });
+    } catch(error) {
+        toast({
+        title: "Error Suspending Player",
+        description: "Could not suspend the player. Please try again.",
+        variant: "destructive"
+        });
+    }
+  }
 
   return (
-    <>
-      <Card className="bg-black/50 backdrop-blur-sm border-white/20">
+    <Card className="bg-black/50 backdrop-blur-sm border-white/20">
         <CardHeader>
           <CardTitle className="font-headline text-destructive">Player Logs</CardTitle>
           <CardDescription>Review player activity and manage users.</CardDescription>
@@ -100,7 +118,7 @@ export function PlayerLogs({ players, onSuspendPlayer }: PlayerLogsProps) {
                             </AlertDialogHeader>
                             <AlertDialogFooter>
                                 <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                <AlertDialogAction onClick={() => onSuspendPlayer(player.id)}>Suspend Player</AlertDialogAction>
+                                <AlertDialogAction onClick={() => handleSuspend(player)}>Suspend Player</AlertDialogAction>
                             </AlertDialogFooter>
                         </AlertDialogContent>
                     </AlertDialog>
@@ -111,6 +129,5 @@ export function PlayerLogs({ players, onSuspendPlayer }: PlayerLogsProps) {
           </Table>
         </CardContent>
       </Card>
-    </>
   );
 }

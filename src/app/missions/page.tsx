@@ -18,7 +18,6 @@ export default function MissionsPage() {
     const upcomingMissions = React.useMemo(() => missions.filter(m => m.status === 'Upcoming'), [missions]);
 
     React.useEffect(() => {
-        // Data from useData is now synchronous after initial load
         if (missions.length > 0) {
             setIsLoading(false);
         }
