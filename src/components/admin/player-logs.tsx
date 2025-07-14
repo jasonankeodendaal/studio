@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { type Player } from "@/lib/types";
-import { MessageSquare, Ban } from "lucide-react";
+import { MessageSquare, Ban, UserPlus } from "lucide-react";
 import { RankIcon } from "../rank-icon";
 import {
   AlertDialog,
@@ -23,16 +23,20 @@ import {
 } from "@/components/ui/alert-dialog"
 import { useToast } from "@/hooks/use-toast";
 import { PlayerLogsFilters } from "./player-logs-filters";
+import { AddPlayerForm } from "./add-player-form";
 
 type PlayerLogsProps = {
   players: Player[];
   onSuspendPlayer: (playerId: string) => void;
+  onAddPlayer: (player: Omit<Player, 'id'>) => Promise<void>;
 };
 
-export function PlayerLogs({ players, onSuspendPlayer }: PlayerLogsProps) {
+export function PlayerLogs({ players, onSuspendPlayer, onAddPlayer }: PlayerLogsProps) {
   const { toast } = useToast();
+  const [isAddPlayerOpen, setIsAddPlayerOpen] = React.useState(false);
   const [searchTerm, setSearchTerm] = React.useState("");
   const [rankFilter, setRankFilter] = React.useState("All");
+  const [statusFilter, setStatusFilter] = React.useState<"All" | "active" | "suspended">("All");
   const [sortOrder, setSortOrder] = React.useState<"newest" | "oldest">("newest");
 
   const handleSuspend = async (playerId: string) => {
@@ -52,12 +56,17 @@ export function PlayerLogs({ players, onSuspendPlayer }: PlayerLogsProps) {
 
     if (searchTerm) {
       filtered = filtered.filter(player =>
-        player.codename.toLowerCase().includes(searchTerm.toLowerCase())
+        player.codename.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        player.fullName.toLowerCase().includes(searchTerm.toLowerCase())
       );
     }
 
     if (rankFilter !== "All") {
       filtered = filtered.filter(player => player.rank === rankFilter);
+    }
+    
+    if (statusFilter !== "All") {
+      filtered = filtered.filter(player => player.status === statusFilter);
     }
     
     // The mock data doesn't have a signup date, so we'll sort by ID for now.
@@ -71,14 +80,20 @@ export function PlayerLogs({ players, onSuspendPlayer }: PlayerLogsProps) {
     });
 
     return sorted;
-  }, [players, searchTerm, rankFilter, sortOrder]);
+  }, [players, searchTerm, rankFilter, statusFilter, sortOrder]);
 
   return (
     <>
       <Card className="border-destructive/30">
-        <CardHeader>
-          <CardTitle className="font-headline text-destructive">Player Logs</CardTitle>
-          <CardDescription>Review player activity and manage users.</CardDescription>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <div>
+            <CardTitle className="font-headline text-destructive">Player Roster</CardTitle>
+            <CardDescription>Review player activity and manage users.</CardDescription>
+          </div>
+           <Button onClick={() => setIsAddPlayerOpen(true)}>
+            <UserPlus />
+            Create Player
+          </Button>
         </CardHeader>
         <CardContent>
           <div className="mb-6">
@@ -87,6 +102,8 @@ export function PlayerLogs({ players, onSuspendPlayer }: PlayerLogsProps) {
               onSearchChange={setSearchTerm}
               rankFilter={rankFilter}
               onRankChange={setRankFilter}
+              statusFilter={statusFilter}
+              onStatusChange={setStatusFilter}
               sortOrder={sortOrder}
               onSortChange={setSortOrder}
             />
@@ -112,7 +129,8 @@ export function PlayerLogs({ players, onSuspendPlayer }: PlayerLogsProps) {
                           </Avatar>
                           <div className="flex flex-col">
                             <span className="font-medium">{player.codename}</span>
-                            {player.status === 'suspended' && <Badge variant="destructive" className="w-fit">Suspended</Badge>}
+                             <span className="text-xs text-muted-foreground">{player.fullName}</span>
+                            {player.status === 'suspended' && <Badge variant="destructive" className="w-fit mt-1">Suspended</Badge>}
                           </div>
                         </div>
                       </TableCell>
@@ -157,6 +175,11 @@ export function PlayerLogs({ players, onSuspendPlayer }: PlayerLogsProps) {
           </div>
         </CardContent>
       </Card>
+      <AddPlayerForm
+        isOpen={isAddPlayerOpen}
+        onOpenChange={setIsAddPlayerOpen}
+        onPlayerSubmit={onAddPlayer}
+      />
     </>
   );
 }

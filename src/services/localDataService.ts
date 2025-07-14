@@ -315,6 +315,17 @@ export const updatePlayerXP = async (playerId: string, xpChange: number) => {
     }
 };
 
+export const addPlayer = async (player: Omit<Player, 'id'>): Promise<string> => {
+    const data = getData();
+    const newPlayer: Player = {
+        ...player,
+        id: generateId('player'),
+    };
+    data.players.push(newPlayer);
+    saveData(data);
+    return newPlayer.id;
+};
+
 export const promotePlayer = async (playerId: string, newRank: string) => {
     const data = getData();
     const player = data.players.find(p => p.id === playerId);

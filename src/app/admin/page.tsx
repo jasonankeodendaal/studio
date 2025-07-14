@@ -26,11 +26,12 @@ import {
     addRequiredGearItem,
     deleteRequiredGearItem,
     sendBroadcast,
+    addPlayer,
 } from "@/services/localDataService";
 import { useToast } from "@/hooks/use-toast";
 import { BroadcastForm } from "@/components/admin/broadcast-form";
 import { ManageRequiredGear } from "@/components/admin/manage-required-gear";
-import type { Mission, RequiredGearItem } from "@/lib/types";
+import type { Mission, Player, RequiredGearItem } from "@/lib/types";
 import { Loader2 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -105,6 +106,15 @@ export default function AdminDashboardPage() {
       toast({ title: "Player Suspended", description: `${player.codename} has been suspended.`, variant: "destructive" });
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to suspend player." });
+    }
+  };
+
+  const handleAddPlayer = async (newPlayer: Omit<Player, 'id'>) => {
+    try {
+        await addPlayer(newPlayer);
+        toast({ title: "Player Created!", description: `${newPlayer.codename} has been added to the roster.` });
+    } catch (error) {
+        toast({ variant: "destructive", title: "Failed to create player." });
     }
   };
 
@@ -250,6 +260,7 @@ export default function AdminDashboardPage() {
                     <PlayerLogs 
                         players={players}
                         onSuspendPlayer={handleSuspendPlayer}
+                        onAddPlayer={handleAddPlayer}
                     />
                 </Section>
               </TabsContent>

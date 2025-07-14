@@ -2,7 +2,6 @@
 "use client";
 
 import * as React from "react";
-import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ranks } from "@/lib/mock-data";
 import { Search } from "@/components/ui/search";
@@ -14,6 +13,8 @@ type PlayerLogsFiltersProps = {
   onSearchChange: (value: string) => void;
   rankFilter: string;
   onRankChange: (value: string) => void;
+  statusFilter: "All" | "active" | "suspended";
+  onStatusChange: (value: "All" | "active" | "suspended") => void;
   sortOrder: "newest" | "oldest";
   onSortChange: (value: "newest" | "oldest") => void;
 };
@@ -23,6 +24,8 @@ export function PlayerLogsFilters({
   onSearchChange,
   rankFilter,
   onRankChange,
+  statusFilter,
+  onStatusChange,
   sortOrder,
   onSortChange,
 }: PlayerLogsFiltersProps) {
@@ -37,9 +40,9 @@ export function PlayerLogsFilters({
           onChange={(e) => onSearchChange(e.target.value)}
         />
       </div>
-      <div className="w-full md:w-auto">
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-4 w-full md:w-auto">
         <Select value={rankFilter} onValueChange={onRankChange}>
-          <SelectTrigger className="w-full md:w-[180px]">
+          <SelectTrigger>
             <SelectValue placeholder="Filter by Rank" />
           </SelectTrigger>
           <SelectContent>
@@ -50,10 +53,18 @@ export function PlayerLogsFilters({
             ))}
           </SelectContent>
         </Select>
-      </div>
-       <div className="w-full md:w-auto">
+        <Select value={statusFilter} onValueChange={(value) => onStatusChange(value as "All" | "active" | "suspended")}>
+          <SelectTrigger>
+            <SelectValue placeholder="Filter by Status" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="All">All Statuses</SelectItem>
+            <SelectItem value="active">Active</SelectItem>
+            <SelectItem value="suspended">Suspended</SelectItem>
+          </SelectContent>
+        </Select>
         <Select value={sortOrder} onValueChange={(value) => onSortChange(value as "newest" | "oldest")}>
-          <SelectTrigger className="w-full md:w-[180px]">
+          <SelectTrigger>
             <SelectValue placeholder="Sort by Date" />
           </SelectTrigger>
           <SelectContent>
@@ -62,13 +73,15 @@ export function PlayerLogsFilters({
           </SelectContent>
         </Select>
       </div>
-       {(searchTerm || rankFilter !== "All") && (
+       {(searchTerm || rankFilter !== "All" || statusFilter !== "All") && (
         <Button 
             variant="ghost" 
             onClick={() => {
                 onSearchChange("");
                 onRankChange("All");
+                onStatusChange("All");
             }}
+            className="w-full md:w-auto"
         >
           <X className="mr-2 h-4 w-4" /> Clear Filters
         </Button>

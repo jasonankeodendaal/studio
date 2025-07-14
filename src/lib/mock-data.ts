@@ -48,7 +48,7 @@ export const missions: Mission[] = [
     id: 'op-001',
     name: 'Operation Serpent Strike',
     theme: 'Jungle Infiltration',
-    gear: 'Mid-range AEGs, sidearms',
+    gear: ['Mid-range AEGs, sidearms'],
     gearRentals: { 
       guns: { available: true, price: 150 }, 
       vests: { available: true, price: 100 }, 
@@ -70,7 +70,7 @@ export const missions: Mission[] = [
     id: 'op-002',
     name: 'Urban Onslaught',
     theme: 'Urban Raid',
-    gear: 'SMGs, shotguns, pistols',
+    gear: ['SMGs, shotguns, pistols'],
     gearRentals: { 
       guns: { available: true, price: 120 }, 
       vests: { available: true, price: 90 }, 
@@ -92,7 +92,7 @@ export const missions: Mission[] = [
     id: 'op-003',
     name: 'Desert Siege',
     theme: 'Fallout Zone',
-    gear: 'DMRs, LMGs, sniper rifles',
+    gear: ['DMRs, LMGs, sniper rifles'],
     gearRentals: { 
       guns: { available: false }, 
       vests: { available: false }, 
@@ -107,7 +107,6 @@ export const missions: Mission[] = [
     commander: 'Cmdr. van der Merwe',
     status: 'Completed',
     location: 'Aridian Wastes',
-    missionType: 'Domination',
     registeredPlayers: [
         { id: 'alpha123', rentals: { guns: false, vests: false, gloves: false, bbBullets: false } },
         { id: 'charlie789', rentals: { guns: false, vests: false, gloves: false, bbBullets: false } },
@@ -204,13 +203,13 @@ export const ranks: Rank[] = [
 
 
 export const players: Player[] = [
-    { id: 'alpha123', codename: 'Ghost_07', playerCode: 'ALPHA-123', rank: 'Sergeant', xp: 2150, missionsCompleted: ['op-001', 'op-003'], avatar: 'https://placehold.co/100x100/555/fff.png?text=G', status: 'active' },
-    { id: 'bravo456', codename: 'Blaze', playerCode: 'BRAVO-456', rank: 'Private', xp: 450, missionsCompleted: ['op-002'], avatar: 'https://placehold.co/100x100/555/fff.png?text=B', status: 'active' },
-    { id: 'charlie789', codename: 'Viper', playerCode: 'CHARLIE-789', rank: 'Corporal', xp: 1800, missionsCompleted: ['op-001', 'op-002', 'op-003'], avatar: 'https://placehold.co/100x100/555/fff.png?text=V', status: 'active' },
-    { id: 'delta101', codename: 'Doc', playerCode: 'DELTA-101', rank: 'Private First Class', xp: 750, missionsCompleted: ['op-001', 'op-003'], avatar: 'https://placehold.co/100x100/555/fff.png?text=D', status: 'active' },
-    { id: 'echo212', codename: 'Rook', playerCode: 'ECHO-212', rank: 'Recruit', xp: 150, missionsCompleted: ['op-003'], avatar: 'https://placehold.co/100x100/555/fff.png?text=R', status: 'active' },
-    { id: 'foxtrot313', codename: 'Titan', playerCode: 'FOXTROT-313', rank: 'Staff Sergeant', xp: 2600, missionsCompleted: ['op-001', 'op-002', 'op-003'], avatar: 'https://placehold.co/100x100/555/fff.png?text=T', status: 'active' },
-    { id: 'golf414', codename: 'Jason Odendaal', playerCode: 'GOLF-414', rank: 'Civilian', xp: 0, missionsCompleted: [], avatar: 'https://placehold.co/100x100/555/fff.png?text=J', status: 'active' },
-    { id: 'hotel515', codename: 'Nightshade', playerCode: 'HOTEL-515', rank: 'Civilian', xp: 0, missionsCompleted: [], avatar: 'https://placehold.co/100x100/555/fff.png?text=N', status: 'active' },
-    { id: 'india616', codename: 'Warlock', playerCode: 'INDIA-616', rank: 'Civilian', xp: 0, missionsCompleted: [], avatar: 'https://placehold.co/100x100/555/fff.png?text=W', status: 'active' }
+    { id: 'alpha123', codename: 'Ghost_07', fullName: 'Alex Mercer', email: 'a.mercer@email.com', phone: '555-0101', age: 28, playerCode: 'ALPHA-123', rank: 'Sergeant', xp: 2150, missionsCompleted: ['op-001', 'op-003'], avatar: 'https://placehold.co/100x100/555/fff.png?text=G', status: 'active' },
+    { id: 'bravo456', codename: 'Blaze', fullName: 'Ben Carter', email: 'b.carter@email.com', phone: '555-0102', age: 24, playerCode: 'BRAVO-456', rank: 'Private', xp: 450, missionsCompleted: ['op-002'], avatar: 'https://placehold.co/100x100/555/fff.png?text=B', status: 'active' },
+    { id: 'charlie789', codename: 'Viper', fullName: 'Chloe Davis', email: 'c.davis@email.com', phone: '555-0103', age: 31, playerCode: 'CHARLIE-789', rank: 'Corporal', xp: 1800, missionsCompleted: ['op-001', 'op-002', 'op-003'], avatar: 'https://placehold.co/100x100/555/fff.png?text=V', status: 'active' },
+    { id: 'delta101', codename: 'Doc', fullName: 'David Evans', email: 'd.evans@email.com', phone: '555-0104', age: 35, playerCode: 'DELTA-101', rank: 'Private First Class', xp: 750, missionsCompleted: ['op-001', 'op-003'], avatar: 'https://placehold.co/100x100/555/fff.png?text=D', status: 'active' },
+    { id: 'echo212', codename: 'Rook', fullName: 'Eve Foster', email: 'e.foster@email.com', phone: '555-0105', age: 22, playerCode: 'ECHO-212', rank: 'Recruit', xp: 150, missionsCompleted: ['op-003'], avatar: 'https://placehold.co/100x100/555/fff.png?text=R', status: 'active' },
+    { id: 'foxtrot313', codename: 'Titan', fullName: 'Frank Green', email: 'f.green@email.com', phone: '555-0106', age: 29, playerCode: 'FOXTROT-313', rank: 'Staff Sergeant', xp: 2600, missionsCompleted: ['op-001', 'op-002', 'op-003'], avatar: 'https://placehold.co/100x100/555/fff.png?text=T', status: 'active' },
+    { id: 'golf414', codename: 'Jason Odendaal', fullName: 'Jason Odendaal', email: 'j.odendaal@email.com', phone: '555-0107', age: 26, playerCode: 'GOLF-414', rank: 'Civilian', xp: 0, missionsCompleted: [], avatar: 'https://placehold.co/100x100/555/fff.png?text=J', status: 'active' },
+    { id: 'hotel515', codename: 'Nightshade', fullName: 'Nora Hill', email: 'n.hill@email.com', phone: '555-0108', age: 27, playerCode: 'HOTEL-515', rank: 'Civilian', xp: 0, missionsCompleted: [], avatar: 'https://placehold.co/100x100/555/fff.png?text=N', status: 'active' },
+    { id: 'india616', codename: 'Warlock', fullName: 'Ian Jones', email: 'i.jones@email.com', phone: '555-0109', age: 33, playerCode: 'INDIA-616', rank: 'Civilian', xp: 0, missionsCompleted: [], avatar: 'https://placehold.co/100x100/555/fff.png?text=W', status: 'active' }
 ];

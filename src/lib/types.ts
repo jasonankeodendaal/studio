@@ -28,12 +28,16 @@ export type Mission = {
 export type Player = {
     id: string;
     codename: string;
+    fullName: string;
+    email: string;
+    phone: string;
+    age: number;
     playerCode: string;
     rank: string;
     xp: number;
-    missionsCompleted: string[];
+    missionsCompleted?: string[];
     avatar: string;
-    status?: 'active' | 'suspended';
+    status: 'active' | 'suspended';
 };
 
 export type Rank = {
