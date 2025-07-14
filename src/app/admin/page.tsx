@@ -38,6 +38,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import AnalyticsClientPage from './analytics/client-page';
+import { MarketingImageGenerator } from "@/components/admin/marketing-image-generator";
 
 export type LocationType = {
   id: string;
@@ -243,12 +244,13 @@ function AdminDashboard() {
             </header>
             
             <Tabs value={tab} onValueChange={handleTabChange} className="w-full">
-              <TabsList className="grid w-full grid-cols-5">
+              <TabsList className="grid w-full grid-cols-6">
                 <TabsTrigger value="analytics">Analytics</TabsTrigger>
                 <TabsTrigger value="missions">Manage Missions</TabsTrigger>
                 <TabsTrigger value="logs">Player Logs</TabsTrigger>
                 <TabsTrigger value="promotions">Rank Promotions</TabsTrigger>
                 <TabsTrigger value="config">Configuration</TabsTrigger>
+                <TabsTrigger value="marketing">Marketing</TabsTrigger>
               </TabsList>
               
               <TabsContent value="analytics" className="mt-6">
@@ -326,6 +328,12 @@ function AdminDashboard() {
                         </div>
                     </div>
                 </Section>
+              </TabsContent>
+
+               <TabsContent value="marketing" className="mt-6">
+                 <Section title="AI Marketing Toolkit" description="Generate promotional images for missions, social media, and more.">
+                    <MarketingImageGenerator />
+                 </Section>
               </TabsContent>
             </Tabs>
         </main>
