@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { RankIcon } from "@/components/rank-icon";
 import type { Player, Mission } from "@/lib/mock-data";
-import { Award, Trash2, UserPlus } from "lucide-react";
+import { Award, Hash, Trash2, UserPlus } from "lucide-react";
 
 export type RegisteredPlayer = {
     id: string;
@@ -75,7 +75,13 @@ export function RegisteredPlayers({ players, mission, onAssignXpClick, onRegiste
                                             <AvatarImage src={player.avatar} alt={player.codename} data-ai-hint="player avatar" />
                                             <AvatarFallback>{player.codename.charAt(0)}</AvatarFallback>
                                         </Avatar>
-                                        <span className="font-medium">{player.codename}</span>
+                                        <div>
+                                            <div className="font-medium">{player.codename}</div>
+                                            <div className="text-xs text-muted-foreground font-mono flex items-center gap-1">
+                                                <Hash className="h-3 w-3" />
+                                                {player.playerCode}
+                                            </div>
+                                        </div>
                                     </div>
                                 </TableCell>
                                 <TableCell>
