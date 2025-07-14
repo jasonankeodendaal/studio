@@ -152,5 +152,8 @@ export const players: Player[] = [
     { id: 'charlie789', codename: 'Viper', rank: 'Corporal', xp: 1800, missionsCompleted: ['op-001', 'op-002', 'op-003'], avatar: 'https://placehold.co/100x100/555/fff.png?text=V', status: 'active' },
     { id: 'delta101', codename: 'Doc', rank: 'Private', xp: 750, missionsCompleted: ['op-001', 'op-003'], avatar: 'https://placehold.co/100x100/555/fff.png?text=D', status: 'active' },
     { id: 'echo212', codename: 'Rook', rank: 'Recruit', xp: 150, missionsCompleted: ['op-003'], avatar: 'https://placehold.co/100x100/555/fff.png?text=R', status: 'active' },
-    { id: 'foxtrot313', codename: 'Titan', rank: 'Sergeant', xp: 2600, missionsCompleted: ['op-001', 'op-002', 'op-003'], avatar: 'https://placehold.co/100x100/555/fff.png?text=T', status: 'active' }
+    { id: 'foxtrot313', codename: 'Titan', rank: 'Sergeant', xp: 2600, missionsCompleted: ['op-001', 'op-002', 'op-003'], avatar: 'https://placehold.co/100x100/555/fff.png?text=T', status: 'active' },
+    { id: 'golf414', codename: 'Jason Odendaal', rank: 'Civilian', xp: 0, missionsCompleted: [], avatar: 'https://placehold.co/100x100/555/fff.png?text=J', status: 'active' },
+    { id: 'hotel515', codename: 'Nightshade', rank: 'Civilian', xp: 0, missionsCompleted: [], avatar: 'https://placehold.co/100x100/555/fff.png?text=N', status: 'active' },
+    { id: 'india616', codename: 'Warlock', rank: 'Civilian', xp: 0, missionsCompleted: [], avatar: 'https://placehold.co/100x100/555/fff.png?text=W', status: 'active' }
 ];
