@@ -156,6 +156,17 @@
     animation: marquee-right 60s linear infinite;
   }
 
+  @keyframes fadeInWord {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
   /* Custom Scrollbar for Webkit browsers (Chrome, Safari) */
   ::-webkit-scrollbar {
     width: 12px;
