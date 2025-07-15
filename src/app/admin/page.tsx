@@ -1,9 +1,7 @@
 
-
 "use client";
 
 import * as React from "react";
-import { useSearchParams } from 'next/navigation';
 import { useRouter } from 'next/navigation';
 
 import { ManageMissions } from "@/components/admin/manage-missions";
@@ -84,14 +82,13 @@ const navSections = [
 ];
 
 
-function AdminDashboard() {
+function AdminDashboard({ searchParams }: { searchParams: { tab?: string } }) {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const { toast } = useToast();
   
   const { dataLoaded, missions, players, missionTypes, missionThemes, locations, requiredGearItems, inventory } = useData();
 
-  const tab = searchParams.get('tab') || 'missions';
+  const tab = searchParams.tab || 'missions';
 
   const handleTabChange = (value: string) => {
     router.push(`/admin?tab=${value}`, { scroll: false });
@@ -391,10 +388,10 @@ function AdminDashboard() {
 }
 
 
-export default function AdminDashboardPage() {
+export default function AdminDashboardPage({ searchParams }: { searchParams: { tab?: string } }) {
     return (
         <React.Suspense fallback={<div className="flex min-h-screen items-center justify-center bg-background"><Loader2 className="h-8 w-8 animate-spin" /><p className="ml-2">Loading...</p></div>}>
-            <AdminDashboard />
+            <AdminDashboard searchParams={searchParams} />
         </React.Suspense>
     );
 }
