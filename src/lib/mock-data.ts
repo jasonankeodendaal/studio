@@ -47,7 +47,8 @@ import {
     R8_Sergeant, R9_StaffSergeant, R10_GunnerySgt, R11_FieldSergeant, R12_Enforcer, R13_EliteTrooper, R14_DrillCommander,
     R15_WarrantOfficer, R16_Lieutenant, R17_Captain, R18_TacticalCaptain, R19_BattlePlanner, R20_Major, R21_ExecutiveOfficer, R22_WarChief,
     R23_Commander, R24_General, R25_SpecOps, R26_ReconGhost, R27_Juggernaut, R28_Slayer, R29_Beast, R30_Warlord, R31_IronPhantom, R32_Apex,
-    R33_Overwatch, R34_Executioner, R35_Legend, R36_GhostPrestige, R37_TitanPrestige, R38_BoneCollector, R39_Mastermind, R40_TheWarden
+    R33_Overwatch, R34_Executioner, R35_Legend, R36_GhostPrestige, R37_TitanPrestige, R38_BoneCollector, R39_Mastermind, R40_TheWarden,
+    UnknownRank
 } from '@/components/rank-badge';
 
 
@@ -201,9 +202,9 @@ export const ranks: Rank[] = [
     { name: 'Legend', xp: 130000, icon: R35_Legend },
     { name: 'Ghost Prestige', xp: 150000, icon: R36_GhostPrestige },
     { name: 'Titan Prestige', xp: 175000, icon: R37_TitanPrestige },
-    { name: 'Bone Collector Prestige', xp: 200000, icon: R38_BoneCollector },
-    { name: 'Mastermind Prestige', xp: 250000, icon: R39_Mastermind },
-    { name: 'The Warden Prestige', xp: 300000, icon: R40_TheWarden },
+    { name: 'Bone Collector', xp: 200000, icon: R38_BoneCollector },
+    { name: 'Mastermind', xp: 250000, icon: R39_Mastermind },
+    { name: 'The Warden', xp: 300000, icon: R40_TheWarden },
 ];
 
 
