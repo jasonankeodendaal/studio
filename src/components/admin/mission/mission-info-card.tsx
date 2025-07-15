@@ -21,7 +21,7 @@ const InfoItem = ({ icon: Icon, label, value }: { icon: React.ElementType, label
 );
 
 const RentalItem = ({ label, item }: { label: string, item: { available: boolean; price?: number } }) => {
-    if (!item.available) return null;
+    if (!item || !item.available) return null;
     return (
         <div className="flex items-center justify-between text-sm">
             <p className="text-muted-foreground">{label}</p>
@@ -31,7 +31,7 @@ const RentalItem = ({ label, item }: { label: string, item: { available: boolean
 };
 
 export function MissionInfoCard({ mission }: MissionInfoCardProps) {
-  const hasRentals = Object.values(mission.gearRentals).some(item => item.available);
+  const hasRentals = mission.gearRentals && Object.values(mission.gearRentals).some(item => item && item.available);
 
   return (
     <Card className="sticky top-8">
@@ -47,7 +47,7 @@ export function MissionInfoCard({ mission }: MissionInfoCardProps) {
             <InfoItem icon={Gem} label="Game Fee" value={`R${mission.gameFee}`} />
             <InfoItem icon={MinusCircle} label="Death Penalty" value={`${mission.deathPenalty} XP`} />
 
-            {hasRentals && (
+            {hasRentals && mission.gearRentals && (
                  <div>
                     <Separator className="my-4" />
                     <h4 className="font-semibold mb-2">Gear Rentals</h4>
