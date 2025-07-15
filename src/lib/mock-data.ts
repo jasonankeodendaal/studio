@@ -1,55 +1,18 @@
 
 
-import { 
-    LucideIcon, 
-    Target, 
-    Shield, 
-    Users, 
-    ChevronUp, 
-    ChevronsUp, 
-    Star, 
-    Gem, 
-    Crown, 
-    Rocket, 
-    Skull,
-    Circle,
-    Badge as BadgeIcon,
-    Award,
-    ShieldCheck,
-    Crosshair,
-    Swords,
-    ShieldHalf,
-    UserCog,
-    GalleryVertical,
-    Map,
-    Bird,
-    Feather,
-    Flame,
-    Ghost,
-    Bone,
-    BrainCircuit,
-    HeartPulse,
-    MountainSnow,
-    User,
-    Diamond,
-    Wrench,
-    Binary,
-    Eye,
-    Landmark,
-    Hammer,
-    Bot,
-    Atom
-} from 'lucide-react';
 import type { Mission, Player, Rank, InventoryItem } from './types';
 import type { MissionLogEvent } from '@/components/admin/mission/mission-log';
+import { inventory as mockInventory } from './inventory-data';
 import { 
-    R1_Civilian, R2_Recruit, R3_Cadet, R4_Private, R5_PrivateFirstClass, R6_LanceCorporal, R7_Corporal,
-    R8_Sergeant, R9_StaffSergeant, R10_GunnerySgt, R11_FieldSergeant, R12_Enforcer, R13_EliteTrooper, R14_DrillCommander,
-    R15_WarrantOfficer, R16_Lieutenant, R17_Captain, R18_TacticalCaptain, R19_BattlePlanner, R20_Major, R21_ExecutiveOfficer, R22_WarChief,
-    R23_Commander, R24_General, R25_SpecOps, R26_ReconGhost, R27_Juggernaut, R28_Slayer, R29_Beast, R30_Warlord, R31_IronPhantom, R32_Apex,
-    R33_Overwatch, R34_Executioner, R35_Legend, R36_GhostPrestige, R37_TitanPrestige, R38_BoneCollector, R39_Mastermind, R40_TheWarden,
-    UnknownRank
-} from '@/components/rank-badge';
+    R1_Badge, R2_Badge, R3_Badge, R4_Badge, R5_Badge, R6_Badge,
+    R7_Badge, R8_Badge, R9_Badge, R10_Badge,
+    R11_Badge, R12_Badge, R13_Badge,
+    R14_Badge, R15_Badge, R16_Badge, R17_Badge,
+    R18_Badge, R19_Badge, R20_Badge, R21_Badge, R22_Badge, R23_Badge, R24_Badge,
+    R25_Badge, R26_Badge, R27_Badge, R28_Badge, R29_Badge, R30_Badge, R31_Badge,
+    R32_Badge, R33_Badge, R34_Badge, R35_Badge, R36_Badge, R37_Badge, R38_Badge,
+    R39_Badge, R40_Badge
+} from '@/components/cs-rank-badge';
 
 
 export const missions: Mission[] = [
@@ -157,54 +120,54 @@ export const missionLog: MissionLogEvent[] = [
 
 export const ranks: Rank[] = [
     // TIER 1: RECRUITS (0 - 1,500 XP)
-    { name: 'Civilian', xp: 0, icon: R1_Civilian },
-    { name: 'Recruit', xp: 250, icon: R2_Recruit },
-    { name: 'Cadet', xp: 500, icon: R3_Cadet },
-    { name: 'Private', xp: 750, icon: R4_Private },
-    { name: 'Private First Class', xp: 1000, icon: R5_PrivateFirstClass },
-    { name: 'Lance Corporal', xp: 1250, icon: R6_LanceCorporal },
-    { name: 'Corporal', xp: 1500, icon: R7_Corporal },
+    { name: 'Civilian', xp: 0, icon: R1_Badge },
+    { name: 'Recruit', xp: 250, icon: R2_Badge },
+    { name: 'Cadet', xp: 500, icon: R3_Badge },
+    { name: 'Private', xp: 750, icon: R4_Badge },
+    { name: 'Private First Class', xp: 1000, icon: R5_Badge },
+    { name: 'Lance Corporal', xp: 1250, icon: R6_Badge },
+    { name: 'Corporal', xp: 1500, icon: R7_Badge },
     
     // TIER 2: FIGHTERS (2,000 - 7,500 XP)
-    { name: 'Sergeant', xp: 2000, icon: R8_Sergeant },
-    { name: 'Staff Sergeant', xp: 2500, icon: R9_StaffSergeant },
-    { name: 'Gunnery Sgt.', xp: 3000, icon: R10_GunnerySgt },
-    { name: 'Field Sergeant', xp: 4000, icon: R11_FieldSergeant },
-    { name: 'Enforcer', xp: 5000, icon: R12_Enforcer },
-    { name: 'Elite Trooper', xp: 6000, icon: R13_EliteTrooper },
-    { name: 'Drill Commander', xp: 7500, icon: R14_DrillCommander },
+    { name: 'Sergeant', xp: 2000, icon: R8_Badge },
+    { name: 'Staff Sergeant', xp: 2500, icon: R9_Badge },
+    { name: 'Gunnery Sgt.', xp: 3000, icon: R10_Badge },
+    { name: 'Field Sergeant', xp: 4000, icon: R11_Badge },
+    { name: 'Enforcer', xp: 5000, icon: R12_Badge },
+    { name: 'Elite Trooper', xp: 6000, icon: R13_Badge },
+    { name: 'Drill Commander', xp: 7500, icon: R14_Badge },
 
     // TIER 3: LEADERS (8,000 - 20,000 XP)
-    { name: 'Warrant Officer', xp: 8000, icon: R15_WarrantOfficer },
-    { name: 'Lieutenant', xp: 9000, icon: R16_Lieutenant },
-    { name: 'Captain', xp: 10000, icon: R17_Captain },
-    { name: 'Tactical Captain', xp: 12000, icon: R18_TacticalCaptain },
-    { name: 'Battle Planner', xp: 14000, icon: R19_BattlePlanner },
-    { name: 'Major', xp: 16000, icon: R20_Major },
-    { name: 'Executive Officer', xp: 18000, icon: R21_ExecutiveOfficer },
-    { name: 'War Chief', xp: 20000, icon: R22_WarChief },
+    { name: 'Warrant Officer', xp: 8000, icon: R15_Badge },
+    { name: 'Lieutenant', xp: 9000, icon: R16_Badge },
+    { name: 'Captain', xp: 10000, icon: R17_Badge },
+    { name: 'Tactical Captain', xp: 12000, icon: R18_Badge },
+    { name: 'Battle Planner', xp: 14000, icon: R19_Badge },
+    { name: 'Major', xp: 16000, icon: R20_Badge },
+    { name: 'Executive Officer', xp: 18000, icon: R21_Badge },
+    { name: 'War Chief', xp: 20000, icon: R22_Badge },
     
     // TIER 4: LEGENDS (25,000 - 100,000 XP)
-    { name: 'Commander', xp: 25000, icon: R23_Commander },
-    { name: 'General', xp: 30000, icon: R24_General },
-    { name: 'Spec Ops', xp: 35000, icon: R25_SpecOps },
-    { name: 'Recon Ghost', xp: 40000, icon: R26_ReconGhost },
-    { name: 'Juggernaut', xp: 50000, icon: R27_Juggernaut },
-    { name: 'Slayer', xp: 60000, icon: R28_Slayer },
-    { name: 'Beast', xp: 70000, icon: R29_Beast },
-    { name: 'Warlord', xp: 80000, icon: R30_Warlord },
-    { name: 'Iron Phantom', xp: 90000, icon: R31_IronPhantom },
-    { name: 'Apex', xp: 100000, icon: R32_Apex },
+    { name: 'Commander', xp: 25000, icon: R23_Badge },
+    { name: 'General', xp: 30000, icon: R24_Badge },
+    { name: 'Spec Ops', xp: 35000, icon: R25_Badge },
+    { name: 'Recon Ghost', xp: 40000, icon: R26_Badge },
+    { name: 'Juggernaut', xp: 50000, icon: R27_Badge },
+    { name: 'Slayer', xp: 60000, icon: R28_Badge },
+    { name: 'Beast', xp: 70000, icon: R29_Badge },
+    { name: 'Warlord', xp: 80000, icon: R30_Badge },
+    { name: 'Iron Phantom', xp: 90000, icon: R31_Badge },
+    { name: 'Apex', xp: 100000, icon: R32_Badge },
 
     // TIER 5: MYTHIC PRESTIGE (110,000+ XP)
-    { name: 'Overwatch', xp: 110000, icon: R33_Overwatch },
-    { name: 'Executioner', xp: 120000, icon: R34_Executioner },
-    { name: 'Legend', xp: 130000, icon: R35_Legend },
-    { name: 'Ghost Prestige', xp: 150000, icon: R36_GhostPrestige },
-    { name: 'Titan Prestige', xp: 175000, icon: R37_TitanPrestige },
-    { name: 'Bone Collector', xp: 200000, icon: R38_BoneCollector },
-    { name: 'Mastermind', xp: 250000, icon: R39_Mastermind },
-    { name: 'The Warden', xp: 300000, icon: R40_TheWarden },
+    { name: 'Overwatch', xp: 110000, icon: R33_Badge },
+    { name: 'Executioner', xp: 120000, icon: R34_Badge },
+    { name: 'Legend', xp: 130000, icon: R35_Badge },
+    { name: 'Ghost Prestige', xp: 150000, icon: R36_Badge },
+    { name: 'Titan Prestige', xp: 175000, icon: R37_Badge },
+    { name: 'Bone Collector', xp: 200000, icon: R38_Badge },
+    { name: 'Mastermind', xp: 250000, icon: R39_Badge },
+    { name: 'The Warden', xp: 300000, icon: R40_Badge },
 ];
 
 
@@ -245,62 +208,4 @@ export const players: Player[] = [
     },
 ];
 
-export const inventory: Omit<InventoryItem, 'id'>[] = [
-    {
-        category: "Weapons",
-        name: "CM16 Raider AEG",
-        quantity_total: 10,
-        quantity_available: 6,
-        quantity_checked_out: 2,
-        quantity_damaged: 2,
-        rental: true,
-        condition: "Good",
-        status: "Available",
-        notes: "Last serviced June 2025. Stock #2 has a wobbly handguard.",
-        serial_number: "CM16-0102",
-        image_url: "https://iili.io/Jc9P2uV.png",
-        low_stock: false
-    },
-    {
-        category: "Protective Gear",
-        name: "Valken MI-7 Goggles",
-        quantity_total: 20,
-        quantity_available: 15,
-        quantity_checked_out: 5,
-        quantity_damaged: 0,
-        rental: true,
-        condition: "New",
-        status: "Available",
-        notes: "New shipment received.",
-        image_url: "https://iili.io/Jc9P2uV.png",
-        low_stock: false
-    },
-    {
-        category: "Consumables",
-        name: "0.25g Bio BBs (Bag)",
-        quantity_total: 50,
-        quantity_available: 30,
-        quantity_checked_out: 20,
-        quantity_damaged: 0,
-        rental: false,
-        condition: "New",
-        status: "Available",
-        notes: "Reorder when stock hits 10 bags.",
-        low_stock: false
-    },
-    {
-        category: "Accessories",
-        name: "Baofeng UV-5R Radio",
-        quantity_total: 8,
-        quantity_available: 7,
-        quantity_checked_out: 0,
-        quantity_damaged: 1,
-        rental: true,
-        condition: "Fair",
-        status: "Maintenance",
-        notes: "Radio #5 has a broken antenna, needs repair.",
-        serial_number: "BF-UV5R-007",
-        image_url: "https://iili.io/Jc9P2uV.png",
-        low_stock: true
-    }
-];
+export const inventory: Omit<InventoryItem, 'id'>[] = mockInventory;

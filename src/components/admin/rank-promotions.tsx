@@ -65,7 +65,7 @@ export function RankPromotions({ players, onPromotePlayer }: RankPromotionsProps
                     Each rank requires a specific amount of total XP. As players accumulate XP, they are automatically promoted to the next rank. New mission types and themes can introduce unique ways to earn bonus XP.
                 </p>
                 <div className="flex items-center gap-4 rounded-lg bg-muted/50 p-4">
-                    <RankIcon rankName="Sergeant" className="h-16 w-16" />
+                    <RankIcon rankName="Sergeant" className="h-10 w-40 flex-shrink-0" />
                     <div className="flex-1">
                         <div className="h-4 w-full rounded-full bg-secondary mb-2">
                             <div className="h-4 w-3/4 rounded-full bg-primary"></div>
@@ -89,17 +89,17 @@ export function RankPromotions({ players, onPromotePlayer }: RankPromotionsProps
                     </TabsList>
                     {Object.entries(tiers).map(([tierName, tierRanks]) => (
                         <TabsContent key={tierName} value={tierName} className="mt-4">
-                            <div className="grid grid-cols-5 sm:grid-cols-6 md:grid-cols-7 lg:grid-cols-9 gap-4">
+                            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2">
                                 {tierRanks.map(rank => (
                                      <Dialog key={rank.name}>
                                         <DialogTrigger asChild>
-                                             <Button variant="ghost" className="h-auto aspect-square w-full p-1 flex flex-col items-center justify-center gap-1 rounded-md hover:bg-muted/50">
-                                                <RankIcon rankName={rank.name} className="h-full w-full flex-shrink-0"/>
+                                            <Button variant="ghost" className="h-auto aspect-[4/1] w-full p-1 flex items-center justify-center rounded-md hover:bg-muted/50">
+                                                <RankIcon rankName={rank.name} className="w-full h-full"/>
                                             </Button>
                                         </DialogTrigger>
                                         <DialogContent className="sm:max-w-md">
                                             <DialogHeader className="items-center text-center">
-                                                <RankIcon rankName={rank.name} className="h-24 w-24 mb-4"/>
+                                                <RankIcon rankName={rank.name} className="h-16 w-64 mb-4"/>
                                                 <DialogTitle className="text-2xl font-headline text-primary">{rank.name}</DialogTitle>
                                                 <DialogDescription className="text-lg font-mono">{rank.xp.toLocaleString()} XP Required</DialogDescription>
                                             </DialogHeader>
@@ -135,8 +135,8 @@ export function RankPromotions({ players, onPromotePlayer }: RankPromotionsProps
                                         {tierRanks.map(rank => (
                                             <TableRow key={rank.name}>
                                                 <TableCell>
-                                                    <div className="flex items-center gap-2">
-                                                        <RankIcon rankName={rank.name} className="h-8 w-8"/>
+                                                    <div className="flex items-center gap-4">
+                                                        <RankIcon rankName={rank.name} className="h-8 w-32"/>
                                                         <span className="text-sm">{rank.name}</span>
                                                     </div>
                                                 </TableCell>
