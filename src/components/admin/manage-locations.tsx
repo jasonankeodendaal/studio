@@ -6,8 +6,8 @@ import Image from "next/image";
 import { CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { PlusCircle, Trash2, MapPin, Link as LinkIcon } from "lucide-react";
-import type { LocationType } from "@/app/admin/page";
+import { PlusCircle, Trash2, MapPin, Link as LinkIcon, Loader2 } from "lucide-react";
+import type { LocationType } from "@/app/admin/admin-client-page";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { uploadImage } from "@/services/localDataService";
@@ -53,10 +53,15 @@ export function ManageLocations({ locations, onAdd, onDelete }: ManageLocationsP
         };
 
         await onAdd(newLocation);
+        
+        // Reset form state only on success
         setNewLocationName("");
         setNewLocationAddress("");
         setNewLocationMapUrl("");
         setNewLocationImageFile(null);
+        const fileInput = document.getElementById('location-image-upload') as HTMLInputElement;
+        if(fileInput) fileInput.value = "";
+
       } catch (error) {
            toast({
                 variant: "destructive",
@@ -64,6 +69,7 @@ export function ManageLocations({ locations, onAdd, onDelete }: ManageLocationsP
                 description: "Could not add location. Please try again.",
             });
       } finally {
+        // This will run regardless of success or failure
         setIsSubmitting(false);
       }
     }
@@ -114,7 +120,7 @@ export function ManageLocations({ locations, onAdd, onDelete }: ManageLocationsP
                 <Input id="location-image-upload" type="file" onChange={handleImageChange} accept="image/*" disabled={isSubmitting} />
             </div>
             <Button onClick={handleAddLocation} className="w-full" disabled={isSubmitting || !newLocationName || !newLocationAddress}>
-                <PlusCircle />
+                {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <PlusCircle />}
                 {isSubmitting ? "Adding..." : "Add Location"}
             </Button>
         </div>
@@ -170,5 +176,3 @@ export function ManageLocations({ locations, onAdd, onDelete }: ManageLocationsP
     </>
   );
 }
-
-    
