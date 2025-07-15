@@ -5,7 +5,6 @@
 import * as React from "react";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -46,7 +45,7 @@ const PlayerCard = ({ player }: { player: Player }) => {
                         <AvatarFallback>{player.codename.charAt(0)}</AvatarFallback>
                     </Avatar>
                      <div className="text-right">
-                        <Badge variant={player.status === 'active' ? 'default' : 'destructive'}>
+                        <Badge variant={player.status === 'active' ? 'default' : 'destructive'} className="absolute top-2 right-2">
                             {player.status === 'active' ? 'Active' : 'Suspended'}
                         </Badge>
                     </div>
@@ -55,13 +54,13 @@ const PlayerCard = ({ player }: { player: Player }) => {
                 <CardDescription>{player.fullName}</CardDescription>
             </CardHeader>
             <CardContent className="p-4 flex-grow space-y-3">
-                 <div className="flex items-center justify-between text-sm">
-                    <span className="text-muted-foreground flex items-center gap-2"><Shield /> Rank</span>
-                    <span className="font-medium">{player.rank}</span>
+                 <div className="flex items-center gap-2 text-sm">
+                    <RankIcon rankName={player.rank} className="h-6 w-6" />
+                    <span className="font-medium text-muted-foreground">{player.rank}</span>
                 </div>
-                 <div className="flex items-center justify-between text-sm">
-                    <span className="text-muted-foreground flex items-center gap-2"><Award /> XP</span>
-                    <span className="font-mono">{player.xp.toLocaleString()}</span>
+                 <div className="flex items-center gap-2 text-sm">
+                    <Award className="h-6 w-6 text-muted-foreground" />
+                    <span className="font-mono">{player.xp.toLocaleString()} XP</span>
                 </div>
             </CardContent>
             <CardFooter className="p-4 pt-0">
@@ -138,7 +137,7 @@ export function PlayerLogs({ players, onSuspendPlayer, onAddPlayer, onPromotePla
   return (
     <>
       <Card className="border-destructive/30">
-        <CardHeader className="flex flex-row items-center justify-between">
+        <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div>
                 <CardTitle className="font-headline text-destructive">Player Roster</CardTitle>
                 <CardDescription>Review player activity and manage users.</CardDescription>

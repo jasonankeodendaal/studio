@@ -31,16 +31,16 @@ export function PlayerLogsFilters({
 }: PlayerLogsFiltersProps) {
   const uniqueRanks = ["All", ...Array.from(new Set(ranks.map(r => r.name)))];
 
+  const hasActiveFilters = searchTerm || rankFilter !== "All" || statusFilter !== "All";
+
   return (
-    <div className="flex flex-col md:flex-row items-center gap-4">
-      <div className="w-full md:w-auto md:flex-grow">
-        <Search
-          placeholder="Search by codename..."
-          value={searchTerm}
-          onChange={(e) => onSearchChange(e.target.value)}
-        />
-      </div>
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4 w-full md:w-auto">
+    <div className="flex flex-col gap-4">
+      <Search
+        placeholder="Search by codename or full name..."
+        value={searchTerm}
+        onChange={(e) => onSearchChange(e.target.value)}
+      />
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
         <Select value={rankFilter} onValueChange={onRankChange}>
           <SelectTrigger>
             <SelectValue placeholder="Filter by Rank" />
@@ -72,20 +72,20 @@ export function PlayerLogsFilters({
             <SelectItem value="oldest">Oldest First</SelectItem>
           </SelectContent>
         </Select>
+        {hasActiveFilters && (
+          <Button 
+              variant="ghost" 
+              onClick={() => {
+                  onSearchChange("");
+                  onRankChange("All");
+                  onStatusChange("All");
+              }}
+              className="w-full text-xs"
+          >
+            <X className="mr-2 h-4 w-4" /> Clear
+          </Button>
+        )}
       </div>
-       {(searchTerm || rankFilter !== "All" || statusFilter !== "All") && (
-        <Button 
-            variant="ghost" 
-            onClick={() => {
-                onSearchChange("");
-                onRankChange("All");
-                onStatusChange("All");
-            }}
-            className="w-full md:w-auto"
-        >
-          <X className="mr-2 h-4 w-4" /> Clear Filters
-        </Button>
-      )}
     </div>
   );
 }
