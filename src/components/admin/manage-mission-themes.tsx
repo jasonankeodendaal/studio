@@ -108,6 +108,13 @@ export function ManageMissionThemes({
         const fileInput = document.getElementById('theme-video-upload') as HTMLInputElement;
         if(fileInput) fileInput.value = "";
 
+      } catch (error) {
+        console.error("Failed to add mission theme:", error);
+        toast({
+          variant: "destructive",
+          title: "Failed to add Mission Theme.",
+          description: "There was an error saving the theme. Please check the console for details."
+        });
       } finally {
         setIsSubmitting(false);
       }

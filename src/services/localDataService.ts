@@ -4,7 +4,7 @@
 import * as React from 'react';
 import { db, storage } from '@/lib/firebase/config';
 import { collection, doc, onSnapshot, addDoc, updateDoc, deleteDoc, setDoc, getDocs, query, where, writeBatch } from 'firebase/firestore';
-import { ref, uploadString, getDownloadURL, deleteObject } from 'firebase/storage';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import type { Broadcast, Mission, Player, Rank, RequiredGearItem, RegisteredPlayer } from "@/lib/types";
 import { MissionType, Theme } from "@/components/admin/manage-mission-types";
 import type { LocationType } from "@/app/admin/page";
@@ -42,7 +42,7 @@ const initialMissionThemes: Omit<Theme, 'id'>[] = [
     },
     {
         name: "☢️ Fallout Zone",
-        description: "Post-nuclear disaster area with radiation zones (marked with red/yellow tape), 'gas zones'.",
+        description: "Post-nuclear disaster area with radiation zones (marked with red/yellow tape), “gas zones”.",
         rules: ["O2 tokens (cards) must be used every 5 mins or you're out.", "Rad zones require masks."],
         xpActions: [
             { action: "Surviving entire round with O2 intact", value: 200 },
@@ -213,12 +213,10 @@ const collectionsToFetch = [
 // --- Service Functions ---
 
 export const uploadImage = async (file: File, path: string): Promise<string> => {
-   return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result as string);
-        reader.onerror = (error) => reject(error);
-        reader.readAsDataURL(file);
-    });
+    const storageRef = ref(storage, path);
+    const snapshot = await uploadBytes(storageRef, file);
+    const downloadURL = await getDownloadURL(snapshot.ref);
+    return downloadURL;
 };
 
 export const addMission = async (mission: Omit<Mission, 'id'>): Promise<string> => {
@@ -380,7 +378,12 @@ export const deleteMissionType = async (typeId: string) => {
 };
 
 export const addMissionTheme = async (missionTheme: Omit<Theme, 'id'>) => {
-    await addDoc(collection(db, 'missionThemes'), missionTheme);
+    // Ensure xpActions is an array of objects
+    const themeToSave = {
+        ...missionTheme,
+        xpActions: missionTheme.xpActions.map(action => ({ ...action }))
+    };
+    await addDoc(collection(db, 'missionThemes'), themeToSave);
 };
 
 export const deleteMissionTheme = async (themeId: string) => {
