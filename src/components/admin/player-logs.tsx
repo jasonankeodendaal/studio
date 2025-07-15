@@ -4,7 +4,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -64,14 +64,14 @@ const PlayerCard = ({ player }: { player: Player }) => {
                     <span className="font-mono">{player.xp.toLocaleString()}</span>
                 </div>
             </CardContent>
-            <CardContent className="p-4">
+            <CardFooter className="p-4 pt-0">
                 <Button asChild className="w-full">
                     <Link href={`/admin/player/${player.id}`}>
                         <UserCog />
                         Manage Player
                     </Link>
                 </Button>
-            </CardContent>
+            </CardFooter>
         </Card>
     )
 }
@@ -138,9 +138,15 @@ export function PlayerLogs({ players, onSuspendPlayer, onAddPlayer, onPromotePla
   return (
     <>
       <Card className="border-destructive/30">
-        <CardHeader>
-            <CardTitle className="font-headline text-destructive">Player Roster</CardTitle>
-            <CardDescription>Review player activity and manage users.</CardDescription>
+        <CardHeader className="flex flex-row items-center justify-between">
+            <div>
+                <CardTitle className="font-headline text-destructive">Player Roster</CardTitle>
+                <CardDescription>Review player activity and manage users.</CardDescription>
+            </div>
+            <Button onClick={() => setIsAddPlayerOpen(true)}>
+                <UserPlus />
+                Create Player
+            </Button>
         </CardHeader>
         <CardContent>
           <div className="mb-6">
@@ -167,6 +173,11 @@ export function PlayerLogs({ players, onSuspendPlayer, onAddPlayer, onPromotePla
             )}
         </CardContent>
       </Card>
+      <SignUpForm 
+        isOpen={isAddPlayerOpen}
+        onOpenChange={setIsAddPlayerOpen}
+        onPlayerSubmit={onAddPlayer}
+      />
     </>
   );
 }
