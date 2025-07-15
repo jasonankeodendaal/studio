@@ -31,8 +31,8 @@ const generateMarketingImageFlow = ai.defineFlow(
     const fullPrompt = `${input.prompt}. The required image dimensions are ${input.width} pixels wide by ${input.height} pixels tall.`;
 
     const { media } = await ai.generate({
-      // Using the latest stable model for image generation
-      model: 'googleai/gemini-1.5-flash-latest', 
+      // IMPORTANT: This specific model is required for image generation.
+      model: 'googleai/gemini-2.0-flash-preview-image-generation',
       prompt: input.referencePhotoDataUri 
         ? [ { media: { url: input.referencePhotoDataUri } }, { text: fullPrompt } ]
         : fullPrompt,
