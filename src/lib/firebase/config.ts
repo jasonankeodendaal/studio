@@ -7,14 +7,13 @@ import { getAuth } from "firebase/auth";
 // Your web app's Firebase configuration
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_AUTH_DOMAIN",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_STORAGE_BUCKET",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID",
-  measurementId: "YOUR_MEASUREMENT_ID"
-};
+    apiKey: "AIzaSyBp5LuEpRV9Dc6-Qyq1WR1RiVIc2XXfaAw",
+    authDomain: "bosjol-tactical-57def.firebaseapp.com",
+    projectId: "bosjol-tactical-57def",
+    storageBucket: "bosjol-tactical-57def.appspot.com",
+    messagingSenderId: "828939140856",
+    appId: "1:828939140856:web:64f4bef1393936cfe9850d"
+  };
 
 // Initialize Firebase
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
