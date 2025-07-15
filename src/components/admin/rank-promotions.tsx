@@ -34,16 +34,16 @@ const tierDescriptions: { [key: string]: string } = {
 };
 
 const tiers: { [key: string]: typeof ranks } = {
-    "TIER 1: RECRUITS (0 - 1,500 XP)": ranks.slice(0, 7),
-    "TIER 2: FIGHTERS (2,000 - 7,500 XP)": ranks.slice(7, 15),
-    "TIER 3: LEADERS (8,000 - 20,000 XP)": ranks.slice(15, 24),
-    "TIER 4: LEGENDS (25,000 - 100,000 XP)": ranks.slice(24, 35),
-    "TIER 5: MYTHIC PRESTIGE (110,000+ XP)": ranks.slice(35),
+    "TIER 1: RECRUITS (0 - 1,500 XP)": ranks.filter(r => r.xp >= 0 && r.xp <= 1500),
+    "TIER 2: FIGHTERS (2,000 - 7,500 XP)": ranks.filter(r => r.xp >= 2000 && r.xp <= 7500),
+    "TIER 3: LEADERS (8,000 - 20,000 XP)": ranks.filter(r => r.xp >= 8000 && r.xp <= 20000),
+    "TIER 4: LEGENDS (25,000 - 100,000 XP)": ranks.filter(r => r.xp >= 25000 && r.xp <= 100000),
+    "TIER 5: MYTHIC PRESTIGE (110,000+ XP)": ranks.filter(r => r.xp >= 110000),
 };
 
 const getTierForRank = (rank: Rank): string => {
-    const tierEntry = Object.entries(tiers).find(([, tierRanks]) => tierRanks.includes(rank));
-    return tierEntry ? tierEntry[0] : "";
+    const tierEntry = Object.entries(tiers).find(([, tierRanks]) => tierRanks.some(r => r.name === rank.name));
+    return tierEntry ? tierEntry[0] : "Uncategorized";
 };
 
 

@@ -147,18 +147,56 @@ export const missionLog: MissionLogEvent[] = [
     }
 ];
 
-// 🎖️ Airsoft XP Rank & Badge System
 export const ranks: Rank[] = [
-    { name: 'Recruit', xp: 0, icon: RecruitBadge },
-    { name: 'Private', xp: 500, icon: PrivateFirstClassBadge },
-    { name: 'Corporal', xp: 1200, icon: CorporalBadge },
-    { name: 'Sergeant', xp: 2000, icon: SergeantBadge },
-    { name: 'Specialist', xp: 3500, icon: WarrantOfficerBadge },
-    { name: 'Lieutenant', xp: 5000, icon: CommanderBadge },
-    { name: 'Captain', xp: 7500, icon: SpecOpsBadge },
-    { name: 'Major', xp: 10000, icon: SpecOpsBadge },
-    { name: 'Commander', xp: 15000, icon: LegendBadge },
-    { name: 'Tactical General', xp: 20000, icon: TitanPrestigeBadge },
+    // TIER 1: RECRUITS (0 - 1,500 XP)
+    { name: 'Civilian', xp: 0, icon: RecruitBadge },
+    { name: 'Recruit', xp: 250, icon: RecruitBadge },
+    { name: 'Cadet', xp: 500, icon: RecruitBadge },
+    { name: 'Private', xp: 750, icon: PrivateFirstClassBadge },
+    { name: 'Private First Class', xp: 1000, icon: PrivateFirstClassBadge },
+    { name: 'Lance Corporal', xp: 1250, icon: PrivateFirstClassBadge },
+    { name: 'Corporal', xp: 1500, icon: PrivateFirstClassBadge },
+    
+    // TIER 2: FIGHTERS (2,000 - 7,500 XP)
+    { name: 'Sergeant', xp: 2000, icon: CorporalBadge },
+    { name: 'Staff Sergeant', xp: 2500, icon: CorporalBadge },
+    { name: 'Gunnery Sgt.', xp: 3000, icon: CorporalBadge },
+    { name: 'Field Sergeant', xp: 4000, icon: SergeantBadge },
+    { name: 'Enforcer', xp: 5000, icon: SergeantBadge },
+    { name: 'Elite Trooper', xp: 6000, icon: SergeantBadge },
+    { name: 'Drill Commander', xp: 7500, icon: SergeantBadge },
+
+    // TIER 3: LEADERS (8,000 - 20,000 XP)
+    { name: 'Warrant Officer', xp: 8000, icon: WarrantOfficerBadge },
+    { name: 'Lieutenant', xp: 9000, icon: WarrantOfficerBadge },
+    { name: 'Captain', xp: 10000, icon: WarrantOfficerBadge },
+    { name: 'Tactical Captain', xp: 12000, icon: WarrantOfficerBadge },
+    { name: 'Battle Planner', xp: 14000, icon: CommanderBadge },
+    { name: 'Major', xp: 16000, icon: CommanderBadge },
+    { name: 'Executive Officer', xp: 18000, icon: CommanderBadge },
+    { name: 'War Chief', xp: 20000, icon: CommanderBadge },
+    
+    // TIER 4: LEGENDS (25,000 - 100,000 XP)
+    { name: 'Commander', xp: 25000, icon: SpecOpsBadge },
+    { name: 'General', xp: 30000, icon: SpecOpsBadge },
+    { name: 'Spec Ops', xp: 35000, icon: SpecOpsBadge },
+    { name: 'Recon Ghost', xp: 40000, icon: SpecOpsBadge },
+    { name: 'Juggernaut', xp: 50000, icon: LegendBadge },
+    { name: 'Slayer', xp: 60000, icon: LegendBadge },
+    { name: 'Beast', xp: 70000, icon: LegendBadge },
+    { name: 'Warlord', xp: 80000, icon: LegendBadge },
+    { name: 'Iron Phantom', xp: 90000, icon: LegendBadge },
+    { name: 'Apex', xp: 100000, icon: LegendBadge },
+
+    // TIER 5: MYTHIC PRESTIGE (110,000+ XP)
+    { name: 'Overwatch', xp: 110000, icon: TitanPrestigeBadge },
+    { name: 'Executioner', xp: 120000, icon: TitanPrestigeBadge },
+    { name: 'Legend', xp: 130000, icon: TitanPrestigeBadge },
+    { name: 'Ghost Prestige', xp: 150000, icon: TitanPrestigeBadge },
+    { name: 'Titan Prestige', xp: 175000, icon: TitanPrestigeBadge },
+    { name: 'Bone Collector Prestige', xp: 200000, icon: TitanPrestigeBadge },
+    { name: 'Mastermind Prestige', xp: 250000, icon: TitanPrestigeBadge },
+    { name: 'The Warden Prestige', xp: 300000, icon: TitanPrestigeBadge },
 ];
 
 
