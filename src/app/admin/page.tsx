@@ -279,6 +279,7 @@ function AdminDashboard({ searchParams }: { searchParams: { tab?: string } }) {
                         missionThemes={missionThemes}
                         locations={locations}
                         requiredGearItems={requiredGearItems}
+                        inventory={inventory}
                         onMissionAdd={handleAddMission}
                         onMissionDelete={handleDeleteMission}
                     />

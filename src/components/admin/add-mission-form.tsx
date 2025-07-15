@@ -38,7 +38,7 @@ import { format } from "date-fns";
 import { Calendar } from "@/components/ui/calendar";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
-import type { Mission, RequiredGearItem } from "@/lib/types";
+import type { Mission, RequiredGearItem, InventoryItem } from "@/lib/types";
 import { Textarea } from "@/components/ui/textarea";
 import type { MissionType, Theme } from "./manage-mission-types";
 import { useToast } from "@/hooks/use-toast";
@@ -59,17 +59,7 @@ const formSchema = z.object({
   status: z.enum(["Upcoming", "Active", "Completed"]),
   gameFee: z.coerce.number().min(0, "Game fee must be a positive number."),
   deathPenalty: z.coerce.number().min(0, "Death penalty must be a positive number.").default(10),
-  gearRentals: z.object({
-    guns: z.object({ available: z.boolean(), price: z.coerce.number().optional() }).default({ available: false }),
-    vests: z.object({ available: z.boolean(), price: z.coerce.number().optional() }).default({ available: false }),
-    gloves: z.object({ available: z.boolean(), price: z.coerce.number().optional() }).default({ available: false }),
-    bbBullets: z.object({ available: z.boolean(), price: z.coerce.number().optional() }).default({ available: false }),
-  }).default({
-    guns: { available: false },
-    vests: { available: false },
-    gloves: { available: false },
-    bbBullets: { available: false },
-  }),
+  availableRentals: z.array(z.string()).default([]),
   imageFile: z.instanceof(File).optional(),
 });
 
@@ -80,20 +70,34 @@ type AddMissionFormProps = {
   missionThemes: Theme[];
   locations: LocationType[];
   requiredGearItems: RequiredGearItem[];
+  inventory: InventoryItem[];
   onMissionSubmit: (mission: Omit<Mission, 'id'>) => Promise<void>;
   mission?: Mission;
 };
 
-export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThemes, locations, requiredGearItems, onMissionSubmit, mission }: AddMissionFormProps) {
+export function AddMissionForm({
+  isOpen,
+  onOpenChange,
+  missionTypes,
+  missionThemes,
+  locations,
+  requiredGearItems,
+  inventory,
+  onMissionSubmit,
+  mission
+}: AddMissionFormProps) {
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const { toast } = useToast();
   const isEditMode = !!mission;
+
+  const rentalInventory = React.useMemo(() => inventory.filter(item => item.rental && item.rentalPrice > 0), [inventory]);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: isEditMode && mission ? {
         ...mission,
         date: new Date(mission.date),
+        availableRentals: mission.availableRentals?.map(r => r.itemId) || []
     } : {
       name: "",
       location: "",
@@ -103,12 +107,7 @@ export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThem
       details: "Select a mission type and theme to generate the briefing.",
       gameFee: 0,
       deathPenalty: 10,
-      gearRentals: {
-        guns: { available: false, price: 0 },
-        vests: { available: false, price: 0 },
-        gloves: { available: false, price: 0 },
-        bbBullets: { available: false, price: 0 },
-      },
+      availableRentals: [],
     },
   });
   
@@ -159,6 +158,7 @@ export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThem
         form.reset(isEditMode && mission ? {
             ...mission,
             date: new Date(mission.date),
+            availableRentals: mission.availableRentals?.map(r => r.itemId) || []
         } : {
             name: "",
             theme: "",
@@ -170,12 +170,7 @@ export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThem
             details: "Select a mission type and theme to automatically generate the briefing.",
             gameFee: 0,
             deathPenalty: 10,
-            gearRentals: {
-                guns: { available: false, price: 0 },
-                vests: { available: false, price: 0 },
-                gloves: { available: false, price: 0 },
-                bbBullets: { available: false, price: 0 },
-            },
+            availableRentals: [],
         });
     }
   }, [isOpen, isEditMode, mission, form]);
@@ -200,8 +195,17 @@ export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThem
         }
     }
     
+    // Map selected item IDs back to the full rental object
+    const availableRentals = values.availableRentals
+        .map(itemId => {
+            const item = rentalInventory.find(i => i.id === itemId);
+            return item ? { itemId: item.id, name: item.name, price: item.rentalPrice } : null;
+        })
+        .filter((item): item is { itemId: string; name: string; price: number } => item !== null);
+
     const missionData: Omit<Mission, 'id'> = {
       ...values,
+      availableRentals,
       date: format(values.date, "yyyy-MM-dd"), // format date to string
       imageUrl,
       registeredPlayers: isEditMode ? mission.registeredPlayers : [],
@@ -465,128 +469,42 @@ export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThem
               />
             <div>
               <FormLabel>Gear Rentals Available</FormLabel>
-              <FormDescription>Select which items can be rented by players and set the price.</FormDescription>
-              <div className="grid grid-cols-2 gap-x-4 gap-y-2 mt-2 p-4 border rounded-md">
-                 <FormField
-                    control={form.control}
-                    name="gearRentals.guns.available"
-                    render={({ field }) => (
-                      <FormItem className="flex flex-row items-center space-x-3 space-y-0">
-                        <FormControl>
-                          <Checkbox
-                            checked={field.value}
-                            onCheckedChange={field.onChange}
-                            disabled={isLoading}
-                          />
-                        </FormControl>
-                        <FormLabel className="font-normal">Guns (AEGs/Pistols)</FormLabel>
-                      </FormItem>
-                    )}
-                  />
-                  {form.watch("gearRentals.guns.available") && (
-                     <FormField
-                        control={form.control}
-                        name="gearRentals.guns.price"
-                        render={({ field }) => (
-                        <FormItem>
-                            <FormControl>
-                            <Input type="number" placeholder="Price (R)" {...field} disabled={isLoading} />
-                            </FormControl>
-                            <FormMessage />
+              <FormDescription>Select which items from your inventory can be rented by players for this mission.</FormDescription>
+              <div className="grid grid-cols-1 gap-2 mt-2 p-4 border rounded-md max-h-60 overflow-y-auto">
+                 {rentalInventory.length > 0 ? rentalInventory.map((item) => (
+                    <FormField
+                      key={item.id}
+                      control={form.control}
+                      name="availableRentals"
+                      render={({ field }) => (
+                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                          <FormLabel className="font-normal flex-grow">
+                            {item.name} <span className="text-muted-foreground">({item.category})</span>
+                          </FormLabel>
+                          <div className="flex items-center gap-4">
+                             <span className="font-mono text-sm">R{item.rentalPrice}</span>
+                             <FormControl>
+                                <Checkbox
+                                    checked={field.value?.includes(item.id)}
+                                    onCheckedChange={(checked) => {
+                                        return checked
+                                        ? field.onChange([...(field.value || []), item.id])
+                                        : field.onChange(
+                                            field.value?.filter(
+                                                (value) => value !== item.id
+                                            )
+                                            );
+                                    }}
+                                    disabled={isLoading}
+                                />
+                             </FormControl>
+                          </div>
                         </FormItem>
-                        )}
+                      )}
                     />
-                  )}
-                  <FormField
-                    control={form.control}
-                    name="gearRentals.vests.available"
-                    render={({ field }) => (
-                      <FormItem className="flex flex-row items-center space-x-3 space-y-0">
-                        <FormControl>
-                          <Checkbox
-                            checked={field.value}
-                            onCheckedChange={field.onChange}
-                            disabled={isLoading}
-                          />
-                        </FormControl>
-                        <FormLabel className="font-normal">Vests / Plate Carriers</FormLabel>
-                      </FormItem>
-                    )}
-                  />
-                  {form.watch("gearRentals.vests.available") && (
-                     <FormField
-                        control={form.control}
-                        name="gearRentals.vests.price"
-                        render={({ field }) => (
-                        <FormItem>
-                            <FormControl>
-                            <Input type="number" placeholder="Price (R)" {...field} disabled={isLoading} />
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                        )}
-                    />
-                  )}
-                  <FormField
-                    control={form.control}
-                    name="gearRentals.gloves.available"
-                    render={({ field }) => (
-                      <FormItem className="flex flex-row items-center space-x-3 space-y-0">
-                        <FormControl>
-                          <Checkbox
-                            checked={field.value}
-                            onCheckedChange={field.onChange}
-                            disabled={isLoading}
-                          />
-                        </FormControl>
-                        <FormLabel className="font-normal">Gloves</FormLabel>
-                      </FormItem>
-                    )}
-                  />
-                  {form.watch("gearRentals.gloves.available") && (
-                     <FormField
-                        control={form.control}
-                        name="gearRentals.gloves.price"
-                        render={({ field }) => (
-                        <FormItem>
-                            <FormControl>
-                            <Input type="number" placeholder="Price (R)" {...field} disabled={isLoading} />
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                        )}
-                    />
-                  )}
-                   <FormField
-                    control={form.control}
-                    name="gearRentals.bbBullets.available"
-                    render={({ field }) => (
-                      <FormItem className="flex flex-row items-center space-x-3 space-y-0">
-                        <FormControl>
-                          <Checkbox
-                            checked={field.value}
-                            onCheckedChange={field.onChange}
-                            disabled={isLoading}
-                          />
-                        </FormControl>
-                        <FormLabel className="font-normal">BBs / Ammunition</FormLabel>
-                      </FormItem>
-                    )}
-                  />
-                   {form.watch("gearRentals.bbBullets.available") && (
-                     <FormField
-                        control={form.control}
-                        name="gearRentals.bbBullets.price"
-                        render={({ field }) => (
-                        <FormItem>
-                            <FormControl>
-                            <Input type="number" placeholder="Price (R)" {...field} disabled={isLoading} />
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                        )}
-                    />
-                  )}
+                 )) : (
+                    <p className="text-sm text-center text-muted-foreground p-4">No items marked as "Available for Rental" in your inventory.</p>
+                 )}
               </div>
             </div>
              <FormField

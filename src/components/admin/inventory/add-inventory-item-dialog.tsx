@@ -22,6 +22,7 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
+  FormDescription,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import {
@@ -45,6 +46,8 @@ const formSchema = z.object({
   quantity_checked_out: z.coerce.number().int().min(0, "Checked out quantity must be positive.").optional().default(0),
   quantity_damaged: z.coerce.number().int().min(0, "Damaged quantity must be positive.").optional().default(0),
   rental: z.boolean().default(false),
+  costPrice: z.coerce.number().min(0, "Cost price must be a positive number."),
+  rentalPrice: z.coerce.number().min(0, "Rental price must be a positive number."),
   notes: z.string().optional(),
   serial_number: z.string().optional(),
 }).refine(data => data.quantity_total >= (data.quantity_checked_out || 0) + (data.quantity_damaged || 0), {
@@ -76,6 +79,8 @@ export function AddInventoryItemDialog({ isOpen, onOpenChange, onAddItem, item }
       quantity_checked_out: 0,
       quantity_damaged: 0,
       rental: false,
+      costPrice: 0,
+      rentalPrice: 0,
       notes: "",
       serial_number: "",
     },
@@ -93,6 +98,8 @@ export function AddInventoryItemDialog({ isOpen, onOpenChange, onAddItem, item }
           quantity_checked_out: 0,
           quantity_damaged: 0,
           rental: false,
+          costPrice: 0,
+          rentalPrice: 0,
           notes: "",
           serial_number: "",
         });
@@ -232,6 +239,36 @@ export function AddInventoryItemDialog({ isOpen, onOpenChange, onAddItem, item }
                         <FormControl>
                         <Input type="number" {...field} disabled={isSubmitting} />
                         </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+                <FormField
+                    control={form.control}
+                    name="costPrice"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Cost Price (R)</FormLabel>
+                        <FormControl>
+                        <Input type="number" placeholder="e.g., 3500" {...field} disabled={isSubmitting} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+                <FormField
+                    control={form.control}
+                    name="rentalPrice"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Rental/Sale Price (R)</FormLabel>
+                        <FormControl>
+                        <Input type="number" placeholder="e.g., 200" {...field} disabled={isSubmitting} />
+                        </FormControl>
+                        <FormDescription>Set to 0 if not for rent/sale.</FormDescription>
                         <FormMessage />
                     </FormItem>
                     )}

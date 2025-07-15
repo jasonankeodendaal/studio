@@ -5,12 +5,7 @@ import type { FunctionComponent, SVGProps } from "react";
 
 export type RegisteredPlayer = {
     id: string;
-    rentals: {
-        guns: boolean;
-        vests: boolean;
-        gloves: boolean;
-        bbBullets: boolean;
-    };
+    rentals: Record<string, { itemName: string; price: number }>; // rentalId: { itemName, price }
     paymentStatus: 'Paid' | 'Unpaid';
     paymentMethod: 'Cash' | 'Card' | 'EFT' | 'Unspecified';
     totalFee: number;
@@ -24,12 +19,8 @@ export type Mission = {
   date: string;
   missionType: string;
   gear: string[]; 
-  gearRentals: {
-    guns: { available: boolean, price?: number };
-    vests: { available: boolean, price?: number };
-    gloves: { available: boolean, price?: number };
-    bbBullets: { available: boolean, price?: number };
-  };
+  // This will now be a list of inventory item IDs available for rent
+  availableRentals: { itemId: string; name: string; price: number }[];
   gameFee: number;
   deathPenalty: number;
   imageUrl?: string;
@@ -91,6 +82,8 @@ export type InventoryItem = {
     name: string;
     quantity_total: number;
     rental: boolean;
+    costPrice: number; // Cost to acquire the item
+    rentalPrice: number; // Price to rent the item per event
     condition: ItemCondition;
     notes?: string;
     serial_number?: string;

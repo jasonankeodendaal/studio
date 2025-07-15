@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PlusCircle, Trash2, Calendar, MapPin, Users, Settings } from "lucide-react";
 import { AddMissionForm } from "@/components/admin/add-mission-form";
-import type { Mission, RequiredGearItem } from "@/lib/types";
+import type { Mission, RequiredGearItem, InventoryItem } from "@/lib/types";
 import type { MissionType, Theme } from "./manage-mission-types";
 import {
   AlertDialog,
@@ -105,11 +105,12 @@ type ManageMissionsProps = {
   missionThemes: Theme[];
   locations: LocationType[];
   requiredGearItems: RequiredGearItem[];
+  inventory: InventoryItem[];
   onMissionAdd: (mission: Omit<Mission, 'id'>) => Promise<void>;
   onMissionDelete: (missionId: string) => Promise<void>;
 };
 
-export function ManageMissions({ missions, missionTypes, missionThemes, locations, requiredGearItems, onMissionAdd, onMissionDelete }: ManageMissionsProps) {
+export function ManageMissions({ missions, missionTypes, missionThemes, locations, requiredGearItems, inventory, onMissionAdd, onMissionDelete }: ManageMissionsProps) {
   const [isAddMissionOpen, setIsAddMissionOpen] = React.useState(false);
   const { toast } = useToast();
   
@@ -163,6 +164,7 @@ export function ManageMissions({ missions, missionTypes, missionThemes, location
         missionThemes={missionThemes}
         locations={locations}
         requiredGearItems={requiredGearItems}
+        inventory={inventory}
         onMissionSubmit={onMissionAdd}
       />
     </>
