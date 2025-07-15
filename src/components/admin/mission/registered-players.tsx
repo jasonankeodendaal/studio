@@ -21,16 +21,15 @@ type RegisteredPlayersProps = {
     onTogglePayment: (playerId: string) => void;
 };
 
-const RentalIcon = ({ icon: Icon, label, isRented }: { icon: React.ElementType, label: string, isRented: boolean }) => {
-    if (!isRented) return null;
+const RentalIcon = ({ name }: { name: string }) => {
     return (
         <TooltipProvider>
             <Tooltip>
                 <TooltipTrigger>
-                    <Icon className="h-4 w-4 text-muted-foreground" />
+                    <Gamepad2 className="h-4 w-4 text-muted-foreground" />
                 </TooltipTrigger>
                 <TooltipContent>
-                    <p>{label}</p>
+                    <p>{name}</p>
                 </TooltipContent>
             </Tooltip>
         </TooltipProvider>
@@ -91,10 +90,7 @@ export function RegisteredPlayers({ players, mission, onAssignXpClick, onRegiste
                                 </TableCell>
                                 <TableCell>
                                     <div className="flex items-center gap-2">
-                                        <RentalIcon icon={Gamepad2} label="Gun" isRented={player.rentals.guns} />
-                                        <RentalIcon icon={Shirt} label="Vest" isRented={player.rentals.vests} />
-                                        <RentalIcon icon={Hand} label="Gloves" isRented={player.rentals.gloves} />
-                                        <RentalIcon icon={Target} label="BBs" isRented={player.rentals.bbBullets} />
+                                        {player.rentals.map(r => <RentalIcon key={r.itemId} name={r.name} />)}
                                     </div>
                                 </TableCell>
                                  <TableCell className="font-mono">R{player.totalFee}</TableCell>

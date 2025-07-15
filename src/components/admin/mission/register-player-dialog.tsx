@@ -33,12 +33,7 @@ import { Switch } from "@/components/ui/switch";
 
 const formSchema = z.object({
   playerId: z.string().min(1, "You must select a player."),
-  rentals: z.object({
-    guns: z.boolean().default(false),
-    vests: z.boolean().default(false),
-    gloves: z.boolean().default(false),
-    bbBullets: z.boolean().default(false),
-  }).default({}),
+  rentals: z.array(z.string()).default([]),
   paymentStatus: z.boolean().default(false),
   paymentMethod: z.enum(['Cash', 'Card', 'EFT', 'Unspecified']).default('Unspecified'),
 });
@@ -62,12 +57,7 @@ export function RegisterPlayerDialog({
     resolver: zodResolver(formSchema),
     defaultValues: {
       playerId: "",
-      rentals: {
-        guns: false,
-        vests: false,
-        gloves: false,
-        bbBullets: false,
-      },
+      rentals: [],
       paymentStatus: false,
       paymentMethod: 'Cash',
     },
@@ -78,18 +68,12 @@ export function RegisterPlayerDialog({
 
   React.useEffect(() => {
     let currentTotal = mission.gameFee;
-    if (watchedRentals.guns && mission.gearRentals.guns.available) {
-        currentTotal += mission.gearRentals.guns.price || 0;
-    }
-    if (watchedRentals.vests && mission.gearRentals.vests.available) {
-        currentTotal += mission.gearRentals.vests.price || 0;
-    }
-    if (watchedRentals.gloves && mission.gearRentals.gloves.available) {
-        currentTotal += mission.gearRentals.gloves.price || 0;
-    }
-    if (watchedRentals.bbBullets && mission.gearRentals.bbBullets.available) {
-        currentTotal += mission.gearRentals.bbBullets.price || 0;
-    }
+    watchedRentals.forEach(itemId => {
+        const rentalInfo = mission.availableRentals.find(r => r.itemId === itemId);
+        if (rentalInfo) {
+            currentTotal += rentalInfo.price;
+        }
+    });
     setTotalFee(currentTotal);
   }, [watchedRentals, mission]);
 
@@ -100,25 +84,31 @@ export function RegisterPlayerDialog({
     }
   }, [isOpen, form, mission.gameFee]);
 
-  const RentalItem = ({ name, label }: { name: keyof typeof watchedRentals; label: string }) => {
-    const rentalInfo = mission.gearRentals[name];
-    if (!rentalInfo.available) return null;
+  const RentalItem = ({ name, itemId, price }: { name: string; itemId: string; price: number }) => {
     return (
         <FormField
             control={form.control}
-            name={`rentals.${name}`}
+            name="rentals"
             render={({ field }) => (
                 <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
                     <div className="space-y-0.5">
-                        <FormLabel>{label}</FormLabel>
+                        <FormLabel>{name}</FormLabel>
                         <FormMessage />
                     </div>
                     <div className="flex items-center gap-4">
-                        <span className="font-mono text-sm">R{rentalInfo.price || '0'}</span>
+                        <span className="font-mono text-sm">R{price || '0'}</span>
                         <FormControl>
                             <Checkbox
-                                checked={field.value}
-                                onCheckedChange={field.onChange}
+                                checked={field.value?.includes(itemId)}
+                                onCheckedChange={(checked) => {
+                                    return checked
+                                    ? field.onChange([...(field.value || []), itemId])
+                                    : field.onChange(
+                                        field.value?.filter(
+                                            (value) => value !== itemId
+                                        )
+                                        );
+                                }}
                             />
                         </FormControl>
                     </div>
@@ -130,9 +120,13 @@ export function RegisterPlayerDialog({
 
 
   function onSubmit(values: z.infer<typeof formSchema>) {
+    const rentedItems = mission.availableRentals
+        .filter(item => values.rentals.includes(item.itemId))
+        .map(item => ({ itemId: item.itemId, name: item.name, price: item.price }));
+        
     const registrationData: RegisteredPlayer = {
       id: values.playerId,
-      rentals: values.rentals,
+      rentals: rentedItems,
       paymentStatus: values.paymentStatus ? 'Paid' : 'Unpaid',
       paymentMethod: values.paymentStatus ? values.paymentMethod : 'Unspecified',
       totalFee: totalFee,
@@ -181,10 +175,9 @@ export function RegisterPlayerDialog({
                 <FormLabel>Select Gear Rentals</FormLabel>
                 <div className="text-xs text-muted-foreground">Base game fee is R{mission.gameFee}.</div>
                 <div className="space-y-2">
-                    <RentalItem name="guns" label="Gun (AEG/Pistol)" />
-                    <RentalItem name="vests" label="Vest / Plate Carrier" />
-                    <RentalItem name="gloves" label="Gloves" />
-                    <RentalItem name="bbBullets" label="BBs / Ammunition" />
+                     {mission.availableRentals.map(item => (
+                        <RentalItem key={item.itemId} name={item.name} itemId={item.itemId} price={item.price} />
+                    ))}
                 </div>
             </div>
             

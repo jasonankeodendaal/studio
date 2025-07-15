@@ -3,7 +3,7 @@
 
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, useFieldArray } from "react-hook-form";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import {
@@ -33,7 +33,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { CalendarIcon, Loader2 } from "lucide-react";
+import { CalendarIcon, Loader2, DollarSign } from "lucide-react";
 import { format } from "date-fns";
 import { Calendar } from "@/components/ui/calendar";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -44,6 +44,13 @@ import type { MissionType, Theme } from "./manage-mission-types";
 import { useToast } from "@/hooks/use-toast";
 import { uploadImage } from "@/services/localDataService";
 import type { LocationType } from "@/app/admin/page";
+import { Switch } from "@/components/ui/switch";
+
+const rentalItemSchema = z.object({
+    itemId: z.string(),
+    name: z.string(),
+    price: z.coerce.number().min(0, "Price must be a positive number.")
+});
 
 const formSchema = z.object({
   name: z.string().min(1, "Mission name is required."),
@@ -59,7 +66,7 @@ const formSchema = z.object({
   status: z.enum(["Upcoming", "Active", "Completed"]),
   gameFee: z.coerce.number().min(0, "Game fee must be a positive number."),
   deathPenalty: z.coerce.number().min(0, "Death penalty must be a positive number.").default(10),
-  availableRentals: z.array(z.string()).default([]),
+  availableRentals: z.array(rentalItemSchema).default([]),
   imageFile: z.instanceof(File).optional(),
 });
 
@@ -94,22 +101,13 @@ export function AddMissionForm({
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: isEditMode && mission ? {
-        ...mission,
-        date: new Date(mission.date),
-        availableRentals: mission.availableRentals?.map(r => r.itemId) || []
-    } : {
-      name: "",
-      location: "",
-      commander: "Cmdr. van der Merwe",
-      status: "Upcoming",
-      gear: [],
-      details: "Select a mission type and theme to generate the briefing.",
-      gameFee: 0,
-      deathPenalty: 10,
-      availableRentals: [],
-    },
   });
+  
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: "availableRentals",
+  });
+  const availableRentalIds = form.watch('availableRentals').map(r => r.itemId);
   
   const missionTypeName = form.watch("missionType");
   const themeName = form.watch("theme");
@@ -158,19 +156,16 @@ export function AddMissionForm({
         form.reset(isEditMode && mission ? {
             ...mission,
             date: new Date(mission.date),
-            availableRentals: mission.availableRentals?.map(r => r.itemId) || []
         } : {
-            name: "",
-            theme: "",
-            missionType: "",
-            location: "",
-            commander: "Cmdr. van der Merwe",
-            status: "Upcoming",
-            gear: [],
-            details: "Select a mission type and theme to automatically generate the briefing.",
-            gameFee: 0,
-            deathPenalty: 10,
-            availableRentals: [],
+          name: "",
+          location: "",
+          commander: "Cmdr. van der Merwe",
+          status: "Upcoming",
+          gear: [],
+          details: "Select a mission type and theme to generate the briefing.",
+          gameFee: 0,
+          deathPenalty: 10,
+          availableRentals: [],
         });
     }
   }, [isOpen, isEditMode, mission, form]);
@@ -195,17 +190,8 @@ export function AddMissionForm({
         }
     }
     
-    // Map selected item IDs back to the full rental object
-    const availableRentals = values.availableRentals
-        .map(itemId => {
-            const item = rentalInventory.find(i => i.id === itemId);
-            return item ? { itemId: item.id, name: item.name, price: item.rentalPrice } : null;
-        })
-        .filter((item): item is { itemId: string; name: string; price: number } => item !== null);
-
     const missionData: Omit<Mission, 'id'> = {
       ...values,
-      availableRentals,
       date: format(values.date, "yyyy-MM-dd"), // format date to string
       imageUrl,
       registeredPlayers: isEditMode ? mission.registeredPlayers : [],
@@ -469,40 +455,52 @@ export function AddMissionForm({
               />
             <div>
               <FormLabel>Gear Rentals Available</FormLabel>
-              <FormDescription>Select which items from your inventory can be rented by players for this mission.</FormDescription>
+              <FormDescription>Select which items can be rented. You can override the default rental price for this mission.</FormDescription>
               <div className="grid grid-cols-1 gap-2 mt-2 p-4 border rounded-md max-h-60 overflow-y-auto">
-                 {rentalInventory.length > 0 ? rentalInventory.map((item) => (
-                    <FormField
-                      key={item.id}
-                      control={form.control}
-                      name="availableRentals"
-                      render={({ field }) => (
-                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
-                          <FormLabel className="font-normal flex-grow">
-                            {item.name} <span className="text-muted-foreground">({item.category})</span>
-                          </FormLabel>
-                          <div className="flex items-center gap-4">
-                             <span className="font-mono text-sm">R{item.rentalPrice}</span>
-                             <FormControl>
-                                <Checkbox
-                                    checked={field.value?.includes(item.id)}
-                                    onCheckedChange={(checked) => {
-                                        return checked
-                                        ? field.onChange([...(field.value || []), item.id])
-                                        : field.onChange(
-                                            field.value?.filter(
-                                                (value) => value !== item.id
-                                            )
-                                            );
-                                    }}
-                                    disabled={isLoading}
+                 {rentalInventory.length > 0 ? rentalInventory.map((item) => {
+                    const isSelected = availableRentalIds.includes(item.id);
+                    const selectedFieldIndex = fields.findIndex(f => f.itemId === item.id);
+                    return (
+                        <div key={item.id} className={cn("rounded-lg border p-3 shadow-sm transition-colors", isSelected ? "bg-muted" : "")}>
+                            <div className="flex items-center justify-between">
+                                <FormLabel className="font-normal flex-grow flex items-center gap-2">
+                                     <Switch
+                                        checked={isSelected}
+                                        onCheckedChange={(checked) => {
+                                            if (checked) {
+                                                append({ itemId: item.id, name: item.name, price: item.rentalPrice });
+                                            } else {
+                                                const indexToRemove = fields.findIndex(f => f.itemId === item.id);
+                                                if(indexToRemove > -1) remove(indexToRemove);
+                                            }
+                                        }}
+                                        disabled={isLoading}
+                                    />
+                                    {item.name} <span className="text-muted-foreground text-xs">({item.category})</span>
+                                </FormLabel>
+                                <span className="font-mono text-xs text-muted-foreground">Default: R{item.rentalPrice}</span>
+                            </div>
+                            {isSelected && (
+                                <FormField
+                                    control={form.control}
+                                    name={`availableRentals.${selectedFieldIndex}.price`}
+                                    render={({ field }) => (
+                                        <FormItem className="mt-2">
+                                            <FormLabel className="text-xs">Mission Rental Price (R)</FormLabel>
+                                            <FormControl>
+                                                <div className="relative">
+                                                     <DollarSign className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                                    <Input type="number" {...field} className="pl-8" />
+                                                </div>
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
                                 />
-                             </FormControl>
-                          </div>
-                        </FormItem>
-                      )}
-                    />
-                 )) : (
+                            )}
+                        </div>
+                    )
+                 }) : (
                     <p className="text-sm text-center text-muted-foreground p-4">No items marked as "Available for Rental" in your inventory.</p>
                  )}
               </div>

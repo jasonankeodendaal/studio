@@ -3,9 +3,15 @@
 import type { LucideIcon } from "lucide-react";
 import type { FunctionComponent, SVGProps } from "react";
 
+export type RentalRecord = {
+    itemId: string;
+    name: string;
+    price: number;
+}
+
 export type RegisteredPlayer = {
     id: string;
-    rentals: Record<string, { itemName: string; price: number }>; // rentalId: { itemName, price }
+    rentals: RentalRecord[];
     paymentStatus: 'Paid' | 'Unpaid';
     paymentMethod: 'Cash' | 'Card' | 'EFT' | 'Unspecified';
     totalFee: number;

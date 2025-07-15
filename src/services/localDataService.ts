@@ -401,103 +401,135 @@ export const cloneMissionService = async (missionData: Omit<Mission, 'id'>): Pro
     return addMission(missionData);
 };
 
-const returnRentedItems = async (missionId: string) => {
-    try {
-        const missionRef = doc(db, 'missions', missionId);
+
+export const updateMissionStatus = async (missionId: string, status: "Upcoming" | "Active" | "Completed", reconcile: boolean) => {
+    const missionRef = doc(db, 'missions', missionId);
+    if (reconcile) {
         const missionDoc = await getDoc(missionRef);
-        if (!missionDoc.exists()) throw new Error("Mission not found");
-
+        if (!missionDoc.exists()) throw new Error("Mission not found for reconciliation");
         const mission = missionDoc.data() as Mission;
-        if (!mission.registeredPlayers || mission.registeredPlayers.length === 0) {
-            console.log("No registered players or rentals for this mission.");
-            return;
-        }
-
-        const rentalUpdates = new Map<string, { returned: number }>();
-        const rentalMapping: Record<keyof RegisteredPlayer['rentals'], string> = {
-            guns: "CM16 Raider AEG",
-            vests: "Valken MI-7 Goggles", // Assuming this maps to a specific item. Adjust if needed.
-            gloves: "Tactical Gloves", // Needs a corresponding inventory item name.
-            bbBullets: "0.25g Bio BBs (Bag)" // Assuming this is sold, not returned.
-        };
-
-        mission.registeredPlayers.forEach(player => {
-            (Object.keys(player.rentals) as (keyof RegisteredPlayer['rentals'])[]).forEach(rentalKey => {
-                if (player.rentals[rentalKey] && rentalKey !== 'bbBullets') { // Don't return consumables
-                    const itemName = rentalMapping[rentalKey];
-                    if (itemName) {
-                        const current = rentalUpdates.get(itemName) || { returned: 0 };
-                        rentalUpdates.set(itemName, { returned: current.returned + 1 });
-                    }
-                }
-            });
-        });
-
-        if (rentalUpdates.size === 0) {
-            console.log("No items to return.");
-            return;
-        }
-
-        await runTransaction(db, async (transaction) => {
-            for (const [itemName, update] of rentalUpdates.entries()) {
-                const inventoryQuery = query(collection(db, 'inventory'), where('name', '==', itemName));
-                const inventorySnapshot = await getDocs(inventoryQuery);
-
-                if (!inventorySnapshot.empty) {
-                    const itemDoc = inventorySnapshot.docs[0];
-                    const itemRef = doc(db, 'inventory', itemDoc.id);
-                    const currentItem = itemDoc.data() as InventoryItem;
-
-                    const newCheckedOut = Math.max(0, currentItem.quantity_checked_out - update.returned);
-                    const newAvailable = currentItem.quantity_total - newCheckedOut - currentItem.quantity_damaged;
-
-                    transaction.update(itemRef, {
-                        quantity_checked_out: newCheckedOut,
-                        quantity_available: newAvailable
-                    });
-                } else {
-                    console.warn(`Inventory item "${itemName}" not found for return.`);
-                }
-            }
-        });
-
-        console.log("Inventory successfully updated for returned items.");
-
-    } catch (error) {
-        console.error("Error returning rented items:", error);
-        throw error;
+        
+        // This is a simplified reconciliation, a full one would need a dialog
+        // to confirm returned/damaged/lost items.
+        await reconcileMissionInventory(missionId, {});
     }
+    await updateDoc(missionRef, { status });
 };
 
-
-export const updateMissionStatus = async (missionId: string, status: "Upcoming" | "Active" | "Completed") => {
+export const reconcileMissionInventory = async (missionId: string, reconciliationData: { [itemId: string]: { returned: number, damaged: number, lost: number } }) => {
     const missionRef = doc(db, 'missions', missionId);
     const missionDoc = await getDoc(missionRef);
-    if (!missionDoc.exists()) return;
-    const previousStatus = missionDoc.data().status;
+    if (!missionDoc.exists()) throw new Error("Mission not found");
+    const mission = missionDoc.data() as Mission;
 
-    await updateDoc(missionRef, { status });
+    // Aggregate all rented items for the mission
+    const rentedItemsCount = new Map<string, number>();
+    mission.registeredPlayers.forEach(player => {
+        player.rentals.forEach(rental => {
+            rentedItemsCount.set(rental.itemId, (rentedItemsCount.get(rental.itemId) || 0) + 1);
+        });
+    });
 
-    // If mission is being marked as completed, return the items.
-    if (status === 'Completed' && previousStatus !== 'Completed') {
-        await returnRentedItems(missionId);
-    }
+    await runTransaction(db, async (transaction) => {
+        for (const [itemId, count] of rentedItemsCount.entries()) {
+            const recon = reconciliationData[itemId] || { returned: count, damaged: 0, lost: 0 };
+            const itemRef = doc(db, 'inventory', itemId);
+            const itemDoc = await transaction.get(itemRef);
+            if (!itemDoc.exists()) {
+                console.warn(`Inventory item with ID ${itemId} not found during reconciliation.`);
+                continue;
+            }
+            const currentItem = itemDoc.data() as InventoryItem;
+
+            const newCheckedOut = Math.max(0, currentItem.quantity_checked_out - (recon.returned + recon.damaged + recon.lost));
+            const newDamaged = currentItem.quantity_damaged + recon.damaged;
+            const newTotal = currentItem.quantity_total - recon.lost;
+            const newAvailable = newTotal - newCheckedOut - newDamaged;
+
+            transaction.update(itemRef, {
+                quantity_checked_out: newCheckedOut,
+                quantity_damaged: newDamaged,
+                quantity_total: newTotal,
+                quantity_available: newAvailable,
+                status: newAvailable > 0 ? 'Available' : 'In Use',
+                low_stock: newAvailable <= 2,
+            });
+        }
+    });
 };
 
 export const registerPlayer = async (missionId: string, registration: RegisteredPlayer) => {
-    const missionRef = doc(db, 'missions', missionId);
-    const data = (await getDocs(query(collection(db, 'missions'), where('__name__', '==', missionId)))).docs[0].data() as Mission;
-    const existingPlayers = data.registeredPlayers || [];
-    if (!existingPlayers.some(p => p.id === registration.id)) {
-        await updateDoc(missionRef, { registeredPlayers: [...existingPlayers, registration] });
-    }
+    await runTransaction(db, async (transaction) => {
+        const missionRef = doc(db, 'missions', missionId);
+        const missionDoc = await transaction.get(missionRef);
+        if (!missionDoc.exists()) throw new Error("Mission not found");
+        
+        const mission = missionDoc.data() as Mission;
+        const existingPlayers = mission.registeredPlayers || [];
+        
+        if (existingPlayers.some(p => p.id === registration.id)) {
+            // Player already registered, no need to do anything.
+            return;
+        }
+
+        // Update inventory quantities
+        for (const rental of registration.rentals) {
+            const itemRef = doc(db, 'inventory', rental.itemId);
+            const itemDoc = await transaction.get(itemRef);
+            if (!itemDoc.exists()) throw new Error(`Rented item ${rental.name} not found in inventory.`);
+            
+            const currentItem = itemDoc.data() as InventoryItem;
+            if (currentItem.quantity_available < 1) {
+                throw new Error(`Not enough stock for ${rental.name}.`);
+            }
+            
+            const newAvailable = currentItem.quantity_available - 1;
+            const newCheckedOut = currentItem.quantity_checked_out + 1;
+            transaction.update(itemRef, {
+                quantity_available: newAvailable,
+                quantity_checked_out: newCheckedOut,
+                status: newAvailable > 0 ? 'Available' : 'In Use',
+                low_stock: newAvailable <= 2,
+            });
+        }
+        
+        // Add player to mission
+        transaction.update(missionRef, { registeredPlayers: [...existingPlayers, registration] });
+    });
 };
 
 export const removePlayer = async (missionId: string, playerId: string) => {
-    const missionRef = doc(db, 'missions', missionId);
-    const data = (await getDocs(query(collection(db, 'missions'), where('__name__', '==', missionId)))).docs[0].data() as Mission;
-    const updatedPlayers = data.registeredPlayers.filter(p => p.id !== playerId);
-    await updateDoc(missionRef, { registeredPlayers: updatedPlayers });
+     await runTransaction(db, async (transaction) => {
+        const missionRef = doc(db, 'missions', missionId);
+        const missionDoc = await transaction.get(missionRef);
+        if (!missionDoc.exists()) throw new Error("Mission not found");
+
+        const mission = missionDoc.data() as Mission;
+        const playerToRemove = mission.registeredPlayers.find(p => p.id === playerId);
+        if (!playerToRemove) return;
+
+        // Return their rented items to stock
+        for (const rental of playerToRemove.rentals) {
+            const itemRef = doc(db, 'inventory', rental.itemId);
+            const itemDoc = await transaction.get(itemRef);
+            if (itemDoc.exists()) {
+                const currentItem = itemDoc.data() as InventoryItem;
+                const newAvailable = currentItem.quantity_available + 1;
+                const newCheckedOut = Math.max(0, currentItem.quantity_checked_out - 1);
+                
+                transaction.update(itemRef, {
+                    quantity_available: newAvailable,
+                    quantity_checked_out: newCheckedOut,
+                    status: 'Available', // Should be available now
+                    low_stock: newAvailable <= 2,
+                });
+            }
+        }
+        
+        // Remove player from mission
+        const updatedPlayers = mission.registeredPlayers.filter(p => p.id !== playerId);
+        transaction.update(missionRef, { registeredPlayers: updatedPlayers });
+    });
 };
 
 export const togglePlayerPaymentStatus = async (missionId: string, playerId: string) => {

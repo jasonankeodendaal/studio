@@ -20,18 +20,17 @@ const InfoItem = ({ icon: Icon, label, value }: { icon: React.ElementType, label
     </div>
 );
 
-const RentalItem = ({ label, item }: { label: string, item: { available: boolean; price?: number } }) => {
-    if (!item || !item.available) return null;
+const RentalItem = ({ name, price }: { name: string, price: number }) => {
     return (
         <div className="flex items-center justify-between text-sm">
-            <p className="text-muted-foreground">{label}</p>
-            <p className="font-mono text-foreground">R{item.price || '0'}</p>
+            <p className="text-muted-foreground">{name}</p>
+            <p className="font-mono text-foreground">R{price || '0'}</p>
         </div>
     )
 };
 
 export function MissionInfoCard({ mission }: MissionInfoCardProps) {
-  const hasRentals = mission.gearRentals && Object.values(mission.gearRentals).some(item => item && item.available);
+  const hasRentals = mission.availableRentals && mission.availableRentals.length > 0;
 
   return (
     <Card className="sticky top-8">
@@ -47,15 +46,14 @@ export function MissionInfoCard({ mission }: MissionInfoCardProps) {
             <InfoItem icon={Gem} label="Game Fee" value={`R${mission.gameFee}`} />
             <InfoItem icon={MinusCircle} label="Death Penalty" value={`${mission.deathPenalty} XP`} />
 
-            {hasRentals && mission.gearRentals && (
+            {hasRentals && (
                  <div>
                     <Separator className="my-4" />
                     <h4 className="font-semibold mb-2">Gear Rentals</h4>
                     <div className="space-y-2">
-                        <RentalItem label="Guns (AEGs/Pistols)" item={mission.gearRentals.guns} />
-                        <RentalItem label="Vests / Plate Carriers" item={mission.gearRentals.vests} />
-                        <RentalItem label="Gloves" item={mission.gearRentals.gloves} />
-                        <RentalItem label="BBs / Ammunition" item={mission.gearRentals.bbBullets} />
+                        {mission.availableRentals.map(item => (
+                            <RentalItem key={item.itemId} name={item.name} price={item.price} />
+                        ))}
                     </div>
                 </div>
             )}

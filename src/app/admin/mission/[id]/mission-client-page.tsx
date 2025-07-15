@@ -27,22 +27,25 @@ import {
     finalizeScores as finalizeScoresService,
     addMission as cloneMissionService,
     deleteMission,
-    togglePlayerPaymentStatus
+    togglePlayerPaymentStatus,
+    reconcileMissionInventory,
 } from "@/services/localDataService";
 import { MissionLog, type MissionLogEvent } from "@/components/admin/mission/mission-log";
+import { ReconcileInventoryDialog } from "@/components/admin/mission/reconcile-inventory-dialog";
 
 
 export default function MissionClientPage({ missionId }: { missionId: string }) {
     const router = useRouter();
     const { toast } = useToast();
     
-    const { missions, players, missionTypes, missionThemes, locations, missionLogs } = useData();
+    const { missions, players, missionTypes, missionThemes, locations, missionLogs, inventory } = useData();
 
     const [selectedPlayer, setSelectedPlayer] = React.useState<Player | null>(null);
     const [isXpDialogOpen, setIsXpDialogOpen] = React.useState(false);
     const [isRegisterDialogOpen, setIsRegisterDialogOpen] = React.useState(false);
     const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
     const [isDeathDialogOpen, setIsDeathDialogOpen] = React.useState(false);
+    const [isReconcileDialogOpen, setIsReconcileDialogOpen] = React.useState(false);
 
     const mission = React.useMemo(() => missions.find(m => m.id === missionId), [missions, missionId]);
     const missionLog = React.useMemo(() => missionLogs
@@ -60,13 +63,30 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
 
 
     const handleMissionStatusChange = async (newStatus: "Upcoming" | "Active" | "Completed") => {
-        try {
-            await updateMissionStatus(missionId, newStatus);
-            toast({ title: "Status Updated", description: `Mission is now ${newStatus}.` });
-        } catch (error) {
-            toast({ variant: "destructive", title: "Error", description: "Failed to update mission status." });
+        if (newStatus === "Completed" && mission?.status === "Active") {
+            setIsReconcileDialogOpen(true);
+        } else {
+            try {
+                await updateMissionStatus(missionId, newStatus, false); // Don't reconcile here
+                toast({ title: "Status Updated", description: `Mission is now ${newStatus}.` });
+            } catch (error) {
+                toast({ variant: "destructive", title: "Error", description: "Failed to update mission status." });
+            }
         }
     };
+
+     const handleReconcileAndEndMission = async (reconciliationData: { [itemId: string]: { returned: number; damaged: number; lost: number } }) => {
+        try {
+            await reconcileMissionInventory(missionId, reconciliationData);
+            await updateMissionStatus(missionId, 'Completed', false);
+            toast({ title: "Mission Ended & Inventory Updated!", description: `Mission is now Completed and inventory has been reconciled.` });
+            setIsReconcileDialogOpen(false);
+        } catch (error) {
+            console.error(error);
+            toast({ variant: "destructive", title: "Error", description: "Failed to reconcile inventory or end mission." });
+        }
+    };
+
 
     const handleOpenXpDialog = (player: Player) => {
         setSelectedPlayer(player);
@@ -289,6 +309,7 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
                     locations={locations.map(l => l.name)}
                     onMissionSubmit={handleEditMission}
                     mission={mission}
+                    inventory={inventory}
                 />
             )}
             {mission && (
@@ -308,8 +329,14 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
                     onConfirm={handleTrackDeath}
                 />
             )}
+            {mission && (
+                 <ReconcileInventoryDialog
+                    isOpen={isReconcileDialogOpen}
+                    onOpenChange={setIsReconcileDialogOpen}
+                    mission={mission}
+                    onConfirm={handleReconcileAndEndMission}
+                 />
+            )}
         </>
     );
 }
-
-    

@@ -23,12 +23,11 @@ const InfoItem = ({ icon: Icon, label, value }: { icon: React.ElementType, label
     </div>
 );
 
-const RentalItem = ({ label, item }: { label: string, item: { available: boolean; price?: number } }) => {
-    if (!item.available) return null;
+const RentalItem = ({ name, price }: { name: string, price: number }) => {
     return (
         <div className="flex items-center justify-between text-sm">
-            <p className="text-muted-foreground">{label}</p>
-            <p className="font-mono text-foreground">R{item.price || '0'}</p>
+            <p className="text-muted-foreground">{name}</p>
+            <p className="font-mono text-foreground">R{price || '0'}</p>
         </div>
     )
 };
@@ -73,7 +72,7 @@ export default function MissionDetailPage() {
     }
 
     const isPlayerRegistered = mission.registeredPlayers.some(p => p.id === loggedInPlayerId);
-    const hasRentals = mission.gearRentals && Object.values(mission.gearRentals).some(item => item.available);
+    const hasRentals = mission.availableRentals && mission.availableRentals.length > 0;
     const registeredPlayerDetails = mission.registeredPlayers.map(rp => players.find(p => p.id === rp.id)).filter((p): p is Player => !!p);
 
 
@@ -83,7 +82,7 @@ export default function MissionDetailPage() {
         try {
             const newRegistration: RegisteredPlayer = { 
                 id: loggedInPlayerId, 
-                rentals: { guns: false, vests: false, gloves: false, bbBullets: false },
+                rentals: [], // Simplified, full flow would have rental selection
                 paymentStatus: 'Unpaid',
                 paymentMethod: 'Unspecified',
                 totalFee: mission.gameFee, // Base fee, rentals would be added in a more complex flow
@@ -195,10 +194,9 @@ export default function MissionDetailPage() {
                                     <Separator className="my-4" />
                                     <h4 className="font-semibold mb-2">Gear Rentals</h4>
                                     <div className="space-y-2">
-                                        <RentalItem label="Guns (AEGs/Pistols)" item={mission.gearRentals.guns} />
-                                        <RentalItem label="Vests / Plate Carriers" item={mission.gearRentals.vests} />
-                                        <RentalItem label="Gloves" item={mission.gearRentals.gloves} />
-                                        <RentalItem label="BBs / Ammunition" item={mission.gearRentals.bbBullets} />
+                                        {mission.availableRentals.map(item => (
+                                            <RentalItem key={item.itemId} name={item.name} price={item.price} />
+                                        ))}
                                     </div>
                                 </div>
                             )}

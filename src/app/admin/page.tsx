@@ -82,13 +82,11 @@ const navSections = [
 ];
 
 
-function AdminDashboard({ searchParams }: { searchParams: { tab?: string } }) {
+function AdminDashboard({ initialTab }: { initialTab: string }) {
   const router = useRouter();
   const { toast } = useToast();
   
   const { dataLoaded, missions, players, missionTypes, missionThemes, locations, requiredGearItems, inventory } = useData();
-
-  const tab = searchParams.tab || 'missions';
 
   const handleTabChange = (value: string) => {
     router.push(`/admin?tab=${value}`, { scroll: false });
@@ -260,7 +258,7 @@ function AdminDashboard({ searchParams }: { searchParams: { tab?: string } }) {
               </div>
             </header>
             
-            <Tabs value={tab} onValueChange={handleTabChange} className="w-full">
+            <Tabs defaultValue={initialTab} onValueChange={handleTabChange} className="w-full">
               <TabsList className="hidden md:grid w-full grid-cols-7">
                 <TabsTrigger value="missions">Missions</TabsTrigger>
                 <TabsTrigger value="inventory">Inventory</TabsTrigger>
@@ -380,7 +378,7 @@ function AdminDashboard({ searchParams }: { searchParams: { tab?: string } }) {
         </main>
          <MobileFooterNav 
             sections={navSections}
-            activeSection={tab}
+            activeSection={initialTab}
             setActiveSection={handleTabChange}
             onLogout={() => router.push('/')}
         />
@@ -390,9 +388,10 @@ function AdminDashboard({ searchParams }: { searchParams: { tab?: string } }) {
 
 
 export default function AdminDashboardPage({ searchParams }: { searchParams: { tab?: string } }) {
+    const tab = searchParams?.tab || 'missions';
     return (
         <React.Suspense fallback={<div className="flex min-h-screen items-center justify-center bg-background"><Loader2 className="h-8 w-8 animate-spin" /><p className="ml-2">Loading...</p></div>}>
-            <AdminDashboard searchParams={searchParams} />
+            <AdminDashboard initialTab={tab} />
         </React.Suspense>
     );
 }
