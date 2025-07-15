@@ -368,7 +368,14 @@ export const sendBroadcast = async (message: string) => {
 };
 
 export const addLocation = async (location: Omit<LocationType, 'id'>) => {
-    await addDoc(collection(db, 'locations'), location);
+    const locationData = { ...location };
+    if (!locationData.videoUrl) {
+        delete (locationData as Partial<LocationType>).videoUrl;
+    }
+    if (!locationData.imageUrl) {
+        delete (locationData as Partial<LocationType>).imageUrl;
+    }
+    await addDoc(collection(db, 'locations'), locationData);
 };
 
 export const deleteLocation = async (locationId: string) => {
@@ -376,7 +383,11 @@ export const deleteLocation = async (locationId: string) => {
 };
 
 export const addMissionType = async (missionType: Omit<MissionType, 'id'>) => {
-    await addDoc(collection(db, 'missionTypes'), missionType);
+    const typeData = { ...missionType };
+    if (!typeData.videoUrl) {
+        delete (typeData as Partial<MissionType>).videoUrl;
+    }
+    await addDoc(collection(db, 'missionTypes'), typeData);
 };
 
 export const deleteMissionType = async (typeId: string) => {
@@ -384,12 +395,11 @@ export const deleteMissionType = async (typeId: string) => {
 };
 
 export const addMissionTheme = async (missionTheme: Omit<Theme, 'id'>) => {
-    // Ensure xpActions is an array of objects
-    const themeToSave = {
-        ...missionTheme,
-        xpActions: missionTheme.xpActions.map(action => ({ ...action }))
-    };
-    await addDoc(collection(db, 'missionThemes'), themeToSave);
+    const themeData = { ...missionTheme };
+    if (!themeData.videoUrl) {
+        delete (themeData as Partial<Theme>).videoUrl;
+    }
+    await addDoc(collection(db, 'missionThemes'), themeData);
 };
 
 export const deleteMissionTheme = async (themeId: string) => {
@@ -397,7 +407,11 @@ export const deleteMissionTheme = async (themeId: string) => {
 };
 
 export const addRequiredGearItem = async (item: Omit<RequiredGearItem, 'id'>) => {
-    await addDoc(collection(db, 'requiredGearItems'), item);
+    const itemData = { ...item };
+    if (!itemData.videoUrl) {
+        delete (itemData as Partial<RequiredGearItem>).videoUrl;
+    }
+    await addDoc(collection(db, 'requiredGearItems'), itemData);
 };
 
 export const deleteRequiredGearItem = async (itemId: string) => {
