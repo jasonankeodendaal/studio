@@ -394,3 +394,5 @@ export const addRequiredGearItem = async (item: Omit<RequiredGearItem, 'id'>) =>
 export const deleteRequiredGearItem = async (itemId: string) => {
     await deleteDoc(doc(db, 'requiredGearItems', itemId));
 };
+
+    
