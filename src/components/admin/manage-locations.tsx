@@ -40,33 +40,29 @@ export function ManageLocations({ locations, onAdd, onDelete }: ManageLocationsP
       
       let imageUrl = "https://placehold.co/600x400.png";
 
-      if (newLocationImageFile) {
-        try {
-            imageUrl = await uploadImage(newLocationImageFile, `locations/${newLocationName.replace(/\s+/g, '-')}-${Date.now()}`);
-        } catch (error) {
-            toast({
-                variant: "destructive",
-                title: "Image Upload Failed",
-                description: "Could not upload location image. Please try again.",
-            });
-            setIsSubmitting(false);
-            return;
-        }
-      }
-
-      const newLocation: Omit<LocationType, 'id'> = {
-        name: newLocationName.trim(),
-        address: newLocationAddress.trim(),
-        mapUrl: newLocationMapUrl.trim(),
-        imageUrl
-      };
-
       try {
+        if (newLocationImageFile) {
+            imageUrl = await uploadImage(newLocationImageFile, `locations/${newLocationName.replace(/\s+/g, '-')}-${Date.now()}`);
+        }
+
+        const newLocation: Omit<LocationType, 'id'> = {
+            name: newLocationName.trim(),
+            address: newLocationAddress.trim(),
+            mapUrl: newLocationMapUrl.trim(),
+            imageUrl
+        };
+
         await onAdd(newLocation);
         setNewLocationName("");
         setNewLocationAddress("");
         setNewLocationMapUrl("");
         setNewLocationImageFile(null);
+      } catch (error) {
+           toast({
+                variant: "destructive",
+                title: "Operation Failed",
+                description: "Could not add location. Please try again.",
+            });
       } finally {
         setIsSubmitting(false);
       }
