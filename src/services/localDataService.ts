@@ -15,7 +15,7 @@ import { ranks as mockRanks } from "@/lib/mock-data";
 const initialMissionThemes: Omit<Theme, 'id'>[] = [
     {
         name: "🏙️ Urban Raid",
-        description: "Atmosphere: Concrete buildings, tight corridors, plywood 'rooms', urban props (cars, barrels).",
+        description: "Concrete buildings, tight corridors, plywood 'rooms', urban props (cars, barrels).",
         rules: ["No full-auto indoors.", "Grenades & smokes allowed.", "3-minute respawn waves."],
         xpActions: [
             { action: "Confirmed kill inside building", value: 50 },
@@ -24,7 +24,7 @@ const initialMissionThemes: Omit<Theme, 'id'>[] = [
     },
     {
         name: "🌲 Bush War Recon",
-        description: "Atmosphere: Dense bush, trees, hidden trenches, natural cover.",
+        description: "Dense bush, trees, hidden trenches, natural cover.",
         rules: ["Stealth kills worth double.", "Hit = go down, must be revived in 3 mins or bleed out."],
         xpActions: [
             { action: "Undetected recon", value: 100 },
@@ -33,7 +33,7 @@ const initialMissionThemes: Omit<Theme, 'id'>[] = [
     },
     {
         name: "💰 Heist & Extraction",
-        description: "Atmosphere: Bank-themed tents, 'vaults', cashbags, armed guards.",
+        description: "Bank-themed tents, 'vaults', cashbags, armed guards.",
         rules: ["Attackers steal cash bags.", "Guards get no respawns."],
         xpActions: [
             { action: "Per loot bag extracted", value: 250 },
@@ -42,7 +42,7 @@ const initialMissionThemes: Omit<Theme, 'id'>[] = [
     },
     {
         name: "☢️ Fallout Zone",
-        description: "Atmosphere: Post-nuclear disaster area with radiation zones (marked with red/yellow tape), “gas zones”.",
+        description: "Post-nuclear disaster area with radiation zones (marked with red/yellow tape), 'gas zones'.",
         rules: ["O2 tokens (cards) must be used every 5 mins or you're out.", "Rad zones require masks."],
         xpActions: [
             { action: "Surviving entire round with O2 intact", value: 200 },
@@ -51,7 +51,7 @@ const initialMissionThemes: Omit<Theme, 'id'>[] = [
     },
     {
         name: "🕵️ Spy Hunt",
-        description: "Atmosphere: One player on each team is a double agent.",
+        description: "One player on each team is a double agent.",
         rules: ["Spies sabotage objectives from inside.", "Team must identify and 'vote out' or eliminate spy."],
         xpActions: [
             { action: "Uncovering enemy spy", value: 300 },
@@ -60,7 +60,7 @@ const initialMissionThemes: Omit<Theme, 'id'>[] = [
     },
     {
         name: "🛰️ Data Uplink",
-        description: "Atmosphere: Laptops, USB props, satellite dishes, comms gear.",
+        description: "Laptops, USB props, satellite dishes, comms gear.",
         rules: ["Upload “intel” by reaching uplink stations and scanning data.", "Must hold for 60 seconds."],
         xpActions: [
             { action: "Per upload", value: 150 },
@@ -69,7 +69,7 @@ const initialMissionThemes: Omit<Theme, 'id'>[] = [
     },
     {
         name: "💣 Bomb Run",
-        description: "Atmosphere: Tactical environment with bomb crates, alarms, LED timers.",
+        description: "Tactical environment with bomb crates, alarms, LED timers.",
         rules: ["One active bomb carried across field.", "10-minute fuse timer."],
         xpActions: [
             { action: "Successful detonation", value: 200 },
@@ -78,7 +78,7 @@ const initialMissionThemes: Omit<Theme, 'id'>[] = [
     },
     {
         name: "🏦 Hostage Rescue",
-        description: "Atmosphere: One room with a “VIP” (staff or player), ropes or cuffs.",
+        description: "One room with a “VIP” (staff or player), ropes or cuffs.",
         rules: ["Rescuers must breach, disarm guards, and extract hostage.", "Hostage must survive."],
         xpActions: [
             { action: "Live hostage return", value: 250 },
@@ -87,7 +87,7 @@ const initialMissionThemes: Omit<Theme, 'id'>[] = [
     },
     {
         name: "🏃 VIP Escort",
-        description: "Atmosphere: Single unarmed VIP escorted across hostile territory.",
+        description: "Single unarmed VIP escorted across hostile territory.",
         rules: ["No full-auto; protect VIP for 10 minutes.", "Respawn once per team."],
         xpActions: [
             { action: "Successful escort", value: 300 },
@@ -96,7 +96,7 @@ const initialMissionThemes: Omit<Theme, 'id'>[] = [
     },
     {
         name: "🎯 Kill Confirmed",
-        description: "Atmosphere: Fast-paced skirmish with dog tags/cards dropped on death.",
+        description: "Fast-paced skirmish with dog tags/cards dropped on death.",
         rules: ["Kills only count if tags collected.", "Reviving removes tag."],
         xpActions: [
             { action: "Per confirmed tag", value: 50 },
@@ -394,5 +394,3 @@ export const addRequiredGearItem = async (item: Omit<RequiredGearItem, 'id'>) =>
 export const deleteRequiredGearItem = async (itemId: string) => {
     await deleteDoc(doc(db, 'requiredGearItems', itemId));
 };
-
-    
