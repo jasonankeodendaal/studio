@@ -115,7 +115,7 @@ export function ManageMissionTypes({
         name: newTypeName,
         description: newTypeDescription,
         rules: newTypeRules || [],
-        xpActions: (newTypeXPActions || []).map(action => ({ ...action })),
+        xpActions: (newTypeXPActions || []).map(action => ({ ...action })), // Ensure plain objects
         videoUrl,
       };
 

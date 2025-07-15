@@ -93,7 +93,7 @@ export function ManageMissionThemes({
         name: newThemeName,
         description: newThemeDescription,
         rules: newThemeRules || [],
-        xpActions: (newThemeXPActions || []).map(action => ({ ...action })),
+        xpActions: (newThemeXPActions || []).map(action => ({ ...action })), // Ensure plain objects
         videoUrl,
       };
 
