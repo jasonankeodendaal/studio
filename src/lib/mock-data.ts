@@ -57,7 +57,7 @@ export const missions: Mission[] = [
     },
     gameFee: 250,
     deathPenalty: 20,
-    imageUrl: 'https://placehold.co/800x600/2E4053/FFFFFF/?text=Serpent+Strike',
+    imageUrl: 'https://iili.io/FVlDOJj.png',
     details: 'Intel suggests enemy forces are transporting a high-value asset through the Blackwood Forest. Your objective is to intercept the convoy, secure the asset, and extract it to the designated safe zone. The forest is dense with thick underbrush, providing ample cover but limiting long-range visibility. Expect close to mid-range engagements.',
     date: '2024-08-15',
     commander: 'Cmdr. van der Merwe',
@@ -79,7 +79,7 @@ export const missions: Mission[] = [
     },
     gameFee: 300,
     deathPenalty: 15,
-    imageUrl: 'https://placehold.co/800x600/4A235A/FFFFFF/?text=Urban+Onslaught',
+    imageUrl: 'https://iili.io/FVlDMmb.png',
     details: 'A critical data server is located in an abandoned industrial complex. Your squad must infiltrate the facility, retrieve the data from the main server, and fend off enemy forces attempting to do the same. The environment is a maze of tight corridors, rooms, and multi-level structures. Team coordination and room-clearing skills are paramount.',
     date: '2024-09-01',
     commander: 'Cmdr. van der Merwe',
@@ -101,7 +101,7 @@ export const missions: Mission[] = [
     },
     gameFee: 200,
     deathPenalty: 10,
-    imageUrl: 'https://placehold.co/800x600/909033/FFFFFF/?text=Desert+Siege',
+    imageUrl: 'https://iili.io/FVlD1Xn.png',
     details: 'We have located a key enemy command post in the Aridian Wastes. The objective is to lay siege to the outpost, overwhelm their defenses, and capture their commander. The terrain is mostly open sand dunes with sparse cover, favoring long-range combat. Snipers and support gunners will be crucial for controlling the battlefield.',
     date: '2024-07-20',
     commander: 'Cmdr. van der Merwe',
@@ -150,10 +150,10 @@ export const missionLog: MissionLogEvent[] = [
 export const ranks: Rank[] = [
     // Tier 1: Recruits
     { name: 'Civilian', xp: 0, icon: User },
-    { name: 'Recruit', xp: 100, icon: BadgeIcon },
+    { name: 'Recruit', xp: 100, icon: Circle },
     { name: 'Cadet', xp: 250, icon: ChevronUp },
     { name: 'Private', xp: 500, icon: ChevronsUp },
-    { name: 'Private First Class', xp: 750, icon: Award },
+    { name: 'Private First Class', xp: 750, icon: BadgeIcon },
     { name: 'Lance Corporal', xp: 1000, icon: ShieldHalf },
     { name: 'Corporal', xp: 1500, icon: ShieldCheck },
     
@@ -175,7 +175,7 @@ export const ranks: Rank[] = [
     { name: 'Major', xp: 12000, icon: Bird },
     { name: 'Executive Officer', xp: 13500, icon: Feather },
     { name: 'War Chief', xp: 15000, icon: Shield },
-    { name: 'Commander', xp: 17500, icon: Gem },
+    { name: 'Commander', xp: 17500, icon: Diamond },
     { name: 'General', xp: 20000, icon: Swords },
 
     // Tier 4: Legends
@@ -193,10 +193,10 @@ export const ranks: Rank[] = [
 
     // Tier 5: Mythic Prestige (Conceptual)
     { name: 'Ghost Prestige', xp: 110000, icon: Atom },
-    { name: 'Titan Prestige', xp: 125000, icon: Atom },
+    { name: 'Titan Prestige', xp: 125000, icon: Binary },
     { name: 'Bone Collector Prestige', xp: 145000, icon: Atom },
-    { name: 'Mastermind Prestige', xp: 170000, icon: Atom },
-    { name: 'The Warden Prestige', xp: 200000, icon: Atom },
+    { name: 'Mastermind Prestige', xp: 170000, icon: BrainCircuit },
+    { name: 'The Warden Prestige', xp: 200000, icon: Wrench },
 ];
 
 
