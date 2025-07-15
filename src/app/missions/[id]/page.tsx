@@ -41,8 +41,16 @@ export default function MissionDetailPage() {
     const { toast } = useToast();
 
     const { missions, players, dataLoaded } = useData();
-    
-    const loggedInPlayerId = 'alpha123';
+    const [loggedInPlayerId, setLoggedInPlayerId] = React.useState<string | null>(null);
+
+    React.useEffect(() => {
+        const storedPlayerId = localStorage.getItem('loggedInPlayerId');
+        if (storedPlayerId) {
+            setLoggedInPlayerId(storedPlayerId);
+        } else {
+            router.push('/');
+        }
+    }, [router]);
 
     const mission = React.useMemo(() => missions.find(m => m.id === missionId), [missions, missionId]);
 
@@ -55,7 +63,7 @@ export default function MissionDetailPage() {
     }, [mission, dataLoaded, missionId, router, toast]);
 
 
-    if (!dataLoaded || !mission) {
+    if (!dataLoaded || !mission || !loggedInPlayerId) {
         return (
             <div className="flex items-center justify-center min-h-screen">
                 <Loader2 className="h-8 w-8 animate-spin" />
@@ -70,7 +78,7 @@ export default function MissionDetailPage() {
 
 
     const handleRegister = async () => {
-        if (isPlayerRegistered) return;
+        if (isPlayerRegistered || !loggedInPlayerId) return;
 
         try {
             const newRegistration: RegisteredPlayer = { 

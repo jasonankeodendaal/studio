@@ -26,11 +26,24 @@ import { RecentBroadcasts } from "@/components/dashboard/recent-broadcasts";
 export default function PlayerDashboardPage() {
     const router = useRouter();
     const { players, broadcasts, dataLoaded } = useData();
+    const [loggedInPlayerId, setLoggedInPlayerId] = React.useState<string | null>(null);
+
+    React.useEffect(() => {
+        // This code runs only on the client, after hydration
+        const storedPlayerId = localStorage.getItem('loggedInPlayerId');
+        if (!storedPlayerId) {
+            router.push('/');
+        } else {
+            setLoggedInPlayerId(storedPlayerId);
+        }
+    }, [router]);
     
-    // For now, let's assume the logged-in player is 'Ghost_07'
-    const loggedInPlayerId = 'alpha123';
-    
-    if (!dataLoaded) {
+    const handleLogout = () => {
+        localStorage.removeItem('loggedInPlayerId');
+        router.push('/');
+    };
+
+    if (!dataLoaded || !loggedInPlayerId) {
         return (
              <div className="flex items-center justify-center min-h-screen">
                 <Loader2 className="h-8 w-8 animate-spin" />
@@ -42,7 +55,14 @@ export default function PlayerDashboardPage() {
     const player = players.find(p => p.id === loggedInPlayerId);
 
     if (!player) {
-        return <div>Player not found. Please ensure player 'alpha123' exists in mock data.</div>;
+         // This can happen if the stored ID is invalid, so redirect to login
+        handleLogout();
+        return (
+             <div className="flex items-center justify-center min-h-screen">
+                <Loader2 className="h-8 w-8 animate-spin" />
+                <p className="ml-4">Redirecting to login...</p>
+            </div>
+        );
     }
 
     const currentRank = ranks.find(r => r.name === player.rank);
@@ -81,7 +101,7 @@ export default function PlayerDashboardPage() {
             <div className="relative z-10 p-4 md:p-8">
                 <header className="flex justify-between items-center mb-8">
                     <div>
-                        <Button variant="outline" size="sm" onClick={() => router.push('/')} className="mb-2">
+                        <Button variant="outline" size="sm" onClick={handleLogout} className="mb-2">
                             <LogOut />
                             Logout
                         </Button>

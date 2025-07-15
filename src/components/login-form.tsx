@@ -54,8 +54,8 @@ export function LoginForm() {
       const player = players.find(p => p.codename.toLowerCase() === values.username.toLowerCase());
 
       if (player && player.pin === values.password) {
-        // In a real app, you'd set a session/cookie here.
-        // For this prototype, we redirect to the dashboard which has a hardcoded player ID.
+        // Save player ID to localStorage to simulate a session
+        localStorage.setItem('loggedInPlayerId', player.id);
         router.push('/dashboard');
       } else {
         toast({
