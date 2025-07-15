@@ -108,11 +108,7 @@ export const missions: Mission[] = [
     status: 'Completed',
     location: 'Aridian Wastes',
     registeredPlayers: [
-        { id: 'alpha123', rentals: { guns: false, vests: false, gloves: false, bbBullets: false }, paymentStatus: 'Paid', paymentMethod: 'Card', totalFee: 200 },
-        { id: 'charlie789', rentals: { guns: false, vests: false, gloves: false, bbBullets: false }, paymentStatus: 'Paid', paymentMethod: 'Cash', totalFee: 200 },
-        { id: 'delta101', rentals: { guns: true, vests: false, gloves: false, bbBullets: true }, paymentStatus: 'Unpaid', paymentMethod: 'Unspecified', totalFee: 300 },
-        { id: 'echo212', rentals: { guns: false, vests: false, gloves: false, bbBullets: false }, paymentStatus: 'Paid', paymentMethod: 'EFT', totalFee: 200 },
-        { id: 'foxtrot313', rentals: { guns: false, vests: false, gloves: false, bbBullets: false }, paymentStatus: 'Paid', paymentMethod: 'Card', totalFee: 200 }
+        { id: 'alpha123', rentals: { guns: false, vests: false, gloves: false, bbBullets: false }, paymentStatus: 'Paid', paymentMethod: 'Card', totalFee: 200 }
     ]
   },
 ];
@@ -125,19 +121,19 @@ export const missionLog: MissionLogEvent[] = [
         type: 'elimination',
         message: 'Eliminated',
         timestamp: new Date(new Date().getTime() - 10 * 60000).toISOString(), // 10 minutes ago
-        playerCodename: 'Viper',
+        playerCodename: 'Vlermuis101',
         xpChange: -10,
-        playerId: 'charlie789'
+        playerId: 'bravo456'
     },
     {
         id: 'log-2',
         missionId: 'op-003',
-        type: 'elimination',
-        message: 'Eliminated',
+        type: 'achievement',
+        message: 'Objective captured',
         timestamp: new Date(new Date().getTime() - 20 * 60000).toISOString(), // 20 minutes ago
-        playerCodename: 'Rook',
-        xpChange: -10,
-        playerId: 'echo212'
+        playerCodename: 'gingerbrat',
+        xpChange: 100,
+        playerId: 'alpha123'
     },
     {
         id: 'log-3',
@@ -145,9 +141,9 @@ export const missionLog: MissionLogEvent[] = [
         type: 'elimination',
         message: 'Eliminated',
         timestamp: new Date(new Date().getTime() - 35 * 60000).toISOString(), // 35 minutes ago
-        playerCodename: 'Viper',
+        playerCodename: 'Vlermuis101',
         xpChange: -10,
-        playerId: 'charlie789'
+        playerId: 'bravo456'
     }
 ];
 
@@ -206,13 +202,38 @@ export const ranks: Rank[] = [
 
 
 export const players: Player[] = [
-    { id: 'alpha123', codename: 'Ghost_07', fullName: 'Alex Mercer', email: 'a.mercer@email.com', phone: '555-0101', age: 28, playerCode: 'GHST-007', rank: 'Sergeant', xp: 2150, missionsCompleted: ['op-001', 'op-003'], avatar: 'https://iili.io/FVlD2v4.png', status: 'active', location: 'Johannesburg, Gauteng', bio: 'CQB specialist with a preference for fast, aggressive play. Always first through the door.', pin: '1234' },
-    { id: 'bravo456', codename: 'Blaze', fullName: 'Ben Carter', email: 'b.carter@email.com', phone: '555-0102', age: 24, playerCode: 'BLZE-456', rank: 'Private', xp: 450, missionsCompleted: ['op-002'], avatar: 'https://iili.io/FVlD19s.png', status: 'active', location: 'Pretoria, Gauteng', bio: 'New to the scene but eager to learn. Enjoys support roles and objective play.', pin: '1234' },
-    { id: 'charlie789', codename: 'Viper', fullName: 'Chloe Davis', email: 'c.davis@email.com', phone: '555-0103', age: 31, playerCode: 'VIPE-789', rank: 'Corporal', xp: 1800, missionsCompleted: ['op-001', 'op-002', 'op-003'], avatar: 'https://iili.io/FVlD35x.png', status: 'suspended', location: 'Cape Town, Western Cape', bio: 'Designated marksman. Prefers outdoor fields and long-range engagements.', pin: '1234' },
-    { id: 'delta101', codename: 'Doc', fullName: 'David Evans', email: 'd.evans@email.com', phone: '555-0104', age: 35, playerCode: 'DOCC-101', rank: 'Private First Class', xp: 750, missionsCompleted: ['op-001', 'op-003'], avatar: 'https://iili.io/FVlDkw2.png', status: 'active', location: 'Durban, KZN', bio: 'Team medic and all-around support. Focuses on keeping the squad in the fight.', pin: '1234' },
-    { id: 'echo212', codename: 'Rook', fullName: 'Eve Foster', email: 'e.foster@email.com', phone: '555-0105', age: 22, playerCode: 'ROOK-212', rank: 'Recruit', xp: 150, missionsCompleted: ['op-003'], avatar: 'https://iili.io/FVlDcFv.png', status: 'active', location: 'Johannesburg, Gauteng', bio: 'Just getting started, enjoying learning the ropes.', pin: '1234' },
-    { id: 'foxtrot313', codename: 'Titan', fullName: 'Frank Green', email: 'f.green@email.com', phone: '555-0106', age: 29, playerCode: 'TTAN-313', rank: 'Staff Sergeant', xp: 2600, missionsCompleted: ['op-001', 'op-002', 'op-003'], avatar: 'https://iili.io/FVlDu0P.png', status: 'active', location: 'Pretoria, Gauteng', bio: 'LMG operator. Loves laying down suppressive fire and controlling lanes.', pin: '1234' },
-    { id: 'golf414', codename: 'Jason Odendaal', fullName: 'Jason Odendaal', email: 'j.odendaal@email.com', phone: '555-0107', age: 26, playerCode: 'ODNL-414', rank: 'Civilian', xp: 0, missionsCompleted: [], avatar: 'https://iili.io/FVlDqgN.png', status: 'active', location: 'Bloemfontein, Free State', bio: 'Ready for the next mission.', pin: '1234' },
-    { id: 'hotel515', codename: 'Nightshade', fullName: 'Nora Hill', email: 'n.hill@email.com', phone: '555-0108', age: 27, playerCode: 'NITE-515', rank: 'Civilian', xp: 0, missionsCompleted: [], avatar: 'https://iili.io/FVlDO4b.png', status: 'active', location: 'Port Elizabeth, Eastern Cape', bio: 'Stealth and strategy are my game.', pin: '1234' },
-    { id: 'india616', codename: 'Warlock', fullName: 'Ian Jones', email: 'i.jones@email.com', phone: '555-0109', age: 33, playerCode: 'WRLK-616', rank: 'Civilian', xp: 0, missionsCompleted: [], avatar: 'https://iili.io/FVlDPn1.png', status: 'active', location: 'Johannesburg, Gauteng', bio: 'Team player, ready to support.', pin: '1234' }
+    { 
+        id: 'alpha123', 
+        codename: 'gingerbrat', 
+        fullName: 'Anke Odendaal', 
+        email: 'anke@gmail.com', 
+        phone: '013 200 5814', 
+        age: 24, 
+        playerCode: 'GNGR-278', 
+        rank: 'Recruit', 
+        xp: 120, 
+        missionsCompleted: ['op-003'], 
+        avatar: 'https://iili.io/FVlD35x.png', 
+        status: 'active', 
+        location: 'Mokopane, Limpopo', 
+        bio: 'I love airsoft so much – it’s fun!', 
+        pin: '1234' 
+    },
+    { 
+        id: 'bravo456', 
+        codename: 'Vlermuis101', 
+        fullName: 'Jason Odendaal', 
+        email: 'jason@gmail.com', 
+        phone: '082 123 4567', 
+        age: 28, 
+        playerCode: 'VLMS-101', 
+        rank: 'Corporal', 
+        xp: 1850, 
+        missionsCompleted: ['op-003'], 
+        avatar: 'https://iili.io/FVlD2v4.png', 
+        status: 'active', 
+        location: 'Polokwane, Limpopo', 
+        bio: "Airsoft isn't just a game, it's a mindset. Stealth. Precision. Strike like a bat in the dark.", 
+        pin: '9876' 
+    },
 ];
