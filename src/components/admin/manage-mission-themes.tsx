@@ -93,7 +93,7 @@ export function ManageMissionThemes({
         name: newThemeName,
         description: newThemeDescription,
         rules: newThemeRules,
-        xpActions: newThemeXPActions,
+        xpActions: newThemeXPActions.map(action => ({ ...action })), // Ensure plain object for Firestore
         videoUrl,
       };
 
@@ -113,7 +113,6 @@ export function ManageMissionThemes({
         toast({
           variant: "destructive",
           title: "Failed to add Mission Theme.",
-          description: "There was an error saving the theme. Please check the console for details."
         });
       } finally {
         setIsSubmitting(false);

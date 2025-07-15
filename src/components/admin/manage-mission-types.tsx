@@ -115,7 +115,7 @@ export function ManageMissionTypes({
         name: newTypeName,
         description: newTypeDescription,
         rules: newTypeRules,
-        xpActions: newTypeXPActions,
+        xpActions: newTypeXPActions.map(action => ({ ...action })), // Ensure plain object for Firestore
         videoUrl,
       };
 
@@ -129,6 +129,8 @@ export function ManageMissionTypes({
         setNewTypeVideoFile(null);
         const fileInput = document.getElementById('type-video-upload') as HTMLInputElement;
         if (fileInput) fileInput.value = "";
+      } catch (error) {
+        toast({ variant: "destructive", title: "Failed to add Mission Type." });
       } finally {
         setIsSubmitting(false);
       }
@@ -238,7 +240,7 @@ export function ManageMissionTypes({
           <Separator className="my-4"/>
           <Accordion type="single" collapsible className="w-full">
             {missionTypes.map((type) => (
-              <AccordionItem value={type.name} key={type.id}>
+              <AccordionItem value={type.id || type.name} key={type.id}>
                  <div className="flex items-center justify-between">
                     <AccordionTrigger className="flex-grow">{type.name}</AccordionTrigger>
                     {type.videoUrl && (
