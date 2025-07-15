@@ -107,7 +107,7 @@ export function AddMissionForm({
     control: form.control,
     name: "availableRentals",
   });
-  const availableRentalIds = form.watch('availableRentals').map(r => r.itemId);
+  const availableRentalIds = (form.watch('availableRentals') || []).map(r => r.itemId);
   
   const missionTypeName = form.watch("missionType");
   const themeName = form.watch("theme");
@@ -174,7 +174,7 @@ export function AddMissionForm({
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
     
-    let imageUrl = isEditMode ? mission.imageUrl : 'https://placehold.co/800x600.png';
+    let imageUrl = isEditMode && mission ? mission.imageUrl : 'https://placehold.co/800x600.png';
     
     if (values.imageFile) {
         try {
@@ -194,7 +194,7 @@ export function AddMissionForm({
       ...values,
       date: format(values.date, "yyyy-MM-dd"), // format date to string
       imageUrl,
-      registeredPlayers: isEditMode ? mission.registeredPlayers : [],
+      registeredPlayers: isEditMode && mission ? mission.registeredPlayers : [],
     };
     
     try {
