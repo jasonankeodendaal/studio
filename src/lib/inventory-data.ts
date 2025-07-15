@@ -40,7 +40,7 @@ export const inventory: Omit<InventoryItem, 'id'>[] = [
         name: "0.25g Bio BBs (Bag)",
         quantity_total: 50,
         quantity_available: 30,
-        quantity_checked_out: 20,
+        quantity_checked_out: 0, // Consumables are not "checked out" in the same way
         quantity_damaged: 0,
         rental: false, // This is sold, not rented
         costPrice: 80,
@@ -48,6 +48,7 @@ export const inventory: Omit<InventoryItem, 'id'>[] = [
         condition: "New",
         status: "Available",
         notes: "Reorder when stock hits 10 bags.",
+        image_url: "https://iili.io/Jc9P2uV.png",
         low_stock: false
     },
     {
@@ -66,5 +67,37 @@ export const inventory: Omit<InventoryItem, 'id'>[] = [
         serial_number: "BF-UV5R-007",
         image_url: "https://iili.io/Jc9P2uV.png",
         low_stock: true
+    },
+    {
+        category: "Protective Gear",
+        name: "Tactical Vest",
+        quantity_total: 15,
+        quantity_available: 15,
+        quantity_checked_out: 0,
+        quantity_damaged: 0,
+        rental: true,
+        costPrice: 800,
+        rentalPrice: 120,
+        condition: "New",
+        status: "Available",
+        notes: "Standard black tactical vests.",
+        image_url: "https://iili.io/Jc9P2uV.png",
+        low_stock: false
+    },
+    {
+        category: "Uniforms & Clothing",
+        name: "Tactical Gloves (Pair)",
+        quantity_total: 25,
+        quantity_available: 25,
+        quantity_checked_out: 0,
+        quantity_damaged: 0,
+        rental: true,
+        costPrice: 250,
+        rentalPrice: 50,
+        condition: "New",
+        status: "Available",
+        notes: "Assorted sizes.",
+        image_url: "https://iili.io/Jc9P2uV.png",
+        low_stock: false
     }
 ];

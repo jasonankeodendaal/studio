@@ -218,6 +218,31 @@ const initialMissionTypes: Omit<MissionType, 'id'>[] = [
     }
 ];
 
+const initialRequiredGearItems: Omit<RequiredGearItem, 'id'>[] = [
+    { label: "Airsoft Guns" },
+    { label: "Magazines" },
+    { label: "BBs (Ammo)" },
+    { label: "Batteries & Chargers" },
+    { label: "Eye Protection" },
+    { label: "Face Masks" },
+    { label: "Tactical Vests" },
+    { label: "Helmets & Headwear" },
+    { label: "Tactical Clothing" },
+    { label: "Gloves & Boots" },
+    { label: "Knee & Elbow Pads" },
+    { label: "Slings" },
+    { label: "Radios & Headsets" },
+    { label: "Scopes & Sights" },
+    { label: "Flashlights & Lasers" },
+    { label: "Grenades & Pyros" },
+    { label: "Sidearms & Holsters" },
+    { label: "Hydration Packs" },
+    { label: "Utility & Dump Pouches" },
+    { label: "Maintenance Tools" },
+    { label: "Storage & Transport Bags" }
+];
+
+
 // --- Helper Functions ---
 const getNextRank = (currentRankName: string): Rank | null => {
     const currentRankIndex = mockRanks.findIndex(r => r.name === currentRankName);
@@ -303,6 +328,20 @@ export function useData() {
                 });
                 await batch.commit();
                 console.log("Inventory seeding complete.");
+            }
+
+             // Seed Required Gear Items
+            const gearCollection = collection(db, 'requiredGearItems');
+            const gearSnapshot = await getDocs(gearCollection);
+            if (gearSnapshot.empty) {
+                console.log("Seeding initial required gear items...");
+                const batch = writeBatch(db);
+                initialRequiredGearItems.forEach(item => {
+                    const docRef = doc(gearCollection);
+                    batch.set(docRef, item);
+                });
+                await batch.commit();
+                console.log("Required gear seeding complete.");
             }
         };
 
@@ -405,34 +444,30 @@ export const cloneMissionService = async (missionData: Omit<Mission, 'id'>): Pro
 export const updateMissionStatus = async (missionId: string, status: "Upcoming" | "Active" | "Completed", reconcile: boolean) => {
     const missionRef = doc(db, 'missions', missionId);
     if (reconcile) {
-        const missionDoc = await getDoc(missionRef);
-        if (!missionDoc.exists()) throw new Error("Mission not found for reconciliation");
-        const mission = missionDoc.data() as Mission;
-        
-        // This is a simplified reconciliation, a full one would need a dialog
-        // to confirm returned/damaged/lost items.
-        await reconcileMissionInventory(missionId, {});
+        // This is now handled by the ReconcileInventoryDialog, so we just update the status.
+        // The dialog will call reconcileMissionInventory separately before calling this.
     }
     await updateDoc(missionRef, { status });
 };
 
 export const reconcileMissionInventory = async (missionId: string, reconciliationData: { [itemId: string]: { returned: number, damaged: number, lost: number } }) => {
-    const missionRef = doc(db, 'missions', missionId);
-    const missionDoc = await getDoc(missionRef);
-    if (!missionDoc.exists()) throw new Error("Mission not found");
-    const mission = missionDoc.data() as Mission;
-
-    // Aggregate all rented items for the mission
-    const rentedItemsCount = new Map<string, number>();
-    mission.registeredPlayers.forEach(player => {
-        player.rentals.forEach(rental => {
-            rentedItemsCount.set(rental.itemId, (rentedItemsCount.get(rental.itemId) || 0) + 1);
-        });
-    });
-
     await runTransaction(db, async (transaction) => {
-        for (const [itemId, count] of rentedItemsCount.entries()) {
-            const recon = reconciliationData[itemId] || { returned: count, damaged: 0, lost: 0 };
+        const missionRef = doc(db, 'missions', missionId);
+        const missionDoc = await transaction.get(missionRef);
+        if (!missionDoc.exists()) throw new Error("Mission not found");
+        const mission = missionDoc.data() as Mission;
+
+        // Aggregate all rented items for the mission
+        const rentedItemsCount = new Map<string, {name: string, count: number}>();
+        mission.registeredPlayers.forEach(player => {
+            (player.rentals || []).forEach(rental => {
+                const current = rentedItemsCount.get(rental.itemId) || { name: rental.name, count: 0 };
+                rentedItemsCount.set(rental.itemId, { ...current, count: current.count + 1 });
+            });
+        });
+        
+        for (const [itemId, data] of rentedItemsCount.entries()) {
+            const recon = reconciliationData[itemId] || { returned: data.count, damaged: 0, lost: 0 };
             const itemRef = doc(db, 'inventory', itemId);
             const itemDoc = await transaction.get(itemRef);
             if (!itemDoc.exists()) {
@@ -441,10 +476,10 @@ export const reconcileMissionInventory = async (missionId: string, reconciliatio
             }
             const currentItem = itemDoc.data() as InventoryItem;
 
-            const newCheckedOut = Math.max(0, currentItem.quantity_checked_out - (recon.returned + recon.damaged + recon.lost));
+            const newCheckedOut = Math.max(0, currentItem.quantity_checked_out - data.count);
             const newDamaged = currentItem.quantity_damaged + recon.damaged;
             const newTotal = currentItem.quantity_total - recon.lost;
-            const newAvailable = newTotal - newCheckedOut - newDamaged;
+            const newAvailable = currentItem.quantity_available + recon.returned;
 
             transaction.update(itemRef, {
                 quantity_checked_out: newCheckedOut,
@@ -534,8 +569,11 @@ export const removePlayer = async (missionId: string, playerId: string) => {
 
 export const togglePlayerPaymentStatus = async (missionId: string, playerId: string) => {
     const missionRef = doc(db, 'missions', missionId);
-    const data = (await getDocs(query(collection(db, 'missions'), where('__name__', '==', missionId)))).docs[0].data() as Mission;
-    const updatedPlayers = data.registeredPlayers.map(p => {
+    const missionDoc = await getDoc(missionRef);
+    if (!missionDoc.exists()) throw new Error("Mission not found");
+
+    const missionData = missionDoc.data() as Mission;
+    const updatedPlayers = missionData.registeredPlayers.map(p => {
         if (p.id === playerId) {
             const newStatus = p.paymentStatus === 'Paid' ? 'Unpaid' : 'Paid';
             const newMethod = newStatus === 'Paid' ? (p.paymentMethod === 'Unspecified' ? 'Cash' : p.paymentMethod) : 'Unspecified';
@@ -551,10 +589,10 @@ export const addMissionLogEvent = async (log: Omit<MissionLogEvent, 'id'>) => {
 };
 
 export const finalizeScores = async (missionId: string) => {
-    const missionQuery = query(collection(db, 'missions'), where('__name__', '==', missionId));
-    const missionSnapshot = await getDocs(missionQuery);
-    if(missionSnapshot.empty) return;
-    const mission = missionSnapshot.docs[0].data() as Mission;
+    const missionDocRef = doc(db, 'missions', missionId);
+    const missionDoc = await getDoc(missionDocRef);
+    if(!missionDoc.exists()) return;
+    const mission = missionDoc.data() as Mission;
 
     const logsQuery = query(collection(db, 'missionLogs'), where('missionId', '==', missionId), where('type', '==', 'elimination'));
     const logsSnapshot = await getDocs(logsQuery);
@@ -569,9 +607,9 @@ export const finalizeScores = async (missionId: string) => {
 
     for (const [playerId, penalty] of penaltyMap.entries()) {
         const playerRef = doc(db, 'players', playerId);
-        const playerSnapshot = (await getDocs(query(collection(db, 'players'), where('__name__', '==', playerId)))).docs[0];
-        if (playerSnapshot.exists()) {
-            const player = playerSnapshot.data() as Player;
+        const playerDoc = await getDoc(playerRef);
+        if (playerDoc.exists()) {
+            const player = playerDoc.data() as Player;
             const newXp = player.xp - penalty;
             await updateDoc(playerRef, { xp: newXp });
             await checkAndPromotePlayer({ ...player, id: playerId, xp: newXp });
@@ -581,9 +619,9 @@ export const finalizeScores = async (missionId: string) => {
 
 export const updatePlayerXP = async (playerId: string, xpChange: number) => {
     const playerRef = doc(db, 'players', playerId);
-    const playerSnapshot = (await getDocs(query(collection(db, 'players'), where('__name__', '==', playerId)))).docs[0];
-    if (playerSnapshot.exists()) {
-        const player = playerSnapshot.data() as Player;
+    const playerDoc = await getDoc(playerRef);
+    if (playerDoc.exists()) {
+        const player = playerDoc.data() as Player;
         const newXp = player.xp + xpChange;
         await updateDoc(playerRef, { xp: newXp });
         await checkAndPromotePlayer({ ...player, id: playerId, xp: newXp });
@@ -610,9 +648,9 @@ export const promotePlayer = async (playerId: string, newRank: string) => {
 
 export const suspendPlayer = async (playerId: string) => {
     const playerRef = doc(db, 'players', playerId);
-    const playerSnapshot = (await getDocs(query(collection(db, 'players'), where('__name__', '==', playerId)))).docs[0];
-    if (playerSnapshot.exists()) {
-        const currentStatus = playerSnapshot.data().status;
+    const playerDoc = await getDoc(playerRef);
+    if (playerDoc.exists()) {
+        const currentStatus = playerDoc.data().status;
         await updateDoc(playerRef, { status: currentStatus === 'suspended' ? 'active' : 'suspended' });
     }
 };
@@ -676,10 +714,9 @@ export const updateInventoryItem = async (itemId: string, itemData: Partial<Inve
     const updateData = { ...itemData };
 
     // Recalculate derived fields if necessary
-    const inventoryQuery = query(collection(db, 'inventory'), where('__name__', '==', itemId));
-    const inventorySnapshot = await getDocs(inventoryQuery);
-    if (!inventorySnapshot.empty) {
-        const currentItem = inventorySnapshot.docs[0].data() as InventoryItem;
+    const itemDoc = await getDoc(itemRef);
+    if (itemDoc.exists()) {
+        const currentItem = itemDoc.data() as InventoryItem;
         
         const quantity_total = updateData.quantity_total ?? currentItem.quantity_total;
         const quantity_checked_out = updateData.quantity_checked_out ?? currentItem.quantity_checked_out;
