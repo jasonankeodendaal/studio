@@ -1,0 +1,386 @@
+
+"use client";
+
+import * as React from "react";
+import { useRouter } from 'next/navigation';
+import { ManageMissions } from "@/components/admin/manage-missions";
+import { RankPromotions } from "@/components/admin/rank-promotions";
+import { ManageMissionTypes, MissionType, Theme } from "@/components/admin/manage-mission-types";
+import { ManageMissionThemes } from "@/components/admin/manage-mission-themes";
+import { ManageLocations } from "@/components/admin/manage-locations";
+import { PlayerLogs } from "@/components/admin/player-logs";
+import {
+    useData,
+    addMission,
+    deleteMission,
+    promotePlayer,
+    suspendPlayer,
+    addLocation,
+    deleteLocation,
+    addMissionType,
+    deleteMissionType,
+    addMissionTheme,
+    deleteMissionTheme,
+    addRequiredGearItem,
+    deleteRequiredGearItem,
+    sendBroadcast,
+    addPlayer,
+    addInventoryItem,
+    updateInventoryItem,
+    deleteInventoryItem
+} from "@/services/localDataService";
+import { useToast } from "@/hooks/use-toast";
+import { BroadcastForm } from "@/components/admin/broadcast-form";
+import { ManageRequiredGear } from "@/components/admin/manage-required-gear";
+import type { Mission, Player, RequiredGearItem, InventoryItem } from "@/lib/types";
+import { ClipboardList, BarChart, Users, Trophy, Settings, Sparkles, LogOut, Package, Euro } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import AnalyticsClientPage from './analytics/client-page';
+import { MarketingImageGenerator } from "@/components/admin/marketing-image-generator";
+import { MobileFooterNav } from "@/components/admin/mobile-footer-nav";
+import { BriefingVideoGenerator } from "@/components/admin/briefing-video-generator";
+import { InventoryPage } from "@/components/admin/inventory/inventory-page";
+import { Loader2 } from "lucide-react";
+
+export type LocationType = {
+  id: string;
+  name: string;
+  address: string;
+  mapUrl?: string;
+  imageUrl?: string;
+};
+
+const ConfigCard = ({ children, className }: { children: React.ReactNode, className?: string }) => (
+    <Card className={`bg-black/50 backdrop-blur-sm border-white/20 overflow-hidden relative ${className}`}>
+        <div className="relative z-20 h-full flex flex-col">
+            {children}
+        </div>
+    </Card>
+);
+
+const Section = ({ title, description, children }: { title: string, description: string, children: React.ReactNode }) => (
+    <div id={title.toLowerCase().replace(/\s/g, '-')}>
+        <header className="mb-4">
+            <h2 className="text-2xl font-headline text-destructive">{title}</h2>
+            <p className="text-muted-foreground">{description}</p>
+        </header>
+        {children}
+    </div>
+)
+
+const navSections = [
+    { id: 'missions', title: 'Missions', icon: ClipboardList },
+    { id: 'inventory', title: 'Inventory', icon: Package },
+    { id: 'finance', title: 'Finance', icon: Euro },
+    { id: 'logs', title: 'Players', icon: Users },
+    { id: 'promotions', title: 'Ranks', icon: Trophy },
+    { id: 'config', title: 'Config', icon: Settings },
+    { id: 'marketing', title: 'Marketing', icon: Sparkles },
+];
+
+
+export default function AdminClientPage({ initialTab }: { initialTab: string }) {
+  const router = useRouter();
+  const { toast } = useToast();
+  
+  const { dataLoaded, missions, players, missionTypes, missionThemes, locations, requiredGearItems, inventory } = useData();
+
+  const handleTabChange = (value: string) => {
+    router.push(`/admin?tab=${value}`, { scroll: false });
+  };
+  
+  const handleAddMission = async (newMission: Omit<Mission, 'id'>) => {
+    try {
+      await addMission(newMission);
+      toast({ title: "Mission Created!", description: `Operation ${newMission.name} has been created.` });
+    } catch (error) {
+      toast({ variant: "destructive", title: "Operation Failed", description: `An error occurred while creating the mission.` });
+    }
+  };
+  
+  const handleDeleteMission = async (missionId: string) => {
+    try {
+      await deleteMission(missionId);
+      toast({ title: "Mission Deleted", variant: "destructive" });
+    } catch (error) {
+      toast({ variant: "destructive", title: "Failed to delete mission." });
+    }
+  };
+  
+  const handlePromotePlayer = async (playerId: string, newRank: string) => {
+     try {
+      await promotePlayer(playerId, newRank);
+      const player = players.find(p => p.id === playerId);
+      toast({ title: "Player Promoted!", description: `${player?.codename} promoted to ${newRank}.` });
+    } catch (error) {
+      toast({ variant: "destructive", title: "Failed to promote player." });
+    }
+  };
+  
+  const handleSuspendPlayer = async (playerId: string) => {
+    const player = players.find(p => p.id === playerId);
+    if (!player) return;
+    try {
+      await suspendPlayer(playerId);
+      toast({ title: "Player Suspended", description: `${player.codename} has been suspended.`, variant: "destructive" });
+    } catch (error) {
+      toast({ variant: "destructive", title: "Failed to suspend player." });
+    }
+  };
+
+  const handleAddPlayer = async (newPlayer: Omit<Player, 'id'>) => {
+    try {
+        await addPlayer(newPlayer);
+        toast({ title: "Player Created!", description: `${newPlayer.codename} has been added to the roster.` });
+    } catch (error) {
+        toast({ variant: "destructive", title: "Failed to create player." });
+    }
+  };
+
+  const handleAddMissionType = async (newType: Omit<MissionType, 'id'>) => {
+    try {
+      await addMissionType(newType);
+      toast({ title: "Mission Type Added" });
+    } catch (error) {
+      toast({ variant: "destructive", title: "Failed to add Mission Type." });
+    }
+  };
+  
+  const handleDeleteMissionType = async (typeId: string) => {
+     try {
+      await deleteMissionType(typeId);
+      toast({ title: "Mission Type Deleted", variant: "destructive" });
+    } catch (error) {
+      toast({ variant: "destructive", title: "Failed to delete Mission Type." });
+    }
+  };
+  
+  const handleAddMissionTheme = async (newTheme: Omit<Theme, 'id'>) => {
+    try {
+      await addMissionTheme(newTheme);
+      toast({ title: "Mission Theme Added" });
+    } catch (error) {
+      toast({ variant: "destructive", title: "Failed to add Mission Theme." });
+    }
+  };
+
+  const handleDeleteMissionTheme = async (themeId: string) => {
+    try {
+      await deleteMissionTheme(themeId);
+      toast({ title: "Mission Theme Deleted", variant: "destructive" });
+    } catch (error) {
+      toast({ variant: "destructive", title: "Failed to delete Mission Theme." });
+    }
+  };
+  
+  const handleAddLocation = async (newLocation: Omit<LocationType, 'id'>) => {
+    try {
+      await addLocation(newLocation);
+      toast({ title: "Location Added" });
+    } catch (error) {
+      toast({ variant: "destructive", title: "Failed to add location." });
+    }
+  };
+  
+  const handleDeleteLocation = async (locationId: string) => {
+     try {
+      await deleteLocation(locationId);
+      toast({ title: "Location Deleted", variant: "destructive" });
+    } catch (error) {
+      toast({ variant: "destructive", title: "Failed to delete location." });
+    }
+  };
+
+  const handleAddRequiredGear = async (newItem: Omit<RequiredGearItem, 'id'>) => {
+    try {
+      await addRequiredGearItem(newItem);
+      toast({ title: "Gear Item Added" });
+    } catch (error) {
+      toast({ variant: "destructive", title: "Failed to add gear item." });
+    }
+  };
+
+  const handleDeleteRequiredGear = async (itemId: string) => {
+     try {
+      await deleteRequiredGearItem(itemId);
+      toast({ title: "Gear Item Deleted", variant: "destructive" });
+    } catch (error) {
+      toast({ variant: "destructive", title: "Failed to delete gear item." });
+    }
+  };
+
+  const handleSendBroadcast = async (message: string) => {
+    try {
+        await sendBroadcast(message);
+        toast({ title: "Broadcast Sent!", description: "Your message has been sent to all players." });
+    } catch (error) {
+        toast({ variant: "destructive", title: "Failed to send broadcast." });
+    }
+  };
+
+   if (!dataLoaded) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <Loader2 className="h-8 w-8 animate-spin" />
+        <p className="ml-2">Loading Command Center...</p>
+      </div>
+    );
+  }
+
+  return (
+      <div className="relative flex min-h-screen flex-col bg-background text-foreground">
+        <div 
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat bg-fixed opacity-30"
+          style={{ backgroundImage: "url('https://iili.io/FVlDXn9.png')" }}
+          data-ai-hint="camo background"
+        />
+        <div className="absolute inset-0 bg-black/70" />
+
+        <main className="relative p-4 md:p-8 space-y-8 mb-16 md:mb-0">
+            <header className="flex items-center justify-between">
+              <div>
+                <h1 className="font-headline text-3xl font-bold tracking-wider text-white">
+                    Admin Command
+                </h1>
+                <p className="text-muted-foreground">Welcome back, Commander.</p>
+              </div>
+              <div className="hidden md:flex items-center gap-4">
+                 <div className="w-96">
+                    <BroadcastForm onSend={handleSendBroadcast} />
+                 </div>
+                 <Button variant="outline" onClick={() => router.push('/')}>
+                    <LogOut />
+                    Logout
+                 </Button>
+              </div>
+            </header>
+            
+            <Tabs defaultValue={initialTab} onValueChange={handleTabChange} className="w-full">
+              <TabsList className="hidden md:grid w-full grid-cols-7">
+                <TabsTrigger value="missions">Missions</TabsTrigger>
+                <TabsTrigger value="inventory">Inventory</TabsTrigger>
+                <TabsTrigger value="finance">Finance & Analytics</TabsTrigger>
+                <TabsTrigger value="logs">Player Logs</TabsTrigger>
+                <TabsTrigger value="promotions">Rank Promotions</TabsTrigger>
+                <TabsTrigger value="config">Configuration</TabsTrigger>
+                <TabsTrigger value="marketing">Marketing</TabsTrigger>
+              </TabsList>
+              
+              <TabsContent value="missions" className="mt-6">
+                <Section title="Missions Overview" description="Create, edit, and deploy new operations.">
+                    <ManageMissions 
+                        missions={missions}
+                        missionTypes={missionTypes} 
+                        missionThemes={missionThemes}
+                        locations={locations}
+                        requiredGearItems={requiredGearItems}
+                        inventory={inventory}
+                        onMissionAdd={handleAddMission}
+                        onMissionDelete={handleDeleteMission}
+                    />
+                </Section>
+              </TabsContent>
+
+              <TabsContent value="inventory" className="mt-6">
+                <Section title="Inventory Management" description="Track, manage, and assign all organizational assets.">
+                    <InventoryPage
+                        inventoryItems={inventory}
+                        onAddItem={addInventoryItem}
+                        onUpdateItem={updateInventoryItem}
+                        onDeleteItem={deleteInventoryItem}
+                    />
+                </Section>
+              </TabsContent>
+
+              <TabsContent value="finance" className="mt-6">
+                  <AnalyticsClientPage />
+              </TabsContent>
+              
+              <TabsContent value="logs" className="mt-6">
+                 <Section title="Player Logs" description="Review player activity and manage users.">
+                    <PlayerLogs 
+                        players={players}
+                        onSuspendPlayer={handleSuspendPlayer}
+                        onAddPlayer={handleAddPlayer}
+                        onPromotePlayer={handlePromotePlayer}
+                    />
+                </Section>
+              </TabsContent>
+
+              <TabsContent value="promotions" className="mt-6">
+                <Section title="Rank Promotions" description="This is the complete list of all available ranks and the XP required to achieve them. Promotions are awarded automatically as players earn XP.">
+                     <RankPromotions 
+                        players={players} 
+                        onPromotePlayer={handlePromotePlayer}
+                    />
+                </Section>
+              </TabsContent>
+
+              <TabsContent value="config" className="mt-6">
+                 <Section title="Configuration" description="Manage game parameters, locations, and gear.">
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <div className="lg:col-span-2 space-y-8">
+                             <ConfigCard>
+                                <ManageMissionTypes
+                                    missionTypes={missionTypes}
+                                    onAdd={handleAddMissionType}
+                                    onDelete={handleDeleteMissionType}
+                                />
+                            </ConfigCard>
+                             <ConfigCard>
+                                <ManageMissionThemes
+                                    missionThemes={missionThemes}
+                                    onAdd={handleAddMissionTheme}
+                                    onDelete={handleDeleteMissionTheme}
+                                />
+                            </ConfigCard>
+                        </div>
+                        <div className="lg:col-span-1 space-y-8">
+                            <ConfigCard>
+                                <ManageLocations 
+                                    locations={locations}
+                                    onAdd={handleAddLocation}
+                                    onDelete={handleDeleteLocation}
+                                />
+                            </ConfigCard>
+                            <ConfigCard>
+                                <ManageRequiredGear
+                                    gearItems={requiredGearItems}
+                                    onAdd={handleAddRequiredGear}
+                                    onDelete={handleDeleteRequiredGear}
+                                />
+                            </ConfigCard>
+                        </div>
+                    </div>
+                </Section>
+              </TabsContent>
+
+               <TabsContent value="marketing" className="mt-6">
+                 <Section title="AI Marketing Toolkit" description="Generate promotional assets for missions, social media, and more.">
+                    <Tabs defaultValue="image" className="w-full">
+                      <TabsList className="grid w-full grid-cols-2">
+                        <TabsTrigger value="image">Image Generator</TabsTrigger>
+                        <TabsTrigger value="video">Briefing Video Generator</TabsTrigger>
+                      </TabsList>
+                      <TabsContent value="image" className="mt-4">
+                        <MarketingImageGenerator />
+                      </TabsContent>
+                      <TabsContent value="video" className="mt-4">
+                        <BriefingVideoGenerator missionTypes={missionTypes} />
+                      </TabsContent>
+                    </Tabs>
+                 </Section>
+              </TabsContent>
+            </Tabs>
+        </main>
+         <MobileFooterNav 
+            sections={navSections}
+            activeSection={initialTab}
+            setActiveSection={handleTabChange}
+            onLogout={() => router.push('/')}
+        />
+      </div>
+  );
+}
