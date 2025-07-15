@@ -33,7 +33,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { CalendarIcon, Loader2, Wand2 } from "lucide-react";
+import { CalendarIcon, Loader2 } from "lucide-react";
 import { format } from "date-fns";
 import { Calendar } from "@/components/ui/calendar";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -43,7 +43,6 @@ import { Textarea } from "@/components/ui/textarea";
 import type { MissionType, Theme } from "./manage-mission-types";
 import { useToast } from "@/hooks/use-toast";
 import { uploadImage } from "@/services/localDataService";
-import { generateMissionDetails } from "@/ai/flows/generate-mission-details-flow";
 import type { LocationType } from "@/app/admin/page";
 
 const formSchema = z.object({
@@ -87,7 +86,6 @@ type AddMissionFormProps = {
 
 export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThemes, locations, requiredGearItems, onMissionSubmit, mission }: AddMissionFormProps) {
   const [isSubmitting, setIsSubmitting] = React.useState(false);
-  const [isGenerating, setIsGenerating] = React.useState(false);
   const { toast } = useToast();
   const isEditMode = !!mission;
 
@@ -102,7 +100,7 @@ export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThem
       commander: "Cmdr. van der Merwe",
       status: "Upcoming",
       gear: [],
-      details: "",
+      details: "Select a mission type and theme to generate the briefing.",
       gameFee: 0,
       deathPenalty: 10,
       gearRentals: {
@@ -113,6 +111,48 @@ export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThem
       },
     },
   });
+  
+  const missionTypeName = form.watch("missionType");
+  const themeName = form.watch("theme");
+  const deathPenalty = form.watch("deathPenalty");
+
+  React.useEffect(() => {
+    const missionTypeObj = missionTypes.find(t => t.name === missionTypeName);
+    const themeObj = missionThemes.find(t => t.name === themeName);
+
+    if (missionTypeObj && themeObj) {
+      const missionIntel = `Mission Intel: ${themeObj.description}. Your primary objective is based on the mission type: ${missionTypeObj.name}.`;
+      const primaryObjective = `Primary Objective: ${missionTypeObj.description}.`;
+      
+      const allRules = [
+        `Death Penalty: -${deathPenalty} XP on elimination.`,
+        ...(missionTypeObj.rules || []),
+        ...(themeObj.rules || []),
+      ];
+      const rulesOfEngagement = `Rules of Engagement:\n- ${allRules.join('\n- ')}`;
+
+      const allXpActions = [
+        ...(missionTypeObj.xpActions || []),
+        ...(themeObj.xpActions || [])
+      ].map(xp => `${xp.action}: +${xp.value} XP`);
+      const xpAwards = `XP Awards:\n- ${allXpActions.join('\n- ')}`;
+
+      const closingStatement = "Execute with precision. Good luck, Operator.";
+
+      const fullDetails = [
+        missionIntel,
+        primaryObjective,
+        rulesOfEngagement,
+        xpAwards,
+        closingStatement
+      ].join('\n\n');
+
+      form.setValue("details", fullDetails);
+    } else {
+        form.setValue("details", "Select a mission type and theme to automatically generate the briefing.");
+    }
+  }, [missionTypeName, themeName, deathPenalty, missionTypes, missionThemes, form]);
+
 
   React.useEffect(() => {
     if (isOpen) {
@@ -127,7 +167,7 @@ export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThem
             commander: "Cmdr. van der Merwe",
             status: "Upcoming",
             gear: [],
-            details: "Select a mission type and theme, then click 'Generate Briefing' to create a mission story with AI.",
+            details: "Select a mission type and theme to automatically generate the briefing.",
             gameFee: 0,
             deathPenalty: 10,
             gearRentals: {
@@ -140,46 +180,6 @@ export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThem
     }
   }, [isOpen, isEditMode, mission, form]);
   
-  const handleGenerateDetails = async () => {
-    const missionTypeName = form.getValues("missionType");
-    const themeName = form.getValues("theme");
-    const deathPenalty = form.getValues("deathPenalty");
-
-    const missionTypeObj = missionTypes.find(t => t.name === missionTypeName);
-    const themeObj = missionThemes.find(t => t.name === themeName);
-    
-    if (!missionTypeObj || !themeObj) {
-      toast({
-        variant: "destructive",
-        title: "Selection Required",
-        description: "Please select a mission type and theme before generating details.",
-      });
-      return;
-    }
-    
-    setIsGenerating(true);
-    form.setValue("details", "AI is generating mission briefing...");
-    
-    try {
-        const result = await generateMissionDetails({ missionType: missionTypeObj, theme: themeObj, deathPenalty });
-        form.setValue("details", result.details);
-         toast({
-            title: "Briefing Generated",
-            description: "The mission briefing has been created by the AI.",
-        });
-    } catch (error) {
-        console.error("Failed to generate mission details:", error);
-        toast({
-            variant: "destructive",
-            title: "Generation Failed",
-            description: "The AI failed to generate a briefing. Please try again.",
-        });
-        form.setValue("details", "AI generation failed. Please try again.");
-    } finally {
-        setIsGenerating(false);
-    }
-  };
-
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
@@ -220,7 +220,7 @@ export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThem
       setIsSubmitting(false);
     }
   }
-  const isLoading = isSubmitting || isGenerating;
+  const isLoading = isSubmitting;
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -282,7 +282,7 @@ export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThem
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {missionThemes.map(theme => <SelectItem key={theme.name} value={theme.name}>{theme.name}</SelectItem>)}
+                          {missionThemes.map(theme => <SelectItem key={theme.id} value={theme.name}>{theme.name}</SelectItem>)}
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -302,7 +302,7 @@ export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThem
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {missionTypes.map(type => <SelectItem key={type.name} value={type.name}>{type.name}</SelectItem>)}
+                          {missionTypes.map(type => <SelectItem key={type.id} value={type.name}>{type.name}</SelectItem>)}
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -455,13 +455,9 @@ export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThem
                   <FormItem>
                      <div className="flex items-center justify-between mb-2">
                         <FormLabel>Mission Briefing</FormLabel>
-                        <Button type="button" variant="outline" size="sm" onClick={handleGenerateDetails} disabled={isLoading}>
-                             {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wand2 />}
-                            Generate Briefing
-                        </Button>
                     </div>
                     <FormControl>
-                      <Textarea placeholder="Select a Mission Type and Theme, then click 'Generate Briefing' to create a mission story with AI." {...field} rows={10} disabled={isLoading} />
+                      <Textarea placeholder="Select a Mission Type and Theme to automatically generate the briefing." {...field} rows={10} disabled={isLoading} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
