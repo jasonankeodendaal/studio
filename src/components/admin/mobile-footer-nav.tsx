@@ -15,7 +15,7 @@ type MobileFooterNavProps = {
 export function MobileFooterNav({ sections, activeSection, setActiveSection, onLogout }: MobileFooterNavProps) {
     return (
         <footer className="fixed bottom-0 left-0 right-0 z-50 border-t bg-background/95 backdrop-blur-sm md:hidden">
-            <div className="grid h-16 grid-cols-5 items-center justify-center gap-1 text-xs">
+            <div className="grid h-16 grid-cols-7 items-center justify-center gap-1 text-xs">
                 {sections.map(section => (
                     <Button
                         key={section.id}

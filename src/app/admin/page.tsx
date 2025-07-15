@@ -33,12 +33,14 @@ import { useToast } from "@/hooks/use-toast";
 import { BroadcastForm } from "@/components/admin/broadcast-form";
 import { ManageRequiredGear } from "@/components/admin/manage-required-gear";
 import type { Mission, Player, RequiredGearItem } from "@/lib/types";
-import { Loader2 } from "lucide-react";
+import { Loader2, ClipboardList, BarChart, Users, Trophy, Settings, Sparkles, LogOut } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import AnalyticsClientPage from './analytics/client-page';
 import { MarketingImageGenerator } from "@/components/admin/marketing-image-generator";
+import { MobileFooterNav } from "@/components/admin/mobile-footer-nav";
+
 
 export type LocationType = {
   id: string;
@@ -65,6 +67,15 @@ const Section = ({ title, description, children }: { title: string, description:
         {children}
     </div>
 )
+
+const navSections = [
+    { id: 'missions', title: 'Missions', icon: ClipboardList },
+    { id: 'analytics', title: 'Analytics', icon: BarChart },
+    { id: 'logs', title: 'Players', icon: Users },
+    { id: 'promotions', title: 'Ranks', icon: Trophy },
+    { id: 'config', title: 'Config', icon: Settings },
+    { id: 'marketing', title: 'Marketing', icon: Sparkles },
+];
 
 
 function AdminDashboard() {
@@ -227,7 +238,7 @@ function AdminDashboard() {
         />
         <div className="absolute inset-0 bg-black/70" />
 
-        <main className="relative p-8 space-y-8">
+        <main className="relative p-4 md:p-8 space-y-8 mb-16 md:mb-0">
             <header className="flex items-center justify-between">
               <div>
                 <h1 className="font-headline text-3xl font-bold tracking-wider text-white">
@@ -235,16 +246,19 @@ function AdminDashboard() {
                 </h1>
                 <p className="text-muted-foreground">Welcome back, Commander.</p>
               </div>
-              <div className="flex items-center gap-4">
+              <div className="hidden md:flex items-center gap-4">
                  <div className="w-96">
                     <BroadcastForm onSend={handleSendBroadcast} />
                  </div>
-                 <Button variant="outline" onClick={() => router.push('/')}>Logout</Button>
+                 <Button variant="outline" onClick={() => router.push('/')}>
+                    <LogOut />
+                    Logout
+                 </Button>
               </div>
             </header>
             
             <Tabs value={tab} onValueChange={handleTabChange} className="w-full">
-              <TabsList className="grid w-full grid-cols-6">
+              <TabsList className="hidden md:grid w-full grid-cols-6">
                 <TabsTrigger value="missions">Manage Missions</TabsTrigger>
                 <TabsTrigger value="analytics">Analytics</TabsTrigger>
                 <TabsTrigger value="logs">Player Logs</TabsTrigger>
@@ -337,6 +351,12 @@ function AdminDashboard() {
               </TabsContent>
             </Tabs>
         </main>
+         <MobileFooterNav 
+            sections={navSections}
+            activeSection={tab}
+            setActiveSection={handleTabChange}
+            onLogout={() => router.push('/')}
+        />
       </div>
   );
 }
@@ -344,7 +364,7 @@ function AdminDashboard() {
 
 export default function AdminDashboardPage() {
     return (
-        <React.Suspense fallback={<div>Loading...</div>}>
+        <React.Suspense fallback={<div className="flex min-h-screen items-center justify-center bg-background"><Loader2 className="h-8 w-8 animate-spin" /><p className="ml-2">Loading...</p></div>}>
             <AdminDashboard />
         </React.Suspense>
     );
