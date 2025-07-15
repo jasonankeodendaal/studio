@@ -3,7 +3,7 @@
 
 import * as React from 'react';
 import { db, storage } from '@/lib/firebase/config';
-import { collection, doc, onSnapshot, addDoc, updateDoc, deleteDoc, setDoc, getDocs, query, where, writeBatch } from 'firebase/firestore';
+import { collection, doc, onSnapshot, addDoc, updateDoc, deleteDoc, setDoc, getDocs, query, where, writeBatch, getDoc, runTransaction } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import type { Broadcast, Mission, Player, Rank, RequiredGearItem, RegisteredPlayer, InventoryItem } from "@/lib/types";
 import { MissionType, Theme } from "@/components/admin/manage-mission-types";
@@ -401,9 +401,87 @@ export const cloneMissionService = async (missionData: Omit<Mission, 'id'>): Pro
     return addMission(missionData);
 };
 
+const returnRentedItems = async (missionId: string) => {
+    try {
+        const missionRef = doc(db, 'missions', missionId);
+        const missionDoc = await getDoc(missionRef);
+        if (!missionDoc.exists()) throw new Error("Mission not found");
+
+        const mission = missionDoc.data() as Mission;
+        if (!mission.registeredPlayers || mission.registeredPlayers.length === 0) {
+            console.log("No registered players or rentals for this mission.");
+            return;
+        }
+
+        const rentalUpdates = new Map<string, { returned: number }>();
+        const rentalMapping: Record<keyof RegisteredPlayer['rentals'], string> = {
+            guns: "CM16 Raider AEG",
+            vests: "Valken MI-7 Goggles", // Assuming this maps to a specific item. Adjust if needed.
+            gloves: "Tactical Gloves", // Needs a corresponding inventory item name.
+            bbBullets: "0.25g Bio BBs (Bag)" // Assuming this is sold, not returned.
+        };
+
+        mission.registeredPlayers.forEach(player => {
+            (Object.keys(player.rentals) as (keyof RegisteredPlayer['rentals'])[]).forEach(rentalKey => {
+                if (player.rentals[rentalKey] && rentalKey !== 'bbBullets') { // Don't return consumables
+                    const itemName = rentalMapping[rentalKey];
+                    if (itemName) {
+                        const current = rentalUpdates.get(itemName) || { returned: 0 };
+                        rentalUpdates.set(itemName, { returned: current.returned + 1 });
+                    }
+                }
+            });
+        });
+
+        if (rentalUpdates.size === 0) {
+            console.log("No items to return.");
+            return;
+        }
+
+        await runTransaction(db, async (transaction) => {
+            for (const [itemName, update] of rentalUpdates.entries()) {
+                const inventoryQuery = query(collection(db, 'inventory'), where('name', '==', itemName));
+                const inventorySnapshot = await getDocs(inventoryQuery);
+
+                if (!inventorySnapshot.empty) {
+                    const itemDoc = inventorySnapshot.docs[0];
+                    const itemRef = doc(db, 'inventory', itemDoc.id);
+                    const currentItem = itemDoc.data() as InventoryItem;
+
+                    const newCheckedOut = Math.max(0, currentItem.quantity_checked_out - update.returned);
+                    const newAvailable = currentItem.quantity_total - newCheckedOut - currentItem.quantity_damaged;
+
+                    transaction.update(itemRef, {
+                        quantity_checked_out: newCheckedOut,
+                        quantity_available: newAvailable
+                    });
+                } else {
+                    console.warn(`Inventory item "${itemName}" not found for return.`);
+                }
+            }
+        });
+
+        console.log("Inventory successfully updated for returned items.");
+
+    } catch (error) {
+        console.error("Error returning rented items:", error);
+        throw error;
+    }
+};
+
+
 export const updateMissionStatus = async (missionId: string, status: "Upcoming" | "Active" | "Completed") => {
     const missionRef = doc(db, 'missions', missionId);
+    const missionDoc = await getDoc(missionRef);
+    if (!missionDoc.exists()) return;
+    const previousStatus = missionDoc.data().status;
+
     await updateDoc(missionRef, { status });
+
+    // If mission is being marked as completed, return the items.
+    if (status === 'Completed' && previousStatus !== 'Completed') {
+        await returnRentedItems(missionId);
+    }
 };
 
 export const registerPlayer = async (missionId: string, registration: RegisteredPlayer) => {

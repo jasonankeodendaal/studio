@@ -119,6 +119,7 @@ export default function AnalyticsClientPage() {
                     rentalRevenueTotal: 0,
                     attendance: 0,
                     missions: 0,
+                    rentalQuantities: { guns: 0, vests: 0, gloves: 0, bbBullets: 0 }
                 };
             }
             acc[month].totalRevenue += mission.totalRevenue;
@@ -126,9 +127,13 @@ export default function AnalyticsClientPage() {
             acc[month].rentalRevenueTotal += mission.rentalRevenueTotal;
             acc[month].attendance += mission.attendance;
             acc[month].missions += 1;
+            acc[month].rentalQuantities.guns += mission.rentalQuantities.guns;
+            acc[month].rentalQuantities.vests += mission.rentalQuantities.vests;
+            acc[month].rentalQuantities.gloves += mission.rentalQuantities.gloves;
+            acc[month].rentalQuantities.bbBullets += mission.rentalQuantities.bbBullets;
 
             return acc;
-        }, {} as Record<string, { totalRevenue: number; gameFeesTotal: number, rentalRevenueTotal: number, attendance: number, missions: number }>);
+        }, {} as Record<string, { totalRevenue: number; gameFeesTotal: number, rentalRevenueTotal: number, attendance: number, missions: number, rentalQuantities: any }>);
 
          const grandTotals = missionPerformance.reduce((acc, mission) => {
             if (mission.status !== 'Completed') return acc;
@@ -137,8 +142,12 @@ export default function AnalyticsClientPage() {
             acc.rentalRevenueTotal += mission.rentalRevenueTotal;
             acc.attendance += mission.attendance;
             acc.missions += 1;
+            acc.rentalQuantities.guns += mission.rentalQuantities.guns;
+            acc.rentalQuantities.vests += mission.rentalQuantities.vests;
+            acc.rentalQuantities.gloves += mission.rentalQuantities.gloves;
+            acc.rentalQuantities.bbBullets += mission.rentalQuantities.bbBullets;
             return acc;
-        }, { totalRevenue: 0, gameFeesTotal: 0, rentalRevenueTotal: 0, attendance: 0, missions: 0 });
+        }, { totalRevenue: 0, gameFeesTotal: 0, rentalRevenueTotal: 0, attendance: 0, missions: 0, rentalQuantities: { guns: 0, vests: 0, gloves: 0, bbBullets: 0 } });
 
         return {
             totalRevenue,
@@ -328,11 +337,26 @@ export default function AnalyticsClientPage() {
                                 <CardDescription>Revenue totals for completed missions.</CardDescription>
                             </CardHeader>
                             <CardContent>
-                                <Tabs defaultValue="monthly">
+                                <Tabs defaultValue="grand">
                                     <TabsList className="grid w-full grid-cols-2">
-                                        <TabsTrigger value="monthly">Monthly</TabsTrigger>
                                         <TabsTrigger value="grand">Grand Total</TabsTrigger>
+                                        <TabsTrigger value="monthly">Monthly</TabsTrigger>
                                     </TabsList>
+                                    <TabsContent value="grand" className="mt-4 space-y-4 text-sm">
+                                        <div className="space-y-2">
+                                            <h4 className="font-semibold">Revenue Streams</h4>
+                                            <div className="flex justify-between"><span>Game Fees:</span> <span>R{analytics.grandTotals.gameFeesTotal.toLocaleString()}</span></div>
+                                            <div className="flex justify-between"><span>Rental Revenue:</span> <span>R{analytics.grandTotals.rentalRevenueTotal.toLocaleString()}</span></div>
+                                            <div className="flex justify-between font-bold border-t pt-2 mt-2"><span>Grand Total:</span> <span>R{analytics.grandTotals.totalRevenue.toLocaleString()}</span></div>
+                                        </div>
+                                         <div className="space-y-2">
+                                            <h4 className="font-semibold">Rental Breakdown</h4>
+                                            <div className="flex justify-between"><span>Guns Rented:</span> <span>{analytics.grandTotals.rentalQuantities.guns}</span></div>
+                                            <div className="flex justify-between"><span>Vests Rented:</span> <span>{analytics.grandTotals.rentalQuantities.vests}</span></div>
+                                            <div className="flex justify-between"><span>Gloves Rented:</span> <span>{analytics.grandTotals.rentalQuantities.gloves}</span></div>
+                                            <div className="flex justify-between"><span>BBs Sold:</span> <span>{analytics.grandTotals.rentalQuantities.bbBullets}</span></div>
+                                        </div>
+                                    </TabsContent>
                                     <TabsContent value="monthly" className="mt-4">
                                         <div className="max-h-64 overflow-y-auto">
                                         <Table>
@@ -340,6 +364,7 @@ export default function AnalyticsClientPage() {
                                                 <TableRow>
                                                     <TableHead>Month</TableHead>
                                                     <TableHead>Revenue</TableHead>
+                                                    <TableHead>Attendance</TableHead>
                                                 </TableRow>
                                             </TableHeader>
                                             <TableBody>
@@ -347,16 +372,12 @@ export default function AnalyticsClientPage() {
                                                     <TableRow key={month}>
                                                         <TableCell>{month}</TableCell>
                                                         <TableCell>R{summary.totalRevenue.toLocaleString()}</TableCell>
+                                                        <TableCell>{summary.attendance}</TableCell>
                                                     </TableRow>
                                                 ))}
                                             </TableBody>
                                         </Table>
                                         </div>
-                                    </TabsContent>
-                                    <TabsContent value="grand" className="mt-4 space-y-2 text-sm">
-                                        <div className="flex justify-between"><span>Game Fees:</span> <span>R{analytics.grandTotals.gameFeesTotal.toLocaleString()}</span></div>
-                                        <div className="flex justify-between"><span>Rental Revenue:</span> <span>R{analytics.grandTotals.rentalRevenueTotal.toLocaleString()}</span></div>
-                                        <div className="flex justify-between font-bold border-t pt-2 mt-2"><span>Grand Total:</span> <span>R{analytics.grandTotals.totalRevenue.toLocaleString()}</span></div>
                                     </TabsContent>
                                 </Tabs>
                             </CardContent>
