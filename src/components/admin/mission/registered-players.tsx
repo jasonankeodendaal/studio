@@ -85,8 +85,8 @@ export function RegisteredPlayers({ players, mission, onAssignXpClick, onRegiste
                                 </TableCell>
                                 <TableCell>
                                     <div className="flex items-center gap-2">
-                                        <RankIcon rankName={player.rank} />
-                                        <Badge variant="secondary">{player.rank}</Badge>
+                                        <RankIcon rankName={player.rank} className="h-8 w-8"/>
+                                        <span className="text-xs">{player.rank}</span>
                                     </div>
                                 </TableCell>
                                 <TableCell>

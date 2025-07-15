@@ -94,7 +94,7 @@ export function RankPromotions({ players, onPromotePlayer }: RankPromotionsProps
                                             <TableRow key={rank.name}>
                                                 <TableCell>
                                                     <div className="flex items-center gap-2">
-                                                        <RankIcon rankName={rank.name} className="h-6 w-6"/>
+                                                        <RankIcon rankName={rank.name} className="h-8 w-8"/>
                                                         <span className="text-sm">{rank.name}</span>
                                                     </div>
                                                 </TableCell>

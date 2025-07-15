@@ -1,5 +1,6 @@
 
 import type { LucideIcon } from "lucide-react";
+import type { FunctionComponent, SVGProps } from "react";
 
 export type RegisteredPlayer = {
     id: string;
@@ -58,7 +59,7 @@ export type Player = {
 export type Rank = {
   name: string;
   xp: number;
-  icon: LucideIcon;
+  icon: FunctionComponent<SVGProps<SVGSVGElement>>;
 };
 
 export type RequiredGearItem = {
