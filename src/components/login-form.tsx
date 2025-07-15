@@ -28,7 +28,7 @@ const formSchema = z.object({
 export function LoginForm() {
   const router = useRouter();
   const { toast } = useToast();
-  const { players, dataLoaded } = useData();
+  const { players } = useData();
   const [isLoading, setIsLoading] = React.useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -79,7 +79,7 @@ export function LoginForm() {
             <FormItem>
               <FormLabel>Codename</FormLabel>
               <FormControl>
-                <Input placeholder="Enter your codename" {...field} disabled={isLoading || !dataLoaded} />
+                <Input placeholder="Enter your codename" {...field} disabled={isLoading} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -92,13 +92,13 @@ export function LoginForm() {
             <FormItem>
               <FormLabel>4-Digit PIN</FormLabel>
               <FormControl>
-                <Input type="password" placeholder="••••" {...field} disabled={isLoading || !dataLoaded} maxLength={4}/>
+                <Input type="password" placeholder="••••" {...field} disabled={isLoading} maxLength={4}/>
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
-        <Button type="submit" className="w-full font-headline text-lg" disabled={isLoading || !dataLoaded}>
+        <Button type="submit" className="w-full font-headline text-lg" disabled={isLoading}>
           {isLoading ? (
             <>
               <Loader2 className="mr-2 h-5 w-5 animate-spin" />
