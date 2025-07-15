@@ -65,7 +65,7 @@ export function ManageRequiredGear({ gearItems, onAdd, onDelete }: ManageRequire
         <Separator className="my-4" />
         <div className="space-y-3">
             <h3 className="font-bold text-lg">Configured Items</h3>
-            {gearItems.length > 0 ? (
+            {gearItems && gearItems.length > 0 ? (
                  <ul className="space-y-2">
                     {gearItems.map((item) => (
                         <li key={item.id} className="flex items-center justify-between gap-4 p-2 rounded-md bg-muted/50">
