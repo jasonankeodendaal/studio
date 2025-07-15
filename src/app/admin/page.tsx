@@ -1,6 +1,4 @@
 
-"use client";
-
 import * as React from "react";
 import { useRouter } from 'next/navigation';
 
@@ -81,8 +79,9 @@ const navSections = [
     { id: 'marketing', title: 'Marketing', icon: Sparkles },
 ];
 
-
+// This is now a Client Component because it uses hooks.
 function AdminDashboard({ initialTab }: { initialTab: string }) {
+  "use client";
   const router = useRouter();
   const { toast } = useToast();
   
@@ -386,7 +385,7 @@ function AdminDashboard({ initialTab }: { initialTab: string }) {
   );
 }
 
-
+// This is the default export, a Server Component that reads searchParams
 export default function AdminDashboardPage({ searchParams }: { searchParams: { tab?: string } }) {
     const tab = searchParams?.tab || 'missions';
     return (
