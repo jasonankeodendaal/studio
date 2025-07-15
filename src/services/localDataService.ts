@@ -563,7 +563,30 @@ export const addInventoryItem = async (item: Omit<InventoryItem, 'id'>): Promise
 
 export const updateInventoryItem = async (itemId: string, itemData: Partial<InventoryItem>) => {
     const itemRef = doc(db, 'inventory', itemId);
-    await updateDoc(itemRef, itemData);
+    const updateData = { ...itemData };
+
+    // Recalculate derived fields if necessary
+    const inventoryQuery = query(collection(db, 'inventory'), where('__name__', '==', itemId));
+    const inventorySnapshot = await getDocs(inventoryQuery);
+    if (!inventorySnapshot.empty) {
+        const currentItem = inventorySnapshot.docs[0].data() as InventoryItem;
+        
+        const quantity_total = updateData.quantity_total ?? currentItem.quantity_total;
+        const quantity_checked_out = updateData.quantity_checked_out ?? currentItem.quantity_checked_out;
+        const quantity_damaged = updateData.quantity_damaged ?? currentItem.quantity_damaged;
+        
+        const quantity_available = quantity_total - quantity_checked_out - quantity_damaged;
+        updateData.quantity_available = quantity_available;
+        
+        const condition = updateData.condition ?? currentItem.condition;
+        updateData.status = condition === 'Damaged' || condition === 'Maintenance' 
+            ? condition
+            : quantity_available > 0 ? 'Available' : 'In Use';
+
+        updateData.low_stock = quantity_available <= 2;
+    }
+    
+    await updateDoc(itemRef, updateData);
 };
 
 export const deleteInventoryItem = async (itemId: string) => {
