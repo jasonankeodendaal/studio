@@ -5,7 +5,7 @@ import * as React from "react";
 import { CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { PlusCircle, Trash2, X, Video } from "lucide-react";
+import { PlusCircle, Trash2, X, Video, Loader2 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Textarea } from "@/components/ui/textarea";
@@ -75,30 +75,23 @@ export function ManageMissionThemes({
       setIsSubmitting(true);
       
       let videoUrl: string | undefined = undefined;
-      if (newThemeVideoFile) {
-        try {
-            videoUrl = await uploadImage(newThemeVideoFile, `mission-theme-videos/${newThemeName.replace(/\s+/g, '-')}-${Date.now()}`);
-        } catch (error) {
-            toast({
-                variant: "destructive",
-                title: "Video Upload Failed",
-                description: "Could not upload briefing video. Please try again.",
-            });
-            setIsSubmitting(false);
-            return;
-        }
-      }
-
-      const newTheme: Omit<Theme, 'id'> = {
-        name: newThemeName,
-        description: newThemeDescription,
-        rules: newThemeRules || [],
-        xpActions: (newThemeXPActions || []).map(action => ({ ...action })), // Ensure plain objects
-        videoUrl,
-      };
-
+      
       try {
+        if (newThemeVideoFile) {
+            videoUrl = await uploadImage(newThemeVideoFile, `mission-theme-videos/${newThemeName.replace(/\s+/g, '-')}-${Date.now()}`);
+        }
+
+        const newTheme: Omit<Theme, 'id'> = {
+          name: newThemeName,
+          description: newThemeDescription,
+          rules: newThemeRules || [],
+          xpActions: (newThemeXPActions || []).map(action => ({ ...action })), // Ensure plain objects
+          videoUrl,
+        };
+        
         await onAdd(newTheme);
+
+        // Reset form state only on success
         setNewThemeName("");
         setNewThemeDescription("");
         setNewThemeRules([]);
@@ -113,6 +106,7 @@ export function ManageMissionThemes({
         toast({
           variant: "destructive",
           title: "Failed to add Mission Theme.",
+          description: "An error occurred while saving the theme.",
         });
       } finally {
         setIsSubmitting(false);
@@ -216,7 +210,7 @@ export function ManageMissionThemes({
                 <p className="text-xs text-muted-foreground mt-1">Upload a short video explaining this mission theme.</p>
             </div>
             <Button onClick={handleAddTheme} className="w-full" disabled={isSubmitting || !newThemeName || !newThemeDescription}>
-              <PlusCircle className="mr-2 h-4 w-4" />
+              {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <PlusCircle className="mr-2 h-4 w-4" />}
               {isSubmitting ? "Adding..." : "Add Mission Theme"}
             </Button>
           </div>

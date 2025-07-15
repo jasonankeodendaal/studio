@@ -5,7 +5,7 @@ import * as React from "react";
 import { CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { PlusCircle, Trash2, X, Video } from "lucide-react";
+import { PlusCircle, Trash2, X, Video, Loader2 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Textarea } from "@/components/ui/textarea";
@@ -97,30 +97,23 @@ export function ManageMissionTypes({
       setIsSubmitting(true);
        
       let videoUrl: string | undefined = undefined;
-      if (newTypeVideoFile) {
-        try {
-            videoUrl = await uploadImage(newTypeVideoFile, `mission-type-videos/${newTypeName.replace(/\s+/g, '-')}-${Date.now()}`);
-        } catch (error) {
-            toast({
-                variant: "destructive",
-                title: "Video Upload Failed",
-                description: "Could not upload briefing video. Please try again.",
-            });
-            setIsSubmitting(false);
-            return;
-        }
-      }
-
-      const newType: Omit<MissionType, 'id'> = {
-        name: newTypeName,
-        description: newTypeDescription,
-        rules: newTypeRules || [],
-        xpActions: (newTypeXPActions || []).map(action => ({ ...action })), // Ensure plain objects
-        videoUrl,
-      };
-
+      
       try {
+        if (newTypeVideoFile) {
+            videoUrl = await uploadImage(newTypeVideoFile, `mission-type-videos/${newTypeName.replace(/\s+/g, '-')}-${Date.now()}`);
+        }
+
+        const newType: Omit<MissionType, 'id'> = {
+            name: newTypeName,
+            description: newTypeDescription,
+            rules: newTypeRules || [],
+            xpActions: (newTypeXPActions || []).map(action => ({ ...action })), // Ensure plain objects
+            videoUrl,
+        };
+        
         await onAdd(newType);
+
+        // Reset form state only on success
         setNewTypeName("");
         setNewTypeDescription("");
         setNewTypeRules([]);
@@ -129,6 +122,7 @@ export function ManageMissionTypes({
         setNewTypeVideoFile(null);
         const fileInput = document.getElementById('type-video-upload') as HTMLInputElement;
         if (fileInput) fileInput.value = "";
+
       } catch (error) {
         toast({ variant: "destructive", title: "Failed to add Mission Type." });
       } finally {
@@ -233,7 +227,7 @@ export function ManageMissionTypes({
                 <p className="text-xs text-muted-foreground mt-1">Upload a short video explaining this mission type.</p>
             </div>
             <Button onClick={handleAddType} className="w-full" disabled={isSubmitting || !newTypeName || !newTypeDescription}>
-              <PlusCircle className="mr-2 h-4 w-4" />
+               {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <PlusCircle className="mr-2 h-4 w-4" />}
               {isSubmitting ? "Adding..." : "Add Mission Type"}
             </Button>
           </div>
