@@ -8,12 +8,12 @@ import { Button } from "@/components/ui/button";
 import { Loader2, Clapperboard, Play, Download, Wand2, Mic } from "lucide-react";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
-import type { Mission } from "@/lib/types";
+import type { MissionType } from "./manage-mission-types";
 import { generateTts } from "@/ai/flows/generate-tts-flow";
 import { generateMarketingImage } from "@/ai/flows/generate-marketing-image-flow";
 
 type BriefingVideoGeneratorProps = {
-  missions: Mission[];
+  missionTypes: MissionType[];
 };
 
 const AnimatedText = ({ text, isPlaying }: { text: string; isPlaying: boolean }) => {
@@ -37,8 +37,8 @@ const AnimatedText = ({ text, isPlaying }: { text: string; isPlaying: boolean })
   );
 };
 
-export function BriefingVideoGenerator({ missions }: BriefingVideoGeneratorProps) {
-  const [selectedMissionId, setSelectedMissionId] = React.useState<string | null>(null);
+export function BriefingVideoGenerator({ missionTypes }: BriefingVideoGeneratorProps) {
+  const [selectedMissionTypeId, setSelectedMissionTypeId] = React.useState<string | null>(null);
   const [isGenerating, setIsGenerating] = React.useState(false);
   const [generatedAudio, setGeneratedAudio] = React.useState<string | null>(null);
   const [generatedImage, setGeneratedImage] = React.useState<string | null>(null);
@@ -47,8 +47,7 @@ export function BriefingVideoGenerator({ missions }: BriefingVideoGeneratorProps
   const audioRef = React.useRef<HTMLAudioElement>(null);
   const { toast } = useToast();
 
-  const upcomingMissions = missions.filter(m => m.status === 'Upcoming');
-  const selectedMission = missions.find(m => m.id === selectedMissionId);
+  const selectedMissionType = missionTypes.find(m => m.id === selectedMissionTypeId);
   
   React.useEffect(() => {
     const audioElement = audioRef.current;
@@ -69,10 +68,9 @@ export function BriefingVideoGenerator({ missions }: BriefingVideoGeneratorProps
     };
   }, [generatedAudio]);
 
-
   const handleGenerate = async () => {
-    if (!selectedMission) {
-      toast({ variant: "destructive", title: "Please select a mission." });
+    if (!selectedMissionType) {
+      toast({ variant: "destructive", title: "Please select a mission type." });
       return;
     }
 
@@ -83,9 +81,11 @@ export function BriefingVideoGenerator({ missions }: BriefingVideoGeneratorProps
     try {
       toast({ title: "Generating assets...", description: "AI is creating the audio and image. This may take a moment." });
       
-      const ttsPromise = generateTts({ text: selectedMission.details, voice: 'Hadar' });
+      const briefingText = `Mission Type: ${selectedMissionType.name}. Objective: ${selectedMissionType.description}. Rules: ${selectedMissionType.rules.join('. ')}.`;
+      
+      const ttsPromise = generateTts({ text: briefingText, voice: 'Hadar' });
       const imagePromise = generateMarketingImage({
-        prompt: `Dramatic, cinematic background image for a military mission briefing video titled '${selectedMission.name}'. Theme: ${selectedMission.theme}. Mood: serious, tactical.`,
+        prompt: `Dramatic, cinematic background image for a military mission briefing video about a game mode called '${selectedMissionType.name}'. Objective: ${selectedMissionType.description}. Mood: serious, tactical.`,
         width: 1280,
         height: 720,
       });
@@ -101,7 +101,6 @@ export function BriefingVideoGenerator({ missions }: BriefingVideoGeneratorProps
       if (imageResult.imageUrl) {
         setGeneratedImage(imageResult.imageUrl);
       } else {
-        // Fallback image if generation fails
         setGeneratedImage("https://iili.io/FVlDXn9.png");
       }
 
@@ -125,6 +124,10 @@ export function BriefingVideoGenerator({ missions }: BriefingVideoGeneratorProps
         audioRef.current.play();
     }
   };
+  
+  const briefingText = selectedMissionType 
+    ? `Objective: ${selectedMissionType.description}. Rules: ${selectedMissionType.rules.join('. ')}`
+    : "";
 
   return (
     <Card className="bg-black/50 backdrop-blur-sm border-white/20">
@@ -137,25 +140,25 @@ export function BriefingVideoGenerator({ missions }: BriefingVideoGeneratorProps
               Briefing Video Studio
             </CardTitle>
             <CardDescription>
-              Generate a shareable video with AI voiceover for any upcoming mission.
+              Generate a shareable video with AI voiceover for any mission type.
             </CardDescription>
           </CardHeader>
           <div className="space-y-6">
             <div>
-              <label className="text-sm font-medium">1. Select Upcoming Mission</label>
-              <Select onValueChange={setSelectedMissionId} disabled={isGenerating}>
+              <label className="text-sm font-medium">1. Select Mission Type</label>
+              <Select onValueChange={setSelectedMissionTypeId} disabled={isGenerating}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Choose a mission..." />
+                  <SelectValue placeholder="Choose a mission type..." />
                 </SelectTrigger>
                 <SelectContent>
-                  {upcomingMissions.map((mission) => (
-                    <SelectItem key={mission.id} value={mission.id}>{mission.name}</SelectItem>
+                  {missionTypes.map((type) => (
+                    <SelectItem key={type.id} value={type.id!}>{type.name}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
             
-            <Button onClick={handleGenerate} disabled={isGenerating || !selectedMissionId} className="w-full">
+            <Button onClick={handleGenerate} disabled={isGenerating || !selectedMissionTypeId} className="w-full">
               {isGenerating ? (
                 <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Generating Assets...</>
               ) : (
@@ -187,14 +190,14 @@ export function BriefingVideoGenerator({ missions }: BriefingVideoGeneratorProps
                 <p>Generating...</p>
               </div>
             )}
-            {!isGenerating && generatedImage && selectedMission && (
+            {!isGenerating && generatedImage && selectedMissionType && (
               <>
                 <Image src={generatedImage} alt="AI generated briefing background" layout="fill" className="object-cover" />
                 <div className="absolute inset-0 bg-black/60" />
                 <div className="relative z-10 text-white p-8">
-                  <h2 className="font-headline text-4xl mb-4 text-primary">{selectedMission.name}</h2>
+                  <h2 className="font-headline text-4xl mb-4 text-primary">{selectedMissionType.name}</h2>
                   <div className="max-h-60 overflow-y-auto pr-4 text-lg leading-relaxed">
-                     <AnimatedText text={selectedMission.details} isPlaying={isPlaying} />
+                     <AnimatedText text={briefingText} isPlaying={isPlaying} />
                   </div>
                 </div>
               </>
@@ -212,7 +215,7 @@ export function BriefingVideoGenerator({ missions }: BriefingVideoGeneratorProps
                 <Play /> Play Preview
               </Button>
               <Button asChild className="w-full" variant="outline">
-                <a href={generatedAudio} download={`briefing-audio-${selectedMission?.name.replace(/\s/g, '_')}.wav`}>
+                <a href={generatedAudio} download={`briefing-audio-${selectedMissionType?.name.replace(/\s/g, '_')}.wav`}>
                   <Download /> Download Audio
                 </a>
               </Button>

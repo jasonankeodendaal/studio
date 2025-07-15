@@ -356,7 +356,7 @@ function AdminDashboard() {
                         <MarketingImageGenerator />
                       </TabsContent>
                       <TabsContent value="video" className="mt-4">
-                        <BriefingVideoGenerator missions={missions} />
+                        <BriefingVideoGenerator missionTypes={missionTypes} />
                       </TabsContent>
                     </Tabs>
                  </Section>
