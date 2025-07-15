@@ -17,45 +17,54 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { LogIn } from 'lucide-react';
+import { LogIn, Loader2 } from 'lucide-react';
+import { useData } from '@/services/localDataService';
 
 const formSchema = z.object({
-  username: z.string().min(1, { message: "Username is required." }),
-  password: z.string().min(1, { message: "Password is required." }),
+  username: z.string().min(1, { message: "Codename is required." }),
+  password: z.string().min(1, { message: "PIN is required." }),
 });
 
 export function LoginForm() {
   const router = useRouter();
   const { toast } = useToast();
+  const { players, dataLoaded } = useData();
   const [isLoading, setIsLoading] = React.useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      username: "Bosjol",
+      username: "",
       password: "",
     },
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
-    // Simulate API call
+
+    // Simulate API call and validation
     setTimeout(() => {
       // Admin Login
       if (values.username.toLowerCase() === 'bosjol' && values.password === 'tactical123') {
         router.push('/admin');
-      } 
-      // Basic Player Login (for prototype purposes)
-      else if (values.password === 'player') {
-         router.push('/dashboard');
+        return;
       }
-      else {
+
+      // Player Login
+      const player = players.find(p => p.codename.toLowerCase() === values.username.toLowerCase());
+
+      if (player && player.pin === values.password) {
+        // In a real app, you'd set a session/cookie here.
+        // For this prototype, we redirect to the dashboard which has a hardcoded player ID.
+        router.push('/dashboard');
+      } else {
         toast({
           variant: "destructive",
           title: "Authentication Failed",
-          description: "Invalid username or password.",
+          description: "Invalid codename or PIN.",
         });
       }
+      
       setIsLoading(false);
     }, 1000);
   }
@@ -68,9 +77,9 @@ export function LoginForm() {
           name="username"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Username</FormLabel>
+              <FormLabel>Codename</FormLabel>
               <FormControl>
-                <Input placeholder="Enter your username" {...field} disabled={isLoading} />
+                <Input placeholder="Enter your codename" {...field} disabled={isLoading || !dataLoaded} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -81,17 +90,20 @@ export function LoginForm() {
           name="password"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Password</FormLabel>
+              <FormLabel>4-Digit PIN</FormLabel>
               <FormControl>
-                <Input type="password" placeholder="•••••••••" {...field} disabled={isLoading} />
+                <Input type="password" placeholder="••••" {...field} disabled={isLoading || !dataLoaded} maxLength={4}/>
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
-        <Button type="submit" className="w-full font-headline text-lg" disabled={isLoading}>
+        <Button type="submit" className="w-full font-headline text-lg" disabled={isLoading || !dataLoaded}>
           {isLoading ? (
-            'Authenticating...'
+            <>
+              <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+              Authenticating...
+            </>
           ) : (
             <>
               <LogIn className="mr-2 h-5 w-5" />
