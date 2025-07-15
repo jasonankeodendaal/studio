@@ -36,7 +36,7 @@ const formSchema = z.object({
   fullName: z.string().min(1, "Full name is required."),
   email: z.string().email("Invalid email address."),
   phone: z.string().min(1, "Phone number is required."),
-  age: z.coerce.number().min(1, "Age is required.").positive("Age must be positive."),
+  age: z.coerce.number().min(16, "You must be at least 16 years old.").max(99),
 });
 
 type AddPlayerFormProps = {
@@ -56,7 +56,7 @@ export function AddPlayerForm({ isOpen, onOpenChange, onPlayerSubmit }: AddPlaye
       fullName: "",
       email: "",
       phone: "",
-      age: 0,
+      age: 18,
     },
   });
 
