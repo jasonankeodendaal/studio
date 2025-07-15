@@ -4,11 +4,11 @@
 
 import * as React from "react";
 import Link from 'next/link';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import Image from 'next/image';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { PlusCircle, Trash2 } from "lucide-react";
+import { PlusCircle, Trash2, Calendar, MapPin, Users, Settings } from "lucide-react";
 import { AddMissionForm } from "@/components/admin/add-mission-form";
 import type { Mission, RequiredGearItem } from "@/lib/types";
 import type { MissionType, Theme } from "./manage-mission-types";
@@ -24,6 +24,78 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { useToast } from "@/hooks/use-toast";
+
+
+const getStatusVariant = (status: Mission['status']) => {
+    switch (status) {
+      case 'Active': return 'default';
+      case 'Completed': return 'destructive';
+      default: return 'secondary';
+    }
+};
+
+const MissionCard = ({ mission, onDelete }: { mission: Mission; onDelete: (id: string) => void; }) => {
+    return (
+        <Card className="flex flex-col bg-card/80 backdrop-blur-sm hover:border-primary transition-all overflow-hidden group">
+            {mission.imageUrl && (
+                <div className="relative h-40 w-full overflow-hidden">
+                    <Image
+                        src={mission.imageUrl}
+                        alt={mission.name}
+                        fill
+                        className="object-cover rounded-t-lg group-hover:scale-105 transition-transform duration-300"
+                        data-ai-hint="airsoft battle"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
+                    <Badge variant={getStatusVariant(mission.status)} className="absolute top-2 left-2">{mission.status}</Badge>
+                </div>
+            )}
+            <CardHeader className="pt-4">
+                <CardTitle className="font-headline text-xl">{mission.name}</CardTitle>
+                <CardDescription>{mission.theme}</CardDescription>
+            </CardHeader>
+            <CardContent className="flex-grow space-y-3 text-sm">
+                <div className="flex items-center gap-2 text-muted-foreground">
+                    <Calendar className="h-4 w-4" />
+                    <span>{new Date(mission.date).toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+                </div>
+                <div className="flex items-center gap-2 text-muted-foreground">
+                    <MapPin className="h-4 w-4" />
+                    <span>{mission.location}</span>
+                </div>
+                 <div className="flex items-center gap-2 text-muted-foreground">
+                    <Users className="h-4 w-4" />
+                    <span>{mission.registeredPlayers?.length || 0} Registered</span>
+                </div>
+            </CardContent>
+            <CardFooter className="flex items-center justify-between gap-2">
+                <Button asChild className="w-full">
+                    <Link href={`/admin/mission/${mission.id}`}>
+                        <Settings /> Manage
+                    </Link>
+                </Button>
+                <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                        <Button variant="destructive" size="icon"><Trash2/></Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                This action cannot be undone. This will permanently delete the mission
+                                and all associated log data.
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction onClick={() => onDelete(mission.id)}>Delete</AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
+            </CardFooter>
+        </Card>
+    )
+}
 
 
 type ManageMissionsProps = {
@@ -56,14 +128,6 @@ export function ManageMissions({ missions, missionTypes, missionThemes, location
         })
     }
   };
-  
-  const getStatusVariant = (status: Mission['status']) => {
-    switch (status) {
-      case 'Active': return 'default';
-      case 'Completed': return 'destructive';
-      default: return 'secondary';
-    }
-  };
 
   return (
     <>
@@ -79,59 +143,16 @@ export function ManageMissions({ missions, missionTypes, missionThemes, location
           </Button>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Mission</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {missions.map((mission) => (
-                <TableRow key={mission.id}>
-                  <TableCell className="font-medium">{mission.name}</TableCell>
-                  <TableCell>
-                    <Badge variant={getStatusVariant(mission.status)}>
-                      {mission.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>{new Date(mission.date).toLocaleDateString('en-ZA')}</TableCell>
-                  <TableCell className="text-right space-x-2">
-                    <Button asChild variant="outline" size="sm">
-                       <Link href={`/admin/mission/${mission.id}`}>Manage</Link>
-                    </Button>
-                     <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                           <Button variant="destructive" size="icon"><Trash2/></Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                            <AlertDialogHeader>
-                                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-                                <AlertDialogDescription>
-                                    This action cannot be undone. This will permanently delete the mission
-                                    and all associated log data.
-                                </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                <AlertDialogAction onClick={() => handleDelete(mission.id)}>Delete</AlertDialogAction>
-                            </AlertDialogFooter>
-                        </AlertDialogContent>
-                    </AlertDialog>
-                  </TableCell>
-                </TableRow>
-              ))}
-               {missions.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={4} className="text-center text-muted-foreground">
-                    No missions found.
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                {missions.map((mission) => (
+                    <MissionCard key={mission.id} mission={mission} onDelete={handleDelete} />
+                ))}
+            </div>
+            {missions.length === 0 && (
+                <div className="text-center py-16 text-muted-foreground">
+                    No missions created yet. Click "Add Mission" to get started.
+                </div>
+            )}
         </CardContent>
       </Card>
       <AddMissionForm
