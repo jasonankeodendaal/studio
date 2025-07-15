@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import type { Player, Rank } from "@/lib/types";
 import { RankIcon } from "../rank-icon";
 import { ranks } from "@/lib/mock-data";
-import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import {
   Dialog,
@@ -19,6 +19,8 @@ import {
   DialogDescription,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
 
 type RankPromotionsProps = {
   players: Player[];
@@ -76,18 +78,22 @@ export function RankPromotions({ players, onPromotePlayer }: RankPromotionsProps
                 </div>
             </div>
             <div className="space-y-4">
-                <CardDescription>
+                 <CardDescription>
                     This is a preview of the rank structure. Click any badge for details. See the full list below.
                 </CardDescription>
-                 {Object.entries(tiers).map(([tierName, tierRanks]) => (
-                    <div key={tierName}>
-                        <h4 className="font-bold text-sm text-muted-foreground mb-2">{tierName}</h4>
-                        <ScrollArea className="w-full whitespace-nowrap rounded-md">
-                            <div className="flex w-max space-x-4 pb-4">
+                <Tabs defaultValue={Object.keys(tiers)[0]} className="w-full">
+                    <TabsList className="grid w-full grid-cols-3 md:grid-cols-5 text-xs h-auto flex-wrap">
+                        {Object.keys(tiers).map((tierName, index) => (
+                           <TabsTrigger key={tierName} value={tierName} className="h-full py-1.5 text-xs leading-tight">Tier {index + 1}</TabsTrigger>
+                        ))}
+                    </TabsList>
+                    {Object.entries(tiers).map(([tierName, tierRanks]) => (
+                        <TabsContent key={tierName} value={tierName} className="mt-4">
+                            <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 gap-4">
                                 {tierRanks.map(rank => (
-                                    <Dialog key={rank.name}>
+                                     <Dialog key={rank.name}>
                                         <DialogTrigger asChild>
-                                            <Button variant="ghost" className="h-auto flex flex-col items-center justify-center gap-2 rounded-md bg-muted/50 p-2 hover:bg-muted w-24">
+                                             <Button variant="ghost" className="h-auto flex flex-col items-center justify-center gap-2 rounded-md bg-muted/50 p-2 hover:bg-muted w-full aspect-square">
                                                 <RankIcon rankName={rank.name} className="h-10 w-10"/>
                                                 <span className="text-xs text-center leading-tight whitespace-normal">{rank.name}</span>
                                             </Button>
@@ -106,10 +112,9 @@ export function RankPromotions({ players, onPromotePlayer }: RankPromotionsProps
                                     </Dialog>
                                 ))}
                             </div>
-                            <ScrollBar orientation="horizontal" />
-                        </ScrollArea>
-                    </div>
-                 ))}
+                        </TabsContent>
+                    ))}
+                </Tabs>
             </div>
         </CardContent>
         <CardContent>
