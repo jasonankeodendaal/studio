@@ -30,7 +30,7 @@ export default function PlayerDashboardPage() {
 
     React.useEffect(() => {
         // This code runs only on the client, after hydration
-        const storedPlayerId = localStorage.getItem('loggedInPlayerId');
+        const storedPlayerId = sessionStorage.getItem('loggedInPlayerId');
         if (!storedPlayerId) {
             router.push('/');
         } else {
@@ -39,7 +39,7 @@ export default function PlayerDashboardPage() {
     }, [router]);
     
     const handleLogout = () => {
-        localStorage.removeItem('loggedInPlayerId');
+        sessionStorage.removeItem('loggedInPlayerId');
         router.push('/');
     };
 

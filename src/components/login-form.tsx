@@ -54,8 +54,8 @@ export function LoginForm() {
       const player = players.find(p => p.codename.toLowerCase() === values.username.toLowerCase());
 
       if (player && player.pin === values.password) {
-        // Save player ID to localStorage to simulate a session
-        localStorage.setItem('loggedInPlayerId', player.id);
+        // Save player ID to sessionStorage to simulate a session
+        sessionStorage.setItem('loggedInPlayerId', player.id);
         router.push('/dashboard');
       } else {
         toast({

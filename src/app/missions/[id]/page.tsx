@@ -44,7 +44,7 @@ export default function MissionDetailPage() {
     const [loggedInPlayerId, setLoggedInPlayerId] = React.useState<string | null>(null);
 
     React.useEffect(() => {
-        const storedPlayerId = localStorage.getItem('loggedInPlayerId');
+        const storedPlayerId = sessionStorage.getItem('loggedInPlayerId');
         if (storedPlayerId) {
             setLoggedInPlayerId(storedPlayerId);
         } else {
