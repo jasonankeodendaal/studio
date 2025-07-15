@@ -4,7 +4,7 @@
 import * as React from "react";
 import Image from "next/image";
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Award, Ban, BarChart, Calendar, Edit, Gem, Hash, KeyRound, Loader2, Mail, Phone, Shield, User, UserCheck, Swords, History, Shirt } from "lucide-react";
+import { ArrowLeft, Award, Ban, BarChart, Calendar, Edit, Gem, Hash, KeyRound, Loader2, Mail, Phone, Shield, User, UserCheck, Swords, History, Shirt, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -200,6 +200,8 @@ export default function PlayerClientPage({ playerId }: { playerId: string }) {
                                 <InfoItem icon={Mail} label="Email" value={player.email} />
                                 <InfoItem icon={Phone} label="Phone" value={player.phone} />
                                 <InfoItem icon={Calendar} label="Age" value={`${player.age} years`} />
+                                <InfoItem icon={MapPin} label="Location" value={player.location} />
+                                <InfoItem icon={KeyRound} label="Login PIN" value={player.pin ? "••••" : "Not set"} />
                                 <Separator />
                                 <InfoItem icon={User} label="Bio" value={player.bio || 'No bio provided.'} />
                             </CardContent>
