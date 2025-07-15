@@ -30,7 +30,7 @@ export default function Home() {
     <>
       <main className="relative flex min-h-screen items-center justify-center bg-black p-4">
         <AnimatedBackground />
-        <div className="relative z-20 grid w-full max-w-6xl grid-cols-1 overflow-hidden rounded-lg border border-primary/20 shadow-2xl md:grid-cols-2">
+        <div className="relative z-20 w-full max-w-md overflow-hidden rounded-lg border border-primary/20 shadow-2xl">
           <div className="bg-card/50 p-8 md:p-12 backdrop-blur-sm">
             <div className="flex items-center gap-4 mb-6">
               <Crosshair className="h-10 w-10 text-primary" />
@@ -55,9 +55,6 @@ export default function Home() {
                     Sign Up for Duty
                 </Button>
             </div>
-          </div>
-          <div className="relative hidden h-full min-h-[400px] items-center justify-center overflow-hidden md:flex bg-black/50">
-             {/* The right-side panel can remain simple as the background is complex */}
           </div>
         </div>
       </main>
