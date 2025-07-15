@@ -274,7 +274,7 @@ function AdminDashboard() {
                         missions={missions}
                         missionTypes={missionTypes} 
                         missionThemes={missionThemes}
-                        locations={locations.map(l => l.name)}
+                        locations={locations}
                         requiredGearItems={requiredGearItems}
                         onMissionAdd={handleAddMission}
                         onMissionDelete={handleDeleteMission}

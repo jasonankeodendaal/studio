@@ -24,6 +24,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { useToast } from "@/hooks/use-toast";
+import type { LocationType } from "@/app/admin/page";
 
 
 const getStatusVariant = (status: Mission['status']) => {
@@ -102,7 +103,7 @@ type ManageMissionsProps = {
   missions: Mission[];
   missionTypes: MissionType[];
   missionThemes: Theme[];
-  locations: string[];
+  locations: LocationType[];
   requiredGearItems: RequiredGearItem[];
   onMissionAdd: (mission: Omit<Mission, 'id'>) => Promise<void>;
   onMissionDelete: (missionId: string) => Promise<void>;

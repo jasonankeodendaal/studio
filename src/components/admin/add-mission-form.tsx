@@ -44,6 +44,7 @@ import type { MissionType, Theme } from "./manage-mission-types";
 import { useToast } from "@/hooks/use-toast";
 import { uploadImage } from "@/services/localDataService";
 import { generateMissionDetails } from "@/ai/flows/generate-mission-details-flow";
+import type { LocationType } from "@/app/admin/page";
 
 const formSchema = z.object({
   name: z.string().min(1, "Mission name is required."),
@@ -78,7 +79,7 @@ type AddMissionFormProps = {
   onOpenChange: (isOpen: boolean) => void;
   missionTypes: MissionType[];
   missionThemes: Theme[];
-  locations: string[];
+  locations: LocationType[];
   requiredGearItems: RequiredGearItem[];
   onMissionSubmit: (mission: Omit<Mission, 'id'>) => Promise<void>;
   mission?: Mission;
@@ -259,7 +260,7 @@ export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThem
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {locations.map(location => <SelectItem key={location} value={location}>{location}</SelectItem>)}
+                          {locations.map(location => <SelectItem key={location.id} value={location.name}>{location.name}</SelectItem>)}
                         </SelectContent>
                       </Select>
                       <FormMessage />

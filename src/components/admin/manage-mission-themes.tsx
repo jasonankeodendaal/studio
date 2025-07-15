@@ -217,7 +217,7 @@ export function ManageMissionThemes({
           <Separator className="my-4"/>
           <Accordion type="single" collapsible className="w-full">
             {missionThemes.map((theme) => (
-              <AccordionItem value={theme.name} key={theme.id}>
+              <AccordionItem value={theme.id || theme.name} key={theme.id}>
                  <div className="flex items-center justify-between">
                     <AccordionTrigger className="flex-grow">{theme.name}</AccordionTrigger>
                     {theme.videoUrl && (
