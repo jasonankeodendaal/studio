@@ -107,9 +107,10 @@ export function PlayerLogs({ players, onSuspendPlayer, onAddPlayer, onPromotePla
     let filtered = players;
 
     if (searchTerm) {
+      const lowercasedSearchTerm = searchTerm.toLowerCase();
       filtered = filtered.filter(player =>
-        player.codename.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        player.fullName.toLowerCase().includes(searchTerm.toLowerCase())
+        (player.codename && player.codename.toLowerCase().includes(lowercasedSearchTerm)) ||
+        (player.fullName && player.fullName.toLowerCase().includes(lowercasedSearchTerm))
       );
     }
 
@@ -125,9 +126,9 @@ export function PlayerLogs({ players, onSuspendPlayer, onAddPlayer, onPromotePla
     // In a real app, you'd sort by a 'createdAt' timestamp.
     const sorted = [...filtered].sort((a, b) => {
         if (sortOrder === 'newest') {
-            return b.id.localeCompare(a.id);
+            return (b.id || '').localeCompare(a.id || '');
         } else {
-            return a.id.localeCompare(b.id);
+            return (a.id || '').localeCompare(b.id || '');
         }
     });
 
