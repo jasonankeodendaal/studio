@@ -89,13 +89,12 @@ export function RankPromotions({ players, onPromotePlayer }: RankPromotionsProps
                     </TabsList>
                     {Object.entries(tiers).map(([tierName, tierRanks]) => (
                         <TabsContent key={tierName} value={tierName} className="mt-4">
-                            <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 gap-4">
+                            <div className="grid grid-cols-5 sm:grid-cols-6 md:grid-cols-7 lg:grid-cols-9 gap-4">
                                 {tierRanks.map(rank => (
                                      <Dialog key={rank.name}>
                                         <DialogTrigger asChild>
-                                             <Button variant="ghost" className="h-28 w-full p-2 flex flex-col items-center justify-center gap-2 rounded-md bg-muted/50 hover:bg-muted whitespace-normal text-center">
-                                                <RankIcon rankName={rank.name} className="h-16 w-16 flex-shrink-0"/>
-                                                <span className="text-xs text-center leading-tight">{rank.name}</span>
+                                             <Button variant="ghost" className="h-auto aspect-square w-full p-2 flex flex-col items-center justify-center gap-2 rounded-md bg-muted/50 hover:bg-muted">
+                                                <RankIcon rankName={rank.name} className="h-full w-full flex-shrink-0"/>
                                             </Button>
                                         </DialogTrigger>
                                         <DialogContent className="sm:max-w-md">
