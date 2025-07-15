@@ -179,7 +179,7 @@ export default function PlayerClientPage({ playerId }: { playerId: string }) {
                             </CardHeader>
                             <CardContent className="grid grid-cols-2 gap-6">
                                <InfoItem icon={Shield} label="Rank" value={player.rank} />
-                               <InfoItem icon={Award} label="Total XP" value={player.xp.toLocaleString()} />
+                               <InfoItem icon={Award} label="Total XP" value={player.xp?.toLocaleString() ?? '0'} />
                                <InfoItem icon={Swords} label="Missions Attended" value={missionsAttended.length} />
                                <InfoItem icon={Hash} label="Player Code" value={player.playerCode} />
                             </CardContent>
@@ -283,3 +283,6 @@ export default function PlayerClientPage({ playerId }: { playerId: string }) {
 }
 
 
+
+
+    
