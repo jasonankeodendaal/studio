@@ -27,29 +27,18 @@ const generateMarketingImageFlow = ai.defineFlow(
   },
   async (input) => {
     
-    const promptParts: (string | { media: { url: string } } | { text: string })[] = [{ text: input.prompt }];
+    // Construct a detailed prompt that includes the dimensions
+    const fullPrompt = `${input.prompt}. The required image dimensions are ${input.width} pixels wide by ${input.height} pixels tall.`;
 
-    if (input.referencePhotoDataUri) {
-        promptParts.unshift({ media: { url: input.referencePhotoDataUri } });
-        promptParts.push({ text: "Use the provided image as a strong reference for style, subject, and composition."})
-    }
-    
     const { media } = await ai.generate({
-      // IMPORTANT: This specific model is required for image generation.
-      model: 'googleai/gemini-2.0-flash-preview-image-generation',
+      // Using the latest stable model for image generation
+      model: 'googleai/gemini-1.5-flash-latest', 
       prompt: input.referencePhotoDataUri 
-        ? [ { media: { url: input.referencePhotoDataUri } }, { text: input.prompt } ]
-        : input.prompt,
+        ? [ { media: { url: input.referencePhotoDataUri } }, { text: fullPrompt } ]
+        : fullPrompt,
       config: {
-        responseModalities: ['IMAGE'], // Request only an image response
-        output: {
-            image: {
-                // We must provide output format, width, and height.
-                format: "png",
-                width: input.width,
-                height: input.height
-            }
-        }
+        // Both TEXT and IMAGE are now required for this model
+        responseModalities: ['TEXT', 'IMAGE'],
       },
        // Lowering safety thresholds slightly for creative/military contexts
       safetySettings: [
