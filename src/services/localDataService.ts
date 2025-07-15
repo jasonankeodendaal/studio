@@ -3,7 +3,7 @@
 
 import * as React from 'react';
 import { db, storage } from '@/lib/firebase/config';
-import { collection, doc, onSnapshot, addDoc, updateDoc, deleteDoc, setDoc, getDocs, query, where } from 'firebase/firestore';
+import { collection, doc, onSnapshot, addDoc, updateDoc, deleteDoc, setDoc, getDocs, query, where, writeBatch } from 'firebase/firestore';
 import { ref, uploadString, getDownloadURL, deleteObject } from 'firebase/storage';
 import type { Broadcast, Mission, Player, Rank, RequiredGearItem, RegisteredPlayer } from "@/lib/types";
 import { MissionType, Theme } from "@/components/admin/manage-mission-types";
@@ -12,30 +12,97 @@ import type { MissionLogEvent } from "@/components/admin/mission/mission-log";
 import { ranks as mockRanks } from "@/lib/mock-data";
 
 
-type CollectionData<T> = {
-    [key: string]: T[];
-};
-
-type AppData = {
-    missions: Mission[];
-    players: Player[];
-    missionTypes: MissionType[];
-    missionThemes: Theme[];
-    locations: LocationType[];
-    requiredGearItems: RequiredGearItem[];
-    missionLogs: MissionLogEvent[];
-    broadcasts: Broadcast[];
-};
-
-const collectionsToFetch = [
-    'missions',
-    'players',
-    'missionTypes',
-    'missionThemes',
-    'locations',
-    'requiredGearItems',
-    'missionLogs',
-    'broadcasts'
+const initialMissionThemes: Omit<Theme, 'id'>[] = [
+    {
+        name: "🏙️ Urban Raid",
+        description: "Atmosphere: Concrete buildings, tight corridors, plywood 'rooms', urban props (cars, barrels).",
+        rules: ["No full-auto indoors.", "Grenades & smokes allowed.", "3-minute respawn waves."],
+        xpActions: [
+            { action: "Confirmed kill inside building", value: 50 },
+            { action: "Room clear leader", value: 100 }
+        ]
+    },
+    {
+        name: "🌲 Bush War Recon",
+        description: "Atmosphere: Dense bush, trees, hidden trenches, natural cover.",
+        rules: ["Stealth kills worth double.", "Hit = go down, must be revived in 3 mins or bleed out."],
+        xpActions: [
+            { action: "Undetected recon", value: 100 },
+            { action: "Revive under fire", value: 50 }
+        ]
+    },
+    {
+        name: "💰 Heist & Extraction",
+        description: "Atmosphere: Bank-themed tents, 'vaults', cashbags, armed guards.",
+        rules: ["Attackers steal cash bags.", "Guards get no respawns."],
+        xpActions: [
+            { action: "Per loot bag extracted", value: 250 },
+            { action: "Vault defense MVP", value: 150 }
+        ]
+    },
+    {
+        name: "☢️ Fallout Zone",
+        description: "Atmosphere: Post-nuclear disaster area with radiation zones (marked with red/yellow tape), “gas zones”.",
+        rules: ["O2 tokens (cards) must be used every 5 mins or you're out.", "Rad zones require masks."],
+        xpActions: [
+            { action: "Surviving entire round with O2 intact", value: 200 },
+            { action: "Per rad zone passed", value: 100 }
+        ]
+    },
+    {
+        name: "🕵️ Spy Hunt",
+        description: "Atmosphere: One player on each team is a double agent.",
+        rules: ["Spies sabotage objectives from inside.", "Team must identify and 'vote out' or eliminate spy."],
+        xpActions: [
+            { action: "Uncovering enemy spy", value: 300 },
+            { action: "Spy completes mission", value: 200 }
+        ]
+    },
+    {
+        name: "🛰️ Data Uplink",
+        description: "Atmosphere: Laptops, USB props, satellite dishes, comms gear.",
+        rules: ["Upload “intel” by reaching uplink stations and scanning data.", "Must hold for 60 seconds."],
+        xpActions: [
+            { action: "Per upload", value: 150 },
+            { action: "Per defended station", value: 50 }
+        ]
+    },
+    {
+        name: "💣 Bomb Run",
+        description: "Atmosphere: Tactical environment with bomb crates, alarms, LED timers.",
+        rules: ["One active bomb carried across field.", "10-minute fuse timer."],
+        xpActions: [
+            { action: "Successful detonation", value: 200 },
+            { action: "Defusing under pressure", value: 100 }
+        ]
+    },
+    {
+        name: "🏦 Hostage Rescue",
+        description: "Atmosphere: One room with a “VIP” (staff or player), ropes or cuffs.",
+        rules: ["Rescuers must breach, disarm guards, and extract hostage.", "Hostage must survive."],
+        xpActions: [
+            { action: "Live hostage return", value: 250 },
+            { action: "Per guard eliminated", value: 75 }
+        ]
+    },
+    {
+        name: "🏃 VIP Escort",
+        description: "Atmosphere: Single unarmed VIP escorted across hostile territory.",
+        rules: ["No full-auto; protect VIP for 10 minutes.", "Respawn once per team."],
+        xpActions: [
+            { action: "Successful escort", value: 300 },
+            { action: "VIP survival", value: 150 }
+        ]
+    },
+    {
+        name: "🎯 Kill Confirmed",
+        description: "Atmosphere: Fast-paced skirmish with dog tags/cards dropped on death.",
+        rules: ["Kills only count if tags collected.", "Reviving removes tag."],
+        xpActions: [
+            { action: "Per confirmed tag", value: 50 },
+            { action: "Preventing tag pickup", value: 25 }
+        ]
+    }
 ];
 
 // --- Helper Functions ---
@@ -81,6 +148,23 @@ export function useData() {
     const [dataLoaded, setDataLoaded] = React.useState(false);
 
     React.useEffect(() => {
+        const seedData = async () => {
+            const themesCollection = collection(db, 'missionThemes');
+            const snapshot = await getDocs(themesCollection);
+            if (snapshot.empty) {
+                console.log("Seeding initial mission themes...");
+                const batch = writeBatch(db);
+                initialMissionThemes.forEach(theme => {
+                    const docRef = doc(themesCollection);
+                    batch.set(docRef, theme);
+                });
+                await batch.commit();
+                console.log("Seeding complete.");
+            }
+        };
+
+        seedData().catch(console.error);
+
         const unsubscribes = collectionsToFetch.map(collectionName => {
             const q = collection(db, collectionName);
             return onSnapshot(q, (querySnapshot) => {
@@ -92,40 +176,49 @@ export function useData() {
                  if (!dataLoaded) setDataLoaded(true);
             }, (error) => {
                 console.error(`Error fetching ${collectionName}:`, error);
-                // If there's an error (e.g., missing permissions), we can still mark data as "loaded" to stop the spinner
                 if (!dataLoaded) setDataLoaded(true);
             });
         });
 
         return () => unsubscribes.forEach(unsub => unsub());
-    }, [dataLoaded]); // Rerun only if dataLoaded state changes, which it won't after the first load.
+    }, [dataLoaded]); 
 
     return { ...data, dataLoaded };
 }
 
+type AppData = {
+    missions: Mission[];
+    players: Player[];
+    missionTypes: MissionType[];
+    missionThemes: Theme[];
+    locations: LocationType[];
+    requiredGearItems: RequiredGearItem[];
+    missionLogs: MissionLogEvent[];
+    broadcasts: Broadcast[];
+};
+
+const collectionsToFetch = [
+    'missions',
+    'players',
+    'missionTypes',
+    'missionThemes',
+    'locations',
+    'requiredGearItems',
+    'missionLogs',
+    'broadcasts'
+];
+
+
 
 // --- Service Functions ---
 
-const generateId = (prefix: string) => `${prefix}-${new Date().getTime()}-${Math.random().toString(36).substr(2, 9)}`;
-
 export const uploadImage = async (file: File, path: string): Promise<string> => {
-  // For production, use Firebase Storage. For this prototype, we'll keep using Data URIs
-  // to avoid CORS and storage rule setup for users.
-  // The UI will still show "uploading" but it's an instant conversion.
    return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result as string);
         reader.onerror = (error) => reject(error);
         reader.readAsDataURL(file);
     });
-
-  // --- Real Firebase Storage Implementation (for reference) ---
-  /*
-  const storageRef = ref(storage, path);
-  const snapshot = await uploadBytes(file, storageRef);
-  const downloadURL = await getDownloadURL(snapshot.ref);
-  return downloadURL;
-  */
 };
 
 export const addMission = async (mission: Omit<Mission, 'id'>): Promise<string> => {
@@ -146,7 +239,6 @@ export const updateMission = async (missionId: string, missionData: Partial<Omit
 export const deleteMission = async (missionId: string) => {
     await deleteDoc(doc(db, 'missions', missionId));
     
-    // Also delete associated mission logs
     const logsQuery = query(collection(db, 'missionLogs'), where('missionId', '==', missionId));
     const logsSnapshot = await getDocs(logsQuery);
     logsSnapshot.forEach(async (logDoc) => {
