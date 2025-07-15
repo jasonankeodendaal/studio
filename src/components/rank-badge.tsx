@@ -81,10 +81,11 @@ export const CorporalBadge = (props: React.SVGProps<SVGSVGElement>) => (
         </defs>
         <g filter="url(#corporal-shadow)">
             <path d="M50 15L85 35V75L50 95L15 75V35L50 15Z" fill="url(#corporal-metal)" stroke="#4b5563" strokeWidth="1.5" />
+            <path d="M40 70 L35 65 L60 40 L65 45 Z" fill="#4b5563" stroke="#222" strokeWidth="1"/>
+            <path d="M60 70 L65 65 L40 40 L35 45 Z" fill="#4b5563" stroke="#222" strokeWidth="1"/>
             <g filter="url(#corporal-bevel)">
                 <path d="M30 65L50 55L70 65" stroke="#d1d5db" strokeWidth="5" strokeLinecap="round"/>
                 <path d="M30 55L50 45L70 55" stroke="#d1d5db" strokeWidth="5" strokeLinecap="round"/>
-                <path d="M30 45L50 35L70 45" stroke="#d1d5db" strokeWidth="5" strokeLinecap="round"/>
             </g>
         </g>
     </svg>
@@ -108,10 +109,11 @@ export const SergeantBadge = (props: React.SVGProps<SVGSVGElement>) => (
         </defs>
         <g filter="url(#sergeant-shadow)">
             <path d="M50 15L85 35V75L50 95L15 75V35L50 15Z" fill="url(#sergeant-base)" stroke="#000" strokeWidth="2"/>
+            <path d="M50 70 L40 75 L45 65 L55 65 L60 75 Z" fill="#78716c" />
+            <path d="M50 70 L50 45 L45 40 L55 40 Z" fill="#78716c" />
             <path d="M30 65L50 55L70 65" stroke="url(#sergeant-metal)" strokeWidth="5" strokeLinecap="round"/>
             <path d="M30 55L50 45L70 55" stroke="url(#sergeant-metal)" strokeWidth="5" strokeLinecap="round"/>
             <path d="M30 45L50 35L70 45" stroke="url(#sergeant-metal)" strokeWidth="5" strokeLinecap="round"/>
-            <path d="M30 75L50 85L70 75" stroke="url(#sergeant-metal)" strokeWidth="5" strokeLinecap="round"/>
         </g>
     </svg>
 );
@@ -147,11 +149,7 @@ export const WarrantOfficerBadge = (props: React.SVGProps<SVGSVGElement>) => (
 export const CommanderBadge = (props: React.SVGProps<SVGSVGElement>) => (
      <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
         <defs>
-            <radialGradient id="commander-gem-grad" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#86efac" />
-                <stop offset="100%" stopColor="#166534" />
-            </radialGradient>
-            <linearGradient id="commander-base-metal" x1="0.5" y1="0" x2="0.5" y2="1">
+             <linearGradient id="commander-base-metal" x1="0.5" y1="0" x2="0.5" y2="1">
                 <stop stopColor="#78716c"/>
                 <stop offset="1" stopColor="#44403c"/>
             </linearGradient>
@@ -162,12 +160,12 @@ export const CommanderBadge = (props: React.SVGProps<SVGSVGElement>) => (
              <filter id="commander-shadow" x="-20%" y="-20%" width="140%" height="140%">
                 <feDropShadow dx="4" dy="6" stdDeviation="4" floodColor="#000" floodOpacity="0.6"/>
             </filter>
+             <path id="skull" d="M42 35 C 40 25, 60 25, 58 35 C 65 45, 35 45, 42 35 M 40 50 C 35 60, 45 65, 50 60 C 55 65, 65 60, 60 50" fill="url(#commander-gold)"/>
         </defs>
         <g filter="url(#commander-shadow)">
             <path d="M50 15L85 35V75L50 95L15 75V35L50 15Z" fill="url(#commander-base-metal)" stroke="#1c1917" strokeWidth="2"/>
-            <path d="M25 40L50 25L75 40L50 55L25 40Z" fill="url(#commander-gold)" stroke="#713f12" strokeWidth="2" />
+            <use href="#skull" />
             <path d="M20 70C30 60 40 50 50 55C60 50 70 60 80 70" stroke="url(#commander-gold)" strokeWidth="3" fill="none" />
-            <circle cx="50" cy="55" r="7" fill="url(#commander-gem-grad)" stroke="#14532d"/>
         </g>
     </svg>
 );
@@ -188,12 +186,18 @@ export const SpecOpsBadge = (props: React.SVGProps<SVGSVGElement>) => (
          <filter id="specops-shadow" x="-20%" y="-20%" width="140%" height="140%">
             <feDropShadow dx="5" dy="8" stdDeviation="5" floodColor="#000" floodOpacity="0.7"/>
         </filter>
+        <g id="rifle" transform="translate(50 50) scale(0.4) translate(-50 -50)">
+            <rect x="10" y="45" width="80" height="10" fill="#a1a1aa" />
+            <rect x="20" y="35" width="15" height="10" fill="#a1a1aa" />
+            <rect x="70" y="40" width="20" height="5" fill="#a1a1aa" />
+            <rect x="90" y="47" width="10" height="6" fill="#a1a1aa" />
+        </g>
     </defs>
     <g filter="url(#specops-shadow)">
         <path d="M50 10L90 30V70L50 90L10 70V30L50 10Z" fill="url(#specops-metal)" stroke="#000" strokeWidth="2"/>
-        <path d="M50 50L75 65L50 80L25 65L50 50Z" fill="url(#specops-metal)" stroke="url(#specops-accent)" strokeWidth="2"/>
-        <path d="M30 35L50 20L70 35 M25 70L50 55L75 70 M50 20V55" stroke="url(#specops-accent)" strokeWidth="3" fill="none" strokeLinejoin="round" />
-        <circle cx="50" cy="50" r="4" fill="#60a5fa"/>
+        <use href="#rifle" transform="rotate(-45 50 50)"/>
+        <use href="#rifle" transform="rotate(45 50 50)"/>
+        <circle cx="50" cy="50" r="10" fill="none" stroke="url(#specops-accent)" strokeWidth="3"/>
     </g>
   </svg>
 );
@@ -207,17 +211,17 @@ export const LegendBadge = (props: React.SVGProps<SVGSVGElement>) => (
             <stop offset="1" stopColor="#111827" />
         </linearGradient>
         <linearGradient id="legend-accent" x1="0.5" y1="0" x2="0.5" y2="1">
-            <stop stopColor="#93c5fd" />
-            <stop offset="1" stopColor="#3b82f6" />
+            <stop stopColor="#fca5a5" />
+            <stop offset="1" stopColor="#b91c1c" />
         </linearGradient>
          <filter id="legend-shadow" x="-20%" y="-20%" width="140%" height="140%">
             <feDropShadow dx="5" dy="8" stdDeviation="5" floodColor="#000" floodOpacity="0.7"/>
         </filter>
-        <path id="legend-skull" d="M40 40 Q 50 30, 60 40 T 40 40 M 45 50 Q 50 60, 55 50 M 42 55 H 58 V 65 H 42 Z" />
+        <path id="legend-skull" d="M42 35 C 40 25, 60 25, 58 35 C 65 45, 35 45, 42 35 M 40 50 C 35 60, 45 65, 50 60 C 55 65, 65 60, 60 50 M45 42 L55 42" stroke="url(#legend-accent)" stroke-width="2" />
     </defs>
     <g filter="url(#legend-shadow)">
         <path d="M50 10L90 30V70L50 90L10 70V30L50 10Z" fill="url(#legend-metal)" stroke="#000" strokeWidth="2"/>
-        <use href="#legend-skull" fill="url(#legend-accent)" stroke="#1e3a8a" strokeWidth="1.5" />
+        <use href="#legend-skull" fill="#111827" />
         <path d="M25 25L40 40 M75 25L60 40 M25 75L40 60 M75 75L60 60" stroke="url(#legend-accent)" strokeWidth="3" />
     </g>
   </svg>
