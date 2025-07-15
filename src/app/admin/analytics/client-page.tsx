@@ -166,7 +166,9 @@ export default function AnalyticsClientPage() {
       attendance: { label: "Attendance", color: "hsl(var(--destructive))" },
     };
 
-    const filteredLeaderboard = analytics.playerLeaderboard.filter(p => p.codename.toLowerCase().includes(search.toLowerCase()));
+    const filteredLeaderboard = analytics.playerLeaderboard.filter(p => 
+        p && p.codename && p.codename.toLowerCase().includes(search.toLowerCase())
+    );
 
     return (
         <div className="text-foreground">
