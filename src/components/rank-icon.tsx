@@ -6,7 +6,7 @@ import { ranks } from "@/lib/mock-data";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { HelpCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { UnknownBadge } from "./cs-rank-badge";
+import { UnknownRank } from "./rank-badge";
 
 type RankIconProps = {
     rankName: string;
@@ -15,7 +15,7 @@ type RankIconProps = {
 
 export function RankIcon({ rankName, className }: RankIconProps) {
   const rank = ranks.find(r => r.name === rankName);
-  const IconComponent = rank ? rank.icon : UnknownBadge;
+  const IconComponent = rank ? rank.icon : UnknownRank;
   
   return (
     <TooltipProvider>

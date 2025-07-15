@@ -5,14 +5,13 @@ import type { MissionLogEvent } from '@/components/admin/mission/mission-log';
 import { inventory as mockInventory } from './inventory-data';
 import { 
     R1_Badge, R2_Badge, R3_Badge, R4_Badge, R5_Badge, R6_Badge,
-    R7_Badge, R8_Badge, R9_Badge, R10_Badge,
-    R11_Badge, R12_Badge, R13_Badge,
-    R14_Badge, R15_Badge, R16_Badge, R17_Badge,
-    R18_Badge, R19_Badge, R20_Badge, R21_Badge, R22_Badge, R23_Badge, R24_Badge,
-    R25_Badge, R26_Badge, R27_Badge, R28_Badge, R29_Badge, R30_Badge, R31_Badge,
-    R32_Badge, R33_Badge, R34_Badge, R35_Badge, R36_Badge, R37_Badge, R38_Badge,
-    R39_Badge, R40_Badge
-} from '@/components/cs-rank-badge';
+    R7_Badge, R8_Badge, R9_Badge, R10_Badge, R11_Badge, R12_Badge,
+    R13_Badge, R14_Badge, R15_Badge, R16_Badge, R17_Badge, R18_Badge,
+    R19_Badge, R20_Badge, R21_Badge, R22_Badge, R23_Badge, R24_Badge,
+    R25_Badge, R26_Badge, R27_Badge, R28_Badge, R29_Badge, R30_Badge,
+    R31_Badge, R32_Badge, R33_Badge, R34_Badge, R35_Badge, R36_Badge,
+    R37_Badge, R38_Badge, R39_Badge, R40_Badge
+} from '@/components/rank-badge';
 
 
 export const missions: Mission[] = [
