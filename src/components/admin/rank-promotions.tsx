@@ -4,7 +4,6 @@
 
 import * as React from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import type { Player, Rank } from "@/lib/types";
 import { RankIcon } from "../rank-icon";
@@ -93,7 +92,7 @@ export function RankPromotions({ players, onPromotePlayer }: RankPromotionsProps
                                 {tierRanks.map(rank => (
                                      <Dialog key={rank.name}>
                                         <DialogTrigger asChild>
-                                             <Button variant="ghost" className="h-24 w-full p-2 flex flex-col items-center justify-center gap-2 rounded-md bg-muted/50 hover:bg-muted">
+                                             <Button variant="ghost" className="h-24 w-full p-2 flex flex-col items-center justify-center gap-2 rounded-md bg-muted/50 hover:bg-muted whitespace-normal text-center">
                                                 <RankIcon rankName={rank.name} className="h-12 w-12 flex-shrink-0"/>
                                                 <span className="text-xs text-center leading-tight">{rank.name}</span>
                                             </Button>
