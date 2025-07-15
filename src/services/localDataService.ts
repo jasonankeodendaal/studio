@@ -156,7 +156,12 @@ export function useData() {
                 const batch = writeBatch(db);
                 initialMissionThemes.forEach(theme => {
                     const docRef = doc(themesCollection);
-                    batch.set(docRef, theme);
+                    // Ensure xpActions is an array of plain objects
+                    const themeToSave = {
+                        ...theme,
+                        xpActions: theme.xpActions.map(action => ({...action}))
+                    };
+                    batch.set(docRef, themeToSave);
                 });
                 await batch.commit();
                 console.log("Seeding complete.");
@@ -214,7 +219,8 @@ const collectionsToFetch = [
 
 export const uploadImage = async (file: File, path: string): Promise<string> => {
     const storageRef = ref(storage, path);
-    const snapshot = await uploadBytes(storageRef, file);
+    const metadata = { contentType: file.type };
+    const snapshot = await uploadBytes(storageRef, file, metadata);
     const downloadURL = await getDownloadURL(snapshot.ref);
     return downloadURL;
 };
