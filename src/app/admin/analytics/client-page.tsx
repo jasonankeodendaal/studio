@@ -85,6 +85,7 @@ export default function AnalyticsClientPage() {
             const revenueDetails = calculateMissionRevenueDetails(m);
             const attendance = m.registeredPlayers?.length || 0;
             return {
+                id: m.id,
                 name: m.name,
                 ...revenueDetails,
                 attendance,
@@ -260,7 +261,7 @@ export default function AnalyticsClientPage() {
                                     </TableHeader>
                                     <TableBody>
                                         {analytics.missionPerformance.map(m => (
-                                            <TableRow key={m.name}>
+                                            <TableRow key={m.id}>
                                                 <TableCell className="font-medium">{m.name}</TableCell>
                                                 <TableCell>{m.status}</TableCell>
                                                 <TableCell>R{m.gameFeesTotal.toLocaleString()}</TableCell>
@@ -303,7 +304,7 @@ export default function AnalyticsClientPage() {
                                                     <div className="flex items-center gap-2">
                                                         <Avatar className="h-8 w-8">
                                                             <AvatarImage src={p.avatar} />
-                                                            <AvatarFallback>{p.codename.charAt(0)}</AvatarFallback>
+                                                            <AvatarFallback>{p.codename?.charAt(0) ?? '?'}</AvatarFallback>
                                                         </Avatar>
                                                         <div>
                                                             <p className="font-medium">{p.codename}</p>

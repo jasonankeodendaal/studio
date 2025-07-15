@@ -42,7 +42,7 @@ const PlayerCard = ({ player }: { player: Player }) => {
                  <div className="flex items-start justify-between gap-4">
                     <Avatar className="h-16 w-16 border-2 border-muted">
                         <AvatarImage src={player.avatar} alt={player.codename} data-ai-hint="player avatar" />
-                        <AvatarFallback>{player.codename.charAt(0)}</AvatarFallback>
+                        <AvatarFallback>{player.codename?.charAt(0) ?? '?'}</AvatarFallback>
                     </Avatar>
                      <div className="text-right">
                         <Badge variant={player.status === 'active' ? 'default' : 'destructive'} className="absolute top-2 right-2">
