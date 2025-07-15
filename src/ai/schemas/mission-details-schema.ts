@@ -13,6 +13,7 @@ const XPActionSchema = z.object({
 });
 
 const MissionTypeSchema = z.object({
+  id: z.string().optional(),
   name: z.string(),
   description: z.string(),
   rules: z.array(z.string()),
@@ -20,6 +21,7 @@ const MissionTypeSchema = z.object({
 });
 
 const ThemeSchema = z.object({
+    id: z.string().optional(),
     name: z.string(),
     description: z.string(),
     rules: z.array(z.string()),

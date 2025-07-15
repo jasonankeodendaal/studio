@@ -33,7 +33,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { CalendarIcon, Loader2 } from "lucide-react";
+import { CalendarIcon, Loader2, Wand2 } from "lucide-react";
 import { format } from "date-fns";
 import { Calendar } from "@/components/ui/calendar";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -43,6 +43,7 @@ import { Textarea } from "@/components/ui/textarea";
 import type { MissionType, Theme } from "./manage-mission-types";
 import { useToast } from "@/hooks/use-toast";
 import { uploadImage } from "@/services/localDataService";
+import { generateMissionDetails } from "@/ai/flows/generate-mission-details-flow";
 
 const formSchema = z.object({
   name: z.string().min(1, "Mission name is required."),
@@ -85,7 +86,7 @@ type AddMissionFormProps = {
 
 export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThemes, locations, requiredGearItems, onMissionSubmit, mission }: AddMissionFormProps) {
   const [isSubmitting, setIsSubmitting] = React.useState(false);
-
+  const [isGenerating, setIsGenerating] = React.useState(false);
   const { toast } = useToast();
   const isEditMode = !!mission;
 
@@ -112,10 +113,6 @@ export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThem
     },
   });
 
-  const selectedMissionTypeName = form.watch("missionType");
-  const selectedThemeName = form.watch("theme");
-  const deathPenaltyValue = form.watch("deathPenalty");
-
   React.useEffect(() => {
     if (isOpen) {
         form.reset(isEditMode && mission ? {
@@ -129,7 +126,7 @@ export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThem
             commander: "Cmdr. van der Merwe",
             status: "Upcoming",
             gear: [],
-            details: "",
+            details: "Select a mission type and theme, then click 'Generate Briefing' to create a mission story with AI.",
             gameFee: 0,
             deathPenalty: 10,
             gearRentals: {
@@ -142,43 +139,45 @@ export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThem
     }
   }, [isOpen, isEditMode, mission, form]);
   
-  React.useEffect(() => {
-    const missionTypeObj = missionTypes.find(t => t.name === selectedMissionTypeName);
-    const themeObj = missionThemes.find(t => t.name === selectedThemeName);
+  const handleGenerateDetails = async () => {
+    const missionTypeName = form.getValues("missionType");
+    const themeName = form.getValues("theme");
+    const deathPenalty = form.getValues("deathPenalty");
 
+    const missionTypeObj = missionTypes.find(t => t.name === missionTypeName);
+    const themeObj = missionThemes.find(t => t.name === themeName);
+    
     if (!missionTypeObj || !themeObj) {
-      form.setValue("details", "");
+      toast({
+        variant: "destructive",
+        title: "Selection Required",
+        description: "Please select a mission type and theme before generating details.",
+      });
       return;
     }
-
-    const briefingParts = [];
     
-    briefingParts.push(`**Mission Intel**`);
-    briefingParts.push(`Objective: ${missionTypeObj.name} - ${missionTypeObj.description}`);
-    briefingParts.push(`Atmosphere: ${themeObj.name} - ${themeObj.description}`);
-    briefingParts.push(``);
-
-    briefingParts.push(`**RULES OF ENGAGEMENT:**`);
-    briefingParts.push(`- Elimination Penalty: -${deathPenaltyValue} XP`);
-    if (missionTypeObj.rules) {
-        missionTypeObj.rules.forEach(rule => briefingParts.push(`- ${rule}`));
+    setIsGenerating(true);
+    form.setValue("details", "AI is generating mission briefing...");
+    
+    try {
+        const result = await generateMissionDetails({ missionType: missionTypeObj, theme: themeObj, deathPenalty });
+        form.setValue("details", result.details);
+         toast({
+            title: "Briefing Generated",
+            description: "The mission briefing has been created by the AI.",
+        });
+    } catch (error) {
+        console.error("Failed to generate mission details:", error);
+        toast({
+            variant: "destructive",
+            title: "Generation Failed",
+            description: "The AI failed to generate a briefing. Please try again.",
+        });
+        form.setValue("details", "AI generation failed. Please try again.");
+    } finally {
+        setIsGenerating(false);
     }
-    if (themeObj.rules) {
-        themeObj.rules.forEach(rule => briefingParts.push(`- ${rule}`));
-    }
-    briefingParts.push(``);
-
-    briefingParts.push(`**XP AWARDS:**`);
-    if (missionTypeObj.xpActions) {
-        missionTypeObj.xpActions.forEach(xp => briefingParts.push(`- ${xp.action}: +${xp.value} XP`));
-    }
-    if (themeObj.xpActions) {
-        themeObj.xpActions.forEach(xp => briefingParts.push(`- ${xp.action}: +${xp.value} XP`));
-    }
-
-    form.setValue("details", briefingParts.join('\n'));
-
-  }, [selectedMissionTypeName, selectedThemeName, deathPenaltyValue, missionTypes, missionThemes, form]);
+  };
 
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
@@ -220,7 +219,7 @@ export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThem
       setIsSubmitting(false);
     }
   }
-  const isLoading = isSubmitting;
+  const isLoading = isSubmitting || isGenerating;
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -453,11 +452,15 @@ export function AddMissionForm({ isOpen, onOpenChange, missionTypes, missionThem
                 name="details"
                 render={({ field }) => (
                   <FormItem>
-                    <div className="flex items-center justify-between mb-2">
+                     <div className="flex items-center justify-between mb-2">
                         <FormLabel>Mission Briefing</FormLabel>
+                        <Button type="button" variant="outline" size="sm" onClick={handleGenerateDetails} disabled={isLoading}>
+                             {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wand2 />}
+                            Generate Briefing
+                        </Button>
                     </div>
                     <FormControl>
-                      <Textarea placeholder="Select a Mission Type and Theme to automatically generate a briefing." {...field} rows={10} disabled={isLoading} />
+                      <Textarea placeholder="Select a Mission Type and Theme, then click 'Generate Briefing' to create a mission story with AI." {...field} rows={10} disabled={isLoading} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

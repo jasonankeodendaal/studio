@@ -74,7 +74,7 @@ function AdminDashboard() {
   
   const { dataLoaded, missions, players, missionTypes, missionThemes, locations, requiredGearItems } = useData();
 
-  const tab = searchParams.get('tab') || 'analytics';
+  const tab = searchParams.get('tab') || 'missions';
 
   const handleTabChange = (value: string) => {
     router.push(`/admin?tab=${value}`, { scroll: false });
@@ -245,18 +245,14 @@ function AdminDashboard() {
             
             <Tabs value={tab} onValueChange={handleTabChange} className="w-full">
               <TabsList className="grid w-full grid-cols-6">
-                <TabsTrigger value="analytics">Analytics</TabsTrigger>
                 <TabsTrigger value="missions">Manage Missions</TabsTrigger>
+                <TabsTrigger value="analytics">Analytics</TabsTrigger>
                 <TabsTrigger value="logs">Player Logs</TabsTrigger>
                 <TabsTrigger value="promotions">Rank Promotions</TabsTrigger>
                 <TabsTrigger value="config">Configuration</TabsTrigger>
                 <TabsTrigger value="marketing">Marketing</TabsTrigger>
               </TabsList>
               
-              <TabsContent value="analytics" className="mt-6">
-                  <AnalyticsClientPage />
-              </TabsContent>
-
               <TabsContent value="missions" className="mt-6">
                 <Section title="Missions Overview" description="Create, edit, and deploy new operations.">
                     <ManageMissions 
@@ -269,6 +265,10 @@ function AdminDashboard() {
                         onMissionDelete={handleDeleteMission}
                     />
                 </Section>
+              </TabsContent>
+
+              <TabsContent value="analytics" className="mt-6">
+                  <AnalyticsClientPage />
               </TabsContent>
               
               <TabsContent value="logs" className="mt-6">
