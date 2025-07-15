@@ -40,6 +40,7 @@ import { Button } from "@/components/ui/button";
 import AnalyticsClientPage from './analytics/client-page';
 import { MarketingImageGenerator } from "@/components/admin/marketing-image-generator";
 import { MobileFooterNav } from "@/components/admin/mobile-footer-nav";
+import { BriefingVideoGenerator } from "@/components/admin/briefing-video-generator";
 
 
 export type LocationType = {
@@ -345,8 +346,19 @@ function AdminDashboard() {
               </TabsContent>
 
                <TabsContent value="marketing" className="mt-6">
-                 <Section title="AI Marketing Toolkit" description="Generate promotional images for missions, social media, and more.">
-                    <MarketingImageGenerator />
+                 <Section title="AI Marketing Toolkit" description="Generate promotional assets for missions, social media, and more.">
+                    <Tabs defaultValue="image" className="w-full">
+                      <TabsList className="grid w-full grid-cols-2">
+                        <TabsTrigger value="image">Image Generator</TabsTrigger>
+                        <TabsTrigger value="video">Briefing Video Generator</TabsTrigger>
+                      </TabsList>
+                      <TabsContent value="image" className="mt-4">
+                        <MarketingImageGenerator />
+                      </TabsContent>
+                      <TabsContent value="video" className="mt-4">
+                        <BriefingVideoGenerator missions={missions} />
+                      </TabsContent>
+                    </Tabs>
                  </Section>
               </TabsContent>
             </Tabs>
