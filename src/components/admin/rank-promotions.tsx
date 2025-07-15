@@ -93,7 +93,7 @@ export function RankPromotions({ players, onPromotePlayer }: RankPromotionsProps
                                 {tierRanks.map(rank => (
                                      <Dialog key={rank.name}>
                                         <DialogTrigger asChild>
-                                             <Button variant="ghost" className="h-auto aspect-square w-full p-2 flex flex-col items-center justify-center gap-2 rounded-md bg-muted/50 hover:bg-muted">
+                                             <Button variant="ghost" className="h-auto aspect-square w-full p-1 flex flex-col items-center justify-center gap-1 rounded-md hover:bg-muted/50">
                                                 <RankIcon rankName={rank.name} className="h-full w-full flex-shrink-0"/>
                                             </Button>
                                         </DialogTrigger>
