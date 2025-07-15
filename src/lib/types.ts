@@ -65,6 +65,7 @@ export type Rank = {
 export type RequiredGearItem = {
     id: string;
     label: string;
+    videoUrl?: string;
 };
 
 export type Broadcast = {
