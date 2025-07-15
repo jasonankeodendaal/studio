@@ -7,7 +7,7 @@ import { collection, doc, onSnapshot, addDoc, updateDoc, deleteDoc, setDoc, getD
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import type { Broadcast, Mission, Player, Rank, RequiredGearItem, RegisteredPlayer, InventoryItem } from "@/lib/types";
 import { MissionType, Theme } from "@/components/admin/manage-mission-types";
-import type { LocationType } from "@/app/admin/page";
+import type { LocationType } from "@/app/admin/admin-client-page";
 import type { MissionLogEvent } from "@/components/admin/mission/mission-log";
 import { ranks as mockRanks, inventory as mockInventory } from "@/lib/mock-data";
 
@@ -450,7 +450,7 @@ export const updateMissionStatus = async (missionId: string, status: "Upcoming" 
     await updateDoc(missionRef, { status });
 };
 
-export const reconcileMissionInventory = async (missionId: string, reconciliationData: { [itemId: string]: { returned: number, damaged: number, lost: number } }) => {
+export const reconcileMissionInventory = async (missionId: string, reconciliationData: { [itemId: string]: { returned: number; damaged: number; lost: number } }) => {
     await runTransaction(db, async (transaction) => {
         const missionRef = doc(db, 'missions', missionId);
         const missionDoc = await transaction.get(missionRef);
@@ -739,3 +739,5 @@ export const updateInventoryItem = async (itemId: string, itemData: Partial<Inve
 export const deleteInventoryItem = async (itemId: string) => {
     await deleteDoc(doc(db, 'inventory', itemId));
 };
+
+    
