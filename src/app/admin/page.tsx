@@ -28,12 +28,15 @@ import {
     deleteRequiredGearItem,
     sendBroadcast,
     addPlayer,
+    addInventoryItem,
+    updateInventoryItem,
+    deleteInventoryItem
 } from "@/services/localDataService";
 import { useToast } from "@/hooks/use-toast";
 import { BroadcastForm } from "@/components/admin/broadcast-form";
 import { ManageRequiredGear } from "@/components/admin/manage-required-gear";
-import type { Mission, Player, RequiredGearItem } from "@/lib/types";
-import { Loader2, ClipboardList, BarChart, Users, Trophy, Settings, Sparkles, LogOut } from "lucide-react";
+import type { Mission, Player, RequiredGearItem, InventoryItem } from "@/lib/types";
+import { Loader2, ClipboardList, BarChart, Users, Trophy, Settings, Sparkles, LogOut, Package, Euro } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -41,6 +44,7 @@ import AnalyticsClientPage from './analytics/client-page';
 import { MarketingImageGenerator } from "@/components/admin/marketing-image-generator";
 import { MobileFooterNav } from "@/components/admin/mobile-footer-nav";
 import { BriefingVideoGenerator } from "@/components/admin/briefing-video-generator";
+import { InventoryPage } from "@/components/admin/inventory/inventory-page";
 
 
 export type LocationType = {
@@ -71,7 +75,8 @@ const Section = ({ title, description, children }: { title: string, description:
 
 const navSections = [
     { id: 'missions', title: 'Missions', icon: ClipboardList },
-    { id: 'analytics', title: 'Analytics', icon: BarChart },
+    { id: 'inventory', title: 'Inventory', icon: Package },
+    { id: 'finance', title: 'Finance', icon: Euro },
     { id: 'logs', title: 'Players', icon: Users },
     { id: 'promotions', title: 'Ranks', icon: Trophy },
     { id: 'config', title: 'Config', icon: Settings },
@@ -84,7 +89,7 @@ function AdminDashboard() {
   const searchParams = useSearchParams();
   const { toast } = useToast();
   
-  const { dataLoaded, missions, players, missionTypes, missionThemes, locations, requiredGearItems } = useData();
+  const { dataLoaded, missions, players, missionTypes, missionThemes, locations, requiredGearItems, inventory } = useData();
 
   const tab = searchParams.get('tab') || 'missions';
 
@@ -259,9 +264,10 @@ function AdminDashboard() {
             </header>
             
             <Tabs value={tab} onValueChange={handleTabChange} className="w-full">
-              <TabsList className="hidden md:grid w-full grid-cols-6">
-                <TabsTrigger value="missions">Manage Missions</TabsTrigger>
-                <TabsTrigger value="analytics">Analytics</TabsTrigger>
+              <TabsList className="hidden md:grid w-full grid-cols-7">
+                <TabsTrigger value="missions">Missions</TabsTrigger>
+                <TabsTrigger value="inventory">Inventory</TabsTrigger>
+                <TabsTrigger value="finance">Finance & Analytics</TabsTrigger>
                 <TabsTrigger value="logs">Player Logs</TabsTrigger>
                 <TabsTrigger value="promotions">Rank Promotions</TabsTrigger>
                 <TabsTrigger value="config">Configuration</TabsTrigger>
@@ -282,7 +288,18 @@ function AdminDashboard() {
                 </Section>
               </TabsContent>
 
-              <TabsContent value="analytics" className="mt-6">
+              <TabsContent value="inventory" className="mt-6">
+                <Section title="Inventory Management" description="Track, manage, and assign all organizational assets.">
+                    <InventoryPage
+                        inventoryItems={inventory}
+                        onAddItem={addInventoryItem}
+                        onUpdateItem={updateInventoryItem}
+                        onDeleteItem={deleteInventoryItem}
+                    />
+                </Section>
+              </TabsContent>
+
+              <TabsContent value="finance" className="mt-6">
                   <AnalyticsClientPage />
               </TabsContent>
               

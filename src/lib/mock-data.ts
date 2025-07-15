@@ -39,7 +39,7 @@ import {
     Bot,
     Atom
 } from 'lucide-react';
-import type { Mission, Player, Rank } from './types';
+import type { Mission, Player, Rank, InventoryItem } from './types';
 import type { MissionLogEvent } from '@/components/admin/mission/mission-log';
 import { RankBadge, RecruitBadge, PrivateFirstClassBadge, CorporalBadge, SergeantBadge, WarrantOfficerBadge, CommanderBadge, SpecOpsBadge, LegendBadge, TitanPrestigeBadge } from '@/components/rank-badge';
 
@@ -235,4 +235,64 @@ export const players: Player[] = [
         bio: "Airsoft isn't just a game, it's a mindset. Stealth. Precision. Strike like a bat in the dark.", 
         pin: '9876' 
     },
+];
+
+export const inventory: Omit<InventoryItem, 'id'>[] = [
+    {
+        category: "Weapons",
+        name: "CM16 Raider AEG",
+        quantity_total: 10,
+        quantity_available: 6,
+        quantity_checked_out: 2,
+        quantity_damaged: 2,
+        rental: true,
+        condition: "Good",
+        status: "Available",
+        notes: "Last serviced June 2025. Stock #2 has a wobbly handguard.",
+        serial_number: "CM16-0102",
+        image_url: "https://iili.io/Jc9P2uV.png",
+        low_stock: false
+    },
+    {
+        category: "Protective Gear",
+        name: "Valken MI-7 Goggles",
+        quantity_total: 20,
+        quantity_available: 15,
+        quantity_checked_out: 5,
+        quantity_damaged: 0,
+        rental: true,
+        condition: "New",
+        status: "Available",
+        notes: "New shipment received.",
+        image_url: "https://iili.io/Jc9P2uV.png",
+        low_stock: false
+    },
+    {
+        category: "Consumables",
+        name: "0.25g Bio BBs (Bag)",
+        quantity_total: 50,
+        quantity_available: 30,
+        quantity_checked_out: 20,
+        quantity_damaged: 0,
+        rental: false,
+        condition: "New",
+        status: "Available",
+        notes: "Reorder when stock hits 10 bags.",
+        low_stock: false
+    },
+    {
+        category: "Accessories",
+        name: "Baofeng UV-5R Radio",
+        quantity_total: 8,
+        quantity_available: 7,
+        quantity_checked_out: 0,
+        quantity_damaged: 1,
+        rental: true,
+        condition: "Fair",
+        status: "Maintenance",
+        notes: "Radio #5 has a broken antenna, needs repair.",
+        serial_number: "BF-UV5R-007",
+        image_url: "https://iili.io/Jc9P2uV.png",
+        low_stock: true
+    }
 ];

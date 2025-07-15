@@ -1,4 +1,5 @@
 
+
 import type { LucideIcon } from "lucide-react";
 import type { FunctionComponent, SVGProps } from "react";
 
@@ -72,4 +73,32 @@ export type Broadcast = {
     id: string;
     message: string;
     timestamp: string;
+};
+
+export const InventoryCategories = [
+    "Weapons", "Magazines", "Protective Gear", "Uniforms & Clothing",
+    "Consumables", "Accessories", "Tools & Maintenance"
+] as const;
+
+export type InventoryCategory = typeof InventoryCategories[number];
+
+export const ItemConditions = ["New", "Good", "Fair", "Poor", "Damaged", "Maintenance"] as const;
+export type ItemCondition = typeof ItemConditions[number];
+
+export type InventoryItem = {
+    id: string;
+    category: InventoryCategory;
+    name: string;
+    quantity_total: number;
+    rental: boolean;
+    condition: ItemCondition;
+    notes?: string;
+    serial_number?: string;
+    image_url?: string;
+    // Calculated fields
+    quantity_available: number;
+    quantity_checked_out: number;
+    quantity_damaged: number;
+    status: 'Available' | 'In Use' | 'Maintenance' | 'Damaged';
+    low_stock: boolean;
 };

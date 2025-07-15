@@ -5,11 +5,11 @@ import * as React from 'react';
 import { db, storage } from '@/lib/firebase/config';
 import { collection, doc, onSnapshot, addDoc, updateDoc, deleteDoc, setDoc, getDocs, query, where, writeBatch } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import type { Broadcast, Mission, Player, Rank, RequiredGearItem, RegisteredPlayer } from "@/lib/types";
+import type { Broadcast, Mission, Player, Rank, RequiredGearItem, RegisteredPlayer, InventoryItem } from "@/lib/types";
 import { MissionType, Theme } from "@/components/admin/manage-mission-types";
 import type { LocationType } from "@/app/admin/page";
 import type { MissionLogEvent } from "@/components/admin/mission/mission-log";
-import { ranks as mockRanks } from "@/lib/mock-data";
+import { ranks as mockRanks, inventory as mockInventory } from "@/lib/mock-data";
 
 
 const initialMissionThemes: Omit<Theme, 'id'>[] = [
@@ -257,6 +257,7 @@ export function useData() {
         requiredGearItems: [],
         missionLogs: [],
         broadcasts: [],
+        inventory: [],
     });
     const [dataLoaded, setDataLoaded] = React.useState(false);
 
@@ -288,6 +289,20 @@ export function useData() {
                 });
                 await batch.commit();
                 console.log("Types seeding complete.");
+            }
+            
+            // Seed Inventory
+            const inventoryCollection = collection(db, 'inventory');
+            const inventorySnapshot = await getDocs(inventoryCollection);
+            if(inventorySnapshot.empty) {
+                console.log("Seeding initial inventory...");
+                const batch = writeBatch(db);
+                mockInventory.forEach(item => {
+                    const docRef = doc(inventoryCollection);
+                    batch.set(docRef, item);
+                });
+                await batch.commit();
+                console.log("Inventory seeding complete.");
             }
         };
 
@@ -323,6 +338,7 @@ type AppData = {
     requiredGearItems: RequiredGearItem[];
     missionLogs: MissionLogEvent[];
     broadcasts: Broadcast[];
+    inventory: InventoryItem[];
 };
 
 const collectionsToFetch = [
@@ -333,7 +349,8 @@ const collectionsToFetch = [
     'locations',
     'requiredGearItems',
     'missionLogs',
-    'broadcasts'
+    'broadcasts',
+    'inventory',
 ];
 
 
@@ -499,12 +516,8 @@ export const sendBroadcast = async (message: string) => {
 
 export const addLocation = async (location: Omit<LocationType, 'id'>) => {
     const locationData = { ...location };
-    if (!locationData.videoUrl) {
-        delete (locationData as Partial<LocationType>).videoUrl;
-    }
-    if (!locationData.imageUrl) {
-        delete (locationData as Partial<LocationType>).imageUrl;
-    }
+    if (!locationData.mapUrl) delete (locationData as Partial<LocationType>).mapUrl;
+    if (!locationData.imageUrl) delete (locationData as Partial<LocationType>).imageUrl;
     await addDoc(collection(db, 'locations'), locationData);
 };
 
@@ -514,9 +527,7 @@ export const deleteLocation = async (locationId: string) => {
 
 export const addMissionType = async (missionType: Omit<MissionType, 'id'>) => {
     const typeData = { ...missionType, xpActions: missionType.xpActions.map(a => ({...a})) };
-    if (!typeData.videoUrl) {
-        delete (typeData as Partial<MissionType>).videoUrl;
-    }
+    if (!typeData.videoUrl) delete (typeData as Partial<MissionType>).videoUrl;
     await addDoc(collection(db, 'missionTypes'), typeData);
 };
 
@@ -526,9 +537,7 @@ export const deleteMissionType = async (typeId: string) => {
 
 export const addMissionTheme = async (missionTheme: Omit<Theme, 'id'>) => {
     const themeData = { ...missionTheme, xpActions: missionTheme.xpActions.map(a => ({...a})) };
-    if (!themeData.videoUrl) {
-        delete (themeData as Partial<Theme>).videoUrl;
-    }
+    if (!themeData.videoUrl) delete (themeData as Partial<Theme>).videoUrl;
     await addDoc(collection(db, 'missionThemes'), themeData);
 };
 
@@ -538,12 +547,25 @@ export const deleteMissionTheme = async (themeId: string) => {
 
 export const addRequiredGearItem = async (item: Omit<RequiredGearItem, 'id'>) => {
     const itemData = { ...item };
-    if (!itemData.videoUrl) {
-        delete (itemData as Partial<RequiredGearItem>).videoUrl;
-    }
+    if (!itemData.videoUrl) delete (itemData as Partial<RequiredGearItem>).videoUrl;
     await addDoc(collection(db, 'requiredGearItems'), itemData);
 };
 
 export const deleteRequiredGearItem = async (itemId: string) => {
     await deleteDoc(doc(db, 'requiredGearItems', itemId));
+};
+
+// INVENTORY SERVICE FUNCTIONS
+export const addInventoryItem = async (item: Omit<InventoryItem, 'id'>): Promise<string> => {
+    const docRef = await addDoc(collection(db, 'inventory'), item);
+    return docRef.id;
+};
+
+export const updateInventoryItem = async (itemId: string, itemData: Partial<InventoryItem>) => {
+    const itemRef = doc(db, 'inventory', itemId);
+    await updateDoc(itemRef, itemData);
+};
+
+export const deleteInventoryItem = async (itemId: string) => {
+    await deleteDoc(doc(db, 'inventory', itemId));
 };
