@@ -4,14 +4,14 @@
 import * as React from "react";
 import Image from "next/image";
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Award, Ban, BarChart, Calendar, Edit, Gem, Hash, KeyRound, Loader2, Mail, Phone, Shield, User, UserCheck, Swords, History } from "lucide-react";
+import { ArrowLeft, Award, Ban, BarChart, Calendar, Edit, Gem, Hash, KeyRound, Loader2, Mail, Phone, Shield, User, UserCheck, Swords, History, Shirt } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
-import type { Player } from "@/lib/types";
+import type { Player, Mission } from "@/lib/types";
 import { ranks } from "@/lib/mock-data";
 import { useData, suspendPlayer, updatePlayer, resetPlayerPin } from "@/services/localDataService";
 import { useToast } from "@/hooks/use-toast";
@@ -27,6 +27,13 @@ const InfoItem = ({ icon: Icon, label, value }: { icon: React.ElementType, label
         </div>
     </div>
 );
+
+type RentalHistoryItem = {
+    missionName: string;
+    date: string;
+    item: string;
+    price: number;
+};
 
 export default function PlayerClientPage({ playerId }: { playerId: string }) {
     const router = useRouter();
@@ -98,6 +105,31 @@ export default function PlayerClientPage({ playerId }: { playerId: string }) {
     const progressPercentage = xpForNextRank > 0 ? Math.min((xpGainedInCurrentRank / xpForNextRank) * 100, 100) : 100;
     
     const missionsAttended = missions.filter(m => m.registeredPlayers?.some(rp => rp.id === player.id));
+
+    const rentalHistory = missionsAttended.flatMap(mission => {
+        const registration = mission.registeredPlayers.find(rp => rp.id === player.id);
+        if (!registration || !registration.rentals) return [];
+        
+        const rentals: RentalHistoryItem[] = [];
+        const rentalMapping: { [key: string]: string } = {
+            guns: 'Gun',
+            vests: 'Vest',
+            gloves: 'Gloves',
+            bbBullets: 'BBs / Ammo',
+        };
+
+        (Object.keys(registration.rentals) as Array<keyof typeof registration.rentals>).forEach(key => {
+            if (registration.rentals[key] && mission.gearRentals[key]?.available) {
+                rentals.push({
+                    missionName: mission.name,
+                    date: mission.date,
+                    item: rentalMapping[key],
+                    price: mission.gearRentals[key]?.price || 0,
+                });
+            }
+        });
+        return rentals;
+    }).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
     return (
         <>
@@ -174,8 +206,8 @@ export default function PlayerClientPage({ playerId }: { playerId: string }) {
                         </Card>
                     </div>
 
-                     {/* Right Column: Mission History */}
-                    <div className="lg:col-span-2">
+                     {/* Right Column: History */}
+                    <div className="lg:col-span-2 space-y-8">
                          <Card>
                             <CardHeader>
                                 <CardTitle className="font-headline text-destructive flex items-center gap-2">
@@ -202,6 +234,32 @@ export default function PlayerClientPage({ playerId }: { playerId: string }) {
                                 )}
                             </CardContent>
                         </Card>
+                         <Card>
+                            <CardHeader>
+                                <CardTitle className="font-headline text-destructive flex items-center gap-2">
+                                    <Shirt />
+                                    Rental History
+                                </CardTitle>
+                                <CardDescription>All gear this player has rented.</CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                {rentalHistory.length > 0 ? (
+                                    <ul className="space-y-3">
+                                        {rentalHistory.map((rental, index) => (
+                                            <li key={index} className="flex items-center justify-between p-3 rounded-md bg-muted/50">
+                                                <div>
+                                                    <p className="font-semibold">{rental.item}</p>
+                                                    <p className="text-xs text-muted-foreground">{rental.missionName} - {new Date(rental.date).toLocaleDateString()}</p>
+                                                </div>
+                                                <span className="font-mono text-sm">R{rental.price}</span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                ) : (
+                                    <p className="text-muted-foreground text-center py-4">No rental history found.</p>
+                                )}
+                            </CardContent>
+                        </Card>
                     </div>
                 </div>
 
@@ -221,3 +279,4 @@ export default function PlayerClientPage({ playerId }: { playerId: string }) {
         </>
     );
 }
+
