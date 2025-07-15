@@ -154,16 +154,16 @@ export const missionLog: MissionLogEvent[] = [
 // 🎖️ Airsoft XP Rank & Badge System
 export const ranks: Rank[] = [
     // Tier 1: Recruits
-    { name: 'Civilian', xp: 0, icon: Circle },
+    { name: 'Civilian', xp: 0, icon: User },
     { name: 'Recruit', xp: 100, icon: BadgeIcon },
     { name: 'Cadet', xp: 250, icon: ChevronUp },
-    { name: 'Private', xp: 500, icon: Award },
-    { name: 'Private First Class', xp: 750, icon: ChevronsUp },
-    { name: 'Lance Corporal', xp: 1000, icon: Star },
+    { name: 'Private', xp: 500, icon: ChevronsUp },
+    { name: 'Private First Class', xp: 750, icon: Award },
+    { name: 'Lance Corporal', xp: 1000, icon: ShieldHalf },
     { name: 'Corporal', xp: 1500, icon: ShieldCheck },
     
     // Tier 2: Fighters
-    { name: 'Sergeant', xp: 2000, icon: GalleryVertical },
+    { name: 'Sergeant', xp: 2000, icon: Star },
     { name: 'Staff Sergeant', xp: 2500, icon: Star },
     { name: 'Gunnery Sgt.', xp: 3000, icon: Rocket },
     { name: 'Warrant Officer', xp: 3500, icon: Shield },
@@ -174,7 +174,7 @@ export const ranks: Rank[] = [
 
     // Tier 3: Leaders
     { name: 'Lieutenant', xp: 8000, icon: Landmark },
-    { name: 'Captain', xp: 9000, icon: ShieldHalf },
+    { name: 'Captain', xp: 9000, icon: Shield },
     { name: 'Tactical Captain', xp: 10000, icon: Star },
     { name: 'Battle Planner', xp: 11000, icon: Map },
     { name: 'Major', xp: 12000, icon: Bird },

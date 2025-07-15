@@ -14,8 +14,8 @@ export default {
         'gradient-radial': 'radial-gradient(ellipse at center, var(--tw-gradient-stops))',
       },
       fontFamily: {
-        body: ['Roboto', 'sans-serif'],
-        headline: ['Orbitron', 'sans-serif'],
+        body: ['Inter', 'sans-serif'],
+        headline: ['"Exo 2"', 'sans-serif'],
         code: ['monospace'],
       },
       colors: {
