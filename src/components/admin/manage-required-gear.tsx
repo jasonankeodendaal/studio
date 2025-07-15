@@ -35,11 +35,13 @@ export function ManageRequiredGear({ gearItems, onAdd, onDelete }: ManageRequire
     if (newItemLabel.trim() && !isSubmitting) {
       setIsSubmitting(true);
       
-      let videoUrl: string | undefined = undefined;
+      const newItem: Omit<RequiredGearItem, 'id'> = {
+        label: newItemLabel.trim(),
+      };
 
       if (newItemVideoFile) {
         try {
-            videoUrl = await uploadImage(newItemVideoFile, `gear-videos/${newItemLabel.replace(/\s+/g, '-')}-${Date.now()}`);
+            newItem.videoUrl = await uploadImage(newItemVideoFile, `gear-videos/${newItemLabel.replace(/\s+/g, '-')}-${Date.now()}`);
         } catch (error) {
             toast({
                 variant: "destructive",
@@ -51,11 +53,6 @@ export function ManageRequiredGear({ gearItems, onAdd, onDelete }: ManageRequire
         }
       }
 
-      const newItem: Omit<RequiredGearItem, 'id'> = {
-        label: newItemLabel.trim(),
-        videoUrl,
-      };
-
       try {
         await onAdd(newItem);
         setNewItemLabel("");
@@ -64,7 +61,10 @@ export function ManageRequiredGear({ gearItems, onAdd, onDelete }: ManageRequire
         const fileInput = document.getElementById('gear-video-upload') as HTMLInputElement;
         if(fileInput) fileInput.value = "";
 
-      } finally {
+      } catch (error) {
+        toast({ variant: "destructive", title: "Failed to add gear item." });
+      }
+      finally {
         setIsSubmitting(false);
       }
     }
