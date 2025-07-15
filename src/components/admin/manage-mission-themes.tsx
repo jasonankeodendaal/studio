@@ -92,8 +92,8 @@ export function ManageMissionThemes({
       const newTheme: Omit<Theme, 'id'> = {
         name: newThemeName,
         description: newThemeDescription,
-        rules: newThemeRules,
-        xpActions: newThemeXPActions.map(action => ({ ...action })), // Ensure plain object for Firestore
+        rules: newThemeRules || [],
+        xpActions: (newThemeXPActions || []).map(action => ({ ...action })),
         videoUrl,
       };
 

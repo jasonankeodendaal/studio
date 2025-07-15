@@ -114,8 +114,8 @@ export function ManageMissionTypes({
       const newType: Omit<MissionType, 'id'> = {
         name: newTypeName,
         description: newTypeDescription,
-        rules: newTypeRules,
-        xpActions: newTypeXPActions.map(action => ({ ...action })), // Ensure plain object for Firestore
+        rules: newTypeRules || [],
+        xpActions: (newTypeXPActions || []).map(action => ({ ...action })),
         videoUrl,
       };
 
