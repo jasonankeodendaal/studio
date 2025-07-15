@@ -143,7 +143,7 @@ export default function PlayerClientPage({ playerId }: { playerId: string }) {
                     <div className="flex items-center gap-4">
                          <Avatar className="h-24 w-24 border-4 border-primary">
                             <AvatarImage src={player.avatar} alt={player.codename} data-ai-hint="player avatar"/>
-                            <AvatarFallback>{player.codename.charAt(0)}</AvatarFallback>
+                            <AvatarFallback>{player.codename?.charAt(0) ?? '?'}</AvatarFallback>
                         </Avatar>
                         <div>
                             <h1 className="font-headline text-3xl md:text-5xl font-bold tracking-wider">{player.codename}</h1>
@@ -281,4 +281,5 @@ export default function PlayerClientPage({ playerId }: { playerId: string }) {
         </>
     );
 }
+
 
