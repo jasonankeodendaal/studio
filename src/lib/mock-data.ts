@@ -106,7 +106,6 @@ export const missions: Mission[] = [
     date: '2024-07-20',
     commander: 'Cmdr. van der Merwe',
     status: 'Completed',
-    location: 'Aridian Wastes',
     registeredPlayers: [
         { id: 'alpha123', rentals: { guns: false, vests: false, gloves: false, bbBullets: false }, paymentStatus: 'Paid', paymentMethod: 'Card', totalFee: 200 }
     ]
