@@ -105,6 +105,119 @@ const initialMissionThemes: Omit<Theme, 'id'>[] = [
     }
 ];
 
+const initialMissionTypes: Omit<MissionType, 'id'>[] = [
+    {
+        name: "🔫 Search & Destroy",
+        description: "Classic tactical mission—Team A plants a bomb, Team B defends.",
+        rules: ["One life per round.", "Team A must plant and detonate the bomb.", "Team B defuses or eliminates all attackers."],
+        xpActions: [
+            { action: "Planting Bomb", value: 100 },
+            { action: "Bomb Detonation", value: 250 },
+            { action: "Defusing Bomb", value: 200 },
+            { action: "Kill", value: 50 },
+            { action: "Survived Round", value: 50 },
+        ]
+    },
+    {
+        name: "🚩 Capture the Flag",
+        description: "Steal the enemy flag and return it to your base.",
+        rules: ["Respawn allowed every 1–2 minutes.", "You must hold the flag for 30 seconds before capture is counted."],
+        xpActions: [
+            { action: "Capturing Flag", value: 300 },
+            { action: "Returning Flag", value: 150 },
+            { action: "Flag Carrier Elimination", value: 75 },
+            { action: "Flag Defense Kill", value: 50 },
+        ]
+    },
+    {
+        name: "🏰 Domination",
+        description: "Control 3 strategic zones (A, B, C).",
+        rules: ["Respawns every 1 minute.", "Must control zones for points to tick."],
+        xpActions: [
+            { action: "Capturing Point", value: 100 },
+            { action: "Holding Point (per minute)", value: 25 },
+            { action: "Zone Defense Kill", value: 40 },
+            { action: "Neutralizing Enemy Point", value: 50 },
+        ]
+    },
+    {
+        name: "🎯 Elimination (Team Deathmatch)",
+        description: "Classic all-out team vs team.",
+        rules: ["Set kill cap (e.g., 50 kills or 10 minutes).", "Unlimited respawns."],
+        xpActions: [
+            { action: "Kill", value: 50 },
+            { action: "Revive Ally (if allowed)", value: 25 },
+            { action: "Assist Kill", value: 20 },
+            { action: "MVP (most kills)", value: 200 },
+        ]
+    },
+    {
+        name: "💣 Sabotage",
+        description: "One bomb, both teams try to plant it at enemy site.",
+        rules: ["Bomb starts neutral.", "Respawns every 2 minutes."],
+        xpActions: [
+            { action: "Carrying Bomb to Site", value: 75 },
+            { action: "Successful Bomb Detonation", value: 300 },
+            { action: "Defusing Bomb", value: 250 },
+            { action: "Kill During Bomb Transport", value: 40 },
+        ]
+    },
+    {
+        name: "🕵️ Intel Recovery",
+        description: "Teams collect “intel briefcases” scattered across the field.",
+        rules: ["Each briefcase = point; secure to base.", "Respawn in 90s waves."],
+        xpActions: [
+            { action: "Intel Secured", value: 100 },
+            { action: "Intercepted Intel Carrier", value: 75 },
+            { action: "Base Defender Kill", value: 40 },
+        ]
+    },
+    {
+        name: "🏃 VIP Escort",
+        description: "Protect a single unarmed VIP to extraction.",
+        rules: ["VIP has no gun; wears vest or armband.", "Only one respawn per player."],
+        xpActions: [
+            { action: "Escorting VIP to Zone", value: 300 },
+            { action: "Killing VIP", value: 150 },
+            { action: "Bodyguard Kills (within 10m)", value: 50 },
+            { action: "Downed Escort Team", value: 100 },
+        ]
+    },
+    {
+        name: "🧱 Stronghold Siege",
+        description: "One team defends a building, the other assaults it.",
+        rules: ["Defense: limited ammo + fortified position.", "Attack: respawn every 2 minutes."],
+        xpActions: [
+            { action: "Entering Stronghold", value: 75 },
+            { action: "Breach Door/Window", value: 50 },
+            { action: "Defender Kill", value: 40 },
+            { action: "Holding Stronghold till end", value: 150 },
+        ]
+    },
+    {
+        name: "🔍 Bounty Hunt",
+        description: "Hunt and eliminate marked enemy player (rotates every 2 min).",
+        rules: ["Marked player wears a band or prop.", "Both teams have rotating targets."],
+        xpActions: [
+            { action: "Kill Bounty", value: 250 },
+            { action: "Survive as Target", value: 150 },
+            { action: "Kill During Bounty Chase", value: 50 },
+            { action: "Complete 3 Bounties", value: 100 },
+        ]
+    },
+    {
+        name: "📡 Rescue Mission",
+        description: "Hostages (AI or players) are rescued from enemy base.",
+        rules: ["One hostage = one point.", "If hostage is 'killed', point is lost."],
+        xpActions: [
+            { action: "Hostage Extraction", value: 200 },
+            { action: "No-Death Rescue Bonus", value: 150 },
+            { action: "Eliminating Hostage Guard", value: 50 },
+            { action: "Escort Kill (near hostage)", value: 40 },
+        ]
+    }
+];
+
 // --- Helper Functions ---
 const getNextRank = (currentRankName: string): Rank | null => {
     const currentRankIndex = mockRanks.findIndex(r => r.name === currentRankName);
@@ -149,22 +262,32 @@ export function useData() {
 
     React.useEffect(() => {
         const seedData = async () => {
+            // Seed Mission Themes
             const themesCollection = collection(db, 'missionThemes');
-            const snapshot = await getDocs(themesCollection);
-            if (snapshot.empty) {
+            const themesSnapshot = await getDocs(themesCollection);
+            if (themesSnapshot.empty) {
                 console.log("Seeding initial mission themes...");
                 const batch = writeBatch(db);
                 initialMissionThemes.forEach(theme => {
                     const docRef = doc(themesCollection);
-                    // Ensure xpActions is an array of plain objects
-                    const themeToSave = {
-                        ...theme,
-                        xpActions: theme.xpActions.map(action => ({...action}))
-                    };
-                    batch.set(docRef, themeToSave);
+                    batch.set(docRef, theme);
                 });
                 await batch.commit();
-                console.log("Seeding complete.");
+                console.log("Themes seeding complete.");
+            }
+
+            // Seed Mission Types
+            const typesCollection = collection(db, 'missionTypes');
+            const typesSnapshot = await getDocs(typesCollection);
+            if(typesSnapshot.empty) {
+                console.log("Seeding initial mission types...");
+                const batch = writeBatch(db);
+                initialMissionTypes.forEach(type => {
+                    const docRef = doc(typesCollection);
+                    batch.set(docRef, type);
+                });
+                await batch.commit();
+                console.log("Types seeding complete.");
             }
         };
 
@@ -220,9 +343,14 @@ const collectionsToFetch = [
 export const uploadImage = async (file: File, path: string): Promise<string> => {
     const storageRef = ref(storage, path);
     const metadata = { contentType: file.type };
-    const snapshot = await uploadBytes(storageRef, file, metadata);
-    const downloadURL = await getDownloadURL(snapshot.ref);
-    return downloadURL;
+    try {
+        const snapshot = await uploadBytes(storageRef, file, metadata);
+        const downloadURL = await getDownloadURL(snapshot.ref);
+        return downloadURL;
+    } catch (error) {
+        console.error("Upload failed:", error);
+        throw new Error("File upload failed. Please try again.");
+    }
 };
 
 export const addMission = async (mission: Omit<Mission, 'id'>): Promise<string> => {
@@ -245,9 +373,11 @@ export const deleteMission = async (missionId: string) => {
     
     const logsQuery = query(collection(db, 'missionLogs'), where('missionId', '==', missionId));
     const logsSnapshot = await getDocs(logsQuery);
-    logsSnapshot.forEach(async (logDoc) => {
-        await deleteDoc(doc(db, 'missionLogs', logDoc.id));
+    const batch = writeBatch(db);
+    logsSnapshot.forEach(logDoc => {
+        batch.delete(doc(db, 'missionLogs', logDoc.id));
     });
+    await batch.commit();
 };
 
 export const cloneMissionService = async (missionData: Omit<Mission, 'id'>): Promise<string> => {
@@ -317,7 +447,7 @@ export const finalizeScores = async (missionId: string) => {
             const player = playerSnapshot.data() as Player;
             const newXp = player.xp - penalty;
             await updateDoc(playerRef, { xp: newXp });
-            await checkAndPromotePlayer({ ...player, xp: newXp });
+            await checkAndPromotePlayer({ ...player, id: playerId, xp: newXp });
         }
     }
 };
@@ -383,7 +513,7 @@ export const deleteLocation = async (locationId: string) => {
 };
 
 export const addMissionType = async (missionType: Omit<MissionType, 'id'>) => {
-    const typeData = { ...missionType };
+    const typeData = { ...missionType, xpActions: missionType.xpActions.map(a => ({...a})) };
     if (!typeData.videoUrl) {
         delete (typeData as Partial<MissionType>).videoUrl;
     }
@@ -395,7 +525,7 @@ export const deleteMissionType = async (typeId: string) => {
 };
 
 export const addMissionTheme = async (missionTheme: Omit<Theme, 'id'>) => {
-    const themeData = { ...missionTheme };
+    const themeData = { ...missionTheme, xpActions: missionTheme.xpActions.map(a => ({...a})) };
     if (!themeData.videoUrl) {
         delete (themeData as Partial<Theme>).videoUrl;
     }
