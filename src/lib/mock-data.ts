@@ -1,4 +1,5 @@
 
+
 import { 
     LucideIcon, 
     Target, 
@@ -41,7 +42,13 @@ import {
 } from 'lucide-react';
 import type { Mission, Player, Rank, InventoryItem } from './types';
 import type { MissionLogEvent } from '@/components/admin/mission/mission-log';
-import { RankBadge, RecruitBadge, PrivateFirstClassBadge, CorporalBadge, SergeantBadge, WarrantOfficerBadge, CommanderBadge, SpecOpsBadge, LegendBadge, TitanPrestigeBadge } from '@/components/rank-badge';
+import { 
+    R1_Civilian, R2_Recruit, R3_Cadet, R4_Private, R5_PrivateFirstClass, R6_LanceCorporal, R7_Corporal,
+    R8_Sergeant, R9_StaffSergeant, R10_GunnerySgt, R11_FieldSergeant, R12_Enforcer, R13_EliteTrooper, R14_DrillCommander,
+    R15_WarrantOfficer, R16_Lieutenant, R17_Captain, R18_TacticalCaptain, R19_BattlePlanner, R20_Major, R21_ExecutiveOfficer, R22_WarChief,
+    R23_Commander, R24_General, R25_SpecOps, R26_ReconGhost, R27_Juggernaut, R28_Slayer, R29_Beast, R30_Warlord, R31_IronPhantom, R32_Apex,
+    R33_Overwatch, R34_Executioner, R35_Legend, R36_GhostPrestige, R37_TitanPrestige, R38_BoneCollector, R39_Mastermind, R40_TheWarden
+} from '@/components/rank-badge';
 
 
 export const missions: Mission[] = [
@@ -149,54 +156,54 @@ export const missionLog: MissionLogEvent[] = [
 
 export const ranks: Rank[] = [
     // TIER 1: RECRUITS (0 - 1,500 XP)
-    { name: 'Civilian', xp: 0, icon: RecruitBadge },
-    { name: 'Recruit', xp: 250, icon: RecruitBadge },
-    { name: 'Cadet', xp: 500, icon: RecruitBadge },
-    { name: 'Private', xp: 750, icon: PrivateFirstClassBadge },
-    { name: 'Private First Class', xp: 1000, icon: PrivateFirstClassBadge },
-    { name: 'Lance Corporal', xp: 1250, icon: PrivateFirstClassBadge },
-    { name: 'Corporal', xp: 1500, icon: PrivateFirstClassBadge },
+    { name: 'Civilian', xp: 0, icon: R1_Civilian },
+    { name: 'Recruit', xp: 250, icon: R2_Recruit },
+    { name: 'Cadet', xp: 500, icon: R3_Cadet },
+    { name: 'Private', xp: 750, icon: R4_Private },
+    { name: 'Private First Class', xp: 1000, icon: R5_PrivateFirstClass },
+    { name: 'Lance Corporal', xp: 1250, icon: R6_LanceCorporal },
+    { name: 'Corporal', xp: 1500, icon: R7_Corporal },
     
     // TIER 2: FIGHTERS (2,000 - 7,500 XP)
-    { name: 'Sergeant', xp: 2000, icon: CorporalBadge },
-    { name: 'Staff Sergeant', xp: 2500, icon: CorporalBadge },
-    { name: 'Gunnery Sgt.', xp: 3000, icon: CorporalBadge },
-    { name: 'Field Sergeant', xp: 4000, icon: SergeantBadge },
-    { name: 'Enforcer', xp: 5000, icon: SergeantBadge },
-    { name: 'Elite Trooper', xp: 6000, icon: SergeantBadge },
-    { name: 'Drill Commander', xp: 7500, icon: SergeantBadge },
+    { name: 'Sergeant', xp: 2000, icon: R8_Sergeant },
+    { name: 'Staff Sergeant', xp: 2500, icon: R9_StaffSergeant },
+    { name: 'Gunnery Sgt.', xp: 3000, icon: R10_GunnerySgt },
+    { name: 'Field Sergeant', xp: 4000, icon: R11_FieldSergeant },
+    { name: 'Enforcer', xp: 5000, icon: R12_Enforcer },
+    { name: 'Elite Trooper', xp: 6000, icon: R13_EliteTrooper },
+    { name: 'Drill Commander', xp: 7500, icon: R14_DrillCommander },
 
     // TIER 3: LEADERS (8,000 - 20,000 XP)
-    { name: 'Warrant Officer', xp: 8000, icon: WarrantOfficerBadge },
-    { name: 'Lieutenant', xp: 9000, icon: WarrantOfficerBadge },
-    { name: 'Captain', xp: 10000, icon: WarrantOfficerBadge },
-    { name: 'Tactical Captain', xp: 12000, icon: WarrantOfficerBadge },
-    { name: 'Battle Planner', xp: 14000, icon: CommanderBadge },
-    { name: 'Major', xp: 16000, icon: CommanderBadge },
-    { name: 'Executive Officer', xp: 18000, icon: CommanderBadge },
-    { name: 'War Chief', xp: 20000, icon: CommanderBadge },
+    { name: 'Warrant Officer', xp: 8000, icon: R15_WarrantOfficer },
+    { name: 'Lieutenant', xp: 9000, icon: R16_Lieutenant },
+    { name: 'Captain', xp: 10000, icon: R17_Captain },
+    { name: 'Tactical Captain', xp: 12000, icon: R18_TacticalCaptain },
+    { name: 'Battle Planner', xp: 14000, icon: R19_BattlePlanner },
+    { name: 'Major', xp: 16000, icon: R20_Major },
+    { name: 'Executive Officer', xp: 18000, icon: R21_ExecutiveOfficer },
+    { name: 'War Chief', xp: 20000, icon: R22_WarChief },
     
     // TIER 4: LEGENDS (25,000 - 100,000 XP)
-    { name: 'Commander', xp: 25000, icon: SpecOpsBadge },
-    { name: 'General', xp: 30000, icon: SpecOpsBadge },
-    { name: 'Spec Ops', xp: 35000, icon: SpecOpsBadge },
-    { name: 'Recon Ghost', xp: 40000, icon: SpecOpsBadge },
-    { name: 'Juggernaut', xp: 50000, icon: LegendBadge },
-    { name: 'Slayer', xp: 60000, icon: LegendBadge },
-    { name: 'Beast', xp: 70000, icon: LegendBadge },
-    { name: 'Warlord', xp: 80000, icon: LegendBadge },
-    { name: 'Iron Phantom', xp: 90000, icon: LegendBadge },
-    { name: 'Apex', xp: 100000, icon: LegendBadge },
+    { name: 'Commander', xp: 25000, icon: R23_Commander },
+    { name: 'General', xp: 30000, icon: R24_General },
+    { name: 'Spec Ops', xp: 35000, icon: R25_SpecOps },
+    { name: 'Recon Ghost', xp: 40000, icon: R26_ReconGhost },
+    { name: 'Juggernaut', xp: 50000, icon: R27_Juggernaut },
+    { name: 'Slayer', xp: 60000, icon: R28_Slayer },
+    { name: 'Beast', xp: 70000, icon: R29_Beast },
+    { name: 'Warlord', xp: 80000, icon: R30_Warlord },
+    { name: 'Iron Phantom', xp: 90000, icon: R31_IronPhantom },
+    { name: 'Apex', xp: 100000, icon: R32_Apex },
 
     // TIER 5: MYTHIC PRESTIGE (110,000+ XP)
-    { name: 'Overwatch', xp: 110000, icon: TitanPrestigeBadge },
-    { name: 'Executioner', xp: 120000, icon: TitanPrestigeBadge },
-    { name: 'Legend', xp: 130000, icon: TitanPrestigeBadge },
-    { name: 'Ghost Prestige', xp: 150000, icon: TitanPrestigeBadge },
-    { name: 'Titan Prestige', xp: 175000, icon: TitanPrestigeBadge },
-    { name: 'Bone Collector Prestige', xp: 200000, icon: TitanPrestigeBadge },
-    { name: 'Mastermind Prestige', xp: 250000, icon: TitanPrestigeBadge },
-    { name: 'The Warden Prestige', xp: 300000, icon: TitanPrestigeBadge },
+    { name: 'Overwatch', xp: 110000, icon: R33_Overwatch },
+    { name: 'Executioner', xp: 120000, icon: R34_Executioner },
+    { name: 'Legend', xp: 130000, icon: R35_Legend },
+    { name: 'Ghost Prestige', xp: 150000, icon: R36_GhostPrestige },
+    { name: 'Titan Prestige', xp: 175000, icon: R37_TitanPrestige },
+    { name: 'Bone Collector Prestige', xp: 200000, icon: R38_BoneCollector },
+    { name: 'Mastermind Prestige', xp: 250000, icon: R39_Mastermind },
+    { name: 'The Warden Prestige', xp: 300000, icon: R40_TheWarden },
 ];
 
 
