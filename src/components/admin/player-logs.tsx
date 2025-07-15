@@ -60,7 +60,7 @@ const PlayerCard = ({ player }: { player: Player }) => {
                 </div>
                  <div className="flex items-center gap-2 text-sm">
                     <Award className="h-6 w-6 text-muted-foreground" />
-                    <span className="font-mono">{player.xp.toLocaleString()} XP</span>
+                    <span className="font-mono">{(player.xp || 0).toLocaleString()} XP</span>
                 </div>
             </CardContent>
             <CardFooter className="p-4 pt-0">

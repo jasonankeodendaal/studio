@@ -5,34 +5,48 @@
 import * as React from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { BarChart, Check, ChevronRight, ChevronsRight, Star } from "lucide-react";
-import type { Player } from "@/lib/types";
+import { Button } from "@/components/ui/button";
+import type { Player, Rank } from "@/lib/types";
 import { RankIcon } from "../rank-icon";
 import { ranks } from "@/lib/mock-data";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 
 type RankPromotionsProps = {
   players: Player[];
   onPromotePlayer: (playerId: string, newRank: string) => void;
 };
 
-export function RankPromotions({ players, onPromotePlayer }: RankPromotionsProps) {
-  
-  // We'll show a subset of ranks for the visual gallery
-  const rankGallery = ranks.filter(r => 
-    ['Recruit', 'Private First Class', 'Corporal', 'Sergeant', 'Warrant Officer', 'Commander', 'Spec Ops', 'Legend', 'Titan Prestige']
-    .includes(r.name)
-  );
+const tierDescriptions: { [key: string]: string } = {
+    "TIER 1: RECRUITS (0 - 1,500 XP)": "The beginning of your journey. These are the foundational ranks earned by showing up, learning the ropes, and proving your commitment to the field.",
+    "TIER 2: FIGHTERS (2,000 - 7,500 XP)": "You are now a reliable operator. Ranks in this tier signify a skilled combatant who can hold their own and contribute significantly to squad objectives.",
+    "TIER 3: LEADERS (8,000 - 20,000 XP)": "Leadership potential is recognized. These ranks are for operators who demonstrate tactical awareness, guide their teammates, and can turn the tide of a battle.",
+    "TIER 4: LEGENDS (25,000 - 100,000 XP)": "Your name is known and respected. Legends are masters of the craft, demonstrating exceptional skill, strategy, and dedication over countless missions.",
+    "TIER 5: MYTHIC PRESTIGE (110,000+ XP)": "You have ascended beyond legend. These prestigious ranks are for the titans of the sport, operators whose accomplishments are spoken of with awe."
+};
 
-  const tiers: { [key: string]: typeof ranks } = {
+const getTierForRank = (rank: Rank): string => {
+    const tierEntry = Object.entries(tiers).find(([, tierRanks]) => tierRanks.includes(rank));
+    return tierEntry ? tierEntry[0] : "";
+};
+
+const tiers: { [key: string]: typeof ranks } = {
     "TIER 1: RECRUITS (0 - 1,500 XP)": ranks.slice(0, 7),
     "TIER 2: FIGHTERS (2,000 - 7,500 XP)": ranks.slice(7, 15),
     "TIER 3: LEADERS (8,000 - 20,000 XP)": ranks.slice(15, 24),
     "TIER 4: LEGENDS (25,000 - 100,000 XP)": ranks.slice(24, 35),
     "TIER 5: MYTHIC PRESTIGE (110,000+ XP)": ranks.slice(35),
-  };
+};
+
+export function RankPromotions({ players, onPromotePlayer }: RankPromotionsProps) {
 
   return (
     <Card className="bg-black/50 backdrop-blur-sm border-white/20">
@@ -61,16 +75,33 @@ export function RankPromotions({ players, onPromotePlayer }: RankPromotionsProps
                 </div>
             </div>
             <div className="space-y-4">
-                <div className="grid grid-cols-3 gap-4">
-                    {rankGallery.map(rank => (
-                        <div key={rank.name} className="flex flex-col items-center justify-center gap-2 rounded-md bg-muted/50 p-4">
-                            <RankIcon rankName={rank.name} className="h-10 w-10"/>
-                            <span className="text-xs text-center">{rank.name}</span>
-                        </div>
-                    ))}
-                </div>
+                 <ScrollArea className="h-48">
+                    <div className="grid grid-cols-5 gap-4">
+                        {ranks.map(rank => (
+                            <Dialog key={rank.name}>
+                                <DialogTrigger asChild>
+                                    <Button variant="ghost" className="h-auto flex flex-col items-center justify-center gap-2 rounded-md bg-muted/50 p-2 hover:bg-muted">
+                                        <RankIcon rankName={rank.name} className="h-10 w-10"/>
+                                        <span className="text-xs text-center leading-tight">{rank.name}</span>
+                                    </Button>
+                                </DialogTrigger>
+                                <DialogContent className="sm:max-w-md">
+                                    <DialogHeader className="items-center text-center">
+                                        <RankIcon rankName={rank.name} className="h-24 w-24 mb-4"/>
+                                        <DialogTitle className="text-2xl font-headline text-primary">{rank.name}</DialogTitle>
+                                        <DialogDescription className="text-lg font-mono">{rank.xp.toLocaleString()} XP Required</DialogDescription>
+                                    </DialogHeader>
+                                    <div className="text-center text-sm text-muted-foreground">
+                                        <p className="font-bold">{getTierForRank(rank)}</p>
+                                        <p>{tierDescriptions[getTierForRank(rank)]}</p>
+                                    </div>
+                                </DialogContent>
+                            </Dialog>
+                        ))}
+                    </div>
+                </ScrollArea>
                  <CardDescription>
-                    This is a preview of the rank structure. See the full list below for details.
+                    This is a preview of the rank structure. Click any badge for details. See the full list below.
                 </CardDescription>
             </div>
         </CardContent>
