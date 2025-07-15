@@ -90,9 +90,9 @@ export function LoginForm() {
           name="password"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>4-Digit PIN</FormLabel>
+              <FormLabel>PIN / Password</FormLabel>
               <FormControl>
-                <Input type="password" placeholder="••••" {...field} disabled={isLoading} maxLength={4}/>
+                <Input type="password" placeholder="••••" {...field} disabled={isLoading} />
               </FormControl>
               <FormMessage />
             </FormItem>
