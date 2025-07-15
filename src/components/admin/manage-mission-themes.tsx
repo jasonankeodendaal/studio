@@ -5,12 +5,14 @@ import * as React from "react";
 import { CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { PlusCircle, Trash2, X } from "lucide-react";
+import { PlusCircle, Trash2, X, Video } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import type { Theme, XPAction } from "./manage-mission-types";
+import { useToast } from "@/hooks/use-toast";
+import { uploadImage } from "@/services/localDataService";
 
 type ManageMissionThemesProps = {
   missionThemes: Theme[];
@@ -28,7 +30,9 @@ export function ManageMissionThemes({
   const [newThemeRules, setNewThemeRules] = React.useState<string[]>([]);
   const [currentThemeRule, setCurrentThemeRule] = React.useState("");
   const [newThemeXPActions, setNewThemeXPActions] = React.useState<XPAction[]>([]);
+  const [newThemeVideoFile, setNewThemeVideoFile] = React.useState<File | null>(null);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const { toast } = useToast();
 
   const handleAddThemeRule = () => {
     if (currentThemeRule.trim()) {
@@ -59,15 +63,38 @@ export function ManageMissionThemes({
     setNewThemeXPActions(newThemeXPActions.filter((_, i) => i !== index));
   };
 
+  const handleVideoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setNewThemeVideoFile(file);
+    }
+  };
+
   const handleAddTheme = async () => {
     if (newThemeName && newThemeDescription && !isSubmitting) {
       setIsSubmitting(true);
       
+      let videoUrl: string | undefined = undefined;
+      if (newThemeVideoFile) {
+        try {
+            videoUrl = await uploadImage(newThemeVideoFile, `mission-theme-videos/${newThemeName.replace(/\s+/g, '-')}-${Date.now()}`);
+        } catch (error) {
+            toast({
+                variant: "destructive",
+                title: "Video Upload Failed",
+                description: "Could not upload briefing video. Please try again.",
+            });
+            setIsSubmitting(false);
+            return;
+        }
+      }
+
       const newTheme: Omit<Theme, 'id'> = {
         name: newThemeName,
         description: newThemeDescription,
         rules: newThemeRules,
         xpActions: newThemeXPActions,
+        videoUrl,
       };
 
       try {
@@ -77,6 +104,10 @@ export function ManageMissionThemes({
         setNewThemeRules([]);
         setCurrentThemeRule("");
         setNewThemeXPActions([]);
+        setNewThemeVideoFile(null);
+        const fileInput = document.getElementById('theme-video-upload') as HTMLInputElement;
+        if(fileInput) fileInput.value = "";
+
       } finally {
         setIsSubmitting(false);
       }
@@ -173,7 +204,12 @@ export function ManageMissionThemes({
                 Add XP Action
               </Button>
             </div>
-            <Button onClick={handleAddTheme} className="w-full" disabled={isSubmitting}>
+             <div>
+                <Label htmlFor="theme-video-upload">Briefing Video (Optional)</Label>
+                <Input id="theme-video-upload" type="file" onChange={handleVideoChange} accept="video/mp4,video/webm" disabled={isSubmitting} />
+                <p className="text-xs text-muted-foreground mt-1">Upload a short video explaining this mission theme.</p>
+            </div>
+            <Button onClick={handleAddTheme} className="w-full" disabled={isSubmitting || !newThemeName || !newThemeDescription}>
               <PlusCircle className="mr-2 h-4 w-4" />
               {isSubmitting ? "Adding..." : "Add Mission Theme"}
             </Button>
@@ -184,6 +220,11 @@ export function ManageMissionThemes({
               <AccordionItem value={theme.name} key={theme.id}>
                  <div className="flex items-center justify-between">
                     <AccordionTrigger className="flex-grow">{theme.name}</AccordionTrigger>
+                    {theme.videoUrl && (
+                        <a href={theme.videoUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline mr-2">
+                            <Video className="h-5 w-5" />
+                        </a>
+                    )}
                     <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0" onClick={() => onDelete(theme.id!)}>
                         <Trash2 size={16} />
                     </Button>

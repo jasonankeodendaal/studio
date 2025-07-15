@@ -5,11 +5,13 @@ import * as React from "react";
 import { CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { PlusCircle, Trash2, X } from "lucide-react";
+import { PlusCircle, Trash2, X, Video } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { useToast } from "@/hooks/use-toast";
+import { uploadImage } from "@/services/localDataService";
 
 export type XPAction = {
   action: string;
@@ -22,6 +24,7 @@ export type MissionType = {
   description: string;
   rules: string[];
   xpActions: XPAction[];
+  videoUrl?: string;
 };
 
 export type Theme = {
@@ -30,6 +33,7 @@ export type Theme = {
   description: string;
   rules: string[];
   xpActions: XPAction[];
+  videoUrl?: string;
 };
 
 type ManageMissionTypesProps = {
@@ -48,7 +52,9 @@ export function ManageMissionTypes({
   const [newTypeRules, setNewTypeRules] = React.useState<string[]>([]);
   const [currentTypeRule, setCurrentTypeRule] = React.useState("");
   const [newTypeXPActions, setNewTypeXPActions] = React.useState<XPAction[]>([]);
+  const [newTypeVideoFile, setNewTypeVideoFile] = React.useState<File | null>(null);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const { toast } = useToast();
   
   const handleAddTypeRule = () => {
     if (currentTypeRule.trim()) {
@@ -79,14 +85,38 @@ export function ManageMissionTypes({
     setNewTypeXPActions(newTypeXPActions.filter((_, i) => i !== index));
   };
 
+  const handleVideoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setNewTypeVideoFile(file);
+    }
+  };
+
   const handleAddType = async () => {
     if (newTypeName && newTypeDescription && !isSubmitting) {
       setIsSubmitting(true);
+       
+      let videoUrl: string | undefined = undefined;
+      if (newTypeVideoFile) {
+        try {
+            videoUrl = await uploadImage(newTypeVideoFile, `mission-type-videos/${newTypeName.replace(/\s+/g, '-')}-${Date.now()}`);
+        } catch (error) {
+            toast({
+                variant: "destructive",
+                title: "Video Upload Failed",
+                description: "Could not upload briefing video. Please try again.",
+            });
+            setIsSubmitting(false);
+            return;
+        }
+      }
+
       const newType: Omit<MissionType, 'id'> = {
         name: newTypeName,
         description: newTypeDescription,
         rules: newTypeRules,
-        xpActions: newTypeXPActions
+        xpActions: newTypeXPActions,
+        videoUrl,
       };
 
       try {
@@ -96,6 +126,9 @@ export function ManageMissionTypes({
         setNewTypeRules([]);
         setCurrentTypeRule("");
         setNewTypeXPActions([]);
+        setNewTypeVideoFile(null);
+        const fileInput = document.getElementById('type-video-upload') as HTMLInputElement;
+        if (fileInput) fileInput.value = "";
       } finally {
         setIsSubmitting(false);
       }
@@ -192,7 +225,12 @@ export function ManageMissionTypes({
                 Add XP Action
               </Button>
             </div>
-            <Button onClick={handleAddType} className="w-full" disabled={isSubmitting}>
+             <div>
+                <Label htmlFor="type-video-upload">Briefing Video (Optional)</Label>
+                <Input id="type-video-upload" type="file" onChange={handleVideoChange} accept="video/mp4,video/webm" disabled={isSubmitting} />
+                <p className="text-xs text-muted-foreground mt-1">Upload a short video explaining this mission type.</p>
+            </div>
+            <Button onClick={handleAddType} className="w-full" disabled={isSubmitting || !newTypeName || !newTypeDescription}>
               <PlusCircle className="mr-2 h-4 w-4" />
               {isSubmitting ? "Adding..." : "Add Mission Type"}
             </Button>
@@ -203,6 +241,11 @@ export function ManageMissionTypes({
               <AccordionItem value={type.name} key={type.id}>
                  <div className="flex items-center justify-between">
                     <AccordionTrigger className="flex-grow">{type.name}</AccordionTrigger>
+                    {type.videoUrl && (
+                        <a href={type.videoUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline mr-2">
+                            <Video className="h-5 w-5" />
+                        </a>
+                    )}
                     <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0" onClick={() => onDelete(type.id!)}>
                         <Trash2 size={16} />
                     </Button>
