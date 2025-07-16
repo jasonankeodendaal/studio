@@ -2,7 +2,7 @@
 "use client";
 
 import * as React from "react";
-import { useForm, FormProvider } from "react-hook-form";
+import { useForm, FormProvider, useFieldArray } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Download, Image as ImageIcon, Loader2, Sparkles, UploadCloud, Text, ClipboardList, Wand2, Move } from "lucide-react";
+import { Download, Image as ImageIcon, Loader2, Sparkles, UploadCloud, Text, ClipboardList, Wand2, Move, Trash2, PlusCircle } from "lucide-react";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
 import { generateMarketingImage } from "@/ai/flows/generate-marketing-image-flow";
@@ -26,9 +26,7 @@ const formSchema = z.object({
   imageType: z.string().min(1, "Please select an image type."),
   prompt: z.string().min(10, "Please provide a detailed prompt (min 10 characters)."),
   referenceImage: z.instanceof(File).optional(),
-  headline: textBlockSchema,
-  body: textBlockSchema,
-  price: textBlockSchema,
+  textBlocks: z.array(textBlockSchema),
 });
 
 const imageTypes = {
@@ -57,30 +55,38 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
   const [activeFilters, setActiveFilters] = React.useState<Set<FilterType>>(new Set());
   const { toast } = useToast();
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
-  const [dragging, setDragging] = React.useState<"headline" | "body" | "price" | null>(null);
+  const [draggingIndex, setDraggingIndex] = React.useState<number | null>(null);
   const [dragOffset, setDragOffset] = React.useState({x: 0, y: 0});
+  const [activeBlockIndex, setActiveBlockIndex] = React.useState<number | null>(0);
+
 
   const formMethods = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       imageType: "social-post-square",
       prompt: "Photorealistic action shot of an airsoft player sliding into cover, with dramatic lighting.",
-      headline: { text: "Operation Downfall", x: 0.5, y: 0.4, size: 72, color: "#FFFFFF", font: "Exo 2", weight: "bold", align: "center", transform: "uppercase" },
-      body: { text: "This Saturday at The Scrap Yard", x: 0.5, y: 0.55, size: 36, color: "#FFFFFF", font: "Inter", weight: "normal", align: "center", transform: "none" },
-      price: { text: "R250 Entry", x: 0.5, y: 0.7, size: 48, color: "#FBBF24", font: "Exo 2", weight: "bold", align: "center", transform: "none" }
+      textBlocks: [
+        { text: "Operation Downfall", x: 0.5, y: 0.4, size: 72, color: "#FFFFFF", font: "Exo 2", weight: "bold", align: "center", transform: "uppercase" },
+        { text: "This Saturday at The Scrap Yard", x: 0.5, y: 0.55, size: 36, color: "#FFFFFF", font: "Inter", weight: "normal", align: "center", transform: "none" },
+        { text: "R250 Entry", x: 0.5, y: 0.7, size: 48, color: "#FBBF24", font: "Exo 2", weight: "bold", align: "center", transform: "none" }
+      ]
     },
   });
   
-  const { setValue, getValues } = formMethods;
+  const { control, getValues, setValue } = formMethods;
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: "textBlocks",
+  });
   const formValues = formMethods.watch();
 
   const handleMissionSelect = (missionId: string) => {
     const mission = missions.find(m => m.id === missionId);
     if (!mission) return;
 
-    setValue('headline.text', mission.name);
-    setValue('body.text', `${new Date(mission.date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })} at ${mission.location}`);
-    setValue('price.text', `R${mission.gameFee} Entry`);
+    setValue('textBlocks.0.text', mission.name);
+    setValue('textBlocks.1.text', `${new Date(mission.date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })} at ${mission.location}`);
+    setValue('textBlocks.2.text', `R${mission.gameFee} Entry`);
     setValue('prompt', `A dramatic, epic, cinematic, photorealistic action shot for an airsoft event called "${mission.name}". The theme is ${mission.theme}. The setting is ${mission.location}. The objective is ${mission.missionType}.`);
     
     if (mission.imageUrl) {
@@ -175,9 +181,9 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
         
         ctx.textBaseline = 'middle';
         
-        const drawText = (block: z.infer<typeof textBlockSchema>) => {
-            if (!block.text) return;
-            
+        formValues.textBlocks?.forEach((block, index) => {
+            if (!block || !block.text) return;
+
             let textToDraw = block.text;
             if(block.transform === 'uppercase') textToDraw = textToDraw.toUpperCase();
             if(block.transform === 'lowercase') textToDraw = textToDraw.toLowerCase();
@@ -188,11 +194,22 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
             ctx.shadowColor = 'black';
             ctx.shadowBlur = 10;
             ctx.fillText(textToDraw, block.x * canvas.width, block.y * canvas.height);
-        }
 
-        drawText(formValues.headline);
-        drawText(formValues.body);
-        drawText(formValues.price);
+            // Draw selection box if active
+            if (index === activeBlockIndex) {
+                const textMetrics = ctx.measureText(textToDraw);
+                const x = block.x * canvas.width - (textMetrics.actualBoundingBoxLeft);
+                const y = block.y * canvas.height - (textMetrics.actualBoundingBoxAscent);
+                const width = textMetrics.width;
+                const height = textMetrics.actualBoundingBoxAscent + textMetrics.actualBoundingBoxDescent;
+                
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([6, 3]);
+                ctx.strokeRect(x, y, width, height);
+                ctx.setLineDash([]);
+            }
+        });
     };
      img.onerror = () => {
         toast({
@@ -203,7 +220,7 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
         setBackgroundImage(null);
      }
 
-  }, [backgroundImage, formValues, activeFilters, toast]);
+  }, [backgroundImage, formValues, activeFilters, toast, activeBlockIndex]);
 
   React.useEffect(() => {
     drawCanvas();
@@ -213,43 +230,58 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
   const handleMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
     const rect = canvas.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width;
-    const y = (e.clientY - rect.top) / rect.height;
+    const mouseX = (e.clientX - rect.left) / rect.width;
+    const mouseY = (e.clientY - rect.top) / rect.height;
 
     const checkHit = (block: z.infer<typeof textBlockSchema>) => {
-        const textWidth = canvas.getContext('2d')!.measureText(block.text).width / canvas.width;
-        const textHeight = block.size / canvas.height;
-        return x > block.x - textWidth / 2 && x < block.x + textWidth / 2 &&
-               y > block.y - textHeight / 2 && y < block.y + textHeight / 2;
+        ctx.font = `${block.weight} ${block.size}px '${block.font}', sans-serif`;
+        const metrics = ctx.measureText(block.text);
+        const textWidth = metrics.width / canvas.width;
+        const textHeight = (metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent) / canvas.height;
+        
+        const textLeft = block.x - (metrics.actualBoundingBoxLeft / canvas.width);
+        const textTop = block.y - (metrics.actualBoundingBoxAscent / canvas.height);
+
+        return mouseX >= textLeft && mouseX <= textLeft + textWidth &&
+               mouseY >= textTop && mouseY <= textTop + textHeight;
+    };
+
+    // Find the topmost text block that was clicked
+    let clickedIndex = -1;
+    for (let i = fields.length - 1; i >= 0; i--) {
+        if (checkHit(fields[i] as any)) {
+            clickedIndex = i;
+            break;
+        }
     }
     
-    if (checkHit(formValues.headline)) {
-        setDragging('headline');
-        setDragOffset({x: x - formValues.headline.x, y: y - formValues.headline.y})
-    } else if (checkHit(formValues.body)) {
-        setDragging('body');
-         setDragOffset({x: x - formValues.body.x, y: y - formValues.body.y})
-    } else if (checkHit(formValues.price)) {
-        setDragging('price');
-         setDragOffset({x: x - formValues.price.x, y: y - formValues.price.y})
+    if (clickedIndex !== -1) {
+        const block = fields[clickedIndex] as any;
+        setActiveBlockIndex(clickedIndex);
+        setDraggingIndex(clickedIndex);
+        setDragOffset({x: mouseX - block.x, y: mouseY - block.y});
+    } else {
+        setActiveBlockIndex(null);
     }
   };
 
   const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
-      if (!dragging) return;
+      if (draggingIndex === null) return;
       const canvas = canvasRef.current;
       if (!canvas) return;
       const rect = canvas.getBoundingClientRect();
       const x = (e.clientX - rect.left) / rect.width;
       const y = (e.clientY - rect.top) / rect.height;
 
-      setValue(`${dragging}.x`, x - dragOffset.x);
-      setValue(`${dragging}.y`, y - dragOffset.y);
+      setValue(`textBlocks.${draggingIndex}.x`, x - dragOffset.x);
+      setValue(`textBlocks.${draggingIndex}.y`, y - dragOffset.y);
   };
 
   const handleMouseUp = () => {
-      setDragging(null);
+      setDraggingIndex(null);
   };
 
   const handleDownload = () => {
@@ -360,23 +392,31 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
                 </div>
                 
                  <div className="space-y-4 pt-4 border-t">
-                    <h3 className="text-lg font-semibold flex items-center gap-2"><Text /> Text Overlay Controls</h3>
-                    <Tabs defaultValue="headline">
-                        <TabsList className="grid w-full grid-cols-3">
-                            <TabsTrigger value="headline">Headline</TabsTrigger>
-                            <TabsTrigger value="body">Body</TabsTrigger>
-                            <TabsTrigger value="price">Price</TabsTrigger>
-                        </TabsList>
-                        <TabsContent value="headline" className="pt-4">
-                            <TextControls name="headline" label="Headline Text"/>
-                        </TabsContent>
-                         <TabsContent value="body" className="pt-4">
-                            <TextControls name="body" label="Body Text"/>
-                        </TabsContent>
-                         <TabsContent value="price" className="pt-4">
-                            <TextControls name="price" label="Price/CTA Text"/>
-                        </TabsContent>
-                    </Tabs>
+                     <div className="flex items-center justify-between">
+                        <h3 className="text-lg font-semibold flex items-center gap-2"><Text /> Text Layers</h3>
+                        <Button 
+                            size="sm" 
+                            variant="outline" 
+                            type="button" 
+                            onClick={() => append({ text: "New Text", x: 0.5, y: 0.5, size: 48, color: "#FFFFFF", font: "Inter", weight: "normal", align: "center", transform: "none" })}>
+                                <PlusCircle/> Add Layer
+                        </Button>
+                     </div>
+                      <div className="space-y-2 max-h-60 overflow-y-auto pr-2">
+                         {fields.map((field, index) => (
+                            <div key={field.id} className={cn("p-2 border rounded-lg cursor-pointer", activeBlockIndex === index ? "border-primary ring-2 ring-primary" : "border-border")} onClick={() => setActiveBlockIndex(index)}>
+                                <div className="flex items-center justify-between">
+                                    <p className="font-medium truncate flex-1 pr-2">{formValues.textBlocks[index].text || "Empty Text Layer"}</p>
+                                    <Button type="button" size="icon" variant="ghost" className="h-7 w-7" onClick={(e) => { e.stopPropagation(); remove(index); setActiveBlockIndex(null); }}><Trash2 className="h-4 w-4 text-destructive"/></Button>
+                                </div>
+                            </div>
+                        ))}
+                     </div>
+                     {activeBlockIndex !== null && (
+                        <div className="border-t pt-4">
+                             <TextControls name={`textBlocks.${activeBlockIndex}`} label={`Editing Layer ${activeBlockIndex + 1}`} />
+                        </div>
+                     )}
                  </div>
             </form>
           </FormProvider>
@@ -412,8 +452,8 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
                     className={cn(
                         "max-w-full max-h-full object-contain", 
                         { 'hidden': !backgroundImage || isGenerating },
-                        { 'cursor-grabbing': !!dragging },
-                        { 'cursor-grab': !dragging && backgroundImage }
+                        { 'cursor-grabbing': draggingIndex !== null },
+                        { 'cursor-grab': draggingIndex === null && backgroundImage }
                     )}
                     onMouseDown={handleMouseDown}
                     onMouseMove={handleMouseMove}
