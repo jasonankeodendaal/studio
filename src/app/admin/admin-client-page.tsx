@@ -45,7 +45,6 @@ import { ClipboardList, BarChart, Users, Trophy, Settings, Sparkles, LogOut, Pac
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import AnalyticsClientPage from './analytics/client-page';
 import { MarketingImageGenerator } from "@/components/admin/marketing-image-generator";
 import { MobileFooterNav } from "@/components/admin/mobile-footer-nav";
 import { BriefingVideoGenerator } from "@/components/admin/briefing-video-generator";
@@ -57,6 +56,8 @@ import { Label } from "@/components/ui/label";
 import { RankIcon } from "@/components/rank-icon";
 import { Textarea } from "@/components/ui/textarea";
 import { ManageSuppliers } from "@/components/admin/manage-suppliers";
+import { PlayerLeaderboard } from "@/components/admin/analytics/player-leaderboard";
+import { FinancialAnalytics } from "@/components/admin/analytics/financial-analytics";
 
 
 const RandIcon = (props: React.SVGProps<SVGSVGElement>) => (
@@ -504,13 +505,13 @@ export default function AdminClientPage({
               </TabsContent>
 
               <TabsContent value="finance" className="mt-6">
-                  <AnalyticsClientPage missions={missions} players={players} />
+                  <FinancialAnalytics missions={missions} players={players} />
               </TabsContent>
               
               <TabsContent value="players" className="mt-6">
                  <Card>
                     <CardHeader>
-                        <CardTitle>Player Logs</CardTitle>
+                        <CardTitle>Player Roster</CardTitle>
                         <CardDescription>Review player activity and manage users.</CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -525,15 +526,14 @@ export default function AdminClientPage({
               </TabsContent>
 
               <TabsContent value="ranks" className="mt-6">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Rank Promotions</CardTitle>
-                    <CardDescription>This is the complete list of all available ranks and the XP required to achieve them. Promotions are awarded automatically as players earn XP.</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <RankPromotions />
-                  </CardContent>
-                </Card>
+                <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
+                    <div className="lg:col-span-3">
+                        <RankPromotions />
+                    </div>
+                    <div className="lg:col-span-2">
+                        <PlayerLeaderboard players={players} missions={missions} />
+                    </div>
+                </div>
               </TabsContent>
 
               <TabsContent value="config" className="mt-6">
@@ -784,3 +784,5 @@ export default function AdminClientPage({
       </div>
   );
 }
+
+    
