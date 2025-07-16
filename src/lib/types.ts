@@ -36,6 +36,17 @@ export type Mission = {
   registeredPlayers: RegisteredPlayer[];
 };
 
+export type RankStyle = {
+    emblem: string;
+    palette: {
+        frame: [string, string];
+        plate: [string, string];
+        emblem: [string, string];
+        accent: string;
+        sawtooth: string;
+    };
+};
+
 export type Player = {
     id: string;
     codename: string;
@@ -57,7 +68,8 @@ export type Player = {
 export type Rank = {
   name: string;
   xp: number;
-  icon: FunctionComponent<SVGProps<SVGSVGElement>>;
+  style: RankStyle;
+  tier: string;
 };
 
 export type RequiredGearItem = {

@@ -3,37 +3,30 @@
 
 import * as React from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import type { Rank } from "@/lib/types";
-import { ranks } from "@/lib/mock-data";
+import { Rank, tiers } from "@/lib/mock-data";
 import { RankIcon } from "@/components/rank-icon";
 import { cn } from "@/lib/utils";
-
-const tierData = [
-    { name: "Recruits", rankIndexStart: 0, rankIndexEnd: 6, representativeRank: "Corporal" },
-    { name: "Fighters", rankIndexStart: 7, rankIndexEnd: 13, representativeRank: "Drill Commander" },
-    { name: "Leaders", rankIndexStart: 14, rankIndexEnd: 21, representativeRank: "War Chief" },
-    { name: "Legends", rankIndexStart: 22, rankIndexEnd: 31, representativeRank: "Apex" },
-    { name: "Mythic", rankIndexStart: 32, rankIndexEnd: 39, representativeRank: "The Warden" }
-];
 
 const RankTierCard = ({ rank, isSelected, onSelect }: { rank: Rank, isSelected: boolean, onSelect: () => void }) => (
     <button 
         onClick={onSelect}
         className={cn(
-            "flex flex-col items-center justify-center p-4 text-center rounded-lg bg-muted/30 transition-all duration-300 transform hover:scale-105 hover:bg-primary/10",
+            "flex flex-col items-center justify-center p-4 text-center rounded-lg bg-muted/30 transition-all duration-300 transform hover:scale-105 hover:bg-primary/10 relative group",
             isSelected ? "bg-primary/20" : ""
         )}
     >
-        <RankIcon rankName={rank.name} className="w-20 h-20 mb-3" />
-        <h4 className="font-headline text-lg uppercase tracking-wider text-foreground">{rank.name}</h4>
+        <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent rounded-lg z-0" />
+        <div className="relative z-10 flex flex-col items-center">
+            <RankIcon rankName={rank.name} className="w-20 h-20 mb-3" />
+            <h4 className="font-headline text-lg uppercase tracking-wider text-foreground">{rank.tier}</h4>
+        </div>
     </button>
 );
 
 
 export function RankPromotions() {
     const [selectedTierIndex, setSelectedTierIndex] = React.useState(0);
-    const selectedTier = tierData[selectedTierIndex];
-    const displayedRanks = ranks.slice(selectedTier.rankIndexStart, selectedTier.rankIndexEnd + 1);
+    const selectedTier = tiers[selectedTierIndex];
 
     return (
         <Card className="bg-black/50 backdrop-blur-sm border-white/20 overflow-hidden">
@@ -46,26 +39,22 @@ export function RankPromotions() {
             <CardContent className="p-6 md:p-10">
                 
                 {/* TIERS SECTION */}
-                <div className="flex flex-col md:flex-row items-center gap-8 mb-12">
+                <div className="flex flex-col-reverse md:flex-row items-center gap-8 mb-12">
                     <div className="md:w-1/3 text-center md:text-left">
                         <h3 className="font-headline text-3xl text-primary">THE TIERS</h3>
                         <p className="text-muted-foreground mt-2">
-                           Tiers are groups of players of similar skill level. Players are automatically promoted to the next rank and tier as they accumulate XP from missions.
+                           Tiers group players of similar skill. Players are automatically promoted to the next rank and tier as they accumulate XP from missions.
                         </p>
                     </div>
                     <div className="md:w-2/3 grid grid-cols-2 md:grid-cols-5 gap-4">
-                       {tierData.map((tier, index) => {
-                           const representativeRank = ranks.find(r => r.name === tier.representativeRank);
-                           if (!representativeRank) return null;
-                           return (
-                                <RankTierCard 
-                                    key={tier.name}
-                                    rank={representativeRank}
-                                    isSelected={selectedTierIndex === index}
-                                    onSelect={() => setSelectedTierIndex(index)}
-                                />
-                           )
-                       })}
+                       {tiers.map((tier, index) => (
+                           <RankTierCard 
+                                key={tier.name}
+                                rank={tier.representativeRank}
+                                isSelected={selectedTierIndex === index}
+                                onSelect={() => setSelectedTierIndex(index)}
+                            />
+                       ))}
                     </div>
                 </div>
 
@@ -77,8 +66,8 @@ export function RankPromotions() {
                 {/* RANKS SECTION */}
                 <div className="flex flex-col md:flex-row items-center gap-8">
                      <div className="md:w-2/3">
-                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-                             {displayedRanks.map(rank => (
+                        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4">
+                             {selectedTier.ranks.map(rank => (
                                 <div key={rank.name} className="flex flex-col items-center justify-center p-3 text-center border rounded-lg bg-muted/20">
                                     <RankIcon rankName={rank.name} className="w-16 h-16 mb-2" />
                                     <h5 className="font-semibold text-sm">{rank.name}</h5>
@@ -87,7 +76,7 @@ export function RankPromotions() {
                             ))}
                         </div>
                     </div>
-                     <div className="md:w-1/3 text-center md:text-left">
+                     <div className="md:w-1/3 text-center md:text-right">
                         <h3 className="font-headline text-3xl text-primary">{selectedTier.name} Ranks</h3>
                         <p className="text-muted-foreground mt-2">
                            Each tier is broken down into several ranks. Your rank shows your current standing and progress toward the next tier.
