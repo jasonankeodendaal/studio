@@ -18,128 +18,112 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from "@/components/ui/carousel";
 import { Separator } from "../ui/separator";
-
+import { Award, BarChart, Gem, Trophy, UserCheck } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 type RankPromotionsProps = {
   players: Player[];
   onPromotePlayer: (playerId: string, newRank: string) => void;
 };
 
-const tierDescriptions: { [key: string]: string } = {
-    "TIER 1: RECRUITS (0 - 1,500 XP)": "The beginning of your journey. These are the foundational ranks earned by showing up, learning the ropes, and proving your commitment to the field.",
-    "TIER 2: FIGHTERS (2,000 - 7,500 XP)": "You are now a reliable operator. Ranks in this tier signify a skilled combatant who can hold their own and contribute significantly to squad objectives.",
-    "TIER 3: LEADERS (8,000 - 20,000 XP)": "Leadership potential is recognized. These ranks are for operators who demonstrate tactical awareness, guide their teammates, and can turn the tide of a battle.",
-    "TIER 4: LEGENDS (25,000 - 100,000 XP)": "Your name is known and respected. Legends are masters of the craft, demonstrating exceptional skill, strategy, and dedication over countless missions.",
-    "TIER 5: MYTHIC PRESTIGE (110,000+ XP)": "You have ascended beyond legend. These prestigious ranks are for the titans of the sport, operators whose accomplishments are spoken of with awe."
-};
-
-const tiers: { [key: string]: typeof ranks } = {
-    "TIER 1: RECRUITS (0 - 1,500 XP)": ranks.filter(r => r.xp >= 0 && r.xp <= 1500),
-    "TIER 2: FIGHTERS (2,000 - 7,500 XP)": ranks.filter(r => r.xp >= 2000 && r.xp <= 7500),
-    "TIER 3: LEADERS (8,000 - 20,000 XP)": ranks.filter(r => r.xp >= 8000 && r.xp <= 20000),
-    "TIER 4: LEGENDS (25,000 - 100,000 XP)": ranks.filter(r => r.xp >= 25000 && r.xp <= 100000),
-    "TIER 5: MYTHIC PRESTIGE (110,000+ XP)": ranks.filter(r => r.xp >= 110000),
-};
-
-const getTierForRank = (rank: Rank): string => {
-    const tierEntry = Object.entries(tiers).find(([, tierRanks]) => tierRanks.some(r => r.name === rank.name));
-    return tierEntry ? tierEntry[0] : "Uncategorized";
-};
-
 
 export function RankPromotions({ players, onPromotePlayer }: RankPromotionsProps) {
+    const [api, setApi] = React.useState<CarouselApi>()
+    const [current, setCurrent] = React.useState(0)
+    const [count, setCount] = React.useState(0)
+    
+    const allRanks = React.useMemo(() => Object.values(ranks).flat(), []);
+
+    const topPlayer = React.useMemo(() => {
+        if (!players || players.length === 0) return null;
+        return players.reduce((prev, current) => (prev.xp > current.xp) ? prev : current);
+    }, [players]);
+
+    const missionsAttended = topPlayer 
+        ? players.find(p => p.id === topPlayer.id)?.missionsCompleted?.length || 0
+        : 0;
+
+    React.useEffect(() => {
+        if (!api) return;
+
+        setCount(api.scrollSnapList().length);
+        setCurrent(api.selectedScrollSnap() + 1);
+
+        api.on("select", () => {
+            setCurrent(api.selectedScrollSnap() + 1);
+        });
+    }, [api]);
+
 
   return (
-    <Card className="bg-black/50 backdrop-blur-sm border-white/20">
-        <CardHeader>
-            <CardTitle className="font-headline text-destructive text-3xl">RANK UP!</CardTitle>
-        </CardHeader>
-        <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div className="space-y-4">
-                <p className="text-muted-foreground">
-                    Play in official missions to gain XP and rank up your profile. Your XP is determined by your performance and completing objectives.
-                </p>
-                 <p className="text-muted-foreground">
-                    Each rank requires a specific amount of total XP. As players accumulate XP, they are automatically promoted to the next rank. New mission types and themes can introduce unique ways to earn bonus XP.
-                </p>
-            </div>
-            <div className="space-y-4">
-                 <CardDescription>
-                    This is a preview of the rank structure. Click any badge for details. See the full list below.
-                </CardDescription>
-                <Carousel
-                    opts={{
-                        align: "start",
-                    }}
-                    className="w-full"
-                >
-                    <CarouselContent>
-                         {Object.values(tiers).flat().map((rank, index) => (
-                            <CarouselItem key={index} className="basis-1/2 md:basis-1/3 p-4">
-                                <Dialog>
-                                    <DialogTrigger asChild>
-                                        <Button variant="ghost" className="h-auto w-full p-1 flex flex-col items-center justify-center rounded-md hover:bg-muted/50 aspect-square">
-                                            <RankIcon rankName={rank.name} className="w-full h-full p-2"/>
-                                        </Button>
-                                    </DialogTrigger>
-                                    <DialogContent className="sm:max-w-md">
-                                        <DialogHeader className="items-center text-center">
-                                            <RankIcon rankName={rank.name} className="h-24 w-24 mb-4"/>
-                                            <DialogTitle className="text-2xl font-headline text-primary">{rank.name}</DialogTitle>
-                                            <DialogDescription className="text-lg font-mono">{rank.xp.toLocaleString()} XP Required</DialogDescription>
-                                        </DialogHeader>
-                                        <div className="text-center text-sm text-muted-foreground">
-                                            <p className="font-bold">{getTierForRank(rank)}</p>
-                                            <p>{tierDescriptions[getTierForRank(rank)]}</p>
-                                        </div>
-                                    </DialogContent>
-                                </Dialog>
-                            </CarouselItem>
-                        ))}
-                    </CarouselContent>
-                    <CarouselPrevious className="ml-12" />
-                    <CarouselNext className="mr-12" />
-                </Carousel>
-            </div>
-        </CardContent>
-        <CardContent>
-            <h3 className="font-headline text-xl text-destructive mb-4">Full Rank Structure</h3>
-            <ScrollArea className="h-96">
-                 <Accordion type="multiple" defaultValue={["TIER 1: RECRUITS (0 - 1,500 XP)"]} className="w-full">
-                    {Object.entries(tiers).map(([tierName, tierRanks]) => (
-                        <AccordionItem value={tierName} key={tierName}>
-                            <AccordionTrigger className="text-lg font-headline hover:no-underline">{tierName}</AccordionTrigger>
-                            <AccordionContent>
-                                <Table>
-                                    <TableHeader>
-                                        <TableRow>
-                                            <TableHead>Rank</TableHead>
-                                            <TableHead className="text-right">XP Needed</TableHead>
-                                        </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                        {tierRanks.map(rank => (
-                                            <TableRow key={rank.name}>
-                                                <TableCell>
-                                                    <div className="flex items-center gap-4">
-                                                        <RankIcon rankName={rank.name} className="h-10 w-10"/>
-                                                        <span className="text-sm">{rank.name}</span>
-                                                    </div>
-                                                </TableCell>
-                                                <TableCell className="text-right font-mono text-sm">{rank.xp.toLocaleString()}</TableCell>
-                                            </TableRow>
-                                        ))}
-                                    </TableBody>
-                                </Table>
-                            </AccordionContent>
-                        </AccordionItem>
-                    ))}
-                </Accordion>
-            </ScrollArea>
-        </CardContent>
-    </Card>
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* Left Stats Column */}
+        <div className="lg:col-span-1">
+             <Card className="bg-black/50 backdrop-blur-sm border-white/20 h-full">
+                <CardHeader>
+                    <CardTitle className="font-headline text-destructive text-2xl">Player Stats</CardTitle>
+                    <CardDescription>Stats for Top Operator: {topPlayer?.codename || 'N/A'}</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                     <div className="flex justify-between items-center text-lg">
+                        <span className="text-muted-foreground">TOTAL XP</span>
+                        <span className="font-mono font-bold text-primary">{topPlayer?.xp.toLocaleString() || 0}</span>
+                     </div>
+                     <Separator />
+                     <div className="flex justify-between items-center">
+                        <span className="text-muted-foreground">MISSIONS ATTENDED</span>
+                        <span className="font-mono">{missionsAttended}</span>
+                     </div>
+                     <div className="flex justify-between items-center">
+                        <span className="text-muted-foreground">CURRENT RANK</span>
+                        <span className="font-medium">{topPlayer?.rank || 'N/A'}</span>
+                     </div>
+                </CardContent>
+                <CardFooter className="flex-col items-start gap-4">
+                    <div className="w-full">
+                        <h4 className="font-semibold mb-2 text-sm">Season Reward</h4>
+                        <div className="flex items-center gap-4 bg-muted/50 p-3 rounded-lg">
+                             <div className="bg-primary/20 p-2 rounded-md">
+                                <Gem className="h-8 w-8 text-primary" />
+                             </div>
+                             <div>
+                                <p className="font-bold">XP Boost Cache</p>
+                                <p className="text-xs text-muted-foreground">Contains mission-critical bonuses.</p>
+                             </div>
+                             <span className="ml-auto font-mono text-lg">x3</span>
+                        </div>
+                    </div>
+                </CardFooter>
+            </Card>
+        </div>
+
+        {/* Right Rank Carousel */}
+        <div className="lg:col-span-2">
+             <Card className="bg-transparent border-none shadow-none">
+                <CardContent className="p-0">
+                    <Carousel setApi={setApi} className="w-full">
+                        <CarouselContent>
+                            {allRanks.map((rank, index) => (
+                                <CarouselItem key={index}>
+                                    <div className="flex flex-col items-center justify-center p-6 text-center">
+                                        <RankIcon rankName={rank.name} className="w-48 h-48 md:w-64 md:h-64 mb-4 transition-transform duration-300 hover:scale-105" />
+                                        <h2 className="text-3xl font-headline tracking-widest text-white">{rank.name}</h2>
+                                        <p className="font-mono text-lg text-primary">{rank.xp.toLocaleString()} XP</p>
+                                    </div>
+                                </CarouselItem>
+                            ))}
+                        </CarouselContent>
+                        <CarouselPrevious className="left-0 md:-left-12" />
+                        <CarouselNext className="right-0 md:-right-12" />
+                    </Carousel>
+                     <div className="py-2 text-center text-sm text-muted-foreground">
+                        Rank {current} of {count}
+                    </div>
+                </CardContent>
+            </Card>
+        </div>
+    </div>
   );
 }
-
