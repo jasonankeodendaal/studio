@@ -112,7 +112,6 @@ export default function AdminClientPage({
   const { toast } = useToast();
 
   const handleTabChange = (value: string) => {
-    // We use router.push to trigger a navigation, which will re-render the server component
     router.push(`/admin?tab=${value}`);
   };
   
@@ -473,7 +472,10 @@ export default function AdminClientPage({
                         <TabsTrigger value="library">Asset Library</TabsTrigger>
                       </TabsList>
                       <TabsContent value="image" className="mt-4">
-                        <MarketingImageGenerator onAssetGenerated={router.refresh} />
+                        <MarketingImageGenerator 
+                            onAssetGenerated={router.refresh}
+                            missions={missions}
+                        />
                       </TabsContent>
                       <TabsContent value="video" className="mt-4">
                         <BriefingVideoGenerator missionTypes={activeMissionTypes} onAssetGenerated={router.refresh} />

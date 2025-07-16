@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Download, Image as ImageIcon, Loader2, Sparkles, UploadCloud, Text, Palette } from "lucide-react";
+import { Download, Image as ImageIcon, Loader2, Sparkles, UploadCloud, Text, Palette, ClipboardList } from "lucide-react";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
 import { generateMarketingImage } from "@/ai/flows/generate-marketing-image-flow";
@@ -19,8 +19,10 @@ import { addGeneratedAsset } from "@/services/localDataService";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Slider } from "@/components/ui/slider";
 import { cn } from "@/lib/utils";
+import { Mission } from "@/lib/types";
 
 const formSchema = z.object({
+  missionId: z.string().optional(),
   imageType: z.string().min(1, "Please select an image type."),
   prompt: z.string().min(10, "Please provide a detailed prompt (min 10 characters)."),
   referenceImage: z.instanceof(File).optional(),
@@ -56,7 +58,7 @@ const fileToDataUri = (file: File): Promise<string> => {
     });
 };
 
-export function MarketingImageGenerator({ onAssetGenerated }: { onAssetGenerated: () => void }) {
+export function MarketingImageGenerator({ missions, onAssetGenerated }: { missions: Mission[], onAssetGenerated: () => void }) {
   const [isGenerating, setIsGenerating] = React.useState(false);
   const [generatedImage, setGeneratedImage] = React.useState<string | null>(null);
   const [backgroundImage, setBackgroundImage] = React.useState<string | null>(null);
@@ -81,6 +83,21 @@ export function MarketingImageGenerator({ onAssetGenerated }: { onAssetGenerated
   });
 
   const formValues = form.watch();
+
+  const handleMissionSelect = (missionId: string) => {
+    const mission = missions.find(m => m.id === missionId);
+    if (!mission) return;
+
+    form.setValue('headlineText', mission.name);
+    form.setValue('bodyText', `${new Date(mission.date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })} at ${mission.location}`);
+    form.setValue('priceText', `R${mission.gameFee} Entry`);
+    form.setValue('prompt', `A dramatic, epic, cinematic, photorealistic action shot for an airsoft event called "${mission.name}". The theme is ${mission.theme}. The setting is ${mission.location}. The objective is ${mission.missionType}.`);
+    
+    if (mission.imageUrl) {
+        setBackgroundImage(mission.imageUrl);
+        setGeneratedImage(null); // Clear any previously generated image
+    }
+  };
 
   const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -136,6 +153,7 @@ export function MarketingImageGenerator({ onAssetGenerated }: { onAssetGenerated
     canvas.height = selectedType.height;
 
     const img = new window.Image();
+    img.crossOrigin = "anonymous"; // Important for external images
     img.src = backgroundImage;
     img.onload = () => {
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
@@ -175,7 +193,16 @@ export function MarketingImageGenerator({ onAssetGenerated }: { onAssetGenerated
             ctx.fillText(formValues.priceText, canvas.width / 2, canvas.height * 0.7);
         }
     };
-  }, [backgroundImage, formValues]);
+     img.onerror = () => {
+        toast({
+            variant: "destructive",
+            title: "Image Load Error",
+            description: "Could not load the background image. It might be due to cross-origin restrictions. Try generating a new image or uploading a different one.",
+        });
+        setBackgroundImage(null);
+     }
+
+  }, [backgroundImage, formValues, toast]);
 
   React.useEffect(() => {
     drawCanvas();
@@ -210,11 +237,33 @@ export function MarketingImageGenerator({ onAssetGenerated }: { onAssetGenerated
             <form className="space-y-6">
                 <FormField
                     control={form.control}
+                    name="missionId"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel className="flex items-center gap-2"><ClipboardList /> 1. Select Mission to Promote (Optional)</FormLabel>
+                        <Select onValueChange={(value) => {
+                            field.onChange(value)
+                            handleMissionSelect(value)
+                        }}>
+                            <FormControl><SelectTrigger><SelectValue placeholder="Choose a mission..." /></SelectTrigger></FormControl>
+                            <SelectContent>
+                                {missions.map((mission) => (
+                                <SelectItem key={mission.id} value={mission.id}>{mission.name}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        <FormDescription>This will auto-fill the ad details below.</FormDescription>
+                    </FormItem>
+                    )}
+                />
+
+                <FormField
+                    control={form.control}
                     name="imageType"
                     render={({ field }) => (
                     <FormItem>
-                        <FormLabel>1. Select Image Dimensions</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormLabel>2. Select Image Dimensions</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
                             <SelectContent>
                                 {Object.entries(imageTypes).map(([key, { label }]) => (
@@ -237,7 +286,7 @@ export function MarketingImageGenerator({ onAssetGenerated }: { onAssetGenerated
                             name="prompt"
                             render={({ field }) => (
                             <FormItem>
-                                <FormLabel>2. Describe Your Image</FormLabel>
+                                <FormLabel>3. Describe Your Image</FormLabel>
                                 <FormControl><Textarea {...field} rows={3} /></FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -249,7 +298,7 @@ export function MarketingImageGenerator({ onAssetGenerated }: { onAssetGenerated
                     </TabsContent>
                     <TabsContent value="upload" className="pt-4">
                         <FormItem>
-                            <FormLabel>2. Upload Custom Background</FormLabel>
+                            <FormLabel>3. Upload Custom Background</FormLabel>
                             <FormControl><Input type="file" accept="image/*" onChange={handleFileChange} /></FormControl>
                         </FormItem>
                     </TabsContent>
