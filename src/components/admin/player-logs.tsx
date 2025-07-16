@@ -38,14 +38,14 @@ type PlayerLogsProps = {
 const PlayerCard = ({ player }: { player: Player }) => {
     return (
         <Card className="bg-muted/30 hover:border-primary/50 transition-colors duration-300 flex flex-col">
-            <CardHeader className="p-4">
+            <CardHeader className="p-4 relative">
                  <div className="flex items-start justify-between gap-4">
                     <Avatar className="h-16 w-16 border-2 border-muted">
                         <AvatarImage src={player.avatar} alt={player.codename} data-ai-hint="player avatar" />
                         <AvatarFallback>{player.codename?.charAt(0) ?? '?'}</AvatarFallback>
                     </Avatar>
                      <div className="text-right">
-                        <Badge variant={player.status === 'active' ? 'default' : 'destructive'} className="absolute top-2 right-2">
+                        <Badge variant={player.status === 'active' ? 'default' : 'destructive'}>
                             {player.status === 'active' ? 'Active' : 'Suspended'}
                         </Badge>
                     </div>
