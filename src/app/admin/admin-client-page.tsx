@@ -35,7 +35,7 @@ import { useToast } from "@/hooks/use-toast";
 import { BroadcastForm } from "@/components/admin/broadcast-form";
 import { ManageRequiredGear } from "@/components/admin/manage-required-gear";
 import type { Mission, Player, RequiredGearItem, InventoryItem, Broadcast, GeneratedAsset } from "@/lib/types";
-import { ClipboardList, BarChart, Users, Trophy, Settings, Sparkles, LogOut, Package, Euro, Trash2, MapPin, Shirt, Shield, Flag } from "lucide-react";
+import { ClipboardList, BarChart, Users, Trophy, Settings, Sparkles, LogOut, Package, Euro, Trash2, MapPin, Shirt, Shield, Flag, Library, ImageIcon, Clapperboard } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -467,9 +467,18 @@ export default function AdminClientPage({
                  <Section title="AI Marketing Toolkit" description="Generate promotional assets for missions, social media, and more.">
                     <Tabs defaultValue="image" className="w-full">
                       <TabsList className="grid w-full grid-cols-3">
-                        <TabsTrigger value="image">Image Studio</TabsTrigger>
-                        <TabsTrigger value="video">Briefing Video Generator</TabsTrigger>
-                        <TabsTrigger value="library">Asset Library</TabsTrigger>
+                         <TabsTrigger value="image">
+                            <ImageIcon className="h-4 w-4 md:mr-2" />
+                            <span className="hidden md:inline">Image Studio</span>
+                          </TabsTrigger>
+                          <TabsTrigger value="video">
+                            <Clapperboard className="h-4 w-4 md:mr-2" />
+                            <span className="hidden md:inline">Briefing Video Generator</span>
+                          </TabsTrigger>
+                          <TabsTrigger value="library">
+                            <Library className="h-4 w-4 md:mr-2" />
+                            <span className="hidden md:inline">Asset Library</span>
+                          </TabsTrigger>
                       </TabsList>
                       <TabsContent value="image" className="mt-4">
                         <MarketingImageGenerator 
