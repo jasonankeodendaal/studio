@@ -28,23 +28,19 @@ type RankPromotionsProps = {
   onPromotePlayer: (playerId: string, newRank: string) => void;
 };
 
+const tiers = {
+    "Tier 1: Recruits": ranks.slice(0, 7),
+    "Tier 2: Fighters": ranks.slice(7, 14),
+    "Tier 3: Leaders": ranks.slice(14, 22),
+    "Tier 4: Legends": ranks.slice(22, 32),
+    "Tier 5: Mythic Prestige": ranks.slice(32),
+};
 
 export function RankPromotions({ players, onPromotePlayer }: RankPromotionsProps) {
     const [api, setApi] = React.useState<CarouselApi>()
     const [current, setCurrent] = React.useState(0)
     const [count, setCount] = React.useState(0)
     
-    const allRanks = React.useMemo(() => Object.values(ranks).flat(), []);
-
-    const topPlayer = React.useMemo(() => {
-        if (!players || players.length === 0) return null;
-        return players.reduce((prev, current) => (prev.xp > current.xp) ? prev : current);
-    }, [players]);
-
-    const missionsAttended = topPlayer 
-        ? players.find(p => p.id === topPlayer.id)?.missionsCompleted?.length || 0
-        : 0;
-
     React.useEffect(() => {
         if (!api) return;
 
@@ -56,74 +52,42 @@ export function RankPromotions({ players, onPromotePlayer }: RankPromotionsProps
         });
     }, [api]);
 
-
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Left Stats Column */}
-        <div className="lg:col-span-1">
-             <Card className="bg-black/50 backdrop-blur-sm border-white/20 h-full">
-                <CardHeader>
-                    <CardTitle className="font-headline text-destructive text-2xl">Player Stats</CardTitle>
-                    <CardDescription>Stats for Top Operator: {topPlayer?.codename || 'N/A'}</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                     <div className="flex justify-between items-center text-lg">
-                        <span className="text-muted-foreground">TOTAL XP</span>
-                        <span className="font-mono font-bold text-primary">{(topPlayer?.xp ?? 0).toLocaleString()}</span>
-                     </div>
-                     <Separator />
-                     <div className="flex justify-between items-center">
-                        <span className="text-muted-foreground">MISSIONS ATTENDED</span>
-                        <span className="font-mono">{missionsAttended}</span>
-                     </div>
-                     <div className="flex justify-between items-center">
-                        <span className="text-muted-foreground">CURRENT RANK</span>
-                        <span className="font-medium">{topPlayer?.rank || 'N/A'}</span>
-                     </div>
-                </CardContent>
-                <CardFooter className="flex-col items-start gap-4">
-                    <div className="w-full">
-                        <h4 className="font-semibold mb-2 text-sm">Season Reward</h4>
-                        <div className="flex items-center gap-4 bg-muted/50 p-3 rounded-lg">
-                             <div className="bg-primary/20 p-2 rounded-md">
-                                <Gem className="h-8 w-8 text-primary" />
-                             </div>
-                             <div>
-                                <p className="font-bold">XP Boost Cache</p>
-                                <p className="text-xs text-muted-foreground">Contains mission-critical bonuses.</p>
-                             </div>
-                             <span className="ml-auto font-mono text-lg">x3</span>
-                        </div>
+    <>
+      <Card className="bg-transparent border-none shadow-none">
+        <CardContent className="p-0">
+          <Carousel 
+            setApi={setApi} 
+            className="w-full"
+            opts={{
+                align: "start",
+            }}
+          >
+            <CarouselContent>
+              {Object.entries(tiers).map(([tierName, tierRanks]) =>
+                tierRanks.map((rank, index) => (
+                  <CarouselItem key={rank.name} className="basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5">
+                    <div className="p-1 h-full">
+                       <div className="flex flex-col items-center justify-between text-center bg-card/50 backdrop-blur-sm border-white/20 p-4 rounded-lg h-full">
+                         {index === 0 && (
+                            <p className="text-xs font-bold text-destructive tracking-widest uppercase absolute -top-2 bg-background px-2">{tierName}</p>
+                         )}
+                         <div className="flex-grow flex flex-col items-center justify-center">
+                            <RankIcon rankName={rank.name} className="w-24 h-24 md:w-32 md:h-32 my-4" />
+                            <h3 className="font-headline text-lg text-white">{rank.name}</h3>
+                         </div>
+                         <p className="font-mono text-sm text-primary">{rank.xp.toLocaleString()}+ XP</p>
+                       </div>
                     </div>
-                </CardFooter>
-            </Card>
-        </div>
-
-        {/* Right Rank Carousel */}
-        <div className="lg:col-span-2">
-             <Card className="bg-transparent border-none shadow-none">
-                <CardContent className="p-0">
-                    <Carousel setApi={setApi} className="w-full">
-                        <CarouselContent>
-                            {allRanks.map((rank, index) => (
-                                <CarouselItem key={index}>
-                                    <div className="flex flex-col items-center justify-center p-6 text-center">
-                                        <RankIcon rankName={rank.name} className="w-48 h-48 md:w-64 md:h-64 mb-4 transition-transform duration-300 hover:scale-105" />
-                                        <h2 className="text-3xl font-headline tracking-widest text-white">{rank.name}</h2>
-                                        <p className="font-mono text-lg text-primary">{rank.xp.toLocaleString()} XP</p>
-                                    </div>
-                                </CarouselItem>
-                            ))}
-                        </CarouselContent>
-                        <CarouselPrevious className="left-0 md:-left-12" />
-                        <CarouselNext className="right-0 md:-right-12" />
-                    </Carousel>
-                     <div className="py-2 text-center text-sm text-muted-foreground">
-                        Rank {current} of {count}
-                    </div>
-                </CardContent>
-            </Card>
-        </div>
-    </div>
+                  </CarouselItem>
+                ))
+              )}
+            </CarouselContent>
+            <CarouselPrevious className="left-0 md:-left-12" />
+            <CarouselNext className="right-0 md:-right-12" />
+          </Carousel>
+        </CardContent>
+      </Card>
+    </>
   );
 }
