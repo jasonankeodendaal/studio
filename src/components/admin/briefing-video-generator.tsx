@@ -322,7 +322,7 @@ export function BriefingVideoGenerator({ missionTypes, onAssetGenerated }: { mis
                  </FormItem>
 
                 <div className="space-y-4 pt-4 border-t">
-                    <h3 className="text-lg font-semibold flex items-center gap-2"><Wand2 /> Effects &amp; Filters</h3>
+                    <h3 className="text-lg font-semibold flex items-center gap-2"><Wand2 /> Effects & Filters</h3>
                      <div className="grid grid-cols-3 gap-2">
                         <Button type="button" variant={activeFilters.has('grayscale') ? 'default' : 'outline'} onClick={() => toggleFilter('grayscale')}>Grayscale</Button>
                         <Button type="button" variant={activeFilters.has('sepia') ? 'default' : 'outline'} onClick={() => toggleFilter('sepia')}>Sepia</Button>

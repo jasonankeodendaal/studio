@@ -9,12 +9,10 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 type MobileFooterNavProps = {
     sections: { id: string; title: string; icon: React.ElementType }[];
     activeSection: string;
-    setActiveSection: (sectionId: string) => void;
 };
 
-export function MobileFooterNav({ sections, activeSection, setActiveSection }: MobileFooterNavProps) {
+export function MobileFooterNav({ sections, activeSection }: MobileFooterNavProps) {
     const handleNavigation = (sectionId: string) => {
-        // Use window.location.href to ensure a full page reload and data refresh on mobile
         window.location.href = `/admin?tab=${sectionId}`;
     };
 

@@ -48,7 +48,7 @@ export function RegisteredPlayers({ players, mission, onAssignXpClick, onRegiste
                 <CardTitle className="font-headline text-destructive">Registered Players ({players.length})</CardTitle>
                 <Button variant="outline" onClick={onRegisterClick}>
                     <UserPlus />
-                    Register Player
+                    <span className="hidden sm:inline ml-2">Register Player</span>
                 </Button>
             </CardHeader>
             <CardContent>
@@ -116,7 +116,7 @@ export function RegisteredPlayers({ players, mission, onAssignXpClick, onRegiste
 
                                     <Button variant="outline" size="sm" onClick={() => onAssignXpClick(player)}>
                                         <Award />
-                                        Assign XP
+                                        <span className="hidden sm:inline ml-2">Assign XP</span>
                                     </Button>
                                     <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive" onClick={() => onRemovePlayer(player.id)}>
                                         <Trash2 />

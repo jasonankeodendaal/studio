@@ -365,7 +365,7 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
                         <TabsList className="grid w-full grid-cols-3">
                             <TabsTrigger value="headline">Headline</TabsTrigger>
                             <TabsTrigger value="body">Body</TabsTrigger>
-                            <TabsTrigger value="price">Price/CTA</TabsTrigger>
+                            <TabsTrigger value="price">Price</TabsTrigger>
                         </TabsList>
                         <TabsContent value="headline" className="pt-4">
                             <TextControls name="headline" label="Headline Text"/>

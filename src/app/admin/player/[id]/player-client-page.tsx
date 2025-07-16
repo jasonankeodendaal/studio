@@ -143,7 +143,7 @@ export default function PlayerClientPage({ player: initialPlayer, missions }: { 
             <div className="min-h-screen bg-background text-foreground p-4 md:p-8">
                 <Button variant="outline" size="sm" onClick={() => router.push('/admin?tab=logs')} className="mb-6">
                     <ArrowLeft />
-                    Back to Player Logs
+                    <span className="hidden sm:inline-block ml-2">Back to Player Logs</span>
                 </Button>
                 
                 <header className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-8">
@@ -160,16 +160,16 @@ export default function PlayerClientPage({ player: initialPlayer, missions }: { 
                             </Badge>
                         </div>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
                          <Button variant="secondary" onClick={() => setIsPinDialogOpen(true)}>
-                            <KeyRound /> Reset PIN
+                            <KeyRound /> <span className="sm:ml-2">Reset PIN</span>
                         </Button>
                         <Button variant="outline" onClick={() => setIsEditDialogOpen(true)}>
-                            <Edit /> Edit Player
+                            <Edit /> <span className="sm:ml-2">Edit Player</span>
                         </Button>
                         <Button variant="destructive" onClick={handleToggleSuspend}>
                             {player.status === 'active' ? <Ban/> : <UserCheck />}
-                            {player.status === 'active' ? 'Suspend' : 'Reactivate'}
+                            <span className="sm:ml-2">{player.status === 'active' ? 'Suspend' : 'Reactivate'}</span>
                         </Button>
                     </div>
                 </header>

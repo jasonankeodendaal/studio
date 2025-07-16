@@ -129,8 +129,8 @@ const navSections = [
     { id: 'missions', title: 'Missions', icon: ClipboardList },
     { id: 'inventory', title: 'Inventory', icon: Package },
     { id: 'finance', title: 'Finance', icon: RandIcon },
-    { id: 'logs', title: 'Players', icon: Users },
-    { id: 'promotions', title: 'Ranks', icon: Trophy },
+    { id: 'players', title: 'Players', icon: Users },
+    { id: 'ranks', title: 'Ranks', icon: Trophy },
     { id: 'config', title: 'Config', icon: Settings },
     { id: 'marketing', title: 'Marketing', icon: Sparkles },
     { id: 'settings', title: 'Settings', icon: SlidersHorizontal },
@@ -371,7 +371,7 @@ export default function AdminClientPage({
   
     const handleAddInventory = async (item: Omit<InventoryItem, 'id'>) => {
         try {
-            await addInventoryItem(item);
+            const newItemId = await addInventoryItem(item);
             toast({ title: "Item Added", description: `${item.name} has been added to the inventory.` });
             router.refresh();
         } catch (error) {
@@ -438,7 +438,7 @@ export default function AdminClientPage({
               <div>
                 <Button variant="outline" size="sm" onClick={() => router.push('/')} className="mb-2">
                     <LogOut />
-                    Logout
+                    <span className="hidden sm:inline ml-2">Logout</span>
                 </Button>
                 <h1 className="font-headline text-3xl font-bold tracking-wider text-white">
                     Admin Command
@@ -457,8 +457,8 @@ export default function AdminClientPage({
                 <TabsTrigger value="missions">Missions</TabsTrigger>
                 <TabsTrigger value="inventory">Inventory</TabsTrigger>
                 <TabsTrigger value="finance">Finance</TabsTrigger>
-                <TabsTrigger value="logs">Players</TabsTrigger>
-                <TabsTrigger value="promotions">Ranks</TabsTrigger>
+                <TabsTrigger value="players">Players</TabsTrigger>
+                <TabsTrigger value="ranks">Ranks</TabsTrigger>
                 <TabsTrigger value="config">Config</TabsTrigger>
                 <TabsTrigger value="marketing">Marketing</TabsTrigger>
                 <TabsTrigger value="settings">Settings</TabsTrigger>
@@ -507,7 +507,7 @@ export default function AdminClientPage({
                   <AnalyticsClientPage missions={missions} players={players} />
               </TabsContent>
               
-              <TabsContent value="logs" className="mt-6">
+              <TabsContent value="players" className="mt-6">
                  <Card>
                     <CardHeader>
                         <CardTitle>Player Logs</CardTitle>
@@ -524,7 +524,7 @@ export default function AdminClientPage({
                  </Card>
               </TabsContent>
 
-              <TabsContent value="promotions" className="mt-6">
+              <TabsContent value="ranks" className="mt-6">
                 <Card>
                   <CardHeader>
                     <CardTitle>Rank Promotions</CardTitle>
@@ -547,11 +547,11 @@ export default function AdminClientPage({
                           <TabsList className="grid w-full grid-cols-5">
                               <TabsTrigger value="types">
                                   <Flag className="h-4 w-4 md:mr-2" />
-                                  <span className="hidden md:inline">Mission Types</span>
+                                  <span className="hidden md:inline">Types</span>
                               </TabsTrigger>
                               <TabsTrigger value="themes">
                                   <Shield className="h-4 w-4 md:mr-2" />
-                                  <span className="hidden md:inline">Mission Themes</span>
+                                  <span className="hidden md:inline">Themes</span>
                               </TabsTrigger>
                               <TabsTrigger value="locations">
                                   <MapPin className="h-4 w-4 md:mr-2" />
@@ -559,7 +559,7 @@ export default function AdminClientPage({
                               </TabsTrigger>
                               <TabsTrigger value="gear">
                                   <Shirt className="h-4 w-4 md:mr-2" />
-                                  <span className="hidden md:inline">Required Gear</span>
+                                  <span className="hidden md:inline">Gear</span>
                               </TabsTrigger>
                               <TabsTrigger value="suppliers">
                                   <Truck className="h-4 w-4 md:mr-2" />
@@ -632,7 +632,7 @@ export default function AdminClientPage({
                             </TabsTrigger>
                             <TabsTrigger value="video">
                               <Clapperboard className="h-4 w-4 md:mr-2" />
-                              <span className="hidden md:inline">Briefing Video Generator</span>
+                              <span className="hidden md:inline">Briefing Video</span>
                             </TabsTrigger>
                             <TabsTrigger value="library">
                               <Library className="h-4 w-4 md:mr-2" />
@@ -658,7 +658,7 @@ export default function AdminClientPage({
 
               <TabsContent value="settings" className="mt-6">
                 <div className="space-y-6">
-                    <header className="flex items-center justify-between">
+                    <header className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                         <div>
                             <h1 className="font-headline text-3xl font-bold tracking-wider text-white">
                                 Application Settings
@@ -667,7 +667,7 @@ export default function AdminClientPage({
                         </div>
                         <Button onClick={handleSaveChanges} disabled={isSaving}>
                             <Save className="mr-2 h-4 w-4" />
-                            {isSaving ? "Saving..." : "Save All Changes"}
+                            {isSaving ? "Saving..." : "Save Changes"}
                         </Button>
                     </header>
 
@@ -703,7 +703,7 @@ export default function AdminClientPage({
                                 </div>
                             </SettingsSection>
                             
-                            <SettingsSection title="Payment &amp; Financials" description="Configure currency and payment details.">
+                            <SettingsSection title="Payment & Financials" description="Configure currency and payment details.">
                                 <div className="space-y-4">
                                     <div>
                                         <Label htmlFor="currencySymbol">Currency Symbol</Label>
@@ -780,7 +780,6 @@ export default function AdminClientPage({
          <MobileFooterNav 
             sections={navSections}
             activeSection={initialTab}
-            setActiveSection={handleTabChange}
         />
       </div>
   );
