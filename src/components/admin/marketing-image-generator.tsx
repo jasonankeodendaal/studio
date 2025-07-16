@@ -321,8 +321,8 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
                 
                 <Tabs defaultValue="generate">
                     <TabsList className="grid w-full grid-cols-2">
-                        <TabsTrigger value="generate">Generate Background</TabsTrigger>
-                        <TabsTrigger value="upload">Upload Background</TabsTrigger>
+                        <TabsTrigger value="generate">AI Background</TabsTrigger>
+                        <TabsTrigger value="upload">Upload</TabsTrigger>
                     </TabsList>
                     <TabsContent value="generate" className="pt-4">
                         <FormField
@@ -336,7 +336,7 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
                             </FormItem>
                             )}
                         />
-                        <Button onClick={handleGenerate} disabled={isGenerating} className="w-full mt-2">
+                        <Button type="button" onClick={handleGenerate} disabled={isGenerating} className="w-full mt-2">
                            {isGenerating ? <Loader2 className="animate-spin" /> : <Sparkles />} Generate AI Background
                         </Button>
                     </TabsContent>
@@ -349,7 +349,7 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
                 </Tabs>
 
                 <div className="space-y-4 pt-4 border-t">
-                    <h3 className="text-lg font-semibold flex items-center gap-2"><Wand2 /> Effects &amp; Filters</h3>
+                    <h3 className="text-lg font-semibold flex items-center gap-2"><Wand2 /> Effects & Filters</h3>
                      <div className="grid grid-cols-3 gap-2">
                         <Button type="button" variant={activeFilters.has('grayscale') ? 'default' : 'outline'} onClick={() => toggleFilter('grayscale')}>Grayscale</Button>
                         <Button type="button" variant={activeFilters.has('sepia') ? 'default' : 'outline'} onClick={() => toggleFilter('sepia')}>Sepia</Button>
