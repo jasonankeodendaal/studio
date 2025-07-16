@@ -101,3 +101,11 @@ export type InventoryItem = {
     status: 'Available' | 'In Use' | 'Maintenance' | 'Damaged';
     low_stock: boolean;
 };
+
+export type GeneratedAsset = {
+    id: string;
+    type: 'image' | 'audio';
+    url: string;
+    prompt?: string;
+    timestamp: string;
+};

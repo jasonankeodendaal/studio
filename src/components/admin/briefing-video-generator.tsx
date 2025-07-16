@@ -11,9 +11,11 @@ import { useToast } from "@/hooks/use-toast";
 import type { MissionType } from "./manage-mission-types";
 import { generateTts } from "@/ai/flows/generate-tts-flow";
 import { generateMarketingImage } from "@/ai/flows/generate-marketing-image-flow";
+import { addGeneratedAsset } from "@/services/localDataService";
 
 type BriefingVideoGeneratorProps = {
   missionTypes: MissionType[];
+  onAssetGenerated: () => void;
 };
 
 const AnimatedText = ({ text, isPlaying }: { text: string; isPlaying: boolean }) => {
@@ -37,7 +39,7 @@ const AnimatedText = ({ text, isPlaying }: { text: string; isPlaying: boolean })
   );
 };
 
-export function BriefingVideoGenerator({ missionTypes }: BriefingVideoGeneratorProps) {
+export function BriefingVideoGenerator({ missionTypes, onAssetGenerated }: BriefingVideoGeneratorProps) {
   const [selectedMissionTypeId, setSelectedMissionTypeId] = React.useState<string | null>(null);
   const [isGenerating, setIsGenerating] = React.useState(false);
   const [generatedAudio, setGeneratedAudio] = React.useState<string | null>(null);
@@ -82,10 +84,11 @@ export function BriefingVideoGenerator({ missionTypes }: BriefingVideoGeneratorP
       toast({ title: "Generating assets...", description: "AI is creating the audio and image. This may take a moment." });
       
       const briefingText = `Mission Type: ${selectedMissionType.name}. Objective: ${selectedMissionType.description}. Rules: ${selectedMissionType.rules.join('. ')}.`;
-      
+      const imagePrompt = `Dramatic, cinematic background image for a military mission briefing video about a game mode called '${selectedMissionType.name}'. Objective: ${selectedMissionType.description}. Mood: serious, tactical.`;
+
       const ttsPromise = generateTts({ text: briefingText, voice: 'Hadar' });
       const imagePromise = generateMarketingImage({
-        prompt: `Dramatic, cinematic background image for a military mission briefing video about a game mode called '${selectedMissionType.name}'. Objective: ${selectedMissionType.description}. Mood: serious, tactical.`,
+        prompt: imagePrompt,
         width: 1280,
         height: 720,
       });
@@ -94,17 +97,30 @@ export function BriefingVideoGenerator({ missionTypes }: BriefingVideoGeneratorP
 
       if (ttsResult.audioDataUri) {
         setGeneratedAudio(ttsResult.audioDataUri);
+        await addGeneratedAsset({
+            type: 'audio',
+            url: ttsResult.audioDataUri,
+            prompt: briefingText,
+            timestamp: new Date().toISOString()
+        });
       } else {
         throw new Error("AI did not return an audio file.");
       }
 
       if (imageResult.imageUrl) {
         setGeneratedImage(imageResult.imageUrl);
+        await addGeneratedAsset({
+            type: 'image',
+            url: imageResult.imageUrl,
+            prompt: imagePrompt,
+            timestamp: new Date().toISOString()
+        });
       } else {
         setGeneratedImage("https://iili.io/FVlDXn9.png");
       }
 
       toast({ title: "Assets generated successfully!" });
+      onAssetGenerated(); // Refresh the asset library
 
     } catch (error) {
       console.error("Asset generation failed:", error);
@@ -214,11 +230,16 @@ export function BriefingVideoGenerator({ missionTypes }: BriefingVideoGeneratorP
               <Button onClick={handlePlayPreview} className="w-full">
                 <Play /> Play Preview
               </Button>
-              <Button asChild className="w-full" variant="outline">
-                <a href={generatedAudio} download={`briefing-audio-${selectedMissionType?.name.replace(/\s/g, '_')}.wav`}>
-                  <Download /> Download Audio
-                </a>
-              </Button>
+               <Button asChild className="w-full" variant="outline">
+                    <a href={generatedAudio} download={`briefing-audio-${selectedMissionType?.name.replace(/\s/g, '_')}.wav`}>
+                        <Download /> Audio
+                    </a>
+                </Button>
+                <Button asChild className="w-full" variant="outline">
+                    <a href={generatedImage!} download={`briefing-image-${selectedMissionType?.name.replace(/\s/g, '_')}.png`}>
+                        <Download /> Image
+                    </a>
+                </Button>
             </CardFooter>
           )}
         </div>

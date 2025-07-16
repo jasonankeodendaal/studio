@@ -17,8 +17,10 @@ import {
     addLocation,
     deleteLocation,
     addMissionType,
+    updateMissionType,
     deleteMissionType,
     addMissionTheme,
+    updateMissionTheme,
     deleteMissionTheme,
     addRequiredGearItem,
     deleteRequiredGearItem,
@@ -26,13 +28,14 @@ import {
     addPlayer,
     addInventoryItem,
     updateInventoryItem,
-    deleteInventoryItem
+    deleteInventoryItem,
+    getGeneratedAssets
 } from "@/services/localDataService";
 import { useToast } from "@/hooks/use-toast";
 import { BroadcastForm } from "@/components/admin/broadcast-form";
 import { ManageRequiredGear } from "@/components/admin/manage-required-gear";
-import type { Mission, Player, RequiredGearItem, InventoryItem, Broadcast } from "@/lib/types";
-import { ClipboardList, BarChart, Users, Trophy, Settings, Sparkles, LogOut, Package, Euro } from "lucide-react";
+import type { Mission, Player, RequiredGearItem, InventoryItem, Broadcast, GeneratedAsset } from "@/lib/types";
+import { ClipboardList, BarChart, Users, Trophy, Settings, Sparkles, LogOut, Package, Euro, Trash2 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -41,6 +44,8 @@ import { MarketingImageGenerator } from "@/components/admin/marketing-image-gene
 import { MobileFooterNav } from "@/components/admin/mobile-footer-nav";
 import { BriefingVideoGenerator } from "@/components/admin/briefing-video-generator";
 import { InventoryPage } from "@/components/admin/inventory/inventory-page";
+import { AssetLibrary } from "@/components/admin/asset-library";
+import { RecycleBin } from "@/components/admin/recycle-bin";
 
 export type LocationType = {
   id: string;
@@ -60,6 +65,7 @@ type AdminClientPageProps = {
     requiredGearItems: RequiredGearItem[];
     inventory: InventoryItem[];
     broadcasts: Broadcast[];
+    generatedAssets: GeneratedAsset[];
 };
 
 const ConfigCard = ({ children, className }: { children: React.ReactNode, className?: string }) => (
@@ -99,7 +105,8 @@ export default function AdminClientPage({
     missionThemes,
     locations,
     requiredGearItems,
-    inventory
+    inventory,
+    generatedAssets
 }: AdminClientPageProps) {
   const router = useRouter();
   const { toast } = useToast();
@@ -172,13 +179,23 @@ export default function AdminClientPage({
     }
   };
   
-  const handleDeleteMissionType = async (typeId: string) => {
+  const handleDeleteMissionType = async (typeId: string, permanent: boolean = false) => {
      try {
-      await deleteMissionType(typeId);
-      toast({ title: "Mission Type Deleted", variant: "destructive" });
+      await deleteMissionType(typeId, permanent);
+      toast({ title: `Mission Type ${permanent ? 'Permanently Deleted' : 'Moved to Recycle Bin'}`, variant: "destructive" });
       router.refresh();
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to delete Mission Type." });
+    }
+  };
+
+  const handleRestoreMissionType = async (typeId: string) => {
+    try {
+      await updateMissionType(typeId, { isDeleted: false });
+      toast({ title: "Mission Type Restored" });
+      router.refresh();
+    } catch (error) {
+      toast({ variant: "destructive", title: "Failed to restore Mission Type." });
     }
   };
   
@@ -192,13 +209,23 @@ export default function AdminClientPage({
     }
   };
 
-  const handleDeleteMissionTheme = async (themeId: string) => {
+  const handleDeleteMissionTheme = async (themeId: string, permanent: boolean = false) => {
     try {
-      await deleteMissionTheme(themeId);
-      toast({ title: "Mission Theme Deleted", variant: "destructive" });
+      await deleteMissionTheme(themeId, permanent);
+      toast({ title: `Mission Theme ${permanent ? 'Permanently Deleted' : 'Moved to Recycle Bin'}`, variant: "destructive" });
       router.refresh();
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to delete Mission Theme." });
+    }
+  };
+
+    const handleRestoreMissionTheme = async (themeId: string) => {
+    try {
+      await updateMissionTheme(themeId, { isDeleted: false });
+      toast({ title: "Mission Theme Restored" });
+      router.refresh();
+    } catch (error) {
+      toast({ variant: "destructive", title: "Failed to restore Mission Theme." });
     }
   };
   
@@ -281,6 +308,11 @@ export default function AdminClientPage({
             toast({ variant: "destructive", title: "Failed to delete item." });
         }
     };
+    
+    const activeMissionTypes = missionTypes.filter(mt => !mt.isDeleted);
+    const deletedMissionTypes = missionTypes.filter(mt => mt.isDeleted);
+    const activeMissionThemes = missionThemes.filter(mt => !mt.isDeleted);
+    const deletedMissionThemes = missionThemes.filter(mt => mt.isDeleted);
 
 
   return (
@@ -326,8 +358,8 @@ export default function AdminClientPage({
                 <Section title="Missions Overview" description="Create, edit, and deploy new operations.">
                     <ManageMissions 
                         missions={missions}
-                        missionTypes={missionTypes} 
-                        missionThemes={missionThemes}
+                        missionTypes={activeMissionTypes} 
+                        missionThemes={activeMissionThemes}
                         locations={locations}
                         requiredGearItems={requiredGearItems}
                         inventory={inventory}
@@ -365,48 +397,57 @@ export default function AdminClientPage({
 
               <TabsContent value="promotions" className="mt-6">
                 <Section title="Rank Promotions" description="This is the complete list of all available ranks and the XP required to achieve them. Promotions are awarded automatically as players earn XP.">
-                     <RankPromotions 
-                        players={players} 
-                        onPromotePlayer={handlePromotePlayer}
-                    />
+                     <RankPromotions />
                 </Section>
               </TabsContent>
 
               <TabsContent value="config" className="mt-6">
                  <Section title="Configuration" description="Manage game parameters, locations, and gear.">
-                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                        <div className="lg:col-span-2 space-y-8">
-                             <ConfigCard>
-                                <ManageMissionTypes
-                                    missionTypes={missionTypes}
-                                    onAdd={handleAddMissionType}
-                                    onDelete={handleDeleteMissionType}
-                                />
-                            </ConfigCard>
-                             <ConfigCard>
-                                <ManageMissionThemes
-                                    missionThemes={missionThemes}
-                                    onAdd={handleAddMissionTheme}
-                                    onDelete={handleDeleteMissionTheme}
-                                />
-                            </ConfigCard>
-                        </div>
-                        <div className="lg:col-span-1 space-y-8">
-                            <ConfigCard>
-                                <ManageLocations 
-                                    locations={locations}
-                                    onAdd={handleAddLocation}
-                                    onDelete={handleDeleteLocation}
-                                />
-                            </ConfigCard>
-                            <ConfigCard>
-                                <ManageRequiredGear
-                                    gearItems={requiredGearItems}
-                                    onAdd={handleAddRequiredGear}
-                                    onDelete={handleDeleteRequiredGear}
-                                />
-                            </ConfigCard>
-                        </div>
+                    <Tabs defaultValue="types" className="w-full">
+                        <TabsList className="grid w-full grid-cols-4">
+                            <TabsTrigger value="types">Mission Types</TabsTrigger>
+                            <TabsTrigger value="themes">Mission Themes</TabsTrigger>
+                            <TabsTrigger value="locations">Locations</TabsTrigger>
+                            <TabsTrigger value="gear">Required Gear</TabsTrigger>
+                        </TabsList>
+                        <TabsContent value="types" className="mt-4">
+                            <ManageMissionTypes
+                                missionTypes={activeMissionTypes}
+                                onAdd={handleAddMissionType}
+                                onDelete={handleDeleteMissionType}
+                            />
+                        </TabsContent>
+                         <TabsContent value="themes" className="mt-4">
+                             <ManageMissionThemes
+                                missionThemes={activeMissionThemes}
+                                onAdd={handleAddMissionTheme}
+                                onDelete={handleDeleteMissionTheme}
+                            />
+                        </TabsContent>
+                         <TabsContent value="locations" className="mt-4">
+                              <ManageLocations 
+                                locations={locations}
+                                onAdd={handleAddLocation}
+                                onDelete={handleDeleteLocation}
+                            />
+                        </TabsContent>
+                         <TabsContent value="gear" className="mt-4">
+                            <ManageRequiredGear
+                                gearItems={requiredGearItems}
+                                onAdd={handleAddRequiredGear}
+                                onDelete={handleDeleteRequiredGear}
+                            />
+                        </TabsContent>
+                    </Tabs>
+                    <div className="mt-8">
+                        <RecycleBin 
+                            deletedMissionTypes={deletedMissionTypes}
+                            deletedMissionThemes={deletedMissionThemes}
+                            onRestoreType={handleRestoreMissionType}
+                            onDeleteType={handleDeleteMissionType}
+                            onRestoreTheme={handleRestoreMissionTheme}
+                            onDeleteTheme={handleDeleteMissionTheme}
+                        />
                     </div>
                 </Section>
               </TabsContent>
@@ -414,15 +455,19 @@ export default function AdminClientPage({
                <TabsContent value="marketing" className="mt-6">
                  <Section title="AI Marketing Toolkit" description="Generate promotional assets for missions, social media, and more.">
                     <Tabs defaultValue="image" className="w-full">
-                      <TabsList className="grid w-full grid-cols-2">
-                        <TabsTrigger value="image">Image Generator</TabsTrigger>
+                      <TabsList className="grid w-full grid-cols-3">
+                        <TabsTrigger value="image">Image Studio</TabsTrigger>
                         <TabsTrigger value="video">Briefing Video Generator</TabsTrigger>
+                        <TabsTrigger value="library">Asset Library</TabsTrigger>
                       </TabsList>
                       <TabsContent value="image" className="mt-4">
-                        <MarketingImageGenerator />
+                        <MarketingImageGenerator onAssetGenerated={router.refresh} />
                       </TabsContent>
                       <TabsContent value="video" className="mt-4">
-                        <BriefingVideoGenerator missionTypes={missionTypes} />
+                        <BriefingVideoGenerator missionTypes={activeMissionTypes} onAssetGenerated={router.refresh} />
+                      </TabsContent>
+                      <TabsContent value="library" className="mt-4">
+                        <AssetLibrary assets={generatedAssets} />
                       </TabsContent>
                     </Tabs>
                  </Section>

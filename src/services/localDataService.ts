@@ -4,7 +4,7 @@
 import { db, storage } from '@/lib/firebase/config';
 import { collection, doc, addDoc, updateDoc, deleteDoc, getDocs, query, where, writeBatch, getDoc, runTransaction } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import type { Broadcast, Mission, Player, Rank, RequiredGearItem, RegisteredPlayer, InventoryItem, RentalRecord } from "@/lib/types";
+import type { Broadcast, Mission, Player, Rank, RequiredGearItem, RegisteredPlayer, InventoryItem, RentalRecord, GeneratedAsset } from "@/lib/types";
 import { MissionType, Theme } from "@/components/admin/manage-mission-types";
 import type { LocationType } from "@/app/admin/admin-client-page";
 import type { MissionLogEvent } from "@/components/admin/mission/mission-log";
@@ -334,6 +334,12 @@ export const getBroadcasts = async (): Promise<Broadcast[]> => {
     return broadcasts.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
 };
 
+export const getGeneratedAssets = async (): Promise<GeneratedAsset[]> => {
+    const snapshot = await getDocs(collection(db, 'generatedAssets'));
+    const assets = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as GeneratedAsset));
+    return assets.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+}
+
 export const uploadImage = async (file: File, path: string): Promise<string> => {
     const storageRef = ref(storage, path);
     const metadata = { contentType: file.type };
@@ -613,28 +619,46 @@ export const deleteLocation = async (locationId: string) => {
 
 export async function addMissionType(missionType: Omit<MissionType, 'id'>) {
     const typeData = { 
-        ...missionType, 
+        ...missionType,
+        isDeleted: false, 
         xpActions: missionType.xpActions.map(a => ({action: a.action, value: a.value})) // Ensure plain object
     };
     if (!typeData.imageUrl) delete (typeData as Partial<MissionType>).imageUrl;
     await addDoc(collection(db, 'missionTypes'), typeData);
 };
 
-export const deleteMissionType = async (typeId: string) => {
-    await deleteDoc(doc(db, 'missionTypes', typeId));
+export const updateMissionType = async (typeId: string, data: Partial<MissionType>) => {
+    await updateDoc(doc(db, 'missionTypes', typeId), data);
+}
+
+export const deleteMissionType = async (typeId: string, permanent: boolean = false) => {
+    if (permanent) {
+        await deleteDoc(doc(db, 'missionTypes', typeId));
+    } else {
+        await updateDoc(doc(db, 'missionTypes', typeId), { isDeleted: true });
+    }
 };
 
 export async function addMissionTheme(missionTheme: Omit<Theme, 'id'>) {
     const themeData = { 
-        ...missionTheme, 
+        ...missionTheme,
+        isDeleted: false, 
         xpActions: missionTheme.xpActions.map(a => ({action: a.action, value: a.value})) // Ensure plain object
     };
     if (!themeData.imageUrl) delete (themeData as Partial<Theme>).imageUrl;
     await addDoc(collection(db, 'missionThemes'), themeData);
 };
 
-export const deleteMissionTheme = async (themeId: string) => {
-    await deleteDoc(doc(db, 'missionThemes', themeId));
+export const updateMissionTheme = async (themeId: string, data: Partial<Theme>) => {
+    await updateDoc(doc(db, 'missionThemes', themeId), data);
+};
+
+export const deleteMissionTheme = async (themeId: string, permanent: boolean = false) => {
+    if (permanent) {
+        await deleteDoc(doc(db, 'missionThemes', themeId));
+    } else {
+        await updateDoc(doc(db, 'missionThemes', themeId), { isDeleted: true });
+    }
 };
 
 export async function addRequiredGearItem(item: Omit<RequiredGearItem, 'id'>) {
@@ -645,6 +669,11 @@ export async function addRequiredGearItem(item: Omit<RequiredGearItem, 'id'>) {
 
 export const deleteRequiredGearItem = async (itemId: string) => {
     await deleteDoc(doc(db, 'requiredGearItems', itemId));
+};
+
+// Marketing / Generated Asset Functions
+export const addGeneratedAsset = async (asset: Omit<GeneratedAsset, 'id'>) => {
+    await addDoc(collection(db, 'generatedAssets'), asset);
 };
 
 // INVENTORY SERVICE FUNCTIONS
