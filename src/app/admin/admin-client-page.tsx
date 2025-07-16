@@ -439,7 +439,9 @@ export default function AdminClientPage({
                     <span className="hidden sm:inline ml-2">Logout</span>
                 </Button>
                 <div className="flex items-center gap-4">
-                  <Image src="https://iili.io/FXMqacX.png" alt="Bosjol Logo" width={60} height={60} />
+                  <div className="bg-white rounded-full p-1 shadow-md">
+                    <Image src="https://iili.io/FXMqacX.png" alt="Bosjol Logo" width={64} height={64} />
+                  </div>
                   <h1 className="font-headline text-3xl font-bold tracking-wider text-white">
                       Admin Command
                   </h1>
