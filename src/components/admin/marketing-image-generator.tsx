@@ -2,7 +2,7 @@
 "use client";
 
 import * as React from "react";
-import { useForm } from "react-hook-form";
+import { useForm, FormProvider } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -60,7 +60,7 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
   const [dragging, setDragging] = React.useState<"headline" | "body" | "price" | null>(null);
   const [dragOffset, setDragOffset] = React.useState({x: 0, y: 0});
 
-  const form = useForm<z.infer<typeof formSchema>>({
+  const formMethods = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       imageType: "social-post-square",
@@ -70,17 +70,18 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
       price: { text: "R250 Entry", x: 0.5, y: 0.7, size: 48, color: "#FBBF24", font: "Exo 2", weight: "bold", align: "center", transform: "none" }
     },
   });
-
-  const formValues = form.watch();
+  
+  const { setValue, getValues } = formMethods;
+  const formValues = formMethods.watch();
 
   const handleMissionSelect = (missionId: string) => {
     const mission = missions.find(m => m.id === missionId);
     if (!mission) return;
 
-    form.setValue('headline.text', mission.name);
-    form.setValue('body.text', `${new Date(mission.date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })} at ${mission.location}`);
-    form.setValue('price.text', `R${mission.gameFee} Entry`);
-    form.setValue('prompt', `A dramatic, epic, cinematic, photorealistic action shot for an airsoft event called "${mission.name}". The theme is ${mission.theme}. The setting is ${mission.location}. The objective is ${mission.missionType}.`);
+    setValue('headline.text', mission.name);
+    setValue('body.text', `${new Date(mission.date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })} at ${mission.location}`);
+    setValue('price.text', `R${mission.gameFee} Entry`);
+    setValue('prompt', `A dramatic, epic, cinematic, photorealistic action shot for an airsoft event called "${mission.name}". The theme is ${mission.theme}. The setting is ${mission.location}. The objective is ${mission.missionType}.`);
     
     if (mission.imageUrl) {
         setBackgroundImage(mission.imageUrl);
@@ -99,7 +100,7 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
     setIsGenerating(true);
     setBackgroundImage(null);
     
-    const values = form.getValues();
+    const values = getValues();
     const selectedType = imageTypes[values.imageType as keyof typeof imageTypes];
     
     try {
@@ -243,8 +244,8 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
       const x = (e.clientX - rect.left) / rect.width;
       const y = (e.clientY - rect.top) / rect.height;
 
-      form.setValue(`${dragging}.x`, x - dragOffset.x);
-      form.setValue(`${dragging}.y`, y - dragOffset.y);
+      setValue(`${dragging}.x`, x - dragOffset.x);
+      setValue(`${dragging}.y`, y - dragOffset.y);
   };
 
   const handleMouseUp = () => {
@@ -276,10 +277,10 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
                 Build promotional ads by generating a background and adding text overlays.
             </CardDescription>
           </CardHeader>
-          <Form {...form}>
-            <form className="space-y-6">
+          <FormProvider {...formMethods}>
+            <form className="space-y-6" onSubmit={(e) => e.preventDefault()}>
                 <FormField
-                    control={form.control}
+                    control={formMethods.control}
                     name="missionId"
                     render={({ field }) => (
                     <FormItem>
@@ -301,7 +302,7 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
                 />
 
                 <FormField
-                    control={form.control}
+                    control={formMethods.control}
                     name="imageType"
                     render={({ field }) => (
                     <FormItem>
@@ -325,7 +326,7 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
                     </TabsList>
                     <TabsContent value="generate" className="pt-4">
                         <FormField
-                            control={form.control}
+                            control={formMethods.control}
                             name="prompt"
                             render={({ field }) => (
                             <FormItem>
@@ -350,11 +351,11 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
                 <div className="space-y-4 pt-4 border-t">
                     <h3 className="text-lg font-semibold flex items-center gap-2"><Wand2 /> Effects &amp; Filters</h3>
                      <div className="grid grid-cols-3 gap-2">
-                        <Button variant={activeFilters.has('grayscale') ? 'default' : 'outline'} onClick={() => toggleFilter('grayscale')}>Grayscale</Button>
-                        <Button variant={activeFilters.has('sepia') ? 'default' : 'outline'} onClick={() => toggleFilter('sepia')}>Sepia</Button>
-                        <Button variant={activeFilters.has('invert') ? 'default' : 'outline'} onClick={() => toggleFilter('invert')}>Invert</Button>
-                        <Button variant={activeFilters.has('contrast') ? 'default' : 'outline'} onClick={() => toggleFilter('contrast')}>Contrast</Button>
-                        <Button variant={activeFilters.has('vignette') ? 'default' : 'outline'} onClick={() => toggleFilter('vignette')}>Vignette</Button>
+                        <Button type="button" variant={activeFilters.has('grayscale') ? 'default' : 'outline'} onClick={() => toggleFilter('grayscale')}>Grayscale</Button>
+                        <Button type="button" variant={activeFilters.has('sepia') ? 'default' : 'outline'} onClick={() => toggleFilter('sepia')}>Sepia</Button>
+                        <Button type="button" variant={activeFilters.has('invert') ? 'default' : 'outline'} onClick={() => toggleFilter('invert')}>Invert</Button>
+                        <Button type="button" variant={activeFilters.has('contrast') ? 'default' : 'outline'} onClick={() => toggleFilter('contrast')}>Contrast</Button>
+                        <Button type="button" variant={activeFilters.has('vignette') ? 'default' : 'outline'} onClick={() => toggleFilter('vignette')}>Vignette</Button>
                     </div>
                 </div>
                 
@@ -378,7 +379,7 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
                     </Tabs>
                  </div>
             </form>
-          </Form>
+          </FormProvider>
         </div>
 
         {/* Right Side: Preview */}

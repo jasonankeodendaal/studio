@@ -2,7 +2,7 @@
 "use client";
 
 import * as React from "react";
-import { useForm } from "react-hook-form";
+import { useForm, FormProvider } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -57,7 +57,7 @@ export function BriefingVideoGenerator({ missionTypes, onAssetGenerated }: { mis
   const [dragging, setDragging] = React.useState<"headline" | "subtitle" | null>(null);
   const [dragOffset, setDragOffset] = React.useState({x: 0, y: 0});
 
-  const form = useForm<z.infer<typeof formSchema>>({
+  const formMethods = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       briefingText: "",
@@ -67,20 +67,21 @@ export function BriefingVideoGenerator({ missionTypes, onAssetGenerated }: { mis
     },
   });
 
-  const formValues = form.watch();
+  const { control, getValues, setValue } = formMethods;
+  const formValues = formMethods.watch();
 
   const handleMissionSelect = (missionTypeId: string) => {
     const selectedMissionType = missionTypes.find(m => m.id === missionTypeId);
     if (selectedMissionType) {
         const script = `Mission Type: ${selectedMissionType.name}. Objective: ${selectedMissionType.description}. Rules: ${selectedMissionType.rules.join('. ')}. Good luck, Operator.`;
-        form.setValue("briefingText", script);
-        form.setValue("headline.text", selectedMissionType.name);
-        form.setValue("subtitle.text", selectedMissionType.description);
+        setValue("briefingText", script);
+        setValue("headline.text", selectedMissionType.name);
+        setValue("subtitle.text", selectedMissionType.description);
     }
   };
   
   const handleGenerateAudio = async () => {
-    const { briefingText, voice } = form.getValues();
+    const { briefingText, voice } = getValues();
     if (!briefingText) {
       toast({ variant: "destructive", title: "Please enter a briefing script." });
       return;
@@ -261,8 +262,8 @@ export function BriefingVideoGenerator({ missionTypes, onAssetGenerated }: { mis
       const x = (e.clientX - rect.left) / rect.width;
       const y = (e.clientY - rect.top) / rect.height;
 
-      form.setValue(`${dragging}.x`, x - dragOffset.x);
-      form.setValue(`${dragging}.y`, y - dragOffset.y);
+      setValue(`${dragging}.x`, x - dragOffset.x);
+      setValue(`${dragging}.y`, y - dragOffset.y);
   };
 
   const handleMouseUp = () => setDragging(null);
@@ -281,7 +282,7 @@ export function BriefingVideoGenerator({ missionTypes, onAssetGenerated }: { mis
               Generate a shareable video with AI voiceover for any mission type.
             </CardDescription>
           </CardHeader>
-          <Form {...form}>
+          <FormProvider {...formMethods}>
             <form className="space-y-6">
                  <div>
                     <Label>1. Select Mission Type (Optional)</Label>
@@ -290,14 +291,14 @@ export function BriefingVideoGenerator({ missionTypes, onAssetGenerated }: { mis
                         <SelectContent>{missionTypes.map((type) => (<SelectItem key={type.id} value={type.id!}>{type.name}</SelectItem>))}</SelectContent>
                     </Select>
                  </div>
-                 <FormField control={form.control} name="briefingText" render={({ field }) => (
+                 <FormField control={control} name="briefingText" render={({ field }) => (
                      <FormItem>
                         <FormLabel>2. Edit Briefing Script</FormLabel>
                         <FormControl><Textarea {...field} rows={6} placeholder="Enter the mission briefing script here..." disabled={isGenerating}/></FormControl>
                         <FormMessage />
                      </FormItem>
                  )} />
-                 <FormField control={form.control} name="voice" render={({ field }) => (
+                 <FormField control={control} name="voice" render={({ field }) => (
                      <FormItem>
                          <FormLabel>3. Select AI Voice</FormLabel>
                          <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isGenerating}>
@@ -311,7 +312,7 @@ export function BriefingVideoGenerator({ missionTypes, onAssetGenerated }: { mis
                          </Select>
                      </FormItem>
                  )} />
-                <Button onClick={handleGenerateAudio} disabled={isGenerating || !formValues.briefingText} className="w-full">
+                <Button type="button" onClick={handleGenerateAudio} disabled={isGenerating || !formValues.briefingText} className="w-full">
                   {isGenerating ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Generating Audio...</> : <><Mic /> Generate Briefing Audio</>}
                 </Button>
                 
@@ -323,11 +324,11 @@ export function BriefingVideoGenerator({ missionTypes, onAssetGenerated }: { mis
                 <div className="space-y-4 pt-4 border-t">
                     <h3 className="text-lg font-semibold flex items-center gap-2"><Wand2 /> Effects &amp; Filters</h3>
                      <div className="grid grid-cols-3 gap-2">
-                        <Button variant={activeFilters.has('grayscale') ? 'default' : 'outline'} onClick={() => toggleFilter('grayscale')}>Grayscale</Button>
-                        <Button variant={activeFilters.has('sepia') ? 'default' : 'outline'} onClick={() => toggleFilter('sepia')}>Sepia</Button>
-                        <Button variant={activeFilters.has('invert') ? 'default' : 'outline'} onClick={() => toggleFilter('invert')}>Invert</Button>
-                        <Button variant={activeFilters.has('contrast') ? 'default' : 'outline'} onClick={() => toggleFilter('contrast')}>Contrast</Button>
-                        <Button variant={activeFilters.has('vignette') ? 'default' : 'outline'} onClick={() => toggleFilter('vignette')}>Vignette</Button>
+                        <Button type="button" variant={activeFilters.has('grayscale') ? 'default' : 'outline'} onClick={() => toggleFilter('grayscale')}>Grayscale</Button>
+                        <Button type="button" variant={activeFilters.has('sepia') ? 'default' : 'outline'} onClick={() => toggleFilter('sepia')}>Sepia</Button>
+                        <Button type="button" variant={activeFilters.has('invert') ? 'default' : 'outline'} onClick={() => toggleFilter('invert')}>Invert</Button>
+                        <Button type="button" variant={activeFilters.has('contrast') ? 'default' : 'outline'} onClick={() => toggleFilter('contrast')}>Contrast</Button>
+                        <Button type="button" variant={activeFilters.has('vignette') ? 'default' : 'outline'} onClick={() => toggleFilter('vignette')}>Vignette</Button>
                     </div>
                 </div>
 
@@ -343,7 +344,7 @@ export function BriefingVideoGenerator({ missionTypes, onAssetGenerated }: { mis
                     </Tabs>
                  </div>
             </form>
-          </Form>
+          </FormProvider>
         </div>
 
         {/* Right Side: Preview */}
@@ -405,5 +406,3 @@ export function BriefingVideoGenerator({ missionTypes, onAssetGenerated }: { mis
     </Card>
   );
 }
-
-    
