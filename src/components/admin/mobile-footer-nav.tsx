@@ -11,13 +11,16 @@ type MobileFooterNavProps = {
     sections: { id: string; title: string; icon: React.ElementType }[];
     activeSection: string;
     setActiveSection: (sectionId: string) => void;
-    onLogout: () => void;
 };
 
-export function MobileFooterNav({ sections, activeSection, setActiveSection, onLogout }: MobileFooterNavProps) {
+export function MobileFooterNav({ sections, activeSection, setActiveSection }: MobileFooterNavProps) {
     const handleNavigation = (sectionId: string) => {
         // Use window.location.href to ensure a full page reload and data refresh on mobile
-        window.location.href = `/admin?tab=${sectionId}`;
+        if (sectionId === 'settings') {
+             window.location.href = `/admin/settings`;
+        } else {
+            window.location.href = `/admin?tab=${sectionId}`;
+        }
     };
 
     return (
@@ -43,23 +46,11 @@ export function MobileFooterNav({ sections, activeSection, setActiveSection, onL
                             </TooltipContent>
                         </Tooltip>
                     ))}
-                    <Tooltip>
-                        <TooltipTrigger asChild>
-                            <Button
-                                variant="ghost"
-                                className="flex h-full w-full flex-col items-center justify-center gap-1 rounded-none text-muted-foreground"
-                                onClick={onLogout}
-                            >
-                                <LogOut className="h-6 w-6" />
-                                <span className="sr-only">Logout</span>
-                            </Button>
-                        </TooltipTrigger>
-                         <TooltipContent>
-                            <p>Logout</p>
-                        </TooltipContent>
-                    </Tooltip>
                 </div>
             </TooltipProvider>
         </footer>
     );
 }
+
+
+    

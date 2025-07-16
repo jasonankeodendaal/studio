@@ -86,10 +86,38 @@ const Section = ({ title, description, children }: { title: string, description:
     </div>
 )
 
+const RandIcon = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    {...props}
+  >
+    <text
+      x="50%"
+      y="50%"
+      dominantBaseline="middle"
+      textAnchor="middle"
+      fontSize="18"
+      fontWeight="bold"
+      fill="currentColor"
+    >
+      R
+    </text>
+  </svg>
+);
+
+
 const navSections = [
     { id: 'missions', title: 'Missions', icon: ClipboardList },
     { id: 'inventory', title: 'Inventory', icon: Package },
-    { id: 'finance', title: 'Finance', icon: Euro },
+    { id: 'finance', title: 'Finance', icon: RandIcon },
     { id: 'logs', title: 'Players', icon: Users },
     { id: 'promotions', title: 'Ranks', icon: Trophy },
     { id: 'config', title: 'Config', icon: Settings },
@@ -509,8 +537,10 @@ export default function AdminClientPage({
             sections={navSections}
             activeSection={initialTab}
             setActiveSection={handleTabChange}
-            onLogout={() => router.push('/')}
         />
       </div>
   );
 }
+
+
+    
