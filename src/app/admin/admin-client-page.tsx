@@ -457,9 +457,9 @@ export default function AdminClientPage({
                 <TabsTrigger value="missions">Missions</TabsTrigger>
                 <TabsTrigger value="inventory">Inventory</TabsTrigger>
                 <TabsTrigger value="finance">Finance</TabsTrigger>
-                <TabsTrigger value="logs">Player Logs</TabsTrigger>
-                <TabsTrigger value="promotions">Rank Promotions</TabsTrigger>
-                <TabsTrigger value="config">Configuration</TabsTrigger>
+                <TabsTrigger value="logs">Players</TabsTrigger>
+                <TabsTrigger value="promotions">Ranks</TabsTrigger>
+                <TabsTrigger value="config">Config</TabsTrigger>
                 <TabsTrigger value="marketing">Marketing</TabsTrigger>
                 <TabsTrigger value="settings">Settings</TabsTrigger>
               </TabsList>
