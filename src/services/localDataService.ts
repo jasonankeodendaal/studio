@@ -11,237 +11,6 @@ import type { MissionLogEvent } from "@/components/admin/mission/mission-log";
 import { ranks as mockRanks, inventory as mockInventory } from "@/lib/mock-data";
 
 
-const initialMissionThemes: Omit<Theme, 'id'>[] = [
-    {
-        name: "🏙️ Urban Raid",
-        description: "Concrete buildings, tight corridors, plywood 'rooms', urban props (cars, barrels).",
-        rules: ["No full-auto indoors.", "Grenades & smokes allowed.", "3-minute respawn waves."],
-        xpActions: [
-            { action: "Confirmed kill inside building", value: 50 },
-            { action: "Room clear leader", value: 100 }
-        ]
-    },
-    {
-        name: "🌲 Bush War Recon",
-        description: "Dense bush, trees, hidden trenches, natural cover.",
-        rules: ["Stealth kills worth double.", "Hit = go down, must be revived in 3 mins or bleed out."],
-        xpActions: [
-            { action: "Undetected recon", value: 100 },
-            { action: "Revive under fire", value: 50 }
-        ]
-    },
-    {
-        name: "💰 Heist & Extraction",
-        description: "Bank-themed tents, 'vaults', cashbags, armed guards.",
-        rules: ["Attackers steal cash bags.", "Guards get no respawns."],
-        xpActions: [
-            { action: "Per loot bag extracted", value: 250 },
-            { action: "Vault defense MVP", value: 150 }
-        ]
-    },
-    {
-        name: "☢️ Fallout Zone",
-        description: "Post-nuclear disaster area with radiation zones (marked with red/yellow tape), “gas zones”.",
-        rules: ["O2 tokens (cards) must be used every 5 mins or you're out.", "Rad zones require masks."],
-        xpActions: [
-            { action: "Surviving entire round with O2 intact", value: 200 },
-            { action: "Per rad zone passed", value: 100 }
-        ]
-    },
-    {
-        name: "🕵️ Spy Hunt",
-        description: "One player on each team is a double agent.",
-        rules: ["Spies sabotage objectives from inside.", "Team must identify and 'vote out' or eliminate spy."],
-        xpActions: [
-            { action: "Uncovering enemy spy", value: 300 },
-            { action: "Spy completes mission", value: 200 }
-        ]
-    },
-    {
-        name: "🛰️ Data Uplink",
-        description: "Laptops, USB props, satellite dishes, comms gear.",
-        rules: ["Upload “intel” by reaching uplink stations and scanning data.", "Must hold for 60 seconds."],
-        xpActions: [
-            { action: "Per upload", value: 150 },
-            { action: "Per defended station", value: 50 }
-        ]
-    },
-    {
-        name: "💣 Bomb Run",
-        description: "Tactical environment with bomb crates, alarms, LED timers.",
-        rules: ["One active bomb carried across field.", "10-minute fuse timer."],
-        xpActions: [
-            { action: "Successful detonation", value: 200 },
-            { action: "Defusing under pressure", value: 100 }
-        ]
-    },
-    {
-        name: "🏦 Hostage Rescue",
-        description: "One room with a “VIP” (staff or player), ropes or cuffs.",
-        rules: ["Rescuers must breach, disarm guards, and extract hostage.", "Hostage must survive."],
-        xpActions: [
-            { action: "Live hostage return", value: 250 },
-            { action: "Per guard eliminated", value: 75 }
-        ]
-    },
-    {
-        name: "🏃 VIP Escort",
-        description: "Single unarmed VIP escorted across hostile territory.",
-        rules: ["No full-auto; protect VIP for 10 minutes.", "Respawn once per team."],
-        xpActions: [
-            { action: "Successful escort", value: 300 },
-            { action: "VIP survival", value: 150 }
-        ]
-    },
-    {
-        name: "🎯 Kill Confirmed",
-        description: "Fast-paced skirmish with dog tags/cards dropped on death.",
-        rules: ["Kills only count if tags collected.", "Reviving removes tag."],
-        xpActions: [
-            { action: "Per confirmed tag", value: 50 },
-            { action: "Preventing tag pickup", value: 25 }
-        ]
-    }
-];
-
-const initialMissionTypes: Omit<MissionType, 'id'>[] = [
-    {
-        name: "🔫 Search & Destroy",
-        description: "Classic tactical mission—Team A plants a bomb, Team B defends.",
-        rules: ["One life per round.", "Team A must plant and detonate the bomb.", "Team B defuses or eliminates all attackers."],
-        xpActions: [
-            { action: "Planting Bomb", value: 100 },
-            { action: "Bomb Detonation", value: 250 },
-            { action: "Defusing Bomb", value: 200 },
-            { action: "Kill", value: 50 },
-            { action: "Survived Round", value: 50 },
-        ]
-    },
-    {
-        name: "🚩 Capture the Flag",
-        description: "Steal the enemy flag and return it to your base.",
-        rules: ["Respawn allowed every 1–2 minutes.", "You must hold the flag for 30 seconds before capture is counted."],
-        xpActions: [
-            { action: "Capturing Flag", value: 300 },
-            { action: "Returning Flag", value: 150 },
-            { action: "Flag Carrier Elimination", value: 75 },
-            { action: "Flag Defense Kill", value: 50 },
-        ]
-    },
-    {
-        name: "🏰 Domination",
-        description: "Control 3 strategic zones (A, B, C).",
-        rules: ["Respawns every 1 minute.", "Must control zones for points to tick."],
-        xpActions: [
-            { action: "Capturing Point", value: 100 },
-            { action: "Holding Point (per minute)", value: 25 },
-            { action: "Zone Defense Kill", value: 40 },
-            { action: "Neutralizing Enemy Point", value: 50 },
-        ]
-    },
-    {
-        name: "🎯 Elimination (Team Deathmatch)",
-        description: "Classic all-out team vs team.",
-        rules: ["Set kill cap (e.g., 50 kills or 10 minutes).", "Unlimited respawns."],
-        xpActions: [
-            { action: "Kill", value: 50 },
-            { action: "Revive Ally (if allowed)", value: 25 },
-            { action: "Assist Kill", value: 20 },
-            { action: "MVP (most kills)", value: 200 },
-        ]
-    },
-    {
-        name: "💣 Sabotage",
-        description: "One bomb, both teams try to plant it at enemy site.",
-        rules: ["Bomb starts neutral.", "Respawns every 2 minutes."],
-        xpActions: [
-            { action: "Carrying Bomb to Site", value: 75 },
-            { action: "Successful Bomb Detonation", value: 300 },
-            { action: "Defusing Bomb", value: 250 },
-            { action: "Kill During Bomb Transport", value: 40 },
-        ]
-    },
-    {
-        name: "🕵️ Intel Recovery",
-        description: "Teams collect “intel briefcases” scattered across the field.",
-        rules: ["Each briefcase = point; secure to base.", "Respawn in 90s waves."],
-        xpActions: [
-            { action: "Intel Secured", value: 100 },
-            { action: "Intercepted Intel Carrier", value: 75 },
-            { action: "Base Defender Kill", value: 40 },
-        ]
-    },
-    {
-        name: "🏃 VIP Escort",
-        description: "Protect a single unarmed VIP to extraction.",
-        rules: ["VIP has no gun; wears vest or armband.", "Only one respawn per player."],
-        xpActions: [
-            { action: "Escorting VIP to Zone", value: 300 },
-            { action: "Killing VIP", value: 150 },
-            { action: "Bodyguard Kills (within 10m)", value: 50 },
-            { action: "Downed Escort Team", value: 100 },
-        ]
-    },
-    {
-        name: "🧱 Stronghold Siege",
-        description: "One team defends a building, the other assaults it.",
-        rules: ["Defense: limited ammo + fortified position.", "Attack: respawn every 2 minutes."],
-        xpActions: [
-            { action: "Entering Stronghold", value: 75 },
-            { action: "Breach Door/Window", value: 50 },
-            { action: "Defender Kill", value: 40 },
-            { action: "Holding Stronghold till end", value: 150 },
-        ]
-    },
-    {
-        name: "🔍 Bounty Hunt",
-        description: "Hunt and eliminate marked enemy player (rotates every 2 min).",
-        rules: ["Marked player wears a band or prop.", "Both teams have rotating targets."],
-        xpActions: [
-            { action: "Kill Bounty", value: 250 },
-            { action: "Survive as Target", value: 150 },
-            { action: "Kill During Bounty Chase", value: 50 },
-            { action: "Complete 3 Bounties", value: 100 },
-        ]
-    },
-    {
-        name: "📡 Rescue Mission",
-        description: "Hostages (AI or players) are rescued from enemy base.",
-        rules: ["One hostage = one point.", "If hostage is 'killed', point is lost."],
-        xpActions: [
-            { action: "Hostage Extraction", value: 200 },
-            { action: "No-Death Rescue Bonus", value: 150 },
-            { action: "Eliminating Hostage Guard", value: 50 },
-            { action: "Escort Kill (near hostage)", value: 40 },
-        ]
-    }
-];
-
-const initialRequiredGearItems: Omit<RequiredGearItem, 'id'>[] = [
-    { label: "Airsoft Guns" },
-    { label: "Magazines" },
-    { label: "BBs (Ammo)" },
-    { label: "Batteries & Chargers" },
-    { label: "Eye Protection" },
-    { label: "Face Masks" },
-    { label: "Tactical Vests" },
-    { label: "Helmets & Headwear" },
-    { label: "Tactical Clothing" },
-    { label: "Gloves & Boots" },
-    { label: "Knee & Elbow Pads" },
-    { label: "Slings" },
-    { label: "Radios & Headsets" },
-    { label: "Scopes & Sights" },
-    { label: "Flashlights & Lasers" },
-    { label: "Grenades & Pyros" },
-    { label: "Sidearms & Holsters" },
-    { label: "Hydration Packs" },
-    { label: "Utility & Dump Pouches" },
-    { label: "Maintenance Tools" },
-    { label: "Storage & Transport Bags" }
-];
-
-
 // --- Helper Functions ---
 const getNextRank = (currentRankName: string): Rank | null => {
     const currentRankIndex = mockRanks.findIndex(r => r.name === currentRankName);
@@ -607,9 +376,9 @@ export const sendBroadcast = async (message: string) => {
 };
 
 export async function addLocation(location: Omit<LocationType, 'id'>) {
-    const locationData = { ...location };
-    if (!locationData.mapUrl) delete (locationData as Partial<LocationType>).mapUrl;
-    if (!locationData.imageUrl) delete (locationData as Partial<LocationType>).imageUrl;
+    const locationData: Partial<LocationType> = { ...location };
+    if (!locationData.mapUrl) delete locationData.mapUrl;
+    if (!locationData.imageUrl) delete locationData.imageUrl;
     await addDoc(collection(db, 'locations'), locationData);
 };
 
@@ -618,12 +387,12 @@ export const deleteLocation = async (locationId: string) => {
 };
 
 export async function addMissionType(missionType: Omit<MissionType, 'id'>) {
-    const typeData = { 
+    const typeData: Partial<MissionType> & { isDeleted: boolean, xpActions: {action: string, value: number}[] } = { 
         ...missionType,
         isDeleted: false, 
         xpActions: missionType.xpActions.map(a => ({action: a.action, value: a.value})) // Ensure plain object
     };
-    if (!typeData.imageUrl) delete (typeData as Partial<MissionType>).imageUrl;
+    if (!typeData.imageUrl) delete typeData.imageUrl;
     await addDoc(collection(db, 'missionTypes'), typeData);
 };
 
@@ -640,12 +409,12 @@ export const deleteMissionType = async (typeId: string, permanent: boolean = fal
 };
 
 export async function addMissionTheme(missionTheme: Omit<Theme, 'id'>) {
-    const themeData = { 
+    const themeData: Partial<Theme> & { isDeleted: boolean, xpActions: {action: string, value: number}[] } = { 
         ...missionTheme,
         isDeleted: false, 
         xpActions: missionTheme.xpActions.map(a => ({action: a.action, value: a.value})) // Ensure plain object
     };
-    if (!themeData.imageUrl) delete (themeData as Partial<Theme>).imageUrl;
+    if (!themeData.imageUrl) delete themeData.imageUrl;
     await addDoc(collection(db, 'missionThemes'), themeData);
 };
 
@@ -662,8 +431,8 @@ export const deleteMissionTheme = async (themeId: string, permanent: boolean = f
 };
 
 export async function addRequiredGearItem(item: Omit<RequiredGearItem, 'id'>) {
-    const itemData = { ...item };
-    if (!itemData.imageUrl) delete (itemData as Partial<RequiredGearItem>).imageUrl;
+    const itemData: Partial<RequiredGearItem> = { ...item };
+    if (!itemData.imageUrl) delete itemData.imageUrl;
     await addDoc(collection(db, 'requiredGearItems'), itemData);
 };
 
