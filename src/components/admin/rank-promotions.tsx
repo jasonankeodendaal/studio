@@ -33,7 +33,7 @@ export function RankPromotions() {
             <CardHeader className="text-center">
                 <CardTitle className="font-headline text-destructive text-4xl tracking-widest">RANK SYSTEM</CardTitle>
                 <CardDescription>
-                    This page provides a complete overview of the player progression system. Each rank corresponds to a specific XP milestone. As players participate in missions and earn XP, they are automatically promoted to the next rank once they meet the XP requirement.
+                    This is the complete list of all available ranks and the XP required to achieve them. Promotions are awarded automatically as players earn XP.
                 </CardDescription>
             </CardHeader>
             <CardContent className="p-6 md:p-10">
@@ -46,8 +46,8 @@ export function RankPromotions() {
                            Tiers group players of similar skill. Players are automatically promoted to the next rank and tier as they accumulate XP from missions.
                         </p>
                     </div>
-                    <div className="md:w-2/3 grid grid-cols-2 md:grid-cols-5 gap-4">
-                       {tiers.map((tier, index) => (
+                    <div className="md:w-2/3 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                       {tiers.slice(0, 5).map((tier, index) => ( // Show first 5 tiers for brevity
                            <RankTierCard 
                                 key={tier.name}
                                 rank={tier.representativeRank}

@@ -1,4 +1,3 @@
-
 "use client";
 import * as React from 'react';
 import type { RankStyle } from '@/lib/types';
@@ -48,21 +47,26 @@ const DivisionPips = ({ division, accentColor }: { division: number, accentColor
     { x: 18, y: 88 }, { x: 34, y: 88 }, { x: 50, y: 88 }, { x: 66, y: 88 }, { x: 82, y: 88 } // 5
   ];
   const count = Math.min(division, 5);
-  const startIdx = [0, 1, 3, 6, 10];
   
-  for (let i = 0; i < count; i++) {
-    const pos = positions[startIdx[count-1] + i];
-    pips.push(<Pip key={i} x={pos.x} y={pos.y} fill={accentColor} />);
+  if (count > 0) {
+    const startIdx = [0, 1, 3, 6, 10][count-1];
+    
+    for (let i = 0; i < count; i++) {
+      const pos = positions[startIdx + i];
+      pips.push(<Pip key={i} x={pos.x} y={pos.y} fill={accentColor} />);
+    }
   }
+
 
   return <g>{pips}</g>;
 };
 
-export const RankBadgeV2 = ({ style }: { style: RankStyle }) => {
-  const { emblem, palette, division } = style;
-  const frameGradId = `frame-${emblem}-${division}`;
-  const plateGradId = `plate-${emblem}-${division}`;
-  const emblemGradId = `emblem-${emblem}-${division}`;
+export const RankBadgeV2 = ({ style, division }: { style: RankStyle, division: number }) => {
+  const { emblem, palette } = style;
+  const uniqueId = React.useId().replace(/:/g, "");
+  const frameGradId = `frame-${uniqueId}`;
+  const plateGradId = `plate-${uniqueId}`;
+  const emblemGradId = `emblem-${uniqueId}`;
 
   const EmblemComponent = EMBLEMS[emblem] || null;
 

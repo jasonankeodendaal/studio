@@ -36,14 +36,15 @@ export type Mission = {
   registeredPlayers: RegisteredPlayer[];
 };
 
-export type RankStyle = {
-    emblem: string;
+export type EmblemShape = 'rookie' | 'veteran' | 'elite' | 'pro' | 'master' | 'grandMaster' | 'legendary' | 'mythic' | 'apex' | 'stellar';
+
+export type BadgeStyle = {
+    emblem: EmblemShape;
     palette: {
         frame: [string, string];
         plate: [string, string];
         emblem: [string, string];
         accent: string;
-        sawtooth: string;
     };
 };
 
@@ -68,9 +69,19 @@ export type Player = {
 export type Rank = {
   name: string;
   xp: number;
-  style: RankStyle;
+  style: BadgeStyle;
+  division: number;
   tier: string;
 };
+
+export type Badge = {
+    id: number;
+    name: string;
+    description: string;
+    style: BadgeStyle;
+    division: number;
+}
+
 
 export type RequiredGearItem = {
     id: string;

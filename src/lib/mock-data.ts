@@ -1,51 +1,130 @@
 
 
-import type { Mission, Player, Rank, InventoryItem } from './types';
+import type { Mission, Player, Rank, InventoryItem, Badge, BadgeStyle, EmblemShape } from './types';
 import type { MissionLogEvent } from '@/components/admin/mission/mission-log';
 import { inventory as mockInventory } from './inventory-data';
 
-const newRankStyles = [
-  { "id": 0, "name": "Rookie I", "style": { "emblem": "rookie", "palette": { "frame": [ "#a16207", "#f59e0b" ], "plate": [ "#282828", "#1e293b" ], "emblem": [ "#eab308", "#fde047" ], "accent": "#fde047", "sawtooth": "#424242" } }, "division": 1 },
-  { "id": 1, "name": "Rookie II", "style": { "emblem": "rookie", "palette": { "frame": [ "#a16207", "#f59e0b" ], "plate": [ "#282828", "#1e293b" ], "emblem": [ "#eab308", "#fde047" ], "accent": "#fde047", "sawtooth": "#424242" } }, "division": 2 },
-  { "id": 2, "name": "Rookie III", "style": { "emblem": "rookie", "palette": { "frame": [ "#a16207", "#f59e0b" ], "plate": [ "#282828", "#1e293b" ], "emblem": [ "#eab308", "#fde047" ], "accent": "#fde047", "sawtooth": "#424242" } }, "division": 3 },
-  { "id": 3, "name": "Rookie IV", "style": { "emblem": "rookie", "palette": { "frame": [ "#a16207", "#f59e0b" ], "plate": [ "#282828", "#1e293b" ], "emblem": [ "#eab308", "#fde047" ], "accent": "#fde047", "sawtooth": "#424242" } }, "division": 4 },
-  { "id": 4, "name": "Rookie V", "style": { "emblem": "rookie", "palette": { "frame": [ "#a16207", "#f59e0b" ], "plate": [ "#282828", "#1e293b" ], "emblem": [ "#eab308", "#fde047" ], "accent": "#fde047", "sawtooth": "#424242" } }, "division": 5 },
-  { "id": 5, "name": "Veteran I", "style": { "emblem": "veteran", "palette": { "frame": [ "#6b7280", "#d1d5db" ], "plate": [ "#282828", "#1e293b" ], "emblem": [ "#9ca3af", "#e5e7eb" ], "accent": "#e5e7eb", "sawtooth": "#4b5563" } }, "division": 1 },
-  { "id": 6, "name": "Veteran II", "style": { "emblem": "veteran", "palette": { "frame": [ "#6b7280", "#d1d5db" ], "plate": [ "#282828", "#1e293b" ], "emblem": [ "#9ca3af", "#e5e7eb" ], "accent": "#e5e7eb", "sawtooth": "#4b5563" } }, "division": 2 },
-  { "id": 7, "name": "Veteran III", "style": { "emblem": "veteran", "palette": { "frame": [ "#6b7280", "#d1d5db" ], "plate": [ "#282828", "#1e293b" ], "emblem": [ "#9ca3af", "#e5e7eb" ], "accent": "#e5e7eb", "sawtooth": "#4b5563" } }, "division": 3 },
-  { "id": 8, "name": "Veteran IV", "style": { "emblem": "veteran", "palette": { "frame": [ "#6b7280", "#d1d5db" ], "plate": [ "#282828", "#1e293b" ], "emblem": [ "#9ca3af", "#e5e7eb" ], "accent": "#e5e7eb", "sawtooth": "#4b5563" } }, "division": 4 },
-  { "id": 9, "name": "Veteran V", "style": { "emblem": "veteran", "palette": { "frame": [ "#6b7280", "#d1d5db" ], "plate": [ "#282828", "#1e293b" ], "emblem": [ "#9ca3af", "#e5e7eb" ], "accent": "#e5e7eb", "sawtooth": "#4b5563" } }, "division": 5 },
-  { "id": 10, "name": "Elite I", "style": { "emblem": "elite", "palette": { "frame": [ "#047857", "#34d399" ], "plate": [ "#282828", "#1e293b" ], "emblem": [ "#10b981", "#6ee7b7" ], "accent": "#6ee7b7", "sawtooth": "#166534" } }, "division": 1 },
-  { "id": 11, "name": "Elite II", "style": { "emblem": "elite", "palette": { "frame": [ "#047857", "#34d399" ], "plate": [ "#282828", "#1e293b" ], "emblem": [ "#10b981", "#6ee7b7" ], "accent": "#6ee7b7", "sawtooth": "#166534" } }, "division": 2 },
-  { "id": 12, "name": "Elite III", "style": { "emblem": "elite", "palette": { "frame": [ "#047857", "#34d399" ], "plate": [ "#282828", "#1e293b" ], "emblem": [ "#10b981", "#6ee7b7" ], "accent": "#6ee7b7", "sawtooth": "#166534" } }, "division": 3 },
-  { "id": 13, "name": "Elite IV", "style": { "emblem": "elite", "palette": { "frame": [ "#047857", "#34d399" ], "plate": [ "#282828", "#1e293b" ], "emblem": [ "#10b981", "#6ee7b7" ], "accent": "#6ee7b7", "sawtooth": "#166534" } }, "division": 4 },
-  { "id": 14, "name": "Elite V", "style": { "emblem": "elite", "palette": { "frame": [ "#047857", "#34d399" ], "plate": [ "#282828", "#1e293b" ], "emblem": [ "#10b981", "#6ee7b7" ], "accent": "#6ee7b7", "sawtooth": "#166534" } }, "division": 5 },
-  { "id": 15, "name": "Pro I", "style": { "emblem": "pro", "palette": { "frame": [ "#0e7490", "#22d3ee" ], "plate": [ "#282828", "#1e293b" ], "emblem": [ "#06b6d4", "#67e8f9" ], "accent": "#67e8f9", "sawtooth": "#164e63" } }, "division": 1 },
-  { "id": 16, "name": "Pro II", "style": { "emblem": "pro", "palette": { "frame": [ "#0e7490", "#22d3ee" ], "plate": [ "#282828", "#1e293b" ], "emblem": [ "#06b6d4", "#67e8f9" ], "accent": "#67e8f9", "sawtooth": "#164e63" } }, "division": 2 },
-  { "id": 17, "name": "Pro III", "style": { "emblem": "pro", "palette": { "frame": [ "#0e7490", "#22d3ee" ], "plate": [ "#282828", "#1e293b" ], "emblem": [ "#06b6d4", "#67e8f9" ], "accent": "#67e8f9", "sawtooth": "#164e63" } }, "division": 3 },
-  { "id": 18, "name": "Pro IV", "style": { "emblem": "pro", "palette": { "frame": [ "#0e7490", "#22d3ee" ], "plate": [ "#282828", "#1e293b" ], "emblem": [ "#06b6d4", "#67e8f9" ], "accent": "#67e8f9", "sawtooth": "#164e63" } }, "division": 4 },
-  { "id": 19, "name": "Pro V", "style": { "emblem": "pro", "palette": { "frame": [ "#0e7490", "#22d3ee" ], "plate": [ "#282828", "#1e293b" ], "emblem": [ "#06b6d4", "#67e8f9" ], "accent": "#67e8f9", "sawtooth": "#164e63" } }, "division": 5 },
-  { "id": 20, "name": "Master I", "style": { "emblem": "master", "palette": { "frame": [ "#7e22ce", "#c084fc" ], "plate": [ "#282828", "#1e293b" ], "emblem": [ "#a855f7", "#d8b4fe" ], "accent": "#d8b4fe", "sawtooth": "#581c87" } }, "division": 1 },
-  { "id": 21, "name": "Master II", "style": { "emblem": "master", "palette": { "frame": [ "#7e22ce", "#c084fc" ], "plate": [ "#282828", "#1e293b" ], "emblem": [ "#a855f7", "#d8b4fe" ], "accent": "#d8b4fe", "sawtooth": "#581c87" } }, "division": 2 },
-  { "id": 22, "name": "Master III", "style": { "emblem": "master", "palette": { "frame": [ "#7e22ce", "#c084fc" ], "plate": [ "#282828", "#1e293b" ], "emblem": [ "#a855f7", "#d8b4fe" ], "accent": "#d8b4fe", "sawtooth": "#581c87" } }, "division": 3 },
-  { "id": 23, "name": "Master IV", "style": { "emblem": "master", "palette": { "frame": [ "#7e22ce", "#c084fc" ], "plate": [ "#282828", "#1e293b" ], "emblem": [ "#a855f7", "#d8b4fe" ], "accent": "#d8b4fe", "sawtooth": "#581c87" } }, "division": 4 },
-  { "id": 24, "name": "Master V", "style": { "emblem": "master", "palette": { "frame": [ "#7e22ce", "#c084fc" ], "plate": [ "#282828", "#1e293b" ], "emblem": [ "#a855f7", "#d8b4fe" ], "accent": "#d8b4fe", "sawtooth": "#581c87" } }, "division": 5 },
-  { "id": 25, "name": "Grand Master I", "style": { "emblem": "grandMaster", "palette": { "frame": [ "#be185d", "#f472b6" ], "plate": [ "#282828", "#1e293b" ], "emblem": [ "#ec4899", "#f9a8d4" ], "accent": "#f9a8d4", "sawtooth": "#831843" } }, "division": 1 },
-  { "id": 26, "name": "Grand Master II", "style": { "emblem": "grandMaster", "palette": { "frame": [ "#be185d", "#f472b6" ], "plate": [ "#282828", "#1e293b" ], "emblem": [ "#ec4899", "#f9a8d4" ], "accent": "#f9a8d4", "sawtooth": "#831843" } }, "division": 2 },
-  { "id": 27, "name": "Grand Master III", "style": { "emblem": "grandMaster", "palette": { "frame": [ "#be185d", "#f472b6" ], "plate": [ "#282828", "#1e293b" ], "emblem": [ "#ec4899", "#f9a8d4" ], "accent": "#f9a8d4", "sawtooth": "#831843" } }, "division": 3 },
-  { "id": 28, "name": "Grand Master IV", "style": { "emblem": "grandMaster", "palette": { "frame": [ "#be185d", "#f472b6" ], "plate": [ "#282828", "#1e293b" ], "emblem": [ "#ec4899", "#f9a8d4" ], "accent": "#f9a8d4", "sawtooth": "#831843" } }, "division": 4 },
-  { "id": 29, "name": "Grand Master V", "style": { "emblem": "grandMaster", "palette": { "frame": [ "#be185d", "#f472b6" ], "plate": [ "#282828", "#1e293b" ], "emblem": [ "#ec4899", "#f9a8d4" ], "accent": "#f9a8d4", "sawtooth": "#831843" } }, "division": 5 },
-  { "id": 30, "name": "Legendary I", "style": { "emblem": "legendary", "palette": { "frame": [ "#b91c1c", "#ef4444" ], "plate": [ "#4d2c2c", "#1e293b" ], "emblem": [ "#dc2626", "#f87171" ], "accent": "#f87171", "sawtooth": "#7f1d1d" } }, "division": 1 },
-  { "id": 31, "name": "Legendary II", "style": { "emblem": "legendary", "palette": { "frame": [ "#b91c1c", "#ef4444" ], "plate": [ "#4d2c2c", "#1e293b" ], "emblem": [ "#dc2626", "#f87171" ], "accent": "#f87171", "sawtooth": "#7f1d1d" } }, "division": 2 },
-  { "id": 32, "name": "Legendary III", "style": { "emblem": "legendary", "palette": { "frame": [ "#b91c1c", "#ef4444" ], "plate": [ "#4d2c2c", "#1e293b" ], "emblem": [ "#dc2626", "#f87171" ], "accent": "#f87171", "sawtooth": "#7f1d1d" } }, "division": 3 },
-  { "id": 33, "name": "Legendary IV", "style": { "emblem": "legendary", "palette": { "frame": [ "#b91c1c", "#ef4444" ], "plate": [ "#4d2c2c", "#1e293b" ], "emblem": [ "#dc2626", "#f87171" ], "accent": "#f87171", "sawtooth": "#7f1d1d" } }, "division": 4 },
-  { "id": 34, "name": "Legendary V", "style": { "emblem": "legendary", "palette": { "frame": [ "#b91c1c", "#ef4444" ], "plate": [ "#4d2c2c", "#1e293b" ], "emblem": [ "#dc2626", "#f87171" ], "accent": "#f87171", "sawtooth": "#7f1d1d" } }, "division": 5 },
-  { "id": 35, "name": "Mythic I", "style": { "emblem": "mythic", "palette": { "frame": [ "#065f46", "#6ee7b7" ], "plate": [ "#282828", "#1e293b" ], "emblem": [ "#059669", "#10b981" ], "accent": "#a7f3d0", "sawtooth": "#064e3b" } }, "division": 1 },
-  { "id": 36, "name": "Mythic II", "style": { "emblem": "mythic", "palette": { "frame": [ "#065f46", "#6ee7b7" ], "plate": [ "#282828", "#1e293b" ], "emblem": [ "#059669", "#10b981" ], "accent": "#a7f3d0", "sawtooth": "#064e3b" } }, "division": 2 },
-  { "id": 37, "name": "Mythic III", "style": { "emblem": "mythic", "palette": { "frame": [ "#065f46", "#6ee7b7" ], "plate": [ "#282828", "#1e293b" ], "emblem": [ "#059669", "#10b981" ], "accent": "#a7f3d0", "sawtooth": "#064e3b" } }, "division": 3 },
-  { "id": 38, "name": "Mythic IV", "style": { "emblem": "mythic", "palette": { "frame": [ "#065f46", "#6ee7b7" ], "plate": [ "#282828", "#1e293b" ], "emblem": [ "#059669", "#10b981" ], "accent": "#a7f3d0", "sawtooth": "#064e3b" } }, "division": 4 },
-  { "id": 39, "name": "Mythic V", "style": { "emblem": "mythic", "palette": { "frame": [ "#065f46", "#6ee7b7" ], "plate": [ "#282828", "#1e293b" ], "emblem": [ "#059669", "#10b981" ], "accent": "#a7f3d0", "sawtooth": "#064e3b" } }, "division": 5 },
+const tierData: { name: string; emblem: EmblemShape; palette: BadgeStyle['palette'] }[] = [
+  { 
+     name: 'Rookie', 
+     emblem: 'rookie', 
+     palette: { 
+      frame: ['#4d2c16', '#a97445'], 
+      plate: ['#282828', '#424242'], 
+      emblem: ['#5a3a22', '#b98a55'], 
+      accent: '#ff983d' 
+    } 
+  },
+  { 
+     name: 'Veteran', 
+     emblem: 'veteran', 
+     palette: { 
+      frame: ['#4b5563', '#9ca3af'], 
+      plate: ['#282828', '#424242'], 
+      emblem: ['#6b7280', '#d1d5db'], 
+      accent: '#e5e7eb' 
+    } 
+  },
+  { 
+     name: 'Elite', 
+     emblem: 'elite', 
+     palette: { 
+      frame: ['#7f5d00', '#facc15'], 
+      plate: ['#3a3a3a', '#525252'], 
+      emblem: ['#a16207', '#f59e0b'], 
+      accent: '#fde047' 
+    } 
+  },
+  { 
+     name: 'Pro', 
+     emblem: 'pro', 
+     palette: { 
+      frame: ['#0e7490', '#67e8f9'], 
+      plate: ['#283b4d', '#425c6f'], 
+      emblem: ['#0891b2', '#22d3ee'], 
+      accent: '#67e8f9' 
+    } 
+  },
+  { 
+     name: 'Master', 
+     emblem: 'master', 
+     palette: { 
+      frame: ['#6d28d9', '#c084fc'], 
+      plate: ['#3a2c4d', '#5c4a6f'], 
+      emblem: ['#7e22ce', '#a855f7'], 
+      accent: '#d8b4fe' 
+    } 
+  },
+  { 
+     name: 'Grand Master', 
+     emblem: 'grandMaster', 
+     palette: { 
+      frame: ['#6d28d9', '#c084fc'], 
+      plate: ['#3a3a3a', '#525252'], 
+      emblem: ['#a16207', '#f59e0b'], 
+      accent: '#fde047' 
+    } 
+  },
+  { 
+     name: 'Legendary', 
+     emblem: 'legendary', 
+     palette: { 
+      frame: ['#991b1b', '#fca5a5'], 
+      plate: ['#4d2c2c', '#6f4a4a'], 
+      emblem: ['#b91c1c', '#ef4444'], 
+      accent: '#fee2e2' 
+    } 
+  },
+  { 
+     name: 'Mythic', 
+     emblem: 'mythic', 
+     palette: { 
+      frame: ['#065f46', '#6ee7b7'], 
+      plate: ['#282828', '#424242'], 
+      emblem: ['#059669', '#10b981'], 
+      accent: '#a7f3d0' 
+    } 
+  },
+  { 
+     name: 'Apex', 
+     emblem: 'apex', 
+     palette: { 
+      frame: ['#1e293b', '#64748b'], 
+      plate: ['#111827', '#1f2937'], 
+      emblem: ['#991b1b', '#ef4444'], 
+      accent: '#fca5a5' 
+    } 
+  },
+  { 
+     name: 'Stellar', 
+     emblem: 'stellar', 
+     palette: { 
+      frame: ['#1e1b4b', '#5b21b6'], 
+      plate: ['#000000', '#1f2937'], 
+      emblem: ['#f5f3ff', '#ffffff'], 
+      accent: '#c4b5fd' 
+    } 
+  },
 ];
+
+const romanNumerals = ["I", "II", "III", "IV", "V"];
+
+const prebuiltBadges: Badge[] = [];
+tierData.forEach((tier) => {
+  for (let i = 0; i < 5; i++) {
+    const division = i + 1;
+    prebuiltBadges.push({
+      id: prebuiltBadges.length,
+      name: `${tier.name} ${romanNumerals[i]}`,
+      description: `Division ${division} of the ${tier.name} tier.`,
+      style: {
+        emblem: tier.emblem,
+        palette: tier.palette,
+      },
+      division: division,
+    });
+  }
+});
 
 
 export const missions: Mission[] = [
@@ -136,61 +215,57 @@ export const missionLog: MissionLogEvent[] = [
     }
 ];
 
+// Match existing rank names with new badge styles
 export const ranks: Rank[] = [
-    // TIER 1: RECRUITS (0 - 1,500 XP)
-    { name: 'Civilian', xp: 0, style: newRankStyles[0].style, tier: 'Rookie' },
-    { name: 'Recruit', xp: 250, style: newRankStyles[1].style, tier: 'Rookie' },
-    { name: 'Cadet', xp: 500, style: newRankStyles[2].style, tier: 'Rookie' },
-    { name: 'Private', xp: 750, style: newRankStyles[3].style, tier: 'Rookie' },
-    { name: 'Private First Class', xp: 1000, style: newRankStyles[4].style, tier: 'Rookie' },
-    { name: 'Lance Corporal', xp: 1250, style: newRankStyles[5].style, tier: 'Rookie' },
-    { name: 'Corporal', xp: 1500, style: newRankStyles[6].style, tier: 'Veteran' },
+    { name: 'Civilian', xp: 0, style: prebuiltBadges[0].style, division: prebuiltBadges[0].division, tier: 'Rookie' },
+    { name: 'Recruit', xp: 250, style: prebuiltBadges[1].style, division: prebuiltBadges[1].division, tier: 'Rookie' },
+    { name: 'Cadet', xp: 500, style: prebuiltBadges[2].style, division: prebuiltBadges[2].division, tier: 'Rookie' },
+    { name: 'Private', xp: 750, style: prebuiltBadges[3].style, division: prebuiltBadges[3].division, tier: 'Rookie' },
+    { name: 'Private First Class', xp: 1000, style: prebuiltBadges[4].style, division: prebuiltBadges[4].division, tier: 'Rookie' },
+    { name: 'Lance Corporal', xp: 1250, style: prebuiltBadges[5].style, division: prebuiltBadges[5].division, tier: 'Veteran' },
+    { name: 'Corporal', xp: 1500, style: prebuiltBadges[6].style, division: prebuiltBadges[6].division, tier: 'Veteran' },
     
-    // TIER 2: FIGHTERS (2,000 - 7,500 XP)
-    { name: 'Sergeant', xp: 2000, style: newRankStyles[7].style, tier: 'Veteran' },
-    { name: 'Staff Sergeant', xp: 2500, style: newRankStyles[8].style, tier: 'Veteran' },
-    { name: 'Gunnery Sgt.', xp: 3000, style: newRankStyles[9].style, tier: 'Veteran' },
-    { name: 'Field Sergeant', xp: 4000, style: newRankStyles[10].style, tier: 'Elite' },
-    { name: 'Enforcer', xp: 5000, style: newRankStyles[11].style, tier: 'Elite' },
-    { name: 'Elite Trooper', xp: 6000, style: newRankStyles[12].style, tier: 'Elite' },
-    { name: 'Drill Commander', xp: 7500, style: newRankStyles[13].style, tier: 'Elite' },
+    { name: 'Sergeant', xp: 2000, style: prebuiltBadges[7].style, division: prebuiltBadges[7].division, tier: 'Veteran' },
+    { name: 'Staff Sergeant', xp: 2500, style: prebuiltBadges[8].style, division: prebuiltBadges[8].division, tier: 'Veteran' },
+    { name: 'Gunnery Sgt.', xp: 3000, style: prebuiltBadges[9].style, division: prebuiltBadges[9].division, tier: 'Veteran' },
+    { name: 'Field Sergeant', xp: 4000, style: prebuiltBadges[10].style, division: prebuiltBadges[10].division, tier: 'Elite' },
+    { name: 'Enforcer', xp: 5000, style: prebuiltBadges[11].style, division: prebuiltBadges[11].division, tier: 'Elite' },
+    { name: 'Elite Trooper', xp: 6000, style: prebuiltBadges[12].style, division: prebuiltBadges[12].division, tier: 'Elite' },
+    { name: 'Drill Commander', xp: 7500, style: prebuiltBadges[13].style, division: prebuiltBadges[13].division, tier: 'Elite' },
 
-    // TIER 3: LEADERS (8,000 - 20,000 XP)
-    { name: 'Warrant Officer', xp: 8000, style: newRankStyles[14].style, tier: 'Elite' },
-    { name: 'Lieutenant', xp: 9000, style: newRankStyles[15].style, tier: 'Pro' },
-    { name: 'Captain', xp: 10000, style: newRankStyles[16].style, tier: 'Pro' },
-    { name: 'Tactical Captain', xp: 12000, style: newRankStyles[17].style, tier: 'Pro' },
-    { name: 'Battle Planner', xp: 14000, style: newRankStyles[18].style, tier: 'Pro' },
-    { name: 'Major', xp: 16000, style: newRankStyles[19].style, tier: 'Pro' },
-    { name: 'Executive Officer', xp: 18000, style: newRankStyles[20].style, tier: 'Master' },
-    { name: 'War Chief', xp: 20000, style: newRankStyles[21].style, tier: 'Master' },
+    { name: 'Warrant Officer', xp: 8000, style: prebuiltBadges[14].style, division: prebuiltBadges[14].division, tier: 'Elite' },
+    { name: 'Lieutenant', xp: 9000, style: prebuiltBadges[15].style, division: prebuiltBadges[15].division, tier: 'Pro' },
+    { name: 'Captain', xp: 10000, style: prebuiltBadges[16].style, division: prebuiltBadges[16].division, tier: 'Pro' },
+    { name: 'Tactical Captain', xp: 12000, style: prebuiltBadges[17].style, division: prebuiltBadges[17].division, tier: 'Pro' },
+    { name: 'Battle Planner', xp: 14000, style: prebuiltBadges[18].style, division: prebuiltBadges[18].division, tier: 'Pro' },
+    { name: 'Major', xp: 16000, style: prebuiltBadges[19].style, division: prebuiltBadges[19].division, tier: 'Pro' },
+    { name: 'Executive Officer', xp: 18000, style: prebuiltBadges[20].style, division: prebuiltBadges[20].division, tier: 'Master' },
+    { name: 'War Chief', xp: 20000, style: prebuiltBadges[21].style, division: prebuiltBadges[21].division, tier: 'Master' },
     
-    // TIER 4: LEGENDS (25,000 - 100,000 XP)
-    { name: 'Commander', xp: 25000, style: newRankStyles[22].style, tier: 'Master' },
-    { name: 'General', xp: 30000, style: newRankStyles[23].style, tier: 'Master' },
-    { name: 'Spec Ops', xp: 35000, style: newRankStyles[24].style, tier: 'Master' },
-    { name: 'Recon Ghost', xp: 40000, style: newRankStyles[25].style, tier: 'Grand Master' },
-    { name: 'Juggernaut', xp: 50000, style: newRankStyles[26].style, tier: 'Grand Master' },
-    { name: 'Slayer', xp: 60000, style: newRankStyles[27].style, tier: 'Grand Master' },
-    { name: 'Beast', xp: 70000, style: newRankStyles[28].style, tier: 'Grand Master' },
-    { name: 'Warlord', xp: 80000, style: newRankStyles[29].style, tier: 'Grand Master' },
-    { name: 'Iron Phantom', xp: 90000, style: newRankStyles[30].style, tier: 'Legendary' },
-    { name: 'Apex', xp: 100000, style: newRankStyles[31].style, tier: 'Legendary' },
+    { name: 'Commander', xp: 25000, style: prebuiltBadges[22].style, division: prebuiltBadges[22].division, tier: 'Master' },
+    { name: 'General', xp: 30000, style: prebuiltBadges[23].style, division: prebuiltBadges[23].division, tier: 'Master' },
+    { name: 'Spec Ops', xp: 35000, style: prebuiltBadges[24].style, division: prebuiltBadges[24].division, tier: 'Master' },
+    { name: 'Recon Ghost', xp: 40000, style: prebuiltBadges[25].style, division: prebuiltBadges[25].division, tier: 'Grand Master' },
+    { name: 'Juggernaut', xp: 50000, style: prebuiltBadges[26].style, division: prebuiltBadges[26].division, tier: 'Grand Master' },
+    { name: 'Slayer', xp: 60000, style: prebuiltBadges[27].style, division: prebuiltBadges[27].division, tier: 'Grand Master' },
+    { name: 'Beast', xp: 70000, style: prebuiltBadges[28].style, division: prebuiltBadges[28].division, tier: 'Grand Master' },
+    { name: 'Warlord', xp: 80000, style: prebuiltBadges[29].style, division: prebuiltBadges[29].division, tier: 'Grand Master' },
+    { name: 'Iron Phantom', xp: 90000, style: prebuiltBadges[30].style, division: prebuiltBadges[30].division, tier: 'Legendary' },
+    { name: 'Apex', xp: 100000, style: prebuiltBadges[31].style, division: prebuiltBadges[31].division, tier: 'Legendary' },
 
-    // TIER 5: MYTHIC PRESTIGE (110,000+ XP)
-    { name: 'Overwatch', xp: 110000, style: newRankStyles[32].style, tier: 'Legendary' },
-    { name: 'Executioner', xp: 120000, style: newRankStyles[33].style, tier: 'Legendary' },
-    { name: 'Legend', xp: 130000, style: newRankStyles[34].style, tier: 'Legendary' },
-    { name: 'Ghost Prestige', xp: 150000, style: newRankStyles[35].style, tier: 'Mythic' },
-    { name: 'Titan Prestige', xp: 175000, style: newRankStyles[36].style, tier: 'Mythic' },
-    { name: 'Bone Collector', xp: 200000, style: newRankStyles[37].style, tier: 'Mythic' },
-    { name: 'Mastermind', xp: 250000, style: newRankStyles[38].style, tier: 'Mythic' },
-    { name: 'The Warden', xp: 300000, style: newRankStyles[39].style, tier: 'Mythic' },
+    { name: 'Overwatch', xp: 110000, style: prebuiltBadges[32].style, division: prebuiltBadges[32].division, tier: 'Legendary' },
+    { name: 'Executioner', xp: 120000, style: prebuiltBadges[33].style, division: prebuiltBadges[33].division, tier: 'Legendary' },
+    { name: 'Legend', xp: 130000, style: prebuiltBadges[34].style, division: prebuiltBadges[34].division, tier: 'Legendary' },
+    { name: 'Ghost Prestige', xp: 150000, style: prebuiltBadges[35].style, division: prebuiltBadges[35].division, tier: 'Mythic' },
+    { name: 'Titan Prestige', xp: 175000, style: prebuiltBadges[36].style, division: prebuiltBadges[36].division, tier: 'Mythic' },
+    { name: 'Bone Collector', xp: 200000, style: prebuiltBadges[37].style, division: prebuiltBadges[37].division, tier: 'Mythic' },
+    { name: 'Mastermind', xp: 250000, style: prebuiltBadges[38].style, division: prebuiltBadges[38].division, tier: 'Mythic' },
+    { name: 'The Warden', xp: 300000, style: prebuiltBadges[39].style, division: prebuiltBadges[39].division, tier: 'Mythic' },
 ];
 
 export const tiers = [
-    { name: "Rookie", ranks: ranks.slice(0, 6) },
-    { name: "Veteran", ranks: ranks.slice(6, 10) },
+    { name: "Rookie", ranks: ranks.slice(0, 5) },
+    { name: "Veteran", ranks: ranks.slice(5, 10) },
     { name: "Elite", ranks: ranks.slice(10, 15) },
     { name: "Pro", ranks: ranks.slice(15, 20) },
     { name: "Master", ranks: ranks.slice(20, 25) },

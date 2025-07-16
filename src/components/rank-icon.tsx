@@ -5,7 +5,7 @@ import * as React from "react";
 import { ranks } from "@/lib/mock-data";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { RankBadgeV2 } from "./rank-badge-v2";
+import BadgeIcon from "./rank-badge-v3"; // Use the new V3 badge
 
 type RankIconProps = {
     rankName: string;
@@ -20,7 +20,11 @@ export function RankIcon({ rankName, className }: RankIconProps) {
       <Tooltip>
         <TooltipTrigger asChild>
           <div className={cn("flex items-center justify-center", className)}>
-             {rank && rank.style ? <RankBadgeV2 style={rank.style} /> : <div className="w-full h-full bg-muted rounded-md flex items-center justify-center text-foreground">?</div>}
+             {rank && rank.style && rank.division !== undefined ? (
+                <BadgeIcon style={rank.style} division={rank.division} />
+             ) : (
+                <div className="w-full h-full bg-muted rounded-md flex items-center justify-center text-foreground">?</div>
+             )}
           </div>
         </TooltipTrigger>
         <TooltipContent>
