@@ -658,6 +658,14 @@ export default function AdminClientPage({
                                         <Input id="companySlogan" value={settings.companySlogan || ''} onChange={(e) => handleSettingsChange('companySlogan', e.target.value)} />
                                     </div>
                                     <div>
+                                        <Label htmlFor="vatNumber">VAT Number (Optional)</Label>
+                                        <Input id="vatNumber" value={settings.vatNumber || ''} onChange={(e) => handleSettingsChange('vatNumber', e.target.value)} />
+                                    </div>
+                                    <div>
+                                        <Label htmlFor="registrationNumber">Registration Number (Optional)</Label>
+                                        <Input id="registrationNumber" value={settings.registrationNumber || ''} onChange={(e) => handleSettingsChange('registrationNumber', e.target.value)} />
+                                    </div>
+                                    <div>
                                         <Label htmlFor="companyAddress">Address</Label>
                                         <Input id="companyAddress" value={settings.address || ''} onChange={(e) => handleSettingsChange('address', e.target.value)} />
                                     </div>
@@ -677,15 +685,35 @@ export default function AdminClientPage({
                                 </div>
                             </SettingsSection>
                             
-                            <SettingsSection title="Payment & Financials" description="Configure currency and payment details.">
+                            <SettingsSection title="Payment & Financials" description="Configure currency and banking details for invoices.">
                                 <div className="space-y-4">
-                                    <div>
+                                     <div>
                                         <Label htmlFor="currencySymbol">Currency Symbol</Label>
                                         <Input id="currencySymbol" value={settings.currencySymbol || 'R'} onChange={(e) => handleSettingsChange('currencySymbol', e.target.value)} />
                                     </div>
                                     <div>
-                                        <Label htmlFor="paymentInstructions">Payment Instructions (EFT, etc.)</Label>
-                                        <Textarea id="paymentInstructions" value={settings.paymentInstructions || ''} onChange={(e) => handleSettingsChange('paymentInstructions', e.target.value)} />
+                                        <Label htmlFor="bankName">Bank Name</Label>
+                                        <Input id="bankName" value={settings.bankName || ''} onChange={(e) => handleSettingsChange('bankName', e.target.value)} />
+                                    </div>
+                                    <div>
+                                        <Label htmlFor="accountHolder">Account Holder</Label>
+                                        <Input id="accountHolder" value={settings.accountHolder || ''} onChange={(e) => handleSettingsChange('accountHolder', e.target.value)} />
+                                    </div>
+                                    <div>
+                                        <Label htmlFor="accountNumber">Account Number</Label>
+                                        <Input id="accountNumber" value={settings.accountNumber || ''} onChange={(e) => handleSettingsChange('accountNumber', e.target.value)} />
+                                    </div>
+                                    <div>
+                                        <Label htmlFor="branchCode">Branch Code</Label>
+                                        <Input id="branchCode" value={settings.branchCode || ''} onChange={(e) => handleSettingsChange('branchCode', e.target.value)} />
+                                    </div>
+                                    <div>
+                                        <Label htmlFor="accountType">Account Type</Label>
+                                        <Input id="accountType" value={settings.accountType || ''} onChange={(e) => handleSettingsChange('accountType', e.target.value)} />
+                                    </div>
+                                     <div>
+                                        <Label htmlFor="paymentReference">Payment Reference</Label>
+                                        <Input id="paymentReference" value={settings.paymentReference || ''} onChange={(e) => handleSettingsChange('paymentReference', e.target.value)} placeholder="e.g. YourName/Mission" />
                                     </div>
                                 </div>
                             </SettingsSection>
@@ -722,12 +750,12 @@ export default function AdminClientPage({
 
                                 <div className="max-h-[60vh] overflow-y-auto space-y-2 pr-4">
                                     {ranks.map(rank => (
-                                        <div key={rank.id} className="grid grid-cols-1 md:grid-cols-12 items-center gap-4 p-2 border rounded-md bg-muted/30">
-                                            <div className="md:col-span-2">
-                                                <RankIcon rankName={rank.name} className="w-16 h-16 mx-auto md:mx-0" />
+                                        <div key={rank.id} className="grid grid-cols-1 md:grid-cols-12 items-center gap-y-2 gap-x-4 p-2 border rounded-md bg-muted/30">
+                                            <div className="md:col-span-2 justify-self-center md:justify-self-start">
+                                                <RankIcon rankName={rank.name} className="w-16 h-16" />
                                             </div>
                                             <div className="md:col-span-6">
-                                                <Label className="md:hidden text-xs">Rank Name</Label>
+                                                <Label className="text-xs text-muted-foreground">Rank Name</Label>
                                                 <Input
                                                     value={rank.name}
                                                     onChange={(e) => handleRankChange(rank.id!, 'name', e.target.value)}
@@ -735,7 +763,7 @@ export default function AdminClientPage({
                                                 />
                                             </div>
                                             <div className="md:col-span-4">
-                                                <Label className="text-xs">XP Required</Label>
+                                                <Label className="text-xs text-muted-foreground">XP Required</Label>
                                                 <Input
                                                     type="number"
                                                     value={rank.xp}
@@ -775,4 +803,5 @@ export default function AdminClientPage({
         />
       </div>
   );
-}
+
+    
