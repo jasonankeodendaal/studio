@@ -47,7 +47,7 @@ export default function Home() {
               </h1>
             </div>
             <h2 className="font-headline text-4xl font-bold tracking-wider">
-              Tactical Ops Center
+              OPS CENTER
             </h2>
             <p className="mt-4 text-muted-foreground">
               Log in to access mission details, player stats, and squad management tools.
