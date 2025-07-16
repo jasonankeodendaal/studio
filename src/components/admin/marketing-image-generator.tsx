@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Download, Image as ImageIcon, Loader2, Sparkles, UploadCloud, Text, ClipboardList, Wand2, Move, Trash2, PlusCircle } from "lucide-react";
+import { Download, Image as ImageIcon, Loader2, Sparkles, UploadCloud, Text, ClipboardList, Wand2, Move, Type, Pilcrow } from "lucide-react";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
 import { generateMarketingImage } from "@/ai/flows/generate-marketing-image-flow";
@@ -57,7 +57,7 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
   const [draggingIndex, setDraggingIndex] = React.useState<number | null>(null);
   const [dragOffset, setDragOffset] = React.useState({x: 0, y: 0});
-  const [activeBlockIndex, setActiveBlockIndex] = React.useState<number | null>(0);
+  const [activeBlockIndex, setActiveBlockIndex] = React.useState<number | null>(null);
 
 
   const formMethods = useForm<z.infer<typeof formSchema>>({
@@ -391,33 +391,42 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
                     </div>
                 </div>
                 
-                 <div className="space-y-4 pt-4 border-t">
-                     <div className="flex items-center justify-between">
-                        <h3 className="text-lg font-semibold flex items-center gap-2"><Text /> Text Layers</h3>
+                <div className="space-y-4 pt-4 border-t">
+                    <h3 className="text-lg font-semibold flex items-center gap-2"><Text /> Add Text Layers</h3>
+                    <div className="grid grid-cols-3 gap-2">
                         <Button 
-                            size="sm" 
                             variant="outline" 
                             type="button" 
-                            onClick={() => append({ text: "New Text", x: 0.5, y: 0.5, size: 48, color: "#FFFFFF", font: "Inter", weight: "normal", align: "center", transform: "none" })}>
-                                <PlusCircle/> Add Layer
+                            onClick={() => append({ text: "Headline", x: 0.5, y: 0.5, size: 72, color: "#FFFFFF", font: "Exo 2", weight: "bold", align: "center", transform: "uppercase" })}>
+                                <Type/> Add Headline
                         </Button>
-                     </div>
-                      <div className="space-y-2 max-h-60 overflow-y-auto pr-2">
-                         {fields.map((field, index) => (
-                            <div key={field.id} className={cn("p-2 border rounded-lg cursor-pointer", activeBlockIndex === index ? "border-primary ring-2 ring-primary" : "border-border")} onClick={() => setActiveBlockIndex(index)}>
-                                <div className="flex items-center justify-between">
-                                    <p className="font-medium truncate flex-1 pr-2">{formValues.textBlocks[index].text || "Empty Text Layer"}</p>
-                                    <Button type="button" size="icon" variant="ghost" className="h-7 w-7" onClick={(e) => { e.stopPropagation(); remove(index); setActiveBlockIndex(null); }}><Trash2 className="h-4 w-4 text-destructive"/></Button>
-                                </div>
-                            </div>
-                        ))}
-                     </div>
-                     {activeBlockIndex !== null && (
+                        <Button 
+                            variant="outline" 
+                            type="button" 
+                            onClick={() => append({ text: "Body Text", x: 0.5, y: 0.5, size: 36, color: "#FFFFFF", font: "Inter", weight: "normal", align: "center", transform: "none" })}>
+                                <Pilcrow/> Add Body
+                        </Button>
+                         <Button 
+                            variant="outline" 
+                            type="button" 
+                            onClick={() => append({ text: "Price", x: 0.5, y: 0.5, size: 48, color: "#FBBF24", font: "Exo 2", weight: "bold", align: "center", transform: "none" })}>
+                                <Type/> Add Price
+                        </Button>
+                    </div>
+                    {activeBlockIndex !== null ? (
                         <div className="border-t pt-4">
-                             <TextControls name={`textBlocks.${activeBlockIndex}`} label={`Editing Layer ${activeBlockIndex + 1}`} />
+                            <div className="flex justify-between items-center mb-2">
+                                <h4 className="font-semibold">{`Editing Layer: "${formValues.textBlocks[activeBlockIndex]?.text}"`}</h4>
+                                <Button type="button" size="sm" variant="destructive" onClick={() => { remove(activeBlockIndex); setActiveBlockIndex(null); }}><Trash2 className="h-4 w-4"/></Button>
+                            </div>
+                            <TextControls name={`textBlocks.${activeBlockIndex}`} />
                         </div>
-                     )}
-                 </div>
+                    ) : (
+                        <div className="text-sm text-muted-foreground text-center p-4 border border-dashed rounded-md">
+                            Click a text layer on the canvas to edit it.
+                        </div>
+                    )}
+                </div>
             </form>
           </FormProvider>
         </div>

@@ -22,13 +22,12 @@ export const textBlockSchema = z.object({
     transform: z.enum(['none', 'uppercase', 'lowercase']),
 });
 
-export const TextControls = ({ name, label }: { name: string, label: string }) => {
+export const TextControls = ({ name }: { name: string }) => {
     const { control } = useFormContext();
 
     return (
-        <div className="space-y-4 p-3 border rounded-md">
-            <h4 className="font-semibold">{label}</h4>
-            <FormField control={control} name={`${name}.text`} render={({ field }) => (<FormItem><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+        <div className="space-y-4 p-3 border rounded-md bg-background/50">
+            <FormField control={control} name={`${name}.text`} render={({ field }) => (<FormItem><FormLabel>Text Content</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
             <div className="grid grid-cols-2 gap-4">
                  <FormField control={control} name={`${name}.size`} render={({ field }) => (<FormItem><FormLabel>Size ({field.value})</FormLabel><FormControl><Slider onValueChange={(v) => field.onChange(v[0])} value={[field.value]} max={200} step={1} /></FormControl></FormItem>)} />
                  <FormField control={control} name={`${name}.color`} render={({ field }) => (<FormItem><FormLabel>Color</FormLabel><FormControl><Input type="color" {...field} className="h-9" /></FormControl></FormItem>)} />
