@@ -1,4 +1,6 @@
 
+'use server';
+
 import { db, storage } from '@/lib/firebase/config';
 import { collection, doc, addDoc, updateDoc, deleteDoc, getDocs, query, where, writeBatch, getDoc, runTransaction } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
