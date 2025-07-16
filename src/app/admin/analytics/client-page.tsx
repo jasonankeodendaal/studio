@@ -17,6 +17,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Search } from '@/components/ui/search';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { Mission, Player } from '@/lib/types';
+import { cn } from '@/lib/utils';
 
 
 const kpiCardClasses = "bg-card/50 backdrop-blur-sm border-primary/20";
@@ -74,6 +75,7 @@ const calculateMissionRevenueDetails = (mission: any) => {
 export default function AnalyticsClientPage({ missions, players }: { missions: Mission[], players: Player[] }) {
     const router = useRouter();
     const [search, setSearch] = React.useState("");
+    const [leaderboardLimit, setLeaderboardLimit] = React.useState<number | null>(null);
 
     const analytics = React.useMemo(() => {
         const completedMissions = missions.filter(m => m.status === 'Completed');
@@ -165,9 +167,15 @@ export default function AnalyticsClientPage({ missions, players }: { missions: M
       attendance: { label: "Attendance", color: "hsl(var(--destructive))" },
     };
 
-    const filteredLeaderboard = analytics.playerLeaderboard.filter(p => 
-        p && p.codename && p.codename.toLowerCase().includes(search.toLowerCase())
-    );
+    const filteredLeaderboard = React.useMemo(() => {
+        const list = analytics.playerLeaderboard.filter(p => 
+            p && p.codename && p.codename.toLowerCase().includes(search.toLowerCase())
+        );
+        if (leaderboardLimit) {
+            return list.slice(0, leaderboardLimit);
+        }
+        return list;
+    }, [analytics.playerLeaderboard, search, leaderboardLimit]);
 
     return (
         <div className="text-foreground">
@@ -283,6 +291,12 @@ export default function AnalyticsClientPage({ missions, players }: { missions: M
                                     <div className="w-48">
                                        <Search placeholder="Search player..." value={search} onChange={(e) => setSearch(e.target.value)} />
                                     </div>
+                                </div>
+                                <div className="flex items-center gap-2 pt-2">
+                                    <Button size="xs" variant={leaderboardLimit === 3 ? 'default' : 'outline'} onClick={() => setLeaderboardLimit(3)}>Top 3</Button>
+                                    <Button size="xs" variant={leaderboardLimit === 5 ? 'default' : 'outline'} onClick={() => setLeaderboardLimit(5)}>Top 5</Button>
+                                    <Button size="xs" variant={leaderboardLimit === 10 ? 'default' : 'outline'} onClick={() => setLeaderboardLimit(10)}>Top 10</Button>
+                                    <Button size="xs" variant={!leaderboardLimit ? 'default' : 'outline'} onClick={() => setLeaderboardLimit(null)}>All</Button>
                                 </div>
                             </CardHeader>
                             <CardContent>
