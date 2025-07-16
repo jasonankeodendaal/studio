@@ -42,7 +42,7 @@ import { useToast } from "@/hooks/use-toast";
 import { BroadcastForm } from "@/components/admin/broadcast-form";
 import { ManageRequiredGear } from "@/components/admin/manage-required-gear";
 import type { Mission, Player, RequiredGearItem, InventoryItem, Broadcast, GeneratedAsset, Rank, Supplier } from "@/lib/types";
-import { ClipboardList, BarChart, Users, Trophy, Settings, Sparkles, LogOut, Package, Euro, Trash2, MapPin, Shirt, Shield, Flag, Library, ImageIcon, Clapperboard, SlidersHorizontal, Building, Save, Tag, Rss, Banknote, HelpCircle, Truck } from "lucide-react";
+import { ClipboardList, BarChart, Users, Trophy, Settings, Sparkles, LogOut, Package, Euro, Trash2, MapPin, Shirt, Shield, Flag, Library, ImageIcon, Clapperboard, SlidersHorizontal, Building, Save, Tag, Rss, Banknote, HelpCircle, Truck, Info } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -734,7 +734,7 @@ export default function AdminClientPage({
                             </SettingsSection>
                         </div>
 
-                        <div className="lg:col-span-2">
+                        <div className="lg:col-span-2 space-y-8">
                             <SettingsSection title="Rank System" description="Edit rank names and the XP required to achieve them.">
                                 <div className="flex items-start gap-2 bg-blue-950/50 border border-blue-400/50 text-blue-200 p-4 rounded-md mb-4">
                                     <HelpCircle className="h-8 w-8 mt-1 flex-shrink-0" />
@@ -769,6 +769,23 @@ export default function AdminClientPage({
                                             </div>
                                         </div>
                                     ))}
+                                </div>
+                            </SettingsSection>
+                            <SettingsSection title="System Overview & Capabilities" description="A summary of the core features of the BOSJOL Tactical Ops Center.">
+                                <div className="space-y-4 text-sm text-muted-foreground">
+                                    <p>This application is an all-in-one command center designed to manage every aspect of your airsoft organization.</p>
+                                    
+                                    <div className="space-y-2">
+                                        <h4 className="font-bold text-foreground">Key Features:</h4>
+                                        <ul className="list-disc list-outside space-y-1 pl-5">
+                                            <li><strong className="text-primary">Mission Management:</strong> Create, deploy, and manage live-fire missions with detailed briefings, custom rules, objectives, and rental gear manifests.</li>
+                                            <li><strong className="text-primary">Player Progression:</strong> A robust XP and ranking system to track operator performance. Players are automatically promoted based on XP earned from in-game actions.</li>
+                                            <li><strong className="text-primary">Inventory & Logistics:</strong> Manage all organizational assets, from weapons to gear. Rental items are automatically tracked and reconciled after missions.</li>
+                                            <li><strong className="text-primary">Financial Analytics:</strong> Monitor revenue streams from game fees and rentals to track the financial health of your operations.</li>
+                                            <li><strong className="text-primary">AI Marketing Toolkit:</strong> Generate professional marketing assets, including promotional images and video briefings, using cutting-edge AI tools.</li>
+                                            <li><strong className="text-primary">Centralized Command:</strong> A unified dashboard for all administrative tasks, from player management and global application settings to broadcasting messages to all players.</li>
+                                        </ul>
+                                    </div>
                                 </div>
                             </SettingsSection>
                         </div>
