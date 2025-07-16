@@ -1,10 +1,11 @@
 
+
 'use server';
 
 import { db, storage } from '@/lib/firebase/config';
 import { collection, doc, addDoc, updateDoc, deleteDoc, getDocs, query, where, writeBatch, getDoc, runTransaction, setDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import type { Broadcast, Mission, Player, Rank, RequiredGearItem, RegisteredPlayer, InventoryItem, RentalRecord, GeneratedAsset } from "@/lib/types";
+import type { Broadcast, Mission, Player, Rank, RequiredGearItem, RegisteredPlayer, InventoryItem, RentalRecord, GeneratedAsset, Supplier } from "@/lib/types";
 import { MissionType, Theme } from "@/components/admin/manage-mission-types";
 import type { LocationType } from "@/app/admin/admin-client-page";
 import type { MissionLogEvent } from "@/components/admin/mission/mission-log";
@@ -108,6 +109,11 @@ export const getGeneratedAssets = async (): Promise<GeneratedAsset[]> => {
     const assets = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as GeneratedAsset));
     return assets.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
 }
+
+export const getSuppliers = async (): Promise<Supplier[]> => {
+    const snapshot = await getDocs(collection(db, 'suppliers'));
+    return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Supplier));
+};
 
 export const uploadImage = async (file: File, path: string): Promise<string> => {
     const storageRef = ref(storage, path);
@@ -481,6 +487,22 @@ export const updateInventoryItem = async (itemId: string, itemData: Partial<Inve
 export const deleteInventoryItem = async (itemId: string) => {
     await deleteDoc(doc(db, 'inventory', itemId));
 };
+
+
+// SUPPLIER SERVICE FUNCTIONS
+export const addSupplier = async (supplier: Omit<Supplier, 'id'>) => {
+    await addDoc(collection(db, 'suppliers'), supplier);
+};
+
+export const updateSupplier = async (supplierId: string, supplierData: Partial<Omit<Supplier, 'id'>>) => {
+    const supplierRef = doc(db, 'suppliers', supplierId);
+    await updateDoc(supplierRef, supplierData);
+};
+
+export const deleteSupplier = async (supplierId: string) => {
+    await deleteDoc(doc(db, 'suppliers', supplierId));
+};
+
 
 // -- SETTINGS --
 export const getSettings = async (): Promise<{ [key: string]: any }> => {

@@ -1,7 +1,8 @@
 
+
 import * as React from "react";
 import AdminClientPage from "./admin-client-page";
-import { getMissions, getPlayers, getMissionTypes, getMissionThemes, getLocations, getRequiredGearItems, getInventory, getBroadcasts, getGeneratedAssets, getSettings, getRanks } from "@/services/localDataService";
+import { getMissions, getPlayers, getMissionTypes, getMissionThemes, getLocations, getRequiredGearItems, getInventory, getBroadcasts, getGeneratedAssets, getSettings, getRanks, getSuppliers } from "@/services/localDataService";
 
 export const dynamic = 'force-dynamic';
 
@@ -21,7 +22,8 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
         broadcasts,
         generatedAssets,
         settings,
-        ranks
+        ranks,
+        suppliers,
     ] = await Promise.all([
         getMissions(),
         getPlayers(),
@@ -33,7 +35,8 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
         getBroadcasts(),
         getGeneratedAssets(),
         getSettings(),
-        getRanks()
+        getRanks(),
+        getSuppliers(),
     ]);
 
     return (
@@ -51,6 +54,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
             generatedAssets={generatedAssets}
             settings={settings}
             ranks={ranks}
+            suppliers={suppliers}
         />
     );
 }

@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import * as React from "react";
@@ -35,7 +36,7 @@ import {
 import { Loader2 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { InventoryItem, InventoryCategories, ItemConditions } from "@/lib/types";
+import { InventoryItem, InventoryCategories, ItemConditions, Supplier } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
 
 const formSchema = z.object({
@@ -50,6 +51,7 @@ const formSchema = z.object({
   rentalPrice: z.coerce.number().min(0, "Rental price must be a positive number."),
   notes: z.string().optional(),
   serial_number: z.string().optional(),
+  supplierId: z.string().optional(),
 }).refine(data => data.quantity_total >= (data.quantity_checked_out || 0) + (data.quantity_damaged || 0), {
     message: "Total quantity cannot be less than checked out + damaged.",
     path: ["quantity_total"],
@@ -60,9 +62,10 @@ type AddInventoryItemDialogProps = {
   onOpenChange: (isOpen: boolean) => void;
   onAddItem: (item: Omit<InventoryItem, 'id'>) => Promise<void>;
   item?: InventoryItem; // For editing
+  suppliers: Supplier[];
 };
 
-export function AddInventoryItemDialog({ isOpen, onOpenChange, onAddItem, item }: AddInventoryItemDialogProps) {
+export function AddInventoryItemDialog({ isOpen, onOpenChange, onAddItem, item, suppliers }: AddInventoryItemDialogProps) {
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const { toast } = useToast();
   const isEditMode = !!item;
@@ -83,6 +86,7 @@ export function AddInventoryItemDialog({ isOpen, onOpenChange, onAddItem, item }
       rentalPrice: 0,
       notes: "",
       serial_number: "",
+      supplierId: "",
     },
   });
 
@@ -102,6 +106,7 @@ export function AddInventoryItemDialog({ isOpen, onOpenChange, onAddItem, item }
           rentalPrice: 0,
           notes: "",
           serial_number: "",
+          supplierId: "",
         });
     }
   }, [isOpen, isEditMode, item, form]);
@@ -110,10 +115,12 @@ export function AddInventoryItemDialog({ isOpen, onOpenChange, onAddItem, item }
     setIsSubmitting(true);
     
     const quantity_available = values.quantity_total - (values.quantity_checked_out || 0) - (values.quantity_damaged || 0);
+    const selectedSupplier = suppliers.find(s => s.id === values.supplierId);
 
     const newItemData = {
         ...values,
         quantity_available,
+        supplierName: selectedSupplier?.name,
         status: values.condition === 'Damaged' || values.condition === 'Maintenance' 
             ? values.condition
             : quantity_available > 0 ? 'Available' : 'In Use',
@@ -275,6 +282,28 @@ export function AddInventoryItemDialog({ isOpen, onOpenChange, onAddItem, item }
                 />
             </div>
             
+             <FormField
+                control={form.control}
+                name="supplierId"
+                render={({ field }) => (
+                <FormItem>
+                    <FormLabel>Supplier (Optional)</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isSubmitting}>
+                    <FormControl>
+                        <SelectTrigger>
+                        <SelectValue placeholder="Select a supplier" />
+                        </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                        <SelectItem value="">None</SelectItem>
+                        {suppliers.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
+                    </SelectContent>
+                    </Select>
+                    <FormMessage />
+                </FormItem>
+                )}
+            />
+
             <div className="grid grid-cols-2 gap-4">
                  <FormField
                     control={form.control}

@@ -1,11 +1,12 @@
 
+
 "use client";
 
 import * as React from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import type { InventoryItem } from "@/lib/types";
-import { PlusCircle, Edit, Trash2 } from "lucide-react";
+import type { InventoryItem, Supplier } from "@/lib/types";
+import { PlusCircle, Edit, Trash2, Truck } from "lucide-react";
 import { AddInventoryItemDialog } from "./add-inventory-item-dialog";
 import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
@@ -15,6 +16,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 
 type InventoryPageProps = {
   inventoryItems: InventoryItem[];
+  suppliers: Supplier[];
   onAddItem: (item: Omit<InventoryItem, 'id'>) => Promise<string>;
   onUpdateItem: (itemId: string, itemData: Partial<InventoryItem>) => Promise<void>;
   onDeleteItem: (itemId: string) => Promise<void>;
@@ -65,6 +67,12 @@ const InventoryCard = ({ item, onEdit, onDelete }: { item: InventoryItem, onEdit
                     <span className="text-muted-foreground">Rental Price:</span>
                     <span className="font-mono">R{item.rentalPrice}</span>
                  </div>
+                 {item.supplierName && (
+                    <div className="flex justify-between items-center text-xs pt-2 border-t mt-2">
+                        <span className="text-muted-foreground flex items-center gap-1"><Truck className="h-3 w-3" /> Supplier:</span>
+                        <span className="font-medium">{item.supplierName}</span>
+                    </div>
+                 )}
             </CardContent>
             <CardFooter className="p-2 bg-muted/30">
                  <div className="flex w-full justify-end gap-2">
@@ -92,7 +100,7 @@ const InventoryCard = ({ item, onEdit, onDelete }: { item: InventoryItem, onEdit
     )
 }
 
-export function InventoryPage({ inventoryItems, onAddItem, onUpdateItem, onDeleteItem }: InventoryPageProps) {
+export function InventoryPage({ inventoryItems, suppliers, onAddItem, onUpdateItem, onDeleteItem }: InventoryPageProps) {
   const [isAddDialogOpen, setIsAddDialogOpen] = React.useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
   const [selectedItem, setSelectedItem] = React.useState<InventoryItem | null>(null);
@@ -162,6 +170,7 @@ export function InventoryPage({ inventoryItems, onAddItem, onUpdateItem, onDelet
         isOpen={isAddDialogOpen}
         onOpenChange={setIsAddDialogOpen}
         onAddItem={handleAddItem}
+        suppliers={suppliers}
       />
        {selectedItem && (
         <AddInventoryItemDialog
@@ -169,6 +178,7 @@ export function InventoryPage({ inventoryItems, onAddItem, onUpdateItem, onDelet
           onOpenChange={setIsEditDialogOpen}
           onAddItem={handleUpdate}
           item={selectedItem}
+          suppliers={suppliers}
         />
       )}
     </>

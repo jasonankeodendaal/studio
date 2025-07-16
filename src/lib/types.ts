@@ -118,6 +118,8 @@ export type InventoryItem = {
     notes?: string;
     serial_number?: string;
     image_url?: string;
+    supplierId?: string;
+    supplierName?: string;
     // Calculated fields
     quantity_available: number;
     quantity_checked_out: number;
@@ -132,4 +134,13 @@ export type GeneratedAsset = {
     url: string;
     prompt?: string;
     timestamp: string;
+};
+
+export type Supplier = {
+  id: string;
+  name: string;
+  location?: string;
+  details?: string;
+  websiteUrl?: string;
+  logoUrl?: string;
 };

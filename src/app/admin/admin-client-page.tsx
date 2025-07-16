@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import * as React from "react";
@@ -33,12 +34,15 @@ import {
     updateSettings,
     updateRank,
     uploadImage,
+    addSupplier,
+    updateSupplier,
+    deleteSupplier,
 } from "@/services/localDataService";
 import { useToast } from "@/hooks/use-toast";
 import { BroadcastForm } from "@/components/admin/broadcast-form";
 import { ManageRequiredGear } from "@/components/admin/manage-required-gear";
-import type { Mission, Player, RequiredGearItem, InventoryItem, Broadcast, GeneratedAsset, Rank } from "@/lib/types";
-import { ClipboardList, BarChart, Users, Trophy, Settings, Sparkles, LogOut, Package, Euro, Trash2, MapPin, Shirt, Shield, Flag, Library, ImageIcon, Clapperboard, SlidersHorizontal, Building, Save, Tag, Rss, Banknote, HelpCircle } from "lucide-react";
+import type { Mission, Player, RequiredGearItem, InventoryItem, Broadcast, GeneratedAsset, Rank, Supplier } from "@/lib/types";
+import { ClipboardList, BarChart, Users, Trophy, Settings, Sparkles, LogOut, Package, Euro, Trash2, MapPin, Shirt, Shield, Flag, Library, ImageIcon, Clapperboard, SlidersHorizontal, Building, Save, Tag, Rss, Banknote, HelpCircle, Truck } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -53,41 +57,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RankIcon } from "@/components/rank-icon";
 import { Textarea } from "@/components/ui/textarea";
+import { ManageSuppliers } from "@/components/admin/manage-suppliers";
 
-export type LocationType = {
-  id: string;
-  name: string;
-  address: string;
-  mapUrl?: string;
-  imageUrl?: string;
-};
-
-type AdminClientPageProps = {
-    initialTab: string;
-    missions: Mission[];
-    players: Player[];
-    missionTypes: MissionType[];
-    missionThemes: Theme[];
-    locations: LocationType[];
-    requiredGearItems: RequiredGearItem[];
-    inventory: InventoryItem[];
-    broadcasts: Broadcast[];
-    generatedAssets: GeneratedAsset[];
-    settings: { [key: string]: any };
-    ranks: Rank[];
-};
-
-const SettingsSection = ({ title, description, children }: { title: string, description: string, children: React.ReactNode }) => (
-    <Card className="bg-card/80 backdrop-blur-sm">
-        <CardHeader>
-            <CardTitle className="font-headline text-destructive">{title}</CardTitle>
-            <CardDescription>{description}</CardDescription>
-        </CardHeader>
-        <CardContent>
-            {children}
-        </CardContent>
-    </Card>
-);
 
 const RandIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg
@@ -117,6 +88,44 @@ const RandIcon = (props: React.SVGProps<SVGSVGElement>) => (
 );
 
 
+export type LocationType = {
+  id: string;
+  name: string;
+  address: string;
+  mapUrl?: string;
+  imageUrl?: string;
+};
+
+type AdminClientPageProps = {
+    initialTab: string;
+    missions: Mission[];
+    players: Player[];
+    missionTypes: MissionType[];
+    missionThemes: Theme[];
+    locations: LocationType[];
+    requiredGearItems: RequiredGearItem[];
+    inventory: InventoryItem[];
+    broadcasts: Broadcast[];
+    generatedAssets: GeneratedAsset[];
+    settings: { [key: string]: any };
+    ranks: Rank[];
+    suppliers: Supplier[];
+};
+
+const SettingsSection = ({ title, description, children }: { title: string, description: string, children: React.ReactNode }) => (
+    <Card className="bg-card/80 backdrop-blur-sm">
+        <CardHeader>
+            <CardTitle className="font-headline text-destructive">{title}</CardTitle>
+            <CardDescription>{description}</CardDescription>
+        </CardHeader>
+        <CardContent>
+            {children}
+        </CardContent>
+    </Card>
+);
+
+
+
 const navSections = [
     { id: 'missions', title: 'Missions', icon: ClipboardList },
     { id: 'inventory', title: 'Inventory', icon: Package },
@@ -141,7 +150,8 @@ export default function AdminClientPage({
     broadcasts,
     generatedAssets,
     settings: initialSettings,
-    ranks: initialRanks
+    ranks: initialRanks,
+    suppliers
 }: AdminClientPageProps) {
   const router = useRouter();
   const { toast } = useToast();
@@ -390,6 +400,25 @@ export default function AdminClientPage({
         }
     };
     
+    const handleAddSupplier = async (supplier: Omit<Supplier, 'id'>) => {
+        await addSupplier(supplier);
+        toast({ title: "Supplier Added" });
+        router.refresh();
+    };
+
+    const handleUpdateSupplier = async (id: string, supplier: Partial<Omit<Supplier, 'id'>>) => {
+        await updateSupplier(id, supplier);
+        toast({ title: "Supplier Updated" });
+        router.refresh();
+    };
+
+    const handleDeleteSupplier = async (id: string) => {
+        await deleteSupplier(id);
+        toast({ title: "Supplier Deleted", variant: "destructive" });
+        router.refresh();
+    };
+
+
     const activeMissionTypes = missionTypes.filter(mt => !mt.isDeleted);
     const deletedMissionTypes = missionTypes.filter(mt => mt.isDeleted);
     const activeMissionThemes = missionThemes.filter(mt => !mt.isDeleted);
@@ -466,6 +495,7 @@ export default function AdminClientPage({
                     <CardContent>
                         <InventoryPage
                             inventoryItems={inventory}
+                            suppliers={suppliers}
                             onAddItem={handleAddInventory}
                             onUpdateItem={handleUpdateInventory}
                             onDeleteItem={handleDeleteInventory}
@@ -515,7 +545,7 @@ export default function AdminClientPage({
                     </CardHeader>
                     <CardContent>
                       <Tabs defaultValue="types" className="w-full">
-                          <TabsList className="grid w-full grid-cols-4">
+                          <TabsList className="grid w-full grid-cols-5">
                               <TabsTrigger value="types">
                                   <Flag className="h-4 w-4 md:mr-2" />
                                   <span className="hidden md:inline">Mission Types</span>
@@ -531,6 +561,10 @@ export default function AdminClientPage({
                               <TabsTrigger value="gear">
                                   <Shirt className="h-4 w-4 md:mr-2" />
                                   <span className="hidden md:inline">Required Gear</span>
+                              </TabsTrigger>
+                              <TabsTrigger value="suppliers">
+                                  <Truck className="h-4 w-4 md:mr-2" />
+                                  <span className="hidden md:inline">Suppliers</span>
                               </TabsTrigger>
                           </TabsList>
                           <TabsContent value="types" className="mt-4">
@@ -559,6 +593,14 @@ export default function AdminClientPage({
                                   gearItems={requiredGearItems}
                                   onAdd={handleAddRequiredGear}
                                   onDelete={handleDeleteRequiredGear}
+                              />
+                          </TabsContent>
+                          <TabsContent value="suppliers" className="mt-4">
+                              <ManageSuppliers
+                                  suppliers={suppliers}
+                                  onAdd={handleAddSupplier}
+                                  onUpdate={handleUpdateSupplier}
+                                  onDelete={handleDeleteSupplier}
                               />
                           </TabsContent>
                       </Tabs>
