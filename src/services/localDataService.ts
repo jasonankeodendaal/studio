@@ -1,5 +1,4 @@
 
-
 'use server';
 
 import { db, storage } from '@/lib/firebase/config';
@@ -281,7 +280,7 @@ export const getMissions = async (): Promise<Mission[]> => {
 export const getMissionById = async (id: string): Promise<Mission | null> => {
     const docRef = doc(db, 'missions', id);
     const docSnap = await getDoc(docRef);
-    return docSnap.exists() ? { id: docSnap.id, ...doc.data() } as Mission : null;
+    return docSnap.exists() ? { id: docSnap.id, ...docSnap.data() } as Mission : null;
 };
 
 export const getPlayers = async (): Promise<Player[]> => {
@@ -294,7 +293,7 @@ export const getPlayers = async (): Promise<Player[]> => {
 export const getPlayerById = async (id: string): Promise<Player | null> => {
     const docRef = doc(db, 'players', id);
     const docSnap = await getDoc(docRef);
-    return docSnap.exists() ? { id: docSnap.id, ...doc.data() } as Player : null;
+    return docSnap.exists() ? { id: docSnap.id, ...docSnap.data() } as Player : null;
 };
 
 export const getMissionTypes = async (): Promise<MissionType[]> => {
