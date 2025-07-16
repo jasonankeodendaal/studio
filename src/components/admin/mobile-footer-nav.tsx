@@ -23,10 +23,7 @@ export function MobileFooterNav({ sections, activeSection, setActiveSection, onL
                         className={`flex h-full w-full flex-col items-center justify-center gap-1 rounded-none text-muted-foreground ${
                             activeSection === section.id ? 'text-primary' : ''
                         }`}
-                        onClick={() => {
-                            // Use window.location.href to force a full refresh, ensuring server component re-renders
-                            window.location.href = `/admin?tab=${section.id}`;
-                        }}
+                        onClick={() => setActiveSection(section.id)}
                     >
                         <section.icon className="h-5 w-5" />
                         <span className="truncate text-[10px]">{section.title}</span>

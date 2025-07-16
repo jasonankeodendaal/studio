@@ -11,15 +11,15 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Download, Image as ImageIcon, Loader2, Sparkles, UploadCloud, Text, Palette, ClipboardList } from "lucide-react";
+import { Download, Image as ImageIcon, Loader2, Sparkles, UploadCloud, Text, ClipboardList } from "lucide-react";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
 import { generateMarketingImage } from "@/ai/flows/generate-marketing-image-flow";
 import { addGeneratedAsset } from "@/services/localDataService";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Slider } from "@/components/ui/slider";
-import { cn } from "@/lib/utils";
 import { Mission } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 const formSchema = z.object({
   missionId: z.string().optional(),
@@ -66,7 +66,6 @@ const fileToDataUri = (file: File): Promise<string> => {
 
 export function MarketingImageGenerator({ missions, onAssetGenerated }: { missions: Mission[], onAssetGenerated: () => void }) {
   const [isGenerating, setIsGenerating] = React.useState(false);
-  const [generatedImage, setGeneratedImage] = React.useState<string | null>(null);
   const [backgroundImage, setBackgroundImage] = React.useState<string | null>(null);
   const { toast } = useToast();
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
@@ -101,7 +100,6 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
     
     if (mission.imageUrl) {
         setBackgroundImage(mission.imageUrl);
-        setGeneratedImage(null); // Clear any previously generated image
     }
   };
 
@@ -110,13 +108,11 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
     if (file) {
       const dataUri = await fileToDataUri(file);
       setBackgroundImage(dataUri);
-      setGeneratedImage(null);
     }
   };
 
   const handleGenerate = async () => {
     setIsGenerating(true);
-    setGeneratedImage(null);
     setBackgroundImage(null);
     
     const values = form.getValues();
@@ -164,7 +160,6 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
     img.onload = () => {
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         
-        // Add a subtle dark gradient from the bottom to make text more readable
         const gradient = ctx.createLinearGradient(0, canvas.height, 0, canvas.height / 2);
         gradient.addColorStop(0, 'rgba(0,0,0,0.7)');
         gradient.addColorStop(1, 'rgba(0,0,0,0)');
@@ -174,7 +169,6 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         
-        // Headline
         if(formValues.headlineText) {
             ctx.font = `bold ${formValues.headlineSize}px 'Exo 2', sans-serif`;
             ctx.fillStyle = formValues.headlineColor || '#FFFFFF';
@@ -183,7 +177,6 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
             ctx.fillText(formValues.headlineText, canvas.width / 2, canvas.height * 0.4);
         }
         
-        // Body
         if(formValues.bodyText) {
             ctx.font = `${formValues.bodySize}px 'Inter', sans-serif`;
             ctx.fillStyle = formValues.bodyColor || '#FFFFFF';
@@ -191,7 +184,6 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
             ctx.fillText(formValues.bodyText, canvas.width / 2, canvas.height * 0.55);
         }
         
-        // Price
         if(formValues.priceText) {
             ctx.font = `bold ${formValues.priceSize}px 'Exo 2', sans-serif`;
             ctx.fillStyle = formValues.priceColor || '#FBBF24';
@@ -203,7 +195,7 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
         toast({
             variant: "destructive",
             title: "Image Load Error",
-            description: "Could not load the background image. It might be due to cross-origin restrictions. Try generating a new image or uploading a different one.",
+            description: "Could not load the background image. It might be due to cross-origin restrictions.",
         });
         setBackgroundImage(null);
      }
