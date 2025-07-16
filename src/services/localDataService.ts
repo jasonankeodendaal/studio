@@ -613,7 +613,10 @@ export const deleteLocation = async (locationId: string) => {
 };
 
 export async function addMissionType(missionType: Omit<MissionType, 'id'>) {
-    const typeData = { ...missionType, xpActions: missionType.xpActions.map(a => ({...a})) };
+    const typeData = { 
+        ...missionType, 
+        xpActions: missionType.xpActions.map(a => ({action: a.action, value: a.value})) // Ensure plain object
+    };
     if (!typeData.videoUrl) delete (typeData as Partial<MissionType>).videoUrl;
     await addDoc(collection(db, 'missionTypes'), typeData);
 };
@@ -623,7 +626,10 @@ export const deleteMissionType = async (typeId: string) => {
 };
 
 export async function addMissionTheme(missionTheme: Omit<Theme, 'id'>) {
-    const themeData = { ...missionTheme, xpActions: missionTheme.xpActions.map(a => ({...a})) };
+    const themeData = { 
+        ...missionTheme, 
+        xpActions: missionTheme.xpActions.map(a => ({action: a.action, value: a.value})) // Ensure plain object
+    };
     if (!themeData.videoUrl) delete (themeData as Partial<Theme>).videoUrl;
     await addDoc(collection(db, 'missionThemes'), themeData);
 };
