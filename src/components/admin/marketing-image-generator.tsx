@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -10,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Download, Image as ImageIcon, Loader2, Sparkles, UploadCloud, Text, ClipboardList, Wand2 } from "lucide-react";
+import { Download, Image as ImageIcon, Loader2, Sparkles, UploadCloud, Text, ClipboardList, Wand2, Bold, Italic, Underline, CaseSensitive, AlignLeft, AlignCenter, AlignRight, Move } from "lucide-react";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
 import { generateMarketingImage } from "@/ai/flows/generate-marketing-image-flow";
@@ -19,39 +20,37 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Slider } from "@/components/ui/slider";
 import { Mission } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+
+const textBlockSchema = z.object({
+    text: z.string(),
+    x: z.number(),
+    y: z.number(),
+    size: z.number(),
+    color: z.string(),
+    font: z.enum(['Exo 2', 'Inter']),
+    weight: z.enum(['normal', 'bold']),
+    align: z.enum(['left', 'center', 'right']),
+    transform: z.enum(['none', 'uppercase', 'lowercase']),
+});
 
 const formSchema = z.object({
   missionId: z.string().optional(),
   imageType: z.string().min(1, "Please select an image type."),
   prompt: z.string().min(10, "Please provide a detailed prompt (min 10 characters)."),
   referenceImage: z.instanceof(File).optional(),
-  headlineText: z.string().optional(),
-  headlineSize: z.number().optional().default(72),
-  headlineColor: z.string().optional().default("#FFFFFF"),
-  bodyText: z.string().optional(),
-  bodySize: z.number().optional().default(36),
-  bodyColor: z.string().optional().default("#FFFFFF"),
-  priceText: z.string().optional(),
-  priceSize: z.number().optional().default(48),
-  priceColor: z.string().optional().default("#FBBF24"), // A gold-like color
+  headline: textBlockSchema,
+  body: textBlockSchema,
+  price: textBlockSchema,
 });
 
 const imageTypes = {
-  // Social Media: General
   "social-post-square": { label: "Social Post - Square (1080x1080)", width: 1080, height: 1080 },
   "social-post-portrait": { label: "Social Post - Portrait (1080x1350)", width: 1080, height: 1350 },
   "social-post-landscape": { label: "Social Post - Landscape (1200x630)", width: 1200, height: 630 },
-  // Social Media: Stories & Reels
   "social-story-reel": { label: "Instagram/Facebook Story or Reel (1080x1920)", width: 1080, height: 1920 },
-  // Social Media: Banners
   "facebook-event-cover": { label: "Facebook Event Cover (1920x1005)", width: 1920, height: 1005 },
   "youtube-thumbnail": { label: "YouTube Thumbnail (1280x720)", width: 1280, height: 720 },
-  "twitter-header": { label: "X/Twitter Header (1500x500)", width: 1500, height: 500 },
-  "linkedin-banner": { label: "LinkedIn Banner (1584x396)", width: 1584, height: 396 },
-  // Other formats
-  "pinterest-pin": { label: "Pinterest Pin (1000x1500)", width: 1000, height: 1500 },
-  "website-banner-16-9": { label: "Website Banner (16:9)", width: 1920, height: 1080 },
-  "website-banner-4-1": { label: "Website Banner (4:1)", width: 1200, height: 300 },
 };
 
 const fileToDataUri = (file: File): Promise<string> => {
@@ -65,27 +64,102 @@ const fileToDataUri = (file: File): Promise<string> => {
 
 type FilterType = 'grayscale' | 'sepia' | 'invert' | 'contrast' | 'vignette';
 
+const TextControls = ({ name, label }: { name: "headline" | "body" | "price", label: string }) => {
+    const { control } = useFormContext();
+
+    return (
+        <div className="space-y-4 p-3 border rounded-md">
+            <h4 className="font-semibold">{label}</h4>
+            <FormField control={control} name={`${name}.text`} render={({ field }) => (<FormItem><FormControl><Input {...field} /></FormControl></FormItem>)} />
+            <div className="grid grid-cols-2 gap-4">
+                 <FormField control={control} name={`${name}.size`} render={({ field }) => (<FormItem><FormLabel>Size</FormLabel><FormControl><Slider onValueChange={(v) => field.onChange(v[0])} value={[field.value]} max={150} step={1} /></FormControl></FormItem>)} />
+                 <FormField control={control} name={`${name}.color`} render={({ field }) => (<FormItem><FormLabel>Color</FormLabel><FormControl><Input type="color" {...field} className="h-9" /></FormControl></FormItem>)} />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+                <FormField
+                    control={control}
+                    name={`${name}.font`}
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Font</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value}>
+                            <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
+                            <SelectContent>
+                                <SelectItem value="Exo 2">Headline</SelectItem>
+                                <SelectItem value="Inter">Body</SelectItem>
+                            </SelectContent>
+                        </Select>
+                        </FormItem>
+                    )}
+                />
+                 <FormField
+                    control={control}
+                    name={`${name}.transform`}
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Case</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value}>
+                            <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
+                            <SelectContent>
+                                <SelectItem value="none">Normal</SelectItem>
+                                <SelectItem value="uppercase">Uppercase</SelectItem>
+                                <SelectItem value="lowercase">Lowercase</SelectItem>
+                            </SelectContent>
+                        </Select>
+                        </FormItem>
+                    )}
+                />
+            </div>
+            <div className="flex items-center gap-2">
+                 <FormField
+                    control={control}
+                    name={`${name}.weight`}
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Weight</FormLabel>
+                        <ToggleGroup type="single" variant="outline" value={field.value} onValueChange={field.onChange}>
+                            <ToggleGroupItem value="normal">Normal</ToggleGroupItem>
+                            <ToggleGroupItem value="bold"><Bold /></ToggleGroupItem>
+                        </ToggleGroup>
+                        </FormItem>
+                    )}
+                />
+                 <FormField
+                    control={control}
+                    name={`${name}.align`}
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Align</FormLabel>
+                        <ToggleGroup type="single" variant="outline" value={field.value} onValueChange={field.onChange}>
+                            <ToggleGroupItem value="left"><AlignLeft /></ToggleGroupItem>
+                            <ToggleGroupItem value="center"><AlignCenter /></ToggleGroupItem>
+                            <ToggleGroupItem value="right"><AlignRight /></ToggleGroupItem>
+                        </ToggleGroup>
+                        </FormItem>
+                    )}
+                />
+            </div>
+        </div>
+    )
+}
+
 export function MarketingImageGenerator({ missions, onAssetGenerated }: { missions: Mission[], onAssetGenerated: () => void }) {
   const [isGenerating, setIsGenerating] = React.useState(false);
   const [backgroundImage, setBackgroundImage] = React.useState<string | null>(null);
   const [activeFilters, setActiveFilters] = React.useState<Set<FilterType>>(new Set());
   const { toast } = useToast();
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
+  const [dragging, setDragging] = React.useState<"headline" | "body" | "price" | null>(null);
+  const [dragOffset, setDragOffset] = React.useState({x: 0, y: 0});
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       imageType: "social-post-square",
       prompt: "Photorealistic action shot of an airsoft player sliding into cover, with dramatic lighting.",
-      headlineText: "Operation Downfall",
-      headlineSize: 72,
-      headlineColor: "#FFFFFF",
-      bodyText: "This Saturday at The Scrap Yard",
-      bodySize: 36,
-      bodyColor: "#FFFFFF",
-      priceText: "R250 Entry",
-      priceSize: 48,
-      priceColor: "#FBBF24"
+      headline: { text: "Operation Downfall", x: 0.5, y: 0.4, size: 72, color: "#FFFFFF", font: "Exo 2", weight: "bold", align: "center", transform: "uppercase" },
+      body: { text: "This Saturday at The Scrap Yard", x: 0.5, y: 0.55, size: 36, color: "#FFFFFF", font: "Inter", weight: "normal", align: "center", transform: "none" },
+      price: { text: "R250 Entry", x: 0.5, y: 0.7, size: 48, color: "#FBBF24", font: "Exo 2", weight: "bold", align: "center", transform: "none" }
     },
   });
 
@@ -95,9 +169,9 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
     const mission = missions.find(m => m.id === missionId);
     if (!mission) return;
 
-    form.setValue('headlineText', mission.name);
-    form.setValue('bodyText', `${new Date(mission.date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })} at ${mission.location}`);
-    form.setValue('priceText', `R${mission.gameFee} Entry`);
+    form.setValue('headline.text', mission.name);
+    form.setValue('body.text', `${new Date(mission.date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })} at ${mission.location}`);
+    form.setValue('price.text', `R${mission.gameFee} Entry`);
     form.setValue('prompt', `A dramatic, epic, cinematic, photorealistic action shot for an airsoft event called "${mission.name}". The theme is ${mission.theme}. The setting is ${mission.location}. The objective is ${mission.missionType}.`);
     
     if (mission.imageUrl) {
@@ -169,7 +243,7 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
     canvas.height = selectedType.height;
 
     const img = new window.Image();
-    img.crossOrigin = "anonymous"; // Important for external images
+    img.crossOrigin = "anonymous";
     img.src = backgroundImage;
     img.onload = () => {
         let filterString = '';
@@ -180,55 +254,42 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
 
         ctx.filter = filterString.trim();
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        ctx.filter = 'none'; // Reset filter for text and other overlays
+        ctx.filter = 'none';
 
         if (activeFilters.has('vignette')) {
-            const gradient = ctx.createRadialGradient(
-                canvas.width / 2, canvas.height / 2, 0,
-                canvas.width / 2, canvas.height / 2, canvas.width * 0.65
-            );
+            const gradient = ctx.createRadialGradient(canvas.width / 2, canvas.height / 2, 0, canvas.width / 2, canvas.height / 2, canvas.width * 0.65);
             gradient.addColorStop(0, 'rgba(0,0,0,0)');
             gradient.addColorStop(1, 'rgba(0,0,0,0.7)');
             ctx.fillStyle = gradient;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
         }
         
-        const textGradient = ctx.createLinearGradient(0, canvas.height, 0, canvas.height / 2);
-        textGradient.addColorStop(0, 'rgba(0,0,0,0.7)');
-        textGradient.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = textGradient;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         
-        if(formValues.headlineText) {
-            ctx.font = `bold ${formValues.headlineSize}px 'Exo 2', sans-serif`;
-            ctx.fillStyle = formValues.headlineColor || '#FFFFFF';
+        const drawText = (block: z.infer<typeof textBlockSchema>) => {
+            if (!block.text) return;
+            
+            let textToDraw = block.text;
+            if(block.transform === 'uppercase') textToDraw = textToDraw.toUpperCase();
+            if(block.transform === 'lowercase') textToDraw = textToDraw.toLowerCase();
+
+            ctx.font = `${block.weight} ${block.size}px '${block.font}', sans-serif`;
+            ctx.fillStyle = block.color;
+            ctx.textAlign = block.align;
             ctx.shadowColor = 'black';
             ctx.shadowBlur = 10;
-            ctx.fillText(formValues.headlineText, canvas.width / 2, canvas.height * 0.4);
+            ctx.fillText(textToDraw, block.x * canvas.width, block.y * canvas.height);
         }
-        
-        if(formValues.bodyText) {
-            ctx.font = `${formValues.bodySize}px 'Inter', sans-serif`;
-            ctx.fillStyle = formValues.bodyColor || '#FFFFFF';
-            ctx.shadowBlur = 8;
-            ctx.fillText(formValues.bodyText, canvas.width / 2, canvas.height * 0.55);
-        }
-        
-        if(formValues.priceText) {
-            ctx.font = `bold ${formValues.priceSize}px 'Exo 2', sans-serif`;
-            ctx.fillStyle = formValues.priceColor || '#FBBF24';
-            ctx.shadowBlur = 8;
-            ctx.fillText(formValues.priceText, canvas.width / 2, canvas.height * 0.7);
-        }
+
+        drawText(formValues.headline);
+        drawText(formValues.body);
+        drawText(formValues.price);
     };
      img.onerror = () => {
         toast({
             variant: "destructive",
             title: "Image Load Error",
-            description: "Could not load the background image. It might be due to cross-origin restrictions.",
+            description: "Could not load background. CORS policy may be blocking it.",
         });
         setBackgroundImage(null);
      }
@@ -238,6 +299,49 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
   React.useEffect(() => {
     drawCanvas();
   }, [drawCanvas]);
+
+
+  const handleMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width;
+    const y = (e.clientY - rect.top) / rect.height;
+
+    const checkHit = (block: z.infer<typeof textBlockSchema>) => {
+        const textWidth = canvas.getContext('2d')!.measureText(block.text).width / canvas.width;
+        const textHeight = block.size / canvas.height;
+        return x > block.x - textWidth / 2 && x < block.x + textWidth / 2 &&
+               y > block.y - textHeight / 2 && y < block.y + textHeight / 2;
+    }
+    
+    if (checkHit(formValues.headline)) {
+        setDragging('headline');
+        setDragOffset({x: x - formValues.headline.x, y: y - formValues.headline.y})
+    } else if (checkHit(formValues.body)) {
+        setDragging('body');
+         setDragOffset({x: x - formValues.body.x, y: y - formValues.body.y})
+    } else if (checkHit(formValues.price)) {
+        setDragging('price');
+         setDragOffset({x: x - formValues.price.x, y: y - formValues.price.y})
+    }
+  };
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
+      if (!dragging) return;
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width;
+      const y = (e.clientY - rect.top) / rect.height;
+
+      form.setValue(`${dragging}.x`, x - dragOffset.x);
+      form.setValue(`${dragging}.y`, y - dragOffset.y);
+  };
+
+  const handleMouseUp = () => {
+      setDragging(null);
+  };
 
   const handleDownload = () => {
     const canvas = canvasRef.current;
@@ -271,7 +375,7 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
                     name="missionId"
                     render={({ field }) => (
                     <FormItem>
-                        <FormLabel className="flex items-center gap-2"><ClipboardList /> 1. Select Mission to Promote (Optional)</FormLabel>
+                        <FormLabel className="flex items-center gap-2"><ClipboardList /> 1. Select Mission (Optional)</FormLabel>
                         <Select onValueChange={(value) => {
                             field.onChange(value)
                             handleMissionSelect(value)
@@ -348,20 +452,22 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
                 
                  <div className="space-y-4 pt-4 border-t">
                     <h3 className="text-lg font-semibold flex items-center gap-2"><Text /> Text Overlay Controls</h3>
-                     {/* Headline */}
-                    <FormField control={form.control} name="headlineText" render={({ field }) => (<FormItem><FormLabel>Headline</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>)} />
-                    <FormField control={form.control} name="headlineSize" render={({ field }) => (<FormItem><FormLabel>Headline Size</FormLabel><FormControl><Slider onValueChange={(v) => field.onChange(v[0])} value={[field.value!]} max={150} step={1} /></FormControl></FormItem>)} />
-                    <FormField control={form.control} name="headlineColor" render={({ field }) => (<FormItem><FormLabel>Headline Color</FormLabel><FormControl><Input type="color" {...field} /></FormControl></FormItem>)} />
-                    
-                     {/* Body */}
-                    <FormField control={form.control} name="bodyText" render={({ field }) => (<FormItem><FormLabel>Body Text</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>)} />
-                    <FormField control={form.control} name="bodySize" render={({ field }) => (<FormItem><FormLabel>Body Size</FormLabel><FormControl><Slider onValueChange={(v) => field.onChange(v[0])} value={[field.value!]} max={80} step={1} /></FormControl></FormItem>)} />
-                    <FormField control={form.control} name="bodyColor" render={({ field }) => (<FormItem><FormLabel>Body Color</FormLabel><FormControl><Input type="color" {...field} /></FormControl></FormItem>)} />
-
-                    {/* Price */}
-                    <FormField control={form.control} name="priceText" render={({ field }) => (<FormItem><FormLabel>Price/CTA</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>)} />
-                    <FormField control={form.control} name="priceSize" render={({ field }) => (<FormItem><FormLabel>Price Size</FormLabel><FormControl><Slider onValueChange={(v) => field.onChange(v[0])} value={[field.value!]} max={100} step={1} /></FormControl></FormItem>)} />
-                    <FormField control={form.control} name="priceColor" render={({ field }) => (<FormItem><FormLabel>Price Color</FormLabel><FormControl><Input type="color" {...field} /></FormControl></FormItem>)} />
+                    <Tabs defaultValue="headline">
+                        <TabsList className="grid w-full grid-cols-3">
+                            <TabsTrigger value="headline">Headline</TabsTrigger>
+                            <TabsTrigger value="body">Body</TabsTrigger>
+                            <TabsTrigger value="price">Price/CTA</TabsTrigger>
+                        </TabsList>
+                        <TabsContent value="headline" className="pt-4">
+                            <TextControls name="headline" label="Headline Text"/>
+                        </TabsContent>
+                         <TabsContent value="body" className="pt-4">
+                            <TextControls name="body" label="Body Text"/>
+                        </TabsContent>
+                         <TabsContent value="price" className="pt-4">
+                            <TextControls name="price" label="Price/CTA Text"/>
+                        </TabsContent>
+                    </Tabs>
                  </div>
             </form>
           </Form>
@@ -374,8 +480,8 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
                     <ImageIcon />
                     Output Preview
                  </CardTitle>
-                <CardDescription>
-                    Your generated image will appear here once complete.
+                <CardDescription className="flex items-center gap-2">
+                    <Move className="h-4 w-4" /> Click and drag text on the canvas to reposition it.
                 </CardDescription>
             </CardHeader>
             <CardContent className="flex-grow flex items-center justify-center bg-muted/30 rounded-lg p-4 min-h-[300px] md:min-h-0">
@@ -392,7 +498,19 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
                         <p>Generate or upload a background to begin</p>
                     </div>
                 )}
-                <canvas ref={canvasRef} className={cn("max-w-full max-h-full object-contain", { 'hidden': !backgroundImage || isGenerating })} />
+                <canvas 
+                    ref={canvasRef} 
+                    className={cn(
+                        "max-w-full max-h-full object-contain", 
+                        { 'hidden': !backgroundImage || isGenerating },
+                        { 'cursor-grabbing': !!dragging },
+                        { 'cursor-grab': !dragging && backgroundImage }
+                    )}
+                    onMouseDown={handleMouseDown}
+                    onMouseMove={handleMouseMove}
+                    onMouseUp={handleMouseUp}
+                    onMouseLeave={handleMouseUp} // Stop dragging if mouse leaves canvas
+                />
             </CardContent>
             {backgroundImage && !isGenerating && (
                  <CardFooter className="p-0 pt-4">

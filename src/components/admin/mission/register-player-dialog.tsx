@@ -35,7 +35,7 @@ const formSchema = z.object({
   playerId: z.string().min(1, "You must select a player."),
   rentals: z.array(z.string()).default([]),
   paymentStatus: z.boolean().default(false),
-  paymentMethod: z.enum(['Cash', 'Card', 'EFT', 'Unspecified']).default('Unspecified'),
+  paymentMethod: z.enum(['Cash', 'Card', 'EFT', 'Unspecified']).default('Cash'),
 });
 
 type RegisterPlayerDialogProps = {
@@ -79,7 +79,12 @@ export function RegisterPlayerDialog({
 
   React.useEffect(() => {
     if (isOpen) {
-      form.reset();
+      form.reset({
+        playerId: "",
+        rentals: [],
+        paymentStatus: false,
+        paymentMethod: 'Cash',
+      });
       setTotalFee(mission.gameFee);
     }
   }, [isOpen, form, mission.gameFee]);
