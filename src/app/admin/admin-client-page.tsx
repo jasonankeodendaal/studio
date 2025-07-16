@@ -726,18 +726,19 @@ export default function AdminClientPage({
 
                                 <div className="max-h-[60vh] overflow-y-auto space-y-2 pr-4">
                                     {ranks.map(rank => (
-                                        <div key={rank.id} className="grid grid-cols-12 items-center gap-4 p-2 border rounded-md bg-muted/30">
-                                            <div className="col-span-2">
-                                                <RankIcon rankName={rank.name} className="w-16 h-16" />
+                                        <div key={rank.id} className="grid grid-cols-1 md:grid-cols-12 items-center gap-4 p-2 border rounded-md bg-muted/30">
+                                            <div className="md:col-span-2">
+                                                <RankIcon rankName={rank.name} className="w-16 h-16 mx-auto md:mx-0" />
                                             </div>
-                                            <div className="col-span-6">
+                                            <div className="md:col-span-6">
+                                                <Label className="md:hidden text-xs">Rank Name</Label>
                                                 <Input
                                                     value={rank.name}
                                                     onChange={(e) => handleRankChange(rank.id!, 'name', e.target.value)}
                                                     className="font-bold"
                                                 />
                                             </div>
-                                            <div className="col-span-4">
+                                            <div className="md:col-span-4">
                                                 <Label className="text-xs">XP Required</Label>
                                                 <Input
                                                     type="number"
