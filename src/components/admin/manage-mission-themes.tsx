@@ -2,10 +2,11 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import { CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { PlusCircle, Trash2, X, Video, Loader2 } from "lucide-react";
+import { PlusCircle, Trash2, X, ImageIcon, Loader2 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Textarea } from "@/components/ui/textarea";
@@ -30,7 +31,7 @@ export function ManageMissionThemes({
   const [newThemeRules, setNewThemeRules] = React.useState<string[]>([]);
   const [currentThemeRule, setCurrentThemeRule] = React.useState("");
   const [newThemeXPActions, setNewThemeXPActions] = React.useState<XPAction[]>([]);
-  const [newThemeVideoUrl, setNewThemeVideoUrl] = React.useState<string | undefined>(undefined);
+  const [newThemeImageUrl, setNewThemeImageUrl] = React.useState<string | undefined>(undefined);
   const [isUploading, setIsUploading] = React.useState(false);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const { toast } = useToast();
@@ -64,20 +65,20 @@ export function ManageMissionThemes({
     setNewThemeXPActions(newThemeXPActions.filter((_, i) => i !== index));
   };
 
-  const handleVideoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       setIsUploading(true);
-      toast({ title: "Uploading video...", description: "Please wait while the video is being uploaded." });
+      toast({ title: "Uploading image...", description: "Please wait while the image is being uploaded." });
       try {
-        const videoUrl = await uploadImage(file, `mission-theme-videos/${file.name}-${Date.now()}`);
-        setNewThemeVideoUrl(videoUrl);
-        toast({ title: "Video Uploaded!", description: "You can now add the mission theme." });
+        const imageUrl = await uploadImage(file, `mission-theme-images/${file.name}-${Date.now()}`);
+        setNewThemeImageUrl(imageUrl);
+        toast({ title: "Image Uploaded!", description: "You can now add the mission theme." });
       } catch (error) {
         toast({
           variant: "destructive",
-          title: "Video Upload Failed",
-          description: "Could not upload video. Please try again.",
+          title: "Image Upload Failed",
+          description: "Could not upload image. Please try again.",
         });
       } finally {
         setIsUploading(false);
@@ -94,7 +95,7 @@ export function ManageMissionThemes({
           description: newThemeDescription,
           rules: newThemeRules,
           xpActions: newThemeXPActions.map(action => ({ ...action })), // Ensure plain objects
-          videoUrl: newThemeVideoUrl,
+          imageUrl: newThemeImageUrl,
         };
         
         await onAdd(newTheme);
@@ -105,8 +106,8 @@ export function ManageMissionThemes({
         setNewThemeRules([]);
         setCurrentThemeRule("");
         setNewThemeXPActions([]);
-        setNewThemeVideoUrl(undefined);
-        const fileInput = document.getElementById('theme-video-upload') as HTMLInputElement;
+        setNewThemeImageUrl(undefined);
+        const fileInput = document.getElementById('theme-image-upload') as HTMLInputElement;
         if(fileInput) fileInput.value = "";
         toast({ title: "Mission Theme Added!" });
       } catch (error) {
@@ -213,9 +214,9 @@ export function ManageMissionThemes({
               </Button>
             </div>
              <div>
-                <Label htmlFor="theme-video-upload">Briefing Video (Optional)</Label>
-                <Input id="theme-video-upload" type="file" onChange={handleVideoChange} accept="video/mp4,video/webm" disabled={isSubmitting || isUploading} />
-                <p className="text-xs text-muted-foreground mt-1">Upload a short video explaining this mission theme.</p>
+                <Label htmlFor="theme-image-upload">Reference Image (Optional)</Label>
+                <Input id="theme-image-upload" type="file" onChange={handleImageChange} accept="image/*" disabled={isSubmitting || isUploading} />
+                <p className="text-xs text-muted-foreground mt-1">Upload an image representing this mission theme.</p>
             </div>
             <Button onClick={handleAddTheme} className="w-full" disabled={isSubmitting || isUploading || !newThemeName || !newThemeDescription}>
               {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <PlusCircle className="mr-2 h-4 w-4" />}
@@ -228,9 +229,9 @@ export function ManageMissionThemes({
               <AccordionItem value={theme.id || theme.name} key={theme.id}>
                  <div className="flex items-center justify-between">
                     <AccordionTrigger className="flex-grow">{theme.name}</AccordionTrigger>
-                    {theme.videoUrl && (
-                        <a href={theme.videoUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline mr-2">
-                            <Video className="h-5 w-5" />
+                    {theme.imageUrl && (
+                        <a href={theme.imageUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline mr-2">
+                            <ImageIcon className="h-5 w-5" />
                         </a>
                     )}
                     <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0" onClick={() => onDelete(theme.id!)}>
@@ -238,9 +239,12 @@ export function ManageMissionThemes({
                     </Button>
                  </div>
                 <AccordionContent className="px-4 text-sm text-muted-foreground space-y-4">
-                  <div>
-                    <p className="font-medium text-foreground">Description:</p>
-                    <p>{theme.description}</p>
+                  <div className="flex gap-4">
+                    {theme.imageUrl && <Image src={theme.imageUrl} alt={theme.name} width={150} height={100} className="rounded-md object-cover" />}
+                    <div className="flex-1">
+                      <p className="font-medium text-foreground">Description:</p>
+                      <p>{theme.description}</p>
+                    </div>
                   </div>
                   {theme.rules && theme.rules.length > 0 && (
                     <div>

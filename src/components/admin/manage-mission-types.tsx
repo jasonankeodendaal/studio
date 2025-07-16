@@ -2,10 +2,11 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import { CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { PlusCircle, Trash2, X, Video, Loader2 } from "lucide-react";
+import { PlusCircle, Trash2, X, ImageIcon, Loader2 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Textarea } from "@/components/ui/textarea";
@@ -24,7 +25,7 @@ export type MissionType = {
   description: string;
   rules: string[];
   xpActions: XPAction[];
-  videoUrl?: string;
+  imageUrl?: string;
 };
 
 export type Theme = {
@@ -33,7 +34,7 @@ export type Theme = {
   description: string;
   rules: string[];
   xpActions: XPAction[];
-  videoUrl?: string;
+  imageUrl?: string;
 };
 
 type ManageMissionTypesProps = {
@@ -52,7 +53,7 @@ export function ManageMissionTypes({
   const [newTypeRules, setNewTypeRules] = React.useState<string[]>([]);
   const [currentTypeRule, setCurrentTypeRule] = React.useState("");
   const [newTypeXPActions, setNewTypeXPActions] = React.useState<XPAction[]>([]);
-  const [newTypeVideoUrl, setNewTypeVideoUrl] = React.useState<string | undefined>(undefined);
+  const [newTypeImageUrl, setNewTypeImageUrl] = React.useState<string | undefined>(undefined);
   const [isUploading, setIsUploading] = React.useState(false);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const { toast } = useToast();
@@ -86,20 +87,20 @@ export function ManageMissionTypes({
     setNewTypeXPActions(newTypeXPActions.filter((_, i) => i !== index));
   };
 
-  const handleVideoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       setIsUploading(true);
-      toast({ title: "Uploading video...", description: "Please wait while the video is being uploaded." });
+      toast({ title: "Uploading image...", description: "Please wait while the image is being uploaded." });
       try {
-        const videoUrl = await uploadImage(file, `mission-type-videos/${file.name}-${Date.now()}`);
-        setNewTypeVideoUrl(videoUrl);
-        toast({ title: "Video Uploaded!", description: "You can now add the mission type." });
+        const imageUrl = await uploadImage(file, `mission-type-images/${file.name}-${Date.now()}`);
+        setNewTypeImageUrl(imageUrl);
+        toast({ title: "Image Uploaded!", description: "You can now add the mission type." });
       } catch (error) {
         toast({
           variant: "destructive",
-          title: "Video Upload Failed",
-          description: "Could not upload video. Please try again.",
+          title: "Image Upload Failed",
+          description: "Could not upload image. Please try again.",
         });
       } finally {
         setIsUploading(false);
@@ -116,7 +117,7 @@ export function ManageMissionTypes({
             description: newTypeDescription,
             rules: newTypeRules,
             xpActions: newTypeXPActions.map(action => ({ ...action })), // Ensure plain objects
-            videoUrl: newTypeVideoUrl,
+            imageUrl: newTypeImageUrl,
         };
         
         await onAdd(newType);
@@ -127,8 +128,8 @@ export function ManageMissionTypes({
         setNewTypeRules([]);
         setCurrentTypeRule("");
         setNewTypeXPActions([]);
-        setNewTypeVideoUrl(undefined);
-        const fileInput = document.getElementById('type-video-upload') as HTMLInputElement;
+        setNewTypeImageUrl(undefined);
+        const fileInput = document.getElementById('type-image-upload') as HTMLInputElement;
         if (fileInput) fileInput.value = "";
         toast({ title: "Mission Type Added!" });
 
@@ -231,9 +232,9 @@ export function ManageMissionTypes({
               </Button>
             </div>
              <div>
-                <Label htmlFor="type-video-upload">Briefing Video (Optional)</Label>
-                <Input id="type-video-upload" type="file" onChange={handleVideoChange} accept="video/mp4,video/webm" disabled={isSubmitting || isUploading} />
-                <p className="text-xs text-muted-foreground mt-1">Upload a short video explaining this mission type.</p>
+                <Label htmlFor="type-image-upload">Reference Image (Optional)</Label>
+                <Input id="type-image-upload" type="file" onChange={handleImageChange} accept="image/*" disabled={isSubmitting || isUploading} />
+                <p className="text-xs text-muted-foreground mt-1">Upload an image explaining this mission type.</p>
             </div>
             <Button onClick={handleAddType} className="w-full" disabled={isSubmitting || isUploading || !newTypeName || !newTypeDescription}>
                {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <PlusCircle className="mr-2 h-4 w-4" />}
@@ -246,9 +247,9 @@ export function ManageMissionTypes({
               <AccordionItem value={type.id || type.name} key={type.id}>
                  <div className="flex items-center justify-between">
                     <AccordionTrigger className="flex-grow">{type.name}</AccordionTrigger>
-                    {type.videoUrl && (
-                        <a href={type.videoUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline mr-2">
-                            <Video className="h-5 w-5" />
+                    {type.imageUrl && (
+                        <a href={type.imageUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline mr-2">
+                            <ImageIcon className="h-5 w-5" />
                         </a>
                     )}
                     <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0" onClick={() => onDelete(type.id!)}>
@@ -256,9 +257,12 @@ export function ManageMissionTypes({
                     </Button>
                  </div>
                 <AccordionContent className="px-4 text-sm text-muted-foreground space-y-4">
-                  <div>
-                    <p className="font-medium text-foreground">Description:</p>
-                    <p>{type.description}</p>
+                  <div className="flex gap-4">
+                    {type.imageUrl && <Image src={type.imageUrl} alt={type.name} width={150} height={100} className="rounded-md object-cover" />}
+                    <div className="flex-1">
+                      <p className="font-medium text-foreground">Description:</p>
+                      <p>{type.description}</p>
+                    </div>
                   </div>
                   {type.rules && type.rules.length > 0 && (
                     <div>

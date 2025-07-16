@@ -2,10 +2,11 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import { CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { PlusCircle, Trash2, Shirt, Video, Loader2 } from "lucide-react";
+import { PlusCircle, Trash2, Shirt, ImageIcon, Loader2 } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import type { RequiredGearItem } from "@/lib/types";
@@ -20,25 +21,25 @@ type ManageRequiredGearProps = {
 
 export function ManageRequiredGear({ gearItems, onAdd, onDelete }: ManageRequiredGearProps) {
   const [newItemLabel, setNewItemLabel] = React.useState("");
-  const [newItemVideoUrl, setNewItemVideoUrl] = React.useState<string | undefined>(undefined);
+  const [newItemImageUrl, setNewItemImageUrl] = React.useState<string | undefined>(undefined);
   const [isUploading, setIsUploading] = React.useState(false);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const { toast } = useToast();
 
-  const handleVideoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       setIsUploading(true);
-      toast({ title: "Uploading video...", description: "Please wait while the video is being uploaded." });
+      toast({ title: "Uploading image...", description: "Please wait while the image is being uploaded." });
       try {
-        const videoUrl = await uploadImage(file, `gear-videos/${file.name}-${Date.now()}`);
-        setNewItemVideoUrl(videoUrl);
-        toast({ title: "Video Uploaded!", description: "You can now add the gear item." });
+        const imageUrl = await uploadImage(file, `gear-images/${file.name}-${Date.now()}`);
+        setNewItemImageUrl(imageUrl);
+        toast({ title: "Image Uploaded!", description: "You can now add the gear item." });
       } catch (error) {
         toast({
             variant: "destructive",
-            title: "Video Upload Failed",
-            description: "Could not upload briefing video. Please try again.",
+            title: "Image Upload Failed",
+            description: "Could not upload briefing image. Please try again.",
         });
       } finally {
         setIsUploading(false);
@@ -52,15 +53,15 @@ export function ManageRequiredGear({ gearItems, onAdd, onDelete }: ManageRequire
       
       const newItem: Omit<RequiredGearItem, 'id'> = {
         label: newItemLabel.trim(),
-        videoUrl: newItemVideoUrl,
+        imageUrl: newItemImageUrl,
       };
 
       try {
         await onAdd(newItem);
         setNewItemLabel("");
-        setNewItemVideoUrl(undefined);
+        setNewItemImageUrl(undefined);
         // Clear the file input visually
-        const fileInput = document.getElementById('gear-video-upload') as HTMLInputElement;
+        const fileInput = document.getElementById('gear-image-upload') as HTMLInputElement;
         if(fileInput) fileInput.value = "";
         toast({ title: "Gear Item Added!" });
       } catch (error) {
@@ -77,7 +78,7 @@ export function ManageRequiredGear({ gearItems, onAdd, onDelete }: ManageRequire
       <CardHeader>
         <CardTitle className="font-headline text-destructive">Required Gear</CardTitle>
         <CardDescription>
-          Manage items and briefing videos for the gear checklist.
+          Manage items and briefing images for the gear checklist.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -93,9 +94,9 @@ export function ManageRequiredGear({ gearItems, onAdd, onDelete }: ManageRequire
               />
             </div>
             <div>
-              <Label htmlFor="gear-video-upload">Briefing Video (Optional)</Label>
-              <Input id="gear-video-upload" type="file" onChange={handleVideoChange} accept="video/mp4,video/webm" disabled={isSubmitting || isUploading} />
-              <p className="text-xs text-muted-foreground mt-1">Upload a short video explaining the gear item.</p>
+              <Label htmlFor="gear-image-upload">Reference Image (Optional)</Label>
+              <Input id="gear-image-upload" type="file" onChange={handleImageChange} accept="image/*" disabled={isSubmitting || isUploading} />
+              <p className="text-xs text-muted-foreground mt-1">Upload an image of the gear item.</p>
             </div>
             <Button onClick={handleAddItem} className="w-full" disabled={isSubmitting || isUploading || !newItemLabel}>
                 {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <PlusCircle />}
@@ -112,9 +113,9 @@ export function ManageRequiredGear({ gearItems, onAdd, onDelete }: ManageRequire
                             <div className="flex items-center gap-2">
                                 <Shirt className="h-4 w-4 text-muted-foreground" />
                                 <span className="font-semibold">{item.label}</span>
-                                {item.videoUrl && (
-                                   <a href={item.videoUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
-                                    <Video className="h-4 w-4" />
+                                {item.imageUrl && (
+                                   <a href={item.imageUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                                    <ImageIcon className="h-4 w-4" />
                                    </a>
                                 )}
                             </div>

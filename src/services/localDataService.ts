@@ -281,7 +281,7 @@ export const getMissions = async (): Promise<Mission[]> => {
 export const getMissionById = async (id: string): Promise<Mission | null> => {
     const docRef = doc(db, 'missions', id);
     const docSnap = await getDoc(docRef);
-    return docSnap.exists() ? { id: docSnap.id, ...docSnap.data() } as Mission : null;
+    return docSnap.exists() ? { id: docSnap.id, ...doc.data() } as Mission : null;
 };
 
 export const getPlayers = async (): Promise<Player[]> => {
@@ -294,7 +294,7 @@ export const getPlayers = async (): Promise<Player[]> => {
 export const getPlayerById = async (id: string): Promise<Player | null> => {
     const docRef = doc(db, 'players', id);
     const docSnap = await getDoc(docRef);
-    return docSnap.exists() ? { id: docSnap.id, ...docSnap.data() } as Player : null;
+    return docSnap.exists() ? { id: docSnap.id, ...doc.data() } as Player : null;
 };
 
 export const getMissionTypes = async (): Promise<MissionType[]> => {
@@ -617,7 +617,7 @@ export async function addMissionType(missionType: Omit<MissionType, 'id'>) {
         ...missionType, 
         xpActions: missionType.xpActions.map(a => ({action: a.action, value: a.value})) // Ensure plain object
     };
-    if (!typeData.videoUrl) delete (typeData as Partial<MissionType>).videoUrl;
+    if (!typeData.imageUrl) delete (typeData as Partial<MissionType>).imageUrl;
     await addDoc(collection(db, 'missionTypes'), typeData);
 };
 
@@ -630,7 +630,7 @@ export async function addMissionTheme(missionTheme: Omit<Theme, 'id'>) {
         ...missionTheme, 
         xpActions: missionTheme.xpActions.map(a => ({action: a.action, value: a.value})) // Ensure plain object
     };
-    if (!themeData.videoUrl) delete (themeData as Partial<Theme>).videoUrl;
+    if (!themeData.imageUrl) delete (themeData as Partial<Theme>).imageUrl;
     await addDoc(collection(db, 'missionThemes'), themeData);
 };
 
@@ -640,7 +640,7 @@ export const deleteMissionTheme = async (themeId: string) => {
 
 export async function addRequiredGearItem(item: Omit<RequiredGearItem, 'id'>) {
     const itemData = { ...item };
-    if (!itemData.videoUrl) delete (itemData as Partial<RequiredGearItem>).videoUrl;
+    if (!itemData.imageUrl) delete (itemData as Partial<RequiredGearItem>).imageUrl;
     await addDoc(collection(db, 'requiredGearItems'), itemData);
 };
 
