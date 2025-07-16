@@ -20,6 +20,7 @@ import { Input } from "../ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TextControls, textBlockSchema } from "./marketing/text-controls";
 import { cn } from "@/lib/utils";
+import { Label } from "@/components/ui/label";
 
 const fileToDataUri = (file: File): Promise<string> => {
     return new Promise((resolve, reject) => {
@@ -404,3 +405,5 @@ export function BriefingVideoGenerator({ missionTypes, onAssetGenerated }: { mis
     </Card>
   );
 }
+
+    
