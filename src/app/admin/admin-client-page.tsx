@@ -515,123 +515,119 @@ export default function AdminClientPage({
               </TabsContent>
 
               <TabsContent value="config" className="mt-6">
-                 <Card>
-                    <CardHeader>
-                      <CardTitle>Configuration</CardTitle>
-                      <CardDescription>Manage game parameters, locations, and gear.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <Tabs defaultValue="types" className="w-full">
-                          <TabsList className="grid w-full grid-cols-5">
-                              <TabsTrigger value="types">
-                                  <Flag className="h-4 w-4 md:mr-2" />
-                                  <span className="hidden md:inline">Types</span>
-                              </TabsTrigger>
-                              <TabsTrigger value="themes">
-                                  <Shield className="h-4 w-4 md:mr-2" />
-                                  <span className="hidden md:inline">Themes</span>
-                              </TabsTrigger>
-                              <TabsTrigger value="locations">
-                                  <MapPin className="h-4 w-4 md:mr-2" />
-                                  <span className="hidden md:inline">Locations</span>
-                              </TabsTrigger>
-                              <TabsTrigger value="gear">
-                                  <Shirt className="h-4 w-4 md:mr-2" />
-                                  <span className="hidden md:inline">Gear</span>
-                              </TabsTrigger>
-                              <TabsTrigger value="suppliers">
-                                  <Truck className="h-4 w-4 md:mr-2" />
-                                  <span className="hidden md:inline">Suppliers</span>
-                              </TabsTrigger>
-                          </TabsList>
-                          <TabsContent value="types" className="mt-4">
-                              <ManageMissionTypes
-                                  missionTypes={activeMissionTypes}
-                                  onAdd={handleAddMissionType}
-                                  onDelete={handleDeleteMissionType}
-                              />
-                          </TabsContent>
-                          <TabsContent value="themes" className="mt-4">
-                              <ManageMissionThemes
-                                  missionThemes={activeMissionThemes}
-                                  onAdd={handleAddMissionTheme}
-                                  onDelete={handleDeleteMissionTheme}
-                              />
-                          </TabsContent>
-                          <TabsContent value="locations" className="mt-4">
-                                <ManageLocations 
-                                  locations={locations}
-                                  onAdd={handleAddLocation}
-                                  onDelete={handleDeleteLocation}
-                              />
-                          </TabsContent>
-                          <TabsContent value="gear" className="mt-4">
-                              <ManageRequiredGear
-                                  gearItems={requiredGearItems}
-                                  onAdd={handleAddRequiredGear}
-                                  onDelete={handleDeleteRequiredGear}
-                              />
-                          </TabsContent>
-                          <TabsContent value="suppliers" className="mt-4">
-                              <ManageSuppliers
-                                  suppliers={suppliers}
-                                  onAdd={handleAddSupplier}
-                                  onUpdate={handleUpdateSupplier}
-                                  onDelete={handleDeleteSupplier}
-                              />
-                          </TabsContent>
-                      </Tabs>
-                      <div className="mt-8">
-                          <RecycleBin 
-                              deletedMissionTypes={deletedMissionTypes}
-                              deletedMissionThemes={deletedMissionThemes}
-                              onRestoreType={handleRestoreMissionType}
-                              onDeleteType={handleDeleteMissionType}
-                              onRestoreTheme={handleRestoreMissionTheme}
-                              onDeleteTheme={handleDeleteMissionTheme}
-                          />
-                      </div>
-                    </CardContent>
-                 </Card>
+                <div className="space-y-6">
+                    <header>
+                        <h2 className="font-headline text-3xl font-bold tracking-wider text-white">Configuration</h2>
+                        <p className="text-muted-foreground">Manage game parameters, locations, and gear.</p>
+                    </header>
+                    <Tabs defaultValue="types" className="w-full">
+                        <TabsList className="grid w-full grid-cols-5">
+                            <TabsTrigger value="types">
+                                <Flag className="h-4 w-4 md:mr-2" />
+                                <span className="hidden md:inline">Types</span>
+                            </TabsTrigger>
+                            <TabsTrigger value="themes">
+                                <Shield className="h-4 w-4 md:mr-2" />
+                                <span className="hidden md:inline">Themes</span>
+                            </TabsTrigger>
+                            <TabsTrigger value="locations">
+                                <MapPin className="h-4 w-4 md:mr-2" />
+                                <span className="hidden md:inline">Locations</span>
+                            </TabsTrigger>
+                            <TabsTrigger value="gear">
+                                <Shirt className="h-4 w-4 md:mr-2" />
+                                <span className="hidden md:inline">Gear</span>
+                            </TabsTrigger>
+                            <TabsTrigger value="suppliers">
+                                <Truck className="h-4 w-4 md:mr-2" />
+                                <span className="hidden md:inline">Suppliers</span>
+                            </TabsTrigger>
+                        </TabsList>
+                        <TabsContent value="types" className="mt-4">
+                            <ManageMissionTypes
+                                missionTypes={activeMissionTypes}
+                                onAdd={handleAddMissionType}
+                                onDelete={handleDeleteMissionType}
+                            />
+                        </TabsContent>
+                        <TabsContent value="themes" className="mt-4">
+                            <ManageMissionThemes
+                                missionThemes={activeMissionThemes}
+                                onAdd={handleAddMissionTheme}
+                                onDelete={handleDeleteMissionTheme}
+                            />
+                        </TabsContent>
+                        <TabsContent value="locations" className="mt-4">
+                              <ManageLocations 
+                                locations={locations}
+                                onAdd={handleAddLocation}
+                                onDelete={handleDeleteLocation}
+                            />
+                        </TabsContent>
+                        <TabsContent value="gear" className="mt-4">
+                            <ManageRequiredGear
+                                gearItems={requiredGearItems}
+                                onAdd={handleAddRequiredGear}
+                                onDelete={handleDeleteRequiredGear}
+                            />
+                        </TabsContent>
+                        <TabsContent value="suppliers" className="mt-4">
+                            <ManageSuppliers
+                                suppliers={suppliers}
+                                onAdd={handleAddSupplier}
+                                onUpdate={handleUpdateSupplier}
+                                onDelete={handleDeleteSupplier}
+                            />
+                        </TabsContent>
+                    </Tabs>
+                    <div className="mt-8">
+                        <RecycleBin 
+                            deletedMissionTypes={deletedMissionTypes}
+                            deletedMissionThemes={deletedMissionThemes}
+                            onRestoreType={handleRestoreMissionType}
+                            onDeleteType={handleDeleteMissionType}
+                            onRestoreTheme={handleRestoreMissionTheme}
+                            onDeleteTheme={handleDeleteMissionTheme}
+                        />
+                    </div>
+                 </div>
               </TabsContent>
 
                <TabsContent value="marketing" className="mt-6">
-                 <Card>
-                    <CardHeader>
-                      <CardTitle>AI Marketing Toolkit</CardTitle>
-                      <CardDescription>Generate promotional assets for missions, social media, and more.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <Tabs defaultValue="image" className="w-full">
-                        <TabsList className="grid w-full grid-cols-3">
-                          <TabsTrigger value="image">
-                              <ImageIcon className="h-4 w-4 md:mr-2" />
-                              <span className="hidden md:inline">Image Studio</span>
-                            </TabsTrigger>
-                            <TabsTrigger value="video">
-                              <Clapperboard className="h-4 w-4 md:mr-2" />
-                              <span className="hidden md:inline">Briefing Video</span>
-                            </TabsTrigger>
-                            <TabsTrigger value="library">
-                              <Library className="h-4 w-4 md:mr-2" />
-                              <span className="hidden md:inline">Asset Library</span>
-                            </TabsTrigger>
-                        </TabsList>
-                        <TabsContent value="image" className="mt-4">
-                          <MarketingImageGenerator 
-                              onAssetGenerated={router.refresh}
-                              missions={missions}
-                          />
-                        </TabsContent>
-                        <TabsContent value="video" className="mt-4">
-                          <BriefingVideoGenerator missionTypes={activeMissionTypes} onAssetGenerated={router.refresh} />
-                        </TabsContent>
-                        <TabsContent value="library" className="mt-4">
-                          <AssetLibrary assets={generatedAssets} />
-                        </TabsContent>
-                      </Tabs>
-                    </CardContent>
-                 </Card>
+                <div className="space-y-6">
+                    <header>
+                        <h2 className="font-headline text-3xl font-bold tracking-wider text-white">AI Marketing Toolkit</h2>
+                        <p className="text-muted-foreground">Generate promotional assets for missions, social media, and more.</p>
+                    </header>
+                    <Tabs defaultValue="image" className="w-full">
+                      <TabsList className="grid w-full grid-cols-3">
+                        <TabsTrigger value="image">
+                            <ImageIcon className="h-4 w-4 md:mr-2" />
+                            <span className="hidden md:inline">Image Studio</span>
+                          </TabsTrigger>
+                          <TabsTrigger value="video">
+                            <Clapperboard className="h-4 w-4 md:mr-2" />
+                            <span className="hidden md:inline">Briefing Video</span>
+                          </TabsTrigger>
+                          <TabsTrigger value="library">
+                            <Library className="h-4 w-4 md:mr-2" />
+                            <span className="hidden md:inline">Asset Library</span>
+                          </TabsTrigger>
+                      </TabsList>
+                      <TabsContent value="image" className="mt-4">
+                        <MarketingImageGenerator 
+                            onAssetGenerated={router.refresh}
+                            missions={missions}
+                        />
+                      </TabsContent>
+                      <TabsContent value="video" className="mt-4">
+                        <BriefingVideoGenerator missionTypes={activeMissionTypes} onAssetGenerated={router.refresh} />
+                      </TabsContent>
+                      <TabsContent value="library" className="mt-4">
+                        <AssetLibrary assets={generatedAssets} />
+                      </TabsContent>
+                    </Tabs>
+                  </div>
               </TabsContent>
 
               <TabsContent value="settings" className="mt-6">
