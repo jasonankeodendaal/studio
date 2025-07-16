@@ -20,8 +20,8 @@ const RankTierCard = ({ rank, isSelected, onSelect }: { rank: Rank, isSelected: 
     <button 
         onClick={onSelect}
         className={cn(
-            "flex flex-col items-center justify-center p-4 text-center border rounded-lg bg-muted/30 transition-all duration-300 transform hover:scale-105 hover:border-primary",
-            isSelected ? "border-primary scale-105 bg-primary/20" : "border-transparent"
+            "flex flex-col items-center justify-center p-4 text-center rounded-lg bg-muted/30 transition-all duration-300 transform hover:scale-105 hover:bg-primary/10",
+            isSelected ? "bg-primary/20" : ""
         )}
     >
         <RankIcon rankName={rank.name} className="w-20 h-20 mb-3" />
@@ -40,20 +40,20 @@ export function RankPromotions() {
             <CardHeader className="text-center">
                 <CardTitle className="font-headline text-destructive text-4xl tracking-widest">RANK SYSTEM</CardTitle>
                 <CardDescription>
-                    An overview of the player progression and XP system.
+                    An overview of the player progression and XP system. Promotions are awarded automatically.
                 </CardDescription>
             </CardHeader>
             <CardContent className="p-6 md:p-10">
                 
                 {/* TIERS SECTION */}
                 <div className="flex flex-col md:flex-row items-center gap-8 mb-12">
-                    <div className="md:w-1/4 text-center md:text-left">
+                    <div className="md:w-1/3 text-center md:text-left">
                         <h3 className="font-headline text-3xl text-primary">THE TIERS</h3>
                         <p className="text-muted-foreground mt-2">
                            Tiers are groups of players of similar skill level. Players are automatically promoted to the next rank and tier as they accumulate XP from missions.
                         </p>
                     </div>
-                    <div className="md:w-3/4 grid grid-cols-2 md:grid-cols-5 gap-4">
+                    <div className="md:w-2/3 grid grid-cols-2 md:grid-cols-5 gap-4">
                        {tierData.map((tier, index) => {
                            const representativeRank = ranks.find(r => r.name === tier.representativeRank);
                            if (!representativeRank) return null;
@@ -76,13 +76,7 @@ export function RankPromotions() {
 
                 {/* RANKS SECTION */}
                 <div className="flex flex-col md:flex-row items-center gap-8">
-                     <div className="md:w-1/4 text-center md:text-left">
-                        <h3 className="font-headline text-3xl text-primary">{selectedTier.name} Ranks</h3>
-                        <p className="text-muted-foreground mt-2">
-                           Each tier is broken down into several ranks. Your rank shows your current standing and progress toward the next tier.
-                        </p>
-                    </div>
-                    <div className="md:w-3/4">
+                     <div className="md:w-2/3">
                         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
                              {displayedRanks.map(rank => (
                                 <div key={rank.name} className="flex flex-col items-center justify-center p-3 text-center border rounded-lg bg-muted/20">
@@ -92,6 +86,12 @@ export function RankPromotions() {
                                 </div>
                             ))}
                         </div>
+                    </div>
+                     <div className="md:w-1/3 text-center md:text-left">
+                        <h3 className="font-headline text-3xl text-primary">{selectedTier.name} Ranks</h3>
+                        <p className="text-muted-foreground mt-2">
+                           Each tier is broken down into several ranks. Your rank shows your current standing and progress toward the next tier.
+                        </p>
                     </div>
                 </div>
 
