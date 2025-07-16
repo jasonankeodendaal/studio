@@ -52,7 +52,8 @@ export function ManageMissionTypes({
   const [newTypeRules, setNewTypeRules] = React.useState<string[]>([]);
   const [currentTypeRule, setCurrentTypeRule] = React.useState("");
   const [newTypeXPActions, setNewTypeXPActions] = React.useState<XPAction[]>([]);
-  const [newTypeVideoFile, setNewTypeVideoFile] = React.useState<File | null>(null);
+  const [newTypeVideoUrl, setNewTypeVideoUrl] = React.useState<string | undefined>(undefined);
+  const [isUploading, setIsUploading] = React.useState(false);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const { toast } = useToast();
   
@@ -85,30 +86,37 @@ export function ManageMissionTypes({
     setNewTypeXPActions(newTypeXPActions.filter((_, i) => i !== index));
   };
 
-  const handleVideoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleVideoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      setNewTypeVideoFile(file);
+      setIsUploading(true);
+      toast({ title: "Uploading video...", description: "Please wait while the video is being uploaded." });
+      try {
+        const videoUrl = await uploadImage(file, `mission-type-videos/${file.name}-${Date.now()}`);
+        setNewTypeVideoUrl(videoUrl);
+        toast({ title: "Video Uploaded!", description: "You can now add the mission type." });
+      } catch (error) {
+        toast({
+          variant: "destructive",
+          title: "Video Upload Failed",
+          description: "Could not upload video. Please try again.",
+        });
+      } finally {
+        setIsUploading(false);
+      }
     }
   };
 
   const handleAddType = async () => {
     if (newTypeName && newTypeDescription && !isSubmitting) {
       setIsSubmitting(true);
-       
-      let videoUrl: string | undefined = undefined;
-      
       try {
-        if (newTypeVideoFile) {
-            videoUrl = await uploadImage(newTypeVideoFile, `mission-type-videos/${newTypeName.replace(/\s+/g, '-')}-${Date.now()}`);
-        }
-
         const newType: Omit<MissionType, 'id'> = {
             name: newTypeName,
             description: newTypeDescription,
-            rules: newTypeRules || [],
-            xpActions: (newTypeXPActions || []).map(action => ({ ...action })), // Ensure plain objects
-            videoUrl,
+            rules: newTypeRules,
+            xpActions: newTypeXPActions.map(action => ({ ...action })), // Ensure plain objects
+            videoUrl: newTypeVideoUrl,
         };
         
         await onAdd(newType);
@@ -119,9 +127,10 @@ export function ManageMissionTypes({
         setNewTypeRules([]);
         setCurrentTypeRule("");
         setNewTypeXPActions([]);
-        setNewTypeVideoFile(null);
+        setNewTypeVideoUrl(undefined);
         const fileInput = document.getElementById('type-video-upload') as HTMLInputElement;
         if (fileInput) fileInput.value = "";
+        toast({ title: "Mission Type Added!" });
 
       } catch (error) {
         toast({ variant: "destructive", title: "Failed to add Mission Type." });
@@ -149,7 +158,7 @@ export function ManageMissionTypes({
                 placeholder="e.g., King of the Hill"
                 value={newTypeName}
                 onChange={(e) => setNewTypeName(e.target.value)}
-                disabled={isSubmitting}
+                disabled={isSubmitting || isUploading}
               />
             </div>
             <div>
@@ -160,7 +169,7 @@ export function ManageMissionTypes({
                 value={newTypeDescription}
                 onChange={(e) => setNewTypeDescription(e.target.value)}
                 rows={2}
-                disabled={isSubmitting}
+                disabled={isSubmitting || isUploading}
               />
             </div>
             <div>
@@ -171,7 +180,7 @@ export function ManageMissionTypes({
                     {newTypeRules.map((rule, index) => (
                       <li key={index} className="flex items-center justify-between">
                         <span>{rule}</span>
-                        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleRemoveTypeRule(index)} disabled={isSubmitting}>
+                        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleRemoveTypeRule(index)} disabled={isSubmitting || isUploading}>
                           <X className="h-4 w-4"/>
                         </Button>
                       </li>
@@ -185,9 +194,9 @@ export function ManageMissionTypes({
                     value={currentTypeRule}
                     onChange={(e) => setCurrentTypeRule(e.target.value)}
                     onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddTypeRule(); } }}
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || isUploading}
                   />
-                   <Button onClick={handleAddTypeRule} size="sm" disabled={isSubmitting}>Add Rule</Button>
+                   <Button onClick={handleAddTypeRule} size="sm" disabled={isSubmitting || isUploading}>Add Rule</Button>
                 </div>
               </div>
             </div>
@@ -200,7 +209,7 @@ export function ManageMissionTypes({
                       placeholder="Action (e.g., Kill)" 
                       value={xp.action}
                       onChange={(e) => handleTypeXPActionChange(index, 'action', e.target.value)}
-                      disabled={isSubmitting}
+                      disabled={isSubmitting || isUploading}
                     />
                     <Input 
                       type="number" 
@@ -208,25 +217,25 @@ export function ManageMissionTypes({
                       value={xp.value}
                       onChange={(e) => handleTypeXPActionChange(index, 'value', e.target.value)}
                       className="w-24"
-                      disabled={isSubmitting}
+                      disabled={isSubmitting || isUploading}
                     />
-                    <Button variant="ghost" size="icon" onClick={() => handleRemoveTypeXPAction(index)} disabled={isSubmitting}>
+                    <Button variant="ghost" size="icon" onClick={() => handleRemoveTypeXPAction(index)} disabled={isSubmitting || isUploading}>
                       <X className="h-4 w-4 text-muted-foreground"/>
                     </Button>
                   </div>
                 ))}
               </div>
-              <Button variant="outline" size="sm" onClick={handleAddTypeXPAction} className="mt-2" disabled={isSubmitting}>
+              <Button variant="outline" size="sm" onClick={handleAddTypeXPAction} className="mt-2" disabled={isSubmitting || isUploading}>
                 <PlusCircle className="mr-2 h-4 w-4" />
                 Add XP Action
               </Button>
             </div>
              <div>
                 <Label htmlFor="type-video-upload">Briefing Video (Optional)</Label>
-                <Input id="type-video-upload" type="file" onChange={handleVideoChange} accept="video/mp4,video/webm" disabled={isSubmitting} />
+                <Input id="type-video-upload" type="file" onChange={handleVideoChange} accept="video/mp4,video/webm" disabled={isSubmitting || isUploading} />
                 <p className="text-xs text-muted-foreground mt-1">Upload a short video explaining this mission type.</p>
             </div>
-            <Button onClick={handleAddType} className="w-full" disabled={isSubmitting || !newTypeName || !newTypeDescription}>
+            <Button onClick={handleAddType} className="w-full" disabled={isSubmitting || isUploading || !newTypeName || !newTypeDescription}>
                {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <PlusCircle className="mr-2 h-4 w-4" />}
               {isSubmitting ? "Adding..." : "Add Mission Type"}
             </Button>

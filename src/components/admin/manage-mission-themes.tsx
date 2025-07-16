@@ -30,7 +30,8 @@ export function ManageMissionThemes({
   const [newThemeRules, setNewThemeRules] = React.useState<string[]>([]);
   const [currentThemeRule, setCurrentThemeRule] = React.useState("");
   const [newThemeXPActions, setNewThemeXPActions] = React.useState<XPAction[]>([]);
-  const [newThemeVideoFile, setNewThemeVideoFile] = React.useState<File | null>(null);
+  const [newThemeVideoUrl, setNewThemeVideoUrl] = React.useState<string | undefined>(undefined);
+  const [isUploading, setIsUploading] = React.useState(false);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const { toast } = useToast();
 
@@ -63,30 +64,37 @@ export function ManageMissionThemes({
     setNewThemeXPActions(newThemeXPActions.filter((_, i) => i !== index));
   };
 
-  const handleVideoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleVideoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      setNewThemeVideoFile(file);
+      setIsUploading(true);
+      toast({ title: "Uploading video...", description: "Please wait while the video is being uploaded." });
+      try {
+        const videoUrl = await uploadImage(file, `mission-theme-videos/${file.name}-${Date.now()}`);
+        setNewThemeVideoUrl(videoUrl);
+        toast({ title: "Video Uploaded!", description: "You can now add the mission theme." });
+      } catch (error) {
+        toast({
+          variant: "destructive",
+          title: "Video Upload Failed",
+          description: "Could not upload video. Please try again.",
+        });
+      } finally {
+        setIsUploading(false);
+      }
     }
   };
 
   const handleAddTheme = async () => {
     if (newThemeName && newThemeDescription && !isSubmitting) {
       setIsSubmitting(true);
-      
-      let videoUrl: string | undefined = undefined;
-      
       try {
-        if (newThemeVideoFile) {
-            videoUrl = await uploadImage(newThemeVideoFile, `mission-theme-videos/${newThemeName.replace(/\s+/g, '-')}-${Date.now()}`);
-        }
-
         const newTheme: Omit<Theme, 'id'> = {
           name: newThemeName,
           description: newThemeDescription,
-          rules: newThemeRules || [],
-          xpActions: (newThemeXPActions || []).map(action => ({ ...action })), // Ensure plain objects
-          videoUrl,
+          rules: newThemeRules,
+          xpActions: newThemeXPActions.map(action => ({ ...action })), // Ensure plain objects
+          videoUrl: newThemeVideoUrl,
         };
         
         await onAdd(newTheme);
@@ -97,10 +105,10 @@ export function ManageMissionThemes({
         setNewThemeRules([]);
         setCurrentThemeRule("");
         setNewThemeXPActions([]);
-        setNewThemeVideoFile(null);
+        setNewThemeVideoUrl(undefined);
         const fileInput = document.getElementById('theme-video-upload') as HTMLInputElement;
         if(fileInput) fileInput.value = "";
-
+        toast({ title: "Mission Theme Added!" });
       } catch (error) {
         console.error("Failed to add mission theme:", error);
         toast({
@@ -132,7 +140,7 @@ export function ManageMissionThemes({
                 placeholder="e.g., Post-Apocalyptic"
                 value={newThemeName}
                 onChange={(e) => setNewThemeName(e.target.value)}
-                disabled={isSubmitting}
+                disabled={isSubmitting || isUploading}
               />
             </div>
             <div>
@@ -143,7 +151,7 @@ export function ManageMissionThemes({
                 value={newThemeDescription}
                 onChange={(e) => setNewThemeDescription(e.target.value)}
                 rows={2}
-                disabled={isSubmitting}
+                disabled={isSubmitting || isUploading}
               />
             </div>
             <div>
@@ -154,7 +162,7 @@ export function ManageMissionThemes({
                     {newThemeRules.map((rule, index) => (
                       <li key={index} className="flex items-center justify-between">
                         <span>{rule}</span>
-                        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleRemoveThemeRule(index)} disabled={isSubmitting}>
+                        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleRemoveThemeRule(index)} disabled={isSubmitting || isUploading}>
                           <X className="h-4 w-4"/>
                         </Button>
                       </li>
@@ -168,9 +176,9 @@ export function ManageMissionThemes({
                     value={currentThemeRule}
                     onChange={(e) => setCurrentThemeRule(e.target.value)}
                     onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddThemeRule(); } }}
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || isUploading}
                   />
-                   <Button onClick={handleAddThemeRule} size="sm" disabled={isSubmitting}>Add Rule/Tip</Button>
+                   <Button onClick={handleAddThemeRule} size="sm" disabled={isSubmitting || isUploading}>Add Rule/Tip</Button>
                 </div>
               </div>
             </div>
@@ -183,7 +191,7 @@ export function ManageMissionThemes({
                       placeholder="Action (e.g., Confirmed Kill)" 
                       value={xp.action}
                       onChange={(e) => handleThemeXPActionChange(index, 'action', e.target.value)}
-                      disabled={isSubmitting}
+                      disabled={isSubmitting || isUploading}
                     />
                     <Input 
                       type="number" 
@@ -191,25 +199,25 @@ export function ManageMissionThemes({
                       value={xp.value}
                       onChange={(e) => handleThemeXPActionChange(index, 'value', e.target.value)}
                       className="w-24"
-                      disabled={isSubmitting}
+                      disabled={isSubmitting || isUploading}
                     />
-                    <Button variant="ghost" size="icon" onClick={() => handleRemoveThemeXPAction(index)} disabled={isSubmitting}>
+                    <Button variant="ghost" size="icon" onClick={() => handleRemoveThemeXPAction(index)} disabled={isSubmitting || isUploading}>
                       <X className="h-4 w-4 text-muted-foreground"/>
                     </Button>
                   </div>
                 ))}
               </div>
-              <Button variant="outline" size="sm" onClick={handleAddThemeXPAction} className="mt-2" disabled={isSubmitting}>
+              <Button variant="outline" size="sm" onClick={handleAddThemeXPAction} className="mt-2" disabled={isSubmitting || isUploading}>
                 <PlusCircle className="mr-2 h-4 w-4" />
                 Add XP Action
               </Button>
             </div>
              <div>
                 <Label htmlFor="theme-video-upload">Briefing Video (Optional)</Label>
-                <Input id="theme-video-upload" type="file" onChange={handleVideoChange} accept="video/mp4,video/webm" disabled={isSubmitting} />
+                <Input id="theme-video-upload" type="file" onChange={handleVideoChange} accept="video/mp4,video/webm" disabled={isSubmitting || isUploading} />
                 <p className="text-xs text-muted-foreground mt-1">Upload a short video explaining this mission theme.</p>
             </div>
-            <Button onClick={handleAddTheme} className="w-full" disabled={isSubmitting || !newThemeName || !newThemeDescription}>
+            <Button onClick={handleAddTheme} className="w-full" disabled={isSubmitting || isUploading || !newThemeName || !newThemeDescription}>
               {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <PlusCircle className="mr-2 h-4 w-4" />}
               {isSubmitting ? "Adding..." : "Add Mission Theme"}
             </Button>
