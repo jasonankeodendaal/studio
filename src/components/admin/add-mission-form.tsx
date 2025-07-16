@@ -42,7 +42,7 @@ import type { Mission, RequiredGearItem, InventoryItem } from "@/lib/types";
 import { Textarea } from "@/components/ui/textarea";
 import type { MissionType, Theme } from "./manage-mission-types";
 import { useToast } from "@/hooks/use-toast";
-import { uploadImage } from "@/services/localDataService";
+import { uploadImage, getSettings } from "@/services/localDataService";
 import type { LocationType } from "@/app/admin/admin-client-page";
 import { Switch } from "@/components/ui/switch";
 
@@ -94,6 +94,7 @@ export function AddMissionForm({
   mission
 }: AddMissionFormProps) {
   const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [defaultSettings, setDefaultSettings] = React.useState<{[key:string]: any}>({});
   const { toast } = useToast();
   const isEditMode = !!mission;
 
@@ -112,6 +113,11 @@ export function AddMissionForm({
   const missionTypeName = form.watch("missionType");
   const themeName = form.watch("theme");
   const deathPenalty = form.watch("deathPenalty");
+
+  React.useEffect(() => {
+    getSettings().then(setDefaultSettings);
+  }, []);
+
 
   React.useEffect(() => {
     const missionTypeObj = missionTypes.find(t => t.name === missionTypeName);
@@ -159,16 +165,16 @@ export function AddMissionForm({
         } : {
           name: "",
           location: "",
-          commander: "Cmdr. van der Merwe",
+          commander: defaultSettings.defaultCommander || "Cmdr. van der Merwe",
           status: "Upcoming",
           gear: [],
           details: "Select a mission type and theme to generate the briefing.",
-          gameFee: 0,
-          deathPenalty: 10,
+          gameFee: defaultSettings.defaultGameFee || 0,
+          deathPenalty: defaultSettings.defaultDeathPenalty || 10,
           availableRentals: [],
         });
     }
-  }, [isOpen, isEditMode, mission, form]);
+  }, [isOpen, isEditMode, mission, form, defaultSettings]);
   
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
@@ -363,7 +369,7 @@ export function AddMissionForm({
                     name="gameFee"
                     render={({ field }) => (
                     <FormItem>
-                        <FormLabel>Game Fee (R)</FormLabel>
+                        <FormLabel>Game Fee ({defaultSettings.currencySymbol || 'R'})</FormLabel>
                         <FormControl>
                         <Input type="number" placeholder="250" {...field} disabled={isLoading} />
                         </FormControl>
@@ -486,7 +492,7 @@ export function AddMissionForm({
                                     name={`availableRentals.${selectedFieldIndex}.price`}
                                     render={({ field }) => (
                                         <FormItem className="mt-2">
-                                            <FormLabel className="text-xs">Mission Rental Price (R)</FormLabel>
+                                            <FormLabel className="text-xs">Mission Rental Price ({defaultSettings.currencySymbol || 'R'})</FormLabel>
                                             <FormControl>
                                                 <div className="relative">
                                                      <DollarSign className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -539,5 +545,3 @@ export function AddMissionForm({
     </Dialog>
   );
 }
-
-    
