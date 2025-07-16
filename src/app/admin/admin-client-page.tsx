@@ -35,7 +35,7 @@ import { useToast } from "@/hooks/use-toast";
 import { BroadcastForm } from "@/components/admin/broadcast-form";
 import { ManageRequiredGear } from "@/components/admin/manage-required-gear";
 import type { Mission, Player, RequiredGearItem, InventoryItem, Broadcast, GeneratedAsset } from "@/lib/types";
-import { ClipboardList, BarChart, Users, Trophy, Settings, Sparkles, LogOut, Package, Euro, Trash2 } from "lucide-react";
+import { ClipboardList, BarChart, Users, Trophy, Settings, Sparkles, LogOut, Package, Euro, Trash2, MapPin, Shirt, Shield, Flag } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -405,10 +405,22 @@ export default function AdminClientPage({
                  <Section title="Configuration" description="Manage game parameters, locations, and gear.">
                     <Tabs defaultValue="types" className="w-full">
                         <TabsList className="grid w-full grid-cols-4">
-                            <TabsTrigger value="types">Mission Types</TabsTrigger>
-                            <TabsTrigger value="themes">Mission Themes</TabsTrigger>
-                            <TabsTrigger value="locations">Locations</TabsTrigger>
-                            <TabsTrigger value="gear">Required Gear</TabsTrigger>
+                            <TabsTrigger value="types">
+                                <Flag className="h-4 w-4 md:mr-2" />
+                                <span className="hidden md:inline">Mission Types</span>
+                            </TabsTrigger>
+                            <TabsTrigger value="themes">
+                                <Shield className="h-4 w-4 md:mr-2" />
+                                <span className="hidden md:inline">Mission Themes</span>
+                            </TabsTrigger>
+                            <TabsTrigger value="locations">
+                                <MapPin className="h-4 w-4 md:mr-2" />
+                                <span className="hidden md:inline">Locations</span>
+                            </TabsTrigger>
+                            <TabsTrigger value="gear">
+                                <Shirt className="h-4 w-4 md:mr-2" />
+                                <span className="hidden md:inline">Required Gear</span>
+                            </TabsTrigger>
                         </TabsList>
                         <TabsContent value="types" className="mt-4">
                             <ManageMissionTypes
