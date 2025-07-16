@@ -58,6 +58,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ManageSuppliers } from "@/components/admin/manage-suppliers";
 import { PlayerLeaderboard } from "@/components/admin/analytics/player-leaderboard";
 import { FinancialAnalytics } from "@/components/admin/analytics/financial-analytics";
+import { AdminBackground } from "@/components/background/AdminBackground";
 
 
 const RandIcon = (props: React.SVGProps<SVGSVGElement>) => (
@@ -426,15 +427,10 @@ export default function AdminClientPage({
 
 
   return (
-      <div className="relative flex min-h-screen flex-col bg-background text-foreground">
-        <div 
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat bg-fixed opacity-30"
-          style={{ backgroundImage: "url('https://iili.io/FVlDXn9.png')" }}
-          data-ai-hint="camo background"
-        />
-        <div className="absolute inset-0 bg-black/70" />
+      <div className="relative flex min-h-screen flex-col bg-black text-foreground">
+        <AdminBackground />
 
-        <main className="relative p-4 md:p-8 space-y-8 mb-16 md:mb-0">
+        <main className="relative z-10 p-4 md:p-8 space-y-8 mb-16 md:mb-0">
             <header className="flex items-center justify-between">
               <div>
                 <Button variant="outline" size="sm" onClick={() => router.push('/')} className="mb-2">

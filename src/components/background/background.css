@@ -1,3 +1,4 @@
+
 body {
   margin: 0;
   /* Prevent scrollbars */
@@ -24,6 +25,11 @@ body {
   mix-blend-mode: screen;
   opacity: 0.9;
 }
+
+#admin .soldier-image {
+  filter: drop-shadow(0 0 25px rgba(255, 0, 0, 0.5)) brightness(0.7) contrast(1.1);
+}
+
 
 @keyframes laser-scan {
     0% {
