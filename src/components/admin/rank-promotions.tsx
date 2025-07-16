@@ -2,7 +2,7 @@
 "use client";
 
 import * as React from "react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import type { Player, Rank } from "@/lib/types";
 import { RankIcon } from "../rank-icon";
@@ -69,7 +69,7 @@ export function RankPromotions({ players, onPromotePlayer }: RankPromotionsProps
                 <CardContent className="space-y-4">
                      <div className="flex justify-between items-center text-lg">
                         <span className="text-muted-foreground">TOTAL XP</span>
-                        <span className="font-mono font-bold text-primary">{topPlayer?.xp.toLocaleString() || 0}</span>
+                        <span className="font-mono font-bold text-primary">{(topPlayer?.xp ?? 0).toLocaleString()}</span>
                      </div>
                      <Separator />
                      <div className="flex justify-between items-center">
