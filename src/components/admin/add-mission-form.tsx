@@ -43,7 +43,7 @@ import { Textarea } from "@/components/ui/textarea";
 import type { MissionType, Theme } from "./manage-mission-types";
 import { useToast } from "@/hooks/use-toast";
 import { uploadImage } from "@/services/localDataService";
-import type { LocationType } from "@/app/admin/page";
+import type { LocationType } from "@/app/admin/admin-client-page";
 import { Switch } from "@/components/ui/switch";
 
 const rentalItemSchema = z.object({
@@ -397,7 +397,7 @@ export function AddMissionForm({
                       Select all gear that players must bring themselves.
                     </FormDescription>
                   </div>
-                  <div className="space-y-2 p-4 border rounded-md">
+                  <div className="grid grid-cols-2 gap-x-8 gap-y-2 p-4 border rounded-md">
                     {requiredGearItems.map((item) => (
                       <FormField
                         key={item.id}
