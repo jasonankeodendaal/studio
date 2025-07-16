@@ -1,11 +1,10 @@
 
-
 'use server';
 
 import { db, storage } from '@/lib/firebase/config';
 import { collection, doc, addDoc, updateDoc, deleteDoc, getDocs, query, where, writeBatch, getDoc, runTransaction, setDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import type { Broadcast, Mission, Player, Rank, RequiredGearItem, RegisteredPlayer, InventoryItem, RentalRecord, GeneratedAsset, Supplier } from "@/lib/types";
+import type { Broadcast, Mission, Player, Rank, RequiredGearItem, RegisteredPlayer, InventoryItem, RentalRecord, GeneratedAsset, Supplier, Team } from "@/lib/types";
 import { MissionType, Theme } from "@/components/admin/manage-mission-types";
 import type { LocationType } from "@/app/admin/admin-client-page";
 import type { MissionLogEvent } from "@/components/admin/mission/mission-log";
@@ -249,6 +248,26 @@ export const registerPlayer = async (missionId: string, registration: Registered
         
         // Add player to mission
         transaction.update(missionRef, { registeredPlayers: [...existingPlayers, registration] });
+    });
+};
+
+export const updateTeamAssignments = async (missionId: string, assignments: { [playerId: string]: Team }) => {
+    const missionRef = doc(db, 'missions', missionId);
+    await runTransaction(db, async (transaction) => {
+        const missionDoc = await transaction.get(missionRef);
+        if (!missionDoc.exists()) {
+            throw new Error("Mission not found!");
+        }
+
+        const missionData = missionDoc.data() as Mission;
+        const updatedPlayers = missionData.registeredPlayers.map(player => {
+            if (assignments[player.id]) {
+                return { ...player, team: assignments[player.id] };
+            }
+            return player;
+        });
+
+        transaction.update(missionRef, { registeredPlayers: updatedPlayers });
     });
 };
 

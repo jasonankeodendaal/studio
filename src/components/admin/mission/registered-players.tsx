@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { RankIcon } from "@/components/rank-icon";
-import type { Player, Mission } from "@/lib/mock-data";
-import { Award, Hash, Trash2, UserPlus, Gamepad2, Shirt, Hand, Target, CheckCircle, XCircle } from "lucide-react";
+import type { Player, Mission, Team } from "@/lib/mock-data";
+import { Award, Hash, Trash2, UserPlus, Gamepad2, CheckCircle, XCircle, Users, User, UserMinus } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import type { RegisteredPlayer as RegisteredPlayerType } from "@/lib/types";
 
@@ -36,6 +36,36 @@ const RentalIcon = ({ name }: { name: string }) => {
     );
 };
 
+const getTeamBadgeVariant = (team: Team) => {
+    switch (team) {
+        case 'Alpha':
+            return 'default';
+        case 'Bravo':
+            return 'destructive';
+        case 'Floater':
+            return 'secondary';
+        case 'Sit Out':
+            return 'outline';
+        default:
+            return 'secondary';
+    }
+};
+
+const TeamIcon = ({ team }: { team: Team }) => {
+    switch (team) {
+        case 'Alpha':
+            return <Users className="h-4 w-4 text-primary" />;
+        case 'Bravo':
+            return <Users className="h-4 w-4 text-destructive" />;
+        case 'Floater':
+            return <User className="h-4 w-4 text-muted-foreground" />;
+        case 'Sit Out':
+            return <UserMinus className="h-4 w-4 text-muted-foreground" />;
+        default:
+            return null;
+    }
+}
+
 export function RegisteredPlayers({ players, mission, onAssignXpClick, onRegisterClick, onRemovePlayer, onTogglePayment }: RegisteredPlayersProps) {
 
     const getPaymentStatusVariant = (status: 'Paid' | 'Unpaid') => {
@@ -56,11 +86,10 @@ export function RegisteredPlayers({ players, mission, onAssignXpClick, onRegiste
                     <TableHeader>
                         <TableRow>
                             <TableHead>Player</TableHead>
-                            <TableHead>Rank</TableHead>
+                            <TableHead>Team</TableHead>
                             <TableHead>Rentals</TableHead>
                             <TableHead>Fee (R)</TableHead>
                             <TableHead>Payment</TableHead>
-                            <TableHead>XP</TableHead>
                             <TableHead className="text-right">Actions</TableHead>
                         </TableRow>
                     </TableHeader>
@@ -75,18 +104,18 @@ export function RegisteredPlayers({ players, mission, onAssignXpClick, onRegiste
                                         </Avatar>
                                         <div>
                                             <div className="font-medium">{player.codename}</div>
-                                            <div className="text-xs text-muted-foreground font-mono flex items-center gap-1">
-                                                <Hash className="h-3 w-3" />
-                                                {player.playerCode}
+                                            <div className="text-xs text-muted-foreground flex items-center gap-2">
+                                                <RankIcon rankName={player.rank} className="h-4 w-4"/>
+                                                {player.rank} ({player.xp} XP)
                                             </div>
                                         </div>
                                     </div>
                                 </TableCell>
-                                <TableCell>
-                                    <div className="flex items-center gap-2">
-                                        <RankIcon rankName={player.rank} className="h-8 w-8"/>
-                                        <span className="text-xs">{player.rank}</span>
-                                    </div>
+                                 <TableCell>
+                                    <Badge variant={getTeamBadgeVariant(player.team)}>
+                                        <TeamIcon team={player.team} />
+                                        {player.team}
+                                    </Badge>
                                 </TableCell>
                                 <TableCell>
                                     <div className="flex items-center gap-2">
@@ -99,7 +128,6 @@ export function RegisteredPlayers({ players, mission, onAssignXpClick, onRegiste
                                        {player.paymentStatus} ({player.paymentMethod})
                                     </Badge>
                                 </TableCell>
-                                <TableCell>{player.xp}</TableCell>
                                 <TableCell className="text-right space-x-2">
                                     <TooltipProvider>
                                         <Tooltip>

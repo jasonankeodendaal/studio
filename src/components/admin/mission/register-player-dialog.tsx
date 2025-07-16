@@ -135,6 +135,7 @@ export function RegisterPlayerDialog({
       paymentStatus: values.paymentStatus ? 'Paid' : 'Unpaid',
       paymentMethod: values.paymentStatus ? values.paymentMethod : 'Unspecified',
       totalFee: totalFee,
+      team: 'Unassigned',
     };
     onRegister(registrationData);
     onOpenChange(false);

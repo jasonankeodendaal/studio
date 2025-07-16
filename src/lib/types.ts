@@ -1,5 +1,4 @@
 
-
 import type { LucideIcon } from "lucide-react";
 import type { FunctionComponent, SVGProps } from "react";
 
@@ -9,12 +8,15 @@ export type RentalRecord = {
     price: number;
 }
 
+export type Team = 'Unassigned' | 'Alpha' | 'Bravo' | 'Floater' | 'Sit Out';
+
 export type RegisteredPlayer = {
     id: string;
     rentals: RentalRecord[];
     paymentStatus: 'Paid' | 'Unpaid';
     paymentMethod: 'Cash' | 'Card' | 'EFT' | 'Unspecified';
     totalFee: number;
+    team: Team;
 };
 
 export type Mission = {

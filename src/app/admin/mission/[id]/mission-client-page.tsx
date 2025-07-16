@@ -12,7 +12,7 @@ import { MissionInfoCard } from "@/components/admin/mission/mission-info-card";
 import { RegisteredPlayers } from "@/components/admin/mission/registered-players";
 import { AssignXpDialog } from "@/components/admin/assign-xp-dialog";
 import { RegisterPlayerDialog } from "@/components/admin/mission/register-player-dialog";
-import type { Mission, Player, RegisteredPlayer, MissionLogEvent as MissionLogEventType, MissionType, Theme, LocationType, RequiredGearItem, InventoryItem } from "@/lib/types";
+import type { Mission, Player, RegisteredPlayer, MissionLogEvent as MissionLogEventType, MissionType, Theme, LocationType, RequiredGearItem, InventoryItem, Team } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
 import { AddMissionForm } from "@/components/admin/add-mission-form";
 import { TrackDeathDialog } from "@/components/admin/mission/track-death-dialog";
@@ -28,9 +28,11 @@ import {
     deleteMission,
     togglePlayerPaymentStatus,
     reconcileMissionInventory,
+    updateTeamAssignments,
 } from "@/services/localDataService";
 import { MissionLog } from "@/components/admin/mission/mission-log";
 import { ReconcileInventoryDialog } from "@/components/admin/mission/reconcile-inventory-dialog";
+import { AssignTeamsDialog } from "@/components/admin/mission/assign-teams-dialog";
 
 
 export default function MissionClientPage({ 
@@ -59,6 +61,7 @@ export default function MissionClientPage({
     const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
     const [isDeathDialogOpen, setIsDeathDialogOpen] = React.useState(false);
     const [isReconcileDialogOpen, setIsReconcileDialogOpen] = React.useState(false);
+    const [isAssignTeamsDialogOpen, setIsAssignTeamsDialogOpen] = React.useState(false);
 
 
     React.useEffect(() => {
@@ -69,8 +72,27 @@ export default function MissionClientPage({
     }, [mission, router, toast]);
 
 
+    const handleStartMission = async (assignments: { [playerId: string]: Team }) => {
+        if (!mission) return;
+        try {
+            await updateTeamAssignments(mission.id, assignments);
+            await updateMissionStatus(mission.id, 'Active', false);
+            toast({ title: "Mission Started!", description: `${mission.name} is now Active.` });
+            setIsAssignTeamsDialogOpen(false);
+            router.refresh();
+        } catch (error) {
+            toast({ variant: "destructive", title: "Error", description: "Failed to start mission." });
+        }
+    };
+
+
     const handleMissionStatusChange = async (newStatus: "Upcoming" | "Active" | "Completed") => {
         if (!mission) return;
+        if (newStatus === "Active") {
+            setIsAssignTeamsDialogOpen(true);
+            return;
+        }
+
         if (newStatus === "Completed" && mission.status === "Active") {
             setIsReconcileDialogOpen(true);
         } else {
@@ -359,6 +381,15 @@ export default function MissionClientPage({
                     mission={mission}
                     onConfirm={handleReconcileAndEndMission}
                  />
+            )}
+            {mission && (
+                <AssignTeamsDialog
+                    isOpen={isAssignTeamsDialogOpen}
+                    onOpenChange={setIsAssignTeamsDialogOpen}
+                    mission={mission}
+                    players={playersWithDetails}
+                    onConfirm={handleStartMission}
+                />
             )}
         </>
     );
