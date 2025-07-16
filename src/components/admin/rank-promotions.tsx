@@ -33,7 +33,7 @@ export function RankPromotions() {
             <CardHeader className="text-center">
                 <CardTitle className="font-headline text-destructive text-4xl tracking-widest">RANK SYSTEM</CardTitle>
                 <CardDescription>
-                    An overview of the player progression and XP system. Promotions are awarded automatically.
+                    This page provides a complete overview of the player progression system. Each rank corresponds to a specific XP milestone. As players participate in missions and earn XP, they are automatically promoted to the next rank once they meet the XP requirement.
                 </CardDescription>
             </CardHeader>
             <CardContent className="p-6 md:p-10">
