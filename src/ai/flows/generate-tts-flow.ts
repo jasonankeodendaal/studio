@@ -14,12 +14,12 @@ const GenerateTtsInputSchema = z.object({
   text: z.string().describe('The text to be converted to speech.'),
   voice: z.enum(['Algenib', 'Achernar', 'Enif', 'Hadar', 'Mimosa', 'Regulus']).default('Algenib'),
 });
-type GenerateTtsInput = z.infer<typeof GenerateTtsInputSchema>;
+export type GenerateTtsInput = z.infer<typeof GenerateTtsInputSchema>;
 
 const GenerateTtsOutputSchema = z.object({
   audioDataUri: z.string().describe('The generated audio as a data URI in WAV format.'),
 });
-type GenerateTtsOutput = z.infer<typeof GenerateTtsOutputSchema>;
+export type GenerateTtsOutput = z.infer<typeof GenerateTtsOutputSchema>;
 
 // Helper function to convert PCM audio buffer to WAV base64 string
 async function toWav(
