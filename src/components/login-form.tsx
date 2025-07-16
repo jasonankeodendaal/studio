@@ -51,7 +51,7 @@ export function LoginForm({ players }: { players: Player[] }) {
       }
 
       // Player Login
-      const player = players.find(p => p.codename.toLowerCase() === values.username.toLowerCase());
+      const player = players.find(p => p && p.codename && p.codename.toLowerCase() === values.username.toLowerCase());
 
       if (player && player.pin === values.password) {
         // Save player ID to sessionStorage to simulate a session
