@@ -26,6 +26,7 @@ export type MissionType = {
   rules: string[];
   xpActions: XPAction[];
   imageUrl?: string;
+  isDeleted?: boolean;
 };
 
 export type Theme = {
@@ -35,6 +36,7 @@ export type Theme = {
   rules: string[];
   xpActions: XPAction[];
   imageUrl?: string;
+  isDeleted?: boolean;
 };
 
 type ManageMissionTypesProps = {
@@ -246,19 +248,21 @@ export function ManageMissionTypes({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               {missionTypes.map((type) => (
                 <Accordion type="single" collapsible className="w-full" key={type.id}>
-                    <AccordionItem value={type.id || type.name} className="border-b-0">
-                        <div className="flex items-center justify-between px-2 rounded-t-md border border-b-0">
-                            <AccordionTrigger className="flex-grow text-sm py-2 px-2">{type.name}</AccordionTrigger>
-                            {type.imageUrl && (
-                                <a href={type.imageUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline mr-2">
-                                    <ImageIcon className="h-5 w-5" />
-                                </a>
-                            )}
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0" onClick={() => onDelete(type.id!)}>
-                                <Trash2 size={16} />
-                            </Button>
-                        </div>
-                        <AccordionContent className="px-4 text-sm text-muted-foreground space-y-4 border border-t-0 rounded-b-md">
+                    <AccordionItem value={type.id || type.name} className="border rounded-md mb-2">
+                        <AccordionTrigger className="px-4 text-sm hover:no-underline">
+                          <span className="flex-grow text-left">{type.name}</span>
+                           <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+                                {type.imageUrl && (
+                                    <a href={type.imageUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                                        <ImageIcon className="h-5 w-5" />
+                                    </a>
+                                )}
+                                <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0" onClick={() => onDelete(type.id!)}>
+                                    <Trash2 size={16} />
+                                </Button>
+                            </div>
+                        </AccordionTrigger>
+                        <AccordionContent className="px-4 text-sm text-muted-foreground space-y-4">
                         <div className="flex gap-4 pt-4">
                             {type.imageUrl && <Image src={type.imageUrl} alt={type.name} width={150} height={100} className="rounded-md object-cover" />}
                             <div className="flex-1">
