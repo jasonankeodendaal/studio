@@ -137,8 +137,8 @@ export function PlayerLogs({ players, onSuspendPlayer, onAddPlayer, onPromotePla
 
   return (
     <>
-      <Card className="border-destructive/30">
-        <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <Card className="bg-black/50 backdrop-blur-sm border-white/20">
+        <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between">
             <div>
                 <CardTitle className="font-headline text-destructive">Player Roster</CardTitle>
                 <CardDescription>Review player activity and manage users.</CardDescription>

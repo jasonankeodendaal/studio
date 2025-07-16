@@ -495,20 +495,12 @@ export default function AdminClientPage({
               </TabsContent>
               
               <TabsContent value="players" className="mt-6">
-                 <Card>
-                    <CardHeader>
-                        <CardTitle>Player Roster</CardTitle>
-                        <CardDescription>Review player activity and manage users.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <PlayerLogs 
-                            players={players}
-                            onSuspendPlayer={handleSuspendPlayer}
-                            onAddPlayer={handleAddPlayer}
-                            onPromotePlayer={handlePromotePlayer}
-                        />
-                    </CardContent>
-                 </Card>
+                 <PlayerLogs 
+                    players={players}
+                    onSuspendPlayer={handleSuspendPlayer}
+                    onAddPlayer={handleAddPlayer}
+                    onPromotePlayer={handlePromotePlayer}
+                />
               </TabsContent>
 
               <TabsContent value="ranks" className="mt-6">
