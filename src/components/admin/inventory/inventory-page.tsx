@@ -13,6 +13,7 @@ import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { addInventoryItem, updateInventoryItem } from "@/services/localDataService";
 
 type InventoryPageProps = {
   inventoryItems: InventoryItem[];
@@ -100,7 +101,7 @@ const InventoryCard = ({ item, onEdit, onDelete }: { item: InventoryItem, onEdit
     )
 }
 
-export function InventoryPage({ inventoryItems, suppliers, onAddItem, onUpdateItem, onDeleteItem }: InventoryPageProps) {
+export function InventoryPage({ inventoryItems, suppliers, onAddItem: onAddItemProp, onUpdateItem: onUpdateItemProp, onDeleteItem }: InventoryPageProps) {
   const [isAddDialogOpen, setIsAddDialogOpen] = React.useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
   const [selectedItem, setSelectedItem] = React.useState<InventoryItem | null>(null);
@@ -108,7 +109,7 @@ export function InventoryPage({ inventoryItems, suppliers, onAddItem, onUpdateIt
   const { toast } = useToast();
 
   const handleAddItem = async (newItem: Omit<InventoryItem, 'id'>) => {
-      await onAddItem(newItem);
+      await onAddItemProp(newItem);
       setIsAddDialogOpen(false);
   };
 
@@ -119,7 +120,7 @@ export function InventoryPage({ inventoryItems, suppliers, onAddItem, onUpdateIt
   
   const handleUpdate = async (updatedItemData: Omit<InventoryItem, 'id'>) => {
     if (selectedItem) {
-        await onUpdateItem(selectedItem.id, updatedItemData);
+        await onUpdateItemProp(selectedItem.id, updatedItemData);
     }
     setIsEditDialogOpen(false);
     setSelectedItem(null);
@@ -144,7 +145,7 @@ export function InventoryPage({ inventoryItems, suppliers, onAddItem, onUpdateIt
               onChange={(e) => setFilter(e.target.value)}
               className="max-w-sm"
             />
-            <Button onClick={() => setIsAddDialogOpen(true)}>
+            <Button onClick={() => { setSelectedItem(null); setIsAddDialogOpen(true); }}>
               <PlusCircle className="mr-2" />
               Add Item
             </Button>

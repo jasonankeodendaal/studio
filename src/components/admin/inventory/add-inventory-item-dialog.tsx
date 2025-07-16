@@ -44,17 +44,12 @@ const formSchema = z.object({
   category: z.enum(InventoryCategories, { required_error: "A category is required." }),
   condition: z.enum(ItemConditions, { required_error: "A condition is required." }),
   quantity_total: z.coerce.number().int().min(0, "Total quantity must be a positive number."),
-  quantity_checked_out: z.coerce.number().int().min(0, "Checked out quantity must be positive.").optional().default(0),
-  quantity_damaged: z.coerce.number().int().min(0, "Damaged quantity must be positive.").optional().default(0),
   rental: z.boolean().default(false),
   costPrice: z.coerce.number().min(0, "Cost price must be a positive number."),
   rentalPrice: z.coerce.number().min(0, "Rental price must be a positive number."),
   notes: z.string().optional(),
   serial_number: z.string().optional(),
   supplierId: z.string().optional(),
-}).refine(data => data.quantity_total >= (data.quantity_checked_out || 0) + (data.quantity_damaged || 0), {
-    message: "Total quantity cannot be less than checked out + damaged.",
-    path: ["quantity_total"],
 });
 
 type AddInventoryItemDialogProps = {
@@ -79,8 +74,6 @@ export function AddInventoryItemDialog({ isOpen, onOpenChange, onAddItem, item, 
       category: undefined,
       condition: "Good",
       quantity_total: 1,
-      quantity_checked_out: 0,
-      quantity_damaged: 0,
       rental: false,
       costPrice: 0,
       rentalPrice: 0,
@@ -99,8 +92,6 @@ export function AddInventoryItemDialog({ isOpen, onOpenChange, onAddItem, item, 
           category: undefined,
           condition: "Good",
           quantity_total: 1,
-          quantity_checked_out: 0,
-          quantity_damaged: 0,
           rental: false,
           costPrice: 0,
           rentalPrice: 0,
@@ -114,12 +105,19 @@ export function AddInventoryItemDialog({ isOpen, onOpenChange, onAddItem, item, 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
     
-    const quantity_available = values.quantity_total - (values.quantity_checked_out || 0) - (values.quantity_damaged || 0);
+    // Maintain existing checked_out and damaged quantities if editing
+    const existingCheckedOut = isEditMode && item ? item.quantity_checked_out : 0;
+    const existingDamaged = isEditMode && item ? item.quantity_damaged : 0;
+    
+    const quantity_available = values.quantity_total - existingCheckedOut - existingDamaged;
     const selectedSupplier = suppliers.find(s => s.id === values.supplierId);
 
-    const newItemData = {
+    const newItemData: Omit<InventoryItem, 'id'> = {
+        ...item, // Pass existing fields like id if in edit mode
         ...values,
         quantity_available,
+        quantity_checked_out: existingCheckedOut,
+        quantity_damaged: existingDamaged,
         supplierName: selectedSupplier?.name,
         status: values.condition === 'Damaged' || values.condition === 'Maintenance' 
             ? values.condition
@@ -210,47 +208,20 @@ export function AddInventoryItemDialog({ isOpen, onOpenChange, onAddItem, item, 
                 />
             </div>
             
-             <div className="grid grid-cols-3 gap-4">
-                 <FormField
-                    control={form.control}
-                    name="quantity_total"
-                    render={({ field }) => (
-                    <FormItem>
-                        <FormLabel>Total Qty</FormLabel>
-                        <FormControl>
-                        <Input type="number" {...field} disabled={isSubmitting} />
-                        </FormControl>
-                        <FormMessage />
-                    </FormItem>
-                    )}
-                />
-                <FormField
-                    control={form.control}
-                    name="quantity_checked_out"
-                    render={({ field }) => (
-                    <FormItem>
-                        <FormLabel>Checked Out</FormLabel>
-                        <FormControl>
-                        <Input type="number" {...field} disabled={isSubmitting} />
-                        </FormControl>
-                        <FormMessage />
-                    </FormItem>
-                    )}
-                />
-                 <FormField
-                    control={form.control}
-                    name="quantity_damaged"
-                    render={({ field }) => (
-                    <FormItem>
-                        <FormLabel>Damaged</FormLabel>
-                        <FormControl>
-                        <Input type="number" {...field} disabled={isSubmitting} />
-                        </FormControl>
-                        <FormMessage />
-                    </FormItem>
-                    )}
-                />
-            </div>
+             <FormField
+                control={form.control}
+                name="quantity_total"
+                render={({ field }) => (
+                <FormItem>
+                    <FormLabel>Total Quantity in Stock</FormLabel>
+                    <FormControl>
+                    <Input type="number" {...field} disabled={isSubmitting} />
+                    </FormControl>
+                    <FormDescription>Checked out and damaged counts are managed automatically.</FormDescription>
+                    <FormMessage />
+                </FormItem>
+                )}
+            />
 
             <div className="grid grid-cols-2 gap-4">
                 <FormField
@@ -288,7 +259,7 @@ export function AddInventoryItemDialog({ isOpen, onOpenChange, onAddItem, item, 
                 render={({ field }) => (
                 <FormItem>
                     <FormLabel>Supplier (Optional)</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isSubmitting}>
+                    <Select onValueChange={field.onChange} defaultValue={field.value} value={field.value || "none"} disabled={isSubmitting}>
                     <FormControl>
                         <SelectTrigger>
                         <SelectValue placeholder="Select a supplier" />

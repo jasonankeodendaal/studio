@@ -453,11 +453,20 @@ export const addGeneratedAsset = async (asset: Omit<GeneratedAsset, 'id'>) => {
 
 // INVENTORY SERVICE FUNCTIONS
 export const addInventoryItem = async (item: Omit<InventoryItem, 'id'>): Promise<string> => {
-    const newItem = { ...item };
-    if (newItem.supplierId === 'none') {
-        newItem.supplierId = undefined;
+    const newItemData = {
+        ...item,
+        quantity_checked_out: 0,
+        quantity_damaged: 0,
+        quantity_available: item.quantity_total, // Initially, all are available
+        status: item.condition === 'Damaged' || item.condition === 'Maintenance' 
+            ? item.condition 
+            : item.quantity_total > 0 ? 'Available' : 'In Use',
+        low_stock: item.quantity_total <= 2,
+    };
+    if (newItemData.supplierId === 'none') {
+        newItemData.supplierId = undefined;
     }
-    const docRef = await addDoc(collection(db, 'inventory'), newItem);
+    const docRef = await addDoc(collection(db, 'inventory'), newItemData);
     return docRef.id;
 };
 
