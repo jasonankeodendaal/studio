@@ -138,18 +138,6 @@ export type GeneratedAsset = {
     timestamp: string;
 };
 
-export type Vendor = {
-  id: string;
-  name: string;
-  location?: string;
-  contact?: string;
-  email?: string;
-  vat?: string;
-  note?: string;
-  websiteUrl?: string;
-  logoUrl?: string;
-};
-
 export type Supplier = {
   id: string;
   name: string;

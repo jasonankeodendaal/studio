@@ -83,12 +83,12 @@ const AddEditSupplierForm = ({
     return (
         <form onSubmit={handleSubmit} className="space-y-4 max-h-[70vh] overflow-y-auto p-2">
              <div>
-                <Label htmlFor="supplier-name">Company Name</Label>
+                <Label htmlFor="supplier-name">Supplier Name</Label>
                 <Input id="supplier-name" value={name} onChange={e => setName(e.target.value)} placeholder="e.g., Tactical Imports Inc." disabled={isSubmitting} />
             </div>
             <div className="grid grid-cols-2 gap-4">
                 <div>
-                    <Label htmlFor="supplier-contact">Admin Contact</Label>
+                    <Label htmlFor="supplier-contact">Contact Person</Label>
                     <Input id="supplier-contact" value={contact} onChange={e => setContact(e.target.value)} placeholder="e.g., John Doe" disabled={isSubmitting} />
                 </div>
                  <div>
@@ -98,8 +98,8 @@ const AddEditSupplierForm = ({
             </div>
             <div className="grid grid-cols-2 gap-4">
                 <div>
-                    <Label htmlFor="supplier-email">Admin Email</Label>
-                    <Input id="supplier-email" type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="e.g., admin@tactical.co.za" disabled={isSubmitting} />
+                    <Label htmlFor="supplier-email">Contact Email</Label>
+                    <Input id="supplier-email" type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="e.g., sales@tactical.co.za" disabled={isSubmitting} />
                 </div>
                  <div>
                     <Label htmlFor="supplier-vat">VAT Number (Optional)</Label>
@@ -115,7 +115,7 @@ const AddEditSupplierForm = ({
                 <Textarea id="supplier-notes" value={note} onChange={e => setNote(e.target.value)} placeholder="e.g., Main contact for rifle parts" disabled={isSubmitting} />
             </div>
             <div>
-                <Label htmlFor="supplier-logo-upload">Company Logo</Label>
+                <Label htmlFor="supplier-logo-upload">Supplier Logo</Label>
                 <Input id="supplier-logo-upload" type="file" onChange={e => setLogoFile(e.target.files?.[0] || null)} accept="image/*" disabled={isSubmitting} />
                 {logoUrl && !logoFile && <Image src={logoUrl} alt="logo" width={64} height={64} className="mt-2 rounded-md" />}
             </div>
@@ -125,7 +125,7 @@ const AddEditSupplierForm = ({
                 </DialogClose>
                 <Button type="submit" disabled={isSubmitting || !name}>
                     {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : supplier ? <Edit/> : <PlusCircle />}
-                    {isSubmitting ? "Saving..." : supplier ? "Save Changes" : "Add Company"}
+                    {isSubmitting ? "Saving..." : supplier ? "Save Changes" : "Add Supplier"}
                 </Button>
             </DialogFooter>
         </form>
@@ -160,20 +160,20 @@ export function ManageSuppliers({ suppliers, onAdd, onUpdate, onDelete }: Manage
   return (
     <>
       <CardHeader>
-        <CardTitle className="font-headline text-destructive">Event Hoster Companies</CardTitle>
+        <CardTitle className="font-headline text-destructive">Suppliers</CardTitle>
         <CardDescription>
-          Create and manage individual event hoster companies.
+          Manage companies you source gear and equipment from.
         </CardDescription>
       </CardHeader>
       <CardContent>
         <div className="flex justify-end mb-4">
             <Button onClick={() => setIsAddDialogOpen(true)}>
-                <PlusCircle/> Add Company
+                <PlusCircle/> Add Supplier
             </Button>
         </div>
         <Separator className="my-4" />
         <div className="space-y-3">
-            <h3 className="font-bold text-lg">Your Companies</h3>
+            <h3 className="font-bold text-lg">Your Suppliers</h3>
             {suppliers.length > 0 ? (
                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {suppliers.map((supplier) => (
@@ -214,7 +214,7 @@ export function ManageSuppliers({ suppliers, onAdd, onUpdate, onDelete }: Manage
                 </div>
             ) : (
                 <p className="text-sm text-muted-foreground text-center py-4">
-                    No companies added yet.
+                    No suppliers added yet.
                 </p>
             )}
         </div>
@@ -224,7 +224,7 @@ export function ManageSuppliers({ suppliers, onAdd, onUpdate, onDelete }: Manage
       <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
             <DialogContent className="sm:max-w-xl">
                 <DialogHeader>
-                    <DialogTitle>Add New Company</DialogTitle>
+                    <DialogTitle>Add New Supplier</DialogTitle>
                 </DialogHeader>
                 <AddEditSupplierForm onSave={handleAdd} />
             </DialogContent>
@@ -234,7 +234,7 @@ export function ManageSuppliers({ suppliers, onAdd, onUpdate, onDelete }: Manage
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
             <DialogContent className="sm:max-w-xl">
                 <DialogHeader>
-                    <DialogTitle>Edit Company</DialogTitle>
+                    <DialogTitle>Edit Supplier</DialogTitle>
                 </DialogHeader>
                 <AddEditSupplierForm supplier={selectedSupplier} onSave={handleUpdate} />
             </DialogContent>
