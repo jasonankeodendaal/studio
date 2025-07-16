@@ -2,8 +2,9 @@
 "use client";
 
 import * as React from 'react';
+import Image from 'next/image';
 import { LoginForm } from '@/components/login-form';
-import { Crosshair, UserPlus } from 'lucide-react';
+import { UserPlus } from 'lucide-react';
 import { AnimatedBackground } from '@/components/background/AnimatedBackground';
 import { SignUpForm } from '@/components/signup-form';
 import { Button } from '@/components/ui/button';
@@ -38,7 +39,7 @@ export default function Home() {
         <div className="relative z-20 w-full max-w-md overflow-hidden rounded-lg border border-primary/20 shadow-2xl">
           <div className="bg-card/50 p-8 md:p-12 backdrop-blur-sm">
             <div className="flex items-center gap-4 mb-6">
-              <Crosshair className="h-10 w-10 text-primary" />
+              <Image src="https://iili.io/FXGMdFt.png" alt="Bosjol Logo" width={40} height={40} />
               <h1 className="font-headline text-3xl font-bold text-primary">
                 BOSJOL
               </h1>
