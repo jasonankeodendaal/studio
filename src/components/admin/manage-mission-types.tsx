@@ -242,52 +242,55 @@ export function ManageMissionTypes({
             </Button>
           </div>
           <Separator className="my-4"/>
-          <Accordion type="single" collapsible className="w-full">
-            {missionTypes.map((type) => (
-              <AccordionItem value={type.id || type.name} key={type.id}>
-                 <div className="flex items-center justify-between">
-                    <AccordionTrigger className="flex-grow">{type.name}</AccordionTrigger>
-                    {type.imageUrl && (
-                        <a href={type.imageUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline mr-2">
-                            <ImageIcon className="h-5 w-5" />
-                        </a>
-                    )}
-                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0" onClick={() => onDelete(type.id!)}>
-                        <Trash2 size={16} />
-                    </Button>
-                 </div>
-                <AccordionContent className="px-4 text-sm text-muted-foreground space-y-4">
-                  <div className="flex gap-4">
-                    {type.imageUrl && <Image src={type.imageUrl} alt={type.name} width={150} height={100} className="rounded-md object-cover" />}
-                    <div className="flex-1">
-                      <p className="font-medium text-foreground">Description:</p>
-                      <p>{type.description}</p>
-                    </div>
-                  </div>
-                  {type.rules && type.rules.length > 0 && (
-                    <div>
-                      <p className="font-medium text-foreground">Rules:</p>
-                      <ul className="list-disc pl-5 space-y-1">
-                        {type.rules.map((rule, i) => <li key={i}>{rule}</li>)}
-                      </ul>
-                    </div>
-                  )}
-                   {type.xpActions && type.xpActions.length > 0 && (
-                      <div>
-                        <h4 className="font-medium text-foreground">XP System</h4>
-                        <ul className="list-disc pl-5 space-y-1">
-                          {type.xpActions.map((action, i) => (
-                            <li key={i}>
-                              {action.action}: <span className="font-bold text-primary">{action.value} XP</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
+          <h3 className="font-bold text-lg mb-2">Saved Types</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+              {missionTypes.map((type) => (
+                <Accordion type="single" collapsible className="w-full" key={type.id}>
+                    <AccordionItem value={type.id || type.name}>
+                        <div className="flex items-center justify-between bg-muted/30 px-2 rounded-t-md border">
+                            <AccordionTrigger className="flex-grow text-sm py-2 px-2">{type.name}</AccordionTrigger>
+                            {type.imageUrl && (
+                                <a href={type.imageUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline mr-2">
+                                    <ImageIcon className="h-5 w-5" />
+                                </a>
+                            )}
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0" onClick={() => onDelete(type.id!)}>
+                                <Trash2 size={16} />
+                            </Button>
+                        </div>
+                        <AccordionContent className="px-4 text-sm text-muted-foreground space-y-4 border border-t-0 rounded-b-md">
+                        <div className="flex gap-4 pt-4">
+                            {type.imageUrl && <Image src={type.imageUrl} alt={type.name} width={150} height={100} className="rounded-md object-cover" />}
+                            <div className="flex-1">
+                            <p className="font-medium text-foreground">Description:</p>
+                            <p>{type.description}</p>
+                            </div>
+                        </div>
+                        {type.rules && type.rules.length > 0 && (
+                            <div>
+                            <p className="font-medium text-foreground">Rules:</p>
+                            <ul className="list-disc pl-5 space-y-1">
+                                {type.rules.map((rule, i) => <li key={i}>{rule}</li>)}
+                            </ul>
+                            </div>
+                        )}
+                        {type.xpActions && type.xpActions.length > 0 && (
+                            <div>
+                                <h4 className="font-medium text-foreground">XP System</h4>
+                                <ul className="list-disc pl-5 space-y-1">
+                                {type.xpActions.map((action, i) => (
+                                    <li key={i}>
+                                    {action.action}: <span className="font-bold text-primary">{action.value} XP</span>
+                                    </li>
+                                ))}
+                                </ul>
+                            </div>
+                            )}
+                        </AccordionContent>
+                    </AccordionItem>
+                </Accordion>
+              ))}
+          </div>
         </div>
       </CardContent>
     </>
