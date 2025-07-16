@@ -2,6 +2,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import { useRouter } from 'next/navigation';
 import { ManageMissions } from "@/components/admin/manage-missions";
 import { RankPromotions } from "@/components/admin/rank-promotions";
@@ -437,10 +438,13 @@ export default function AdminClientPage({
                     <LogOut />
                     <span className="hidden sm:inline ml-2">Logout</span>
                 </Button>
-                <h1 className="font-headline text-3xl font-bold tracking-wider text-white">
-                    Admin Command
-                </h1>
-                <p className="text-muted-foreground">Welcome back, Commander.</p>
+                <div className="flex items-center gap-4">
+                  <Image src="https://iili.io/FXMqacX.png" alt="Bosjol Logo" width={40} height={40} />
+                  <h1 className="font-headline text-3xl font-bold tracking-wider text-white">
+                      Admin Command
+                  </h1>
+                </div>
+                <p className="text-muted-foreground mt-1">Welcome back, Commander.</p>
               </div>
               <div className="hidden md:flex items-center gap-4">
                  <div className="w-96">
