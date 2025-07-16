@@ -47,6 +47,12 @@ const imageTypes = {
   // Social Media: Banners
   "facebook-event-cover": { label: "Facebook Event Cover (1920x1005)", width: 1920, height: 1005 },
   "youtube-thumbnail": { label: "YouTube Thumbnail (1280x720)", width: 1280, height: 720 },
+  "twitter-header": { label: "X/Twitter Header (1500x500)", width: 1500, height: 500 },
+  "linkedin-banner": { label: "LinkedIn Banner (1584x396)", width: 1584, height: 396 },
+  // Other formats
+  "pinterest-pin": { label: "Pinterest Pin (1000x1500)", width: 1000, height: 1500 },
+  "website-banner-16-9": { label: "Website Banner (16:9)", width: 1920, height: 1080 },
+  "website-banner-4-1": { label: "Website Banner (4:1)", width: 1200, height: 300 },
 };
 
 const fileToDataUri = (file: File): Promise<string> => {
@@ -364,3 +370,4 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
     </Card>
   );
 }
+
