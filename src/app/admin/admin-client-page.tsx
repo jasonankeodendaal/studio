@@ -468,42 +468,26 @@ export default function AdminClientPage({
               </TabsList>
               
               <TabsContent value="missions" className="mt-6">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Missions Overview</CardTitle>
-                    <CardDescription>Create, edit, and deploy new operations.</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <ManageMissions 
-                        missions={missions}
-                        missionTypes={activeMissionTypes} 
-                        missionThemes={activeMissionThemes}
-                        locations={locations}
-                        requiredGearItems={requiredGearItems}
-                        inventory={inventory}
-                        onMissionAdd={handleAddMission}
-                        onMissionDelete={handleDeleteMission}
-                    />
-                  </CardContent>
-                </Card>
+                <ManageMissions 
+                    missions={missions}
+                    missionTypes={activeMissionTypes} 
+                    missionThemes={activeMissionThemes}
+                    locations={locations}
+                    requiredGearItems={requiredGearItems}
+                    inventory={inventory}
+                    onMissionAdd={handleAddMission}
+                    onMissionDelete={handleDeleteMission}
+                />
               </TabsContent>
 
               <TabsContent value="inventory" className="mt-6">
-                 <Card>
-                    <CardHeader>
-                        <CardTitle>Inventory Management</CardTitle>
-                        <CardDescription>Track, manage, and assign all organizational assets.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <InventoryPage
-                            inventoryItems={inventory}
-                            suppliers={suppliers}
-                            onAddItem={handleAddInventory}
-                            onUpdateItem={handleUpdateInventory}
-                            onDeleteItem={handleDeleteInventory}
-                        />
-                    </CardContent>
-                 </Card>
+                <InventoryPage
+                    inventoryItems={inventory}
+                    suppliers={suppliers}
+                    onAddItem={handleAddInventory}
+                    onUpdateItem={handleUpdateInventory}
+                    onDeleteItem={handleDeleteInventory}
+                />
               </TabsContent>
 
               <TabsContent value="finance" className="mt-6">
@@ -803,4 +787,3 @@ export default function AdminClientPage({
       </div>
   );
 }
-

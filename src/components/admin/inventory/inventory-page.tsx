@@ -133,12 +133,12 @@ export function InventoryPage({ inventoryItems, suppliers, onAddItem: onAddItemP
   return (
     <>
       <Card className="bg-black/50 backdrop-blur-sm border-white/20">
-        <CardHeader className="flex flex-row items-center justify-between">
+        <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between">
           <div>
-            <CardTitle className="font-headline text-destructive">Inventory Dashboard</CardTitle>
+            <CardTitle className="font-headline text-destructive">Inventory Management</CardTitle>
             <CardDescription>Track and manage all organizational assets.</CardDescription>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 w-full md:w-auto">
             <Input 
               placeholder="Filter by item name..."
               value={filter}
