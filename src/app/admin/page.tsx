@@ -3,6 +3,8 @@ import * as React from "react";
 import AdminClientPage from "./admin-client-page";
 import { getMissions, getPlayers, getMissionTypes, getMissionThemes, getLocations, getRequiredGearItems, getInventory, getBroadcasts } from "@/services/localDataService";
 
+export const dynamic = 'force-dynamic';
+
 // Server Component: Reads searchParams and fetches all necessary data.
 export default async function AdminDashboardPage({ searchParams }: { searchParams: { tab?: string } }) {
     const tab = searchParams?.tab || 'missions';
