@@ -1,4 +1,5 @@
 
+
 'use server';
 
 import { db, storage } from '@/lib/firebase/config';
@@ -600,7 +601,7 @@ export const sendBroadcast = async (message: string) => {
     });
 };
 
-export const addLocation = async (location: Omit<LocationType, 'id'>) => {
+export async function addLocation(location: Omit<LocationType, 'id'>) {
     const locationData = { ...location };
     if (!locationData.mapUrl) delete (locationData as Partial<LocationType>).mapUrl;
     if (!locationData.imageUrl) delete (locationData as Partial<LocationType>).imageUrl;
@@ -611,7 +612,7 @@ export const deleteLocation = async (locationId: string) => {
     await deleteDoc(doc(db, 'locations', locationId));
 };
 
-export const addMissionType = async (missionType: Omit<MissionType, 'id'>) => {
+export async function addMissionType(missionType: Omit<MissionType, 'id'>) {
     const typeData = { ...missionType, xpActions: missionType.xpActions.map(a => ({...a})) };
     if (!typeData.videoUrl) delete (typeData as Partial<MissionType>).videoUrl;
     await addDoc(collection(db, 'missionTypes'), typeData);
@@ -621,7 +622,7 @@ export const deleteMissionType = async (typeId: string) => {
     await deleteDoc(doc(db, 'missionTypes', typeId));
 };
 
-export const addMissionTheme = async (missionTheme: Omit<Theme, 'id'>) => {
+export async function addMissionTheme(missionTheme: Omit<Theme, 'id'>) {
     const themeData = { ...missionTheme, xpActions: missionTheme.xpActions.map(a => ({...a})) };
     if (!themeData.videoUrl) delete (themeData as Partial<Theme>).videoUrl;
     await addDoc(collection(db, 'missionThemes'), themeData);
@@ -631,7 +632,7 @@ export const deleteMissionTheme = async (themeId: string) => {
     await deleteDoc(doc(db, 'missionThemes', themeId));
 };
 
-export const addRequiredGearItem = async (item: Omit<RequiredGearItem, 'id'>) => {
+export async function addRequiredGearItem(item: Omit<RequiredGearItem, 'id'>) {
     const itemData = { ...item };
     if (!itemData.videoUrl) delete (itemData as Partial<RequiredGearItem>).videoUrl;
     await addDoc(collection(db, 'requiredGearItems'), itemData);
