@@ -4,7 +4,7 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { PlusCircle, Trash2, Link as LinkIcon, Loader2, Edit, X } from "lucide-react";
