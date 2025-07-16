@@ -18,6 +18,7 @@ import { generateMarketingImage } from "@/ai/flows/generate-marketing-image-flow
 import { addGeneratedAsset } from "@/services/localDataService";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Slider } from "@/components/ui/slider";
+import { cn } from "@/lib/utils";
 
 const formSchema = z.object({
   imageType: z.string().min(1, "Please select an image type."),
