@@ -132,13 +132,13 @@ export function InventoryPage({ inventoryItems, suppliers, onAddItem: onAddItemP
 
   return (
     <>
-      <Card className="bg-black/50 backdrop-blur-sm border-white/20">
-        <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between">
+      <div className="space-y-6">
+        <header className="flex flex-col md:flex-row items-start md:items-center justify-between">
           <div>
-            <CardTitle className="font-headline text-destructive">Inventory Management</CardTitle>
-            <CardDescription>Track and manage all organizational assets.</CardDescription>
+            <h2 className="font-headline text-3xl font-bold tracking-wider text-white">Inventory Management</h2>
+            <p className="text-muted-foreground">Track and manage all organizational assets.</p>
           </div>
-          <div className="flex items-center gap-2 w-full md:w-auto">
+          <div className="flex items-center gap-2 w-full md:w-auto mt-4 md:mt-0">
             <Input 
               placeholder="Filter by item name..."
               value={filter}
@@ -150,23 +150,21 @@ export function InventoryPage({ inventoryItems, suppliers, onAddItem: onAddItemP
               Add Item
             </Button>
           </div>
-        </CardHeader>
-        <CardContent>
-           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-              {filteredItems.map(item => (
-                <InventoryCard 
-                  key={item.id} 
-                  item={item} 
-                  onEdit={handleEditClick}
-                  onDelete={onDeleteItem}
-                />
-              ))}
-           </div>
-           {filteredItems.length === 0 && (
-              <p className="text-center text-muted-foreground py-16">No items match your filter.</p>
-           )}
-        </CardContent>
-      </Card>
+        </header>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          {filteredItems.map(item => (
+            <InventoryCard 
+              key={item.id} 
+              item={item} 
+              onEdit={handleEditClick}
+              onDelete={onDeleteItem}
+            />
+          ))}
+        </div>
+        {filteredItems.length === 0 && (
+          <p className="text-center text-muted-foreground py-16">No items match your filter.</p>
+        )}
+       </div>
        <AddInventoryItemDialog
         isOpen={isAddDialogOpen}
         onOpenChange={setIsAddDialogOpen}

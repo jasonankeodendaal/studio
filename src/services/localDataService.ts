@@ -4,7 +4,7 @@
 import { db, storage } from '@/lib/firebase/config';
 import { collection, doc, addDoc, updateDoc, deleteDoc, getDocs, query, where, writeBatch, getDoc, runTransaction, setDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import type { Broadcast, Mission, Player, Rank, RequiredGearItem, RegisteredPlayer, InventoryItem, RentalRecord, GeneratedAsset, Supplier, Team } from "@/lib/types";
+import type { Broadcast, Mission, Player, Rank, RequiredGearItem, RegisteredPlayer, InventoryItem, RentalRecord, GeneratedAsset, Supplier, Team, Vendor } from "@/lib/types";
 import { MissionType, Theme } from "@/components/admin/manage-mission-types";
 import type { LocationType } from "@/app/admin/admin-client-page";
 import type { MissionLogEvent } from "@/components/admin/mission/mission-log";
@@ -526,7 +526,7 @@ export const deleteInventoryItem = async (itemId: string) => {
 };
 
 
-// SUPPLIER SERVICE FUNCTIONS
+// SUPPLIER (COMPANY) SERVICE FUNCTIONS
 export const addSupplier = async (supplier: Omit<Supplier, 'id'>) => {
     await addDoc(collection(db, 'suppliers'), supplier);
 };

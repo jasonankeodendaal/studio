@@ -539,8 +539,8 @@ export default function AdminClientPage({
                                 <span className="hidden md:inline">Gear</span>
                             </TabsTrigger>
                             <TabsTrigger value="suppliers">
-                                <Truck className="h-4 w-4 md:mr-2" />
-                                <span className="hidden md:inline">Suppliers</span>
+                                <Building className="h-4 w-4 md:mr-2" />
+                                <span className="hidden md:inline">Companies</span>
                             </TabsTrigger>
                         </TabsList>
                         <TabsContent value="types" className="mt-4">
