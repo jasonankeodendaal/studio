@@ -140,8 +140,8 @@ export function FinancialAnalytics({ missions, players }: { missions: Mission[],
                 <p className="text-muted-foreground">Deep dive into mission revenue and performance.</p>
             </header>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Card className={kpiCardClasses}>
+            <div className="flex flex-wrap gap-4">
+                <Card className={`${kpiCardClasses} flex-1 min-w-[200px]`}>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">Total Revenue (Completed)</CardTitle>
                         <DollarSign className="h-4 w-4 text-muted-foreground" />
@@ -150,7 +150,7 @@ export function FinancialAnalytics({ missions, players }: { missions: Mission[],
                         <div className="text-2xl font-bold">R{analytics.grandTotals.totalRevenue.toLocaleString()}</div>
                     </CardContent>
                 </Card>
-                 <Card className={kpiCardClasses}>
+                 <Card className={`${kpiCardClasses} flex-1 min-w-[200px]`}>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">Avg. Attendance / Mission</CardTitle>
                         <Users className="h-4 w-4 text-muted-foreground" />
