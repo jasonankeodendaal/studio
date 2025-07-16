@@ -370,4 +370,3 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
     </Card>
   );
 }
-
