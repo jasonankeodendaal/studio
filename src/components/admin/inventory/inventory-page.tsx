@@ -2,13 +2,16 @@
 "use client";
 
 import * as React from "react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import type { InventoryItem } from "@/lib/types";
-import { PlusCircle } from "lucide-react";
-import { InventoryTable } from "./inventory-table";
+import { PlusCircle, Edit, Trash2 } from "lucide-react";
 import { AddInventoryItemDialog } from "./add-inventory-item-dialog";
 import { useToast } from "@/hooks/use-toast";
+import Image from "next/image";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
 type InventoryPageProps = {
   inventoryItems: InventoryItem[];
@@ -17,37 +20,106 @@ type InventoryPageProps = {
   onDeleteItem: (itemId: string) => Promise<void>;
 };
 
+const getStatusVariant = (status: InventoryItem['status']) => {
+    switch (status) {
+        case 'Available': return 'default';
+        case 'In Use': return 'secondary';
+        case 'Maintenance':
+        case 'Damaged': return 'destructive';
+        default: return 'outline';
+    }
+}
+
+const InventoryCard = ({ item, onEdit, onDelete }: { item: InventoryItem, onEdit: (item: InventoryItem) => void, onDelete: (itemId: string) => void }) => {
+    return (
+        <Card className="flex flex-col bg-card/80 backdrop-blur-sm hover:border-primary transition-all overflow-hidden group">
+            <CardHeader className="p-4 flex-row gap-4 items-start">
+                 <div className="relative h-24 w-24 flex-shrink-0">
+                    <Image
+                        src={item.image_url || 'https://placehold.co/100x100.png'}
+                        alt={item.name}
+                        fill
+                        className="rounded-md object-cover"
+                        data-ai-hint="inventory item"
+                    />
+                </div>
+                <div className="flex-grow">
+                    <CardTitle className="text-base font-bold">{item.name}</CardTitle>
+                    <CardDescription className="text-xs">{item.category}</CardDescription>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                        <Badge variant={getStatusVariant(item.status)}>{item.status}</Badge>
+                        <Badge variant="outline">{item.condition}</Badge>
+                    </div>
+                </div>
+            </CardHeader>
+            <CardContent className="p-4 pt-0 flex-grow text-sm space-y-2">
+                 <div className="flex justify-between">
+                    <span className="text-muted-foreground">Available:</span>
+                    <span className="font-mono">{item.quantity_available} / {item.quantity_total}</span>
+                 </div>
+                 <div className="flex justify-between">
+                    <span className="text-muted-foreground">Cost Price:</span>
+                    <span className="font-mono">R{item.costPrice}</span>
+                 </div>
+                 <div className="flex justify-between">
+                    <span className="text-muted-foreground">Rental Price:</span>
+                    <span className="font-mono">R{item.rentalPrice}</span>
+                 </div>
+            </CardContent>
+            <CardFooter className="p-2 bg-muted/30">
+                 <div className="flex w-full justify-end gap-2">
+                    <Button variant="outline" size="sm" onClick={() => onEdit(item)}><Edit className="mr-2" /> Edit</Button>
+                    <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                            <Button variant="destructive" size="sm"><Trash2 className="mr-2"/> Delete</Button>
+                        </AlertDialogTrigger>
+                         <AlertDialogContent>
+                            <AlertDialogHeader>
+                                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    This action cannot be undone. This will permanently delete the item from your inventory.
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction onClick={() => onDelete(item.id)}>Delete</AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
+                 </div>
+            </CardFooter>
+        </Card>
+    )
+}
+
 export function InventoryPage({ inventoryItems, onAddItem, onUpdateItem, onDeleteItem }: InventoryPageProps) {
   const [isAddDialogOpen, setIsAddDialogOpen] = React.useState(false);
+  const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
+  const [selectedItem, setSelectedItem] = React.useState<InventoryItem | null>(null);
+  const [filter, setFilter] = React.useState("");
   const { toast } = useToast();
 
   const handleAddItem = async (newItem: Omit<InventoryItem, 'id'>) => {
-    try {
       await onAddItem(newItem);
-      toast({ title: "Item Added", description: `${newItem.name} has been added to the inventory.` });
       setIsAddDialogOpen(false);
-    } catch (error) {
-      toast({ variant: "destructive", title: "Failed to add item." });
-    }
   };
 
-  const handleUpdateItem = async (itemId: string, itemData: Partial<InventoryItem>) => {
-     try {
-      await onUpdateItem(itemId, itemData);
-      toast({ title: "Item Updated", description: `The item has been successfully updated.` });
-    } catch (error) {
-      toast({ variant: "destructive", title: "Failed to update item." });
-    }
+  const handleEditClick = (item: InventoryItem) => {
+    setSelectedItem(item);
+    setIsEditDialogOpen(true);
   };
   
-  const handleDeleteItem = async (itemId: string) => {
-     try {
-      await onDeleteItem(itemId);
-      toast({ title: "Item Deleted", variant: "destructive" });
-    } catch (error) {
-      toast({ variant: "destructive", title: "Failed to delete item." });
+  const handleUpdate = async (updatedItemData: Omit<InventoryItem, 'id'>) => {
+    if (selectedItem) {
+        await onUpdateItem(selectedItem.id, updatedItemData);
     }
+    setIsEditDialogOpen(false);
+    setSelectedItem(null);
   };
+
+  const filteredItems = React.useMemo(() => {
+    return inventoryItems.filter(item => item.name.toLowerCase().includes(filter.toLowerCase()));
+  }, [inventoryItems, filter]);
 
   return (
     <>
@@ -57,17 +129,33 @@ export function InventoryPage({ inventoryItems, onAddItem, onUpdateItem, onDelet
             <CardTitle className="font-headline text-destructive">Inventory Dashboard</CardTitle>
             <CardDescription>Track and manage all organizational assets.</CardDescription>
           </div>
-          <Button onClick={() => setIsAddDialogOpen(true)}>
-            <PlusCircle className="mr-2" />
-            Add New Item
-          </Button>
+          <div className="flex items-center gap-2">
+            <Input 
+              placeholder="Filter by item name..."
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+              className="max-w-sm"
+            />
+            <Button onClick={() => setIsAddDialogOpen(true)}>
+              <PlusCircle className="mr-2" />
+              Add Item
+            </Button>
+          </div>
         </CardHeader>
         <CardContent>
-          <InventoryTable 
-            data={inventoryItems}
-            onUpdateItem={handleUpdateItem}
-            onDeleteItem={handleDeleteItem}
-           />
+           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              {filteredItems.map(item => (
+                <InventoryCard 
+                  key={item.id} 
+                  item={item} 
+                  onEdit={handleEditClick}
+                  onDelete={onDeleteItem}
+                />
+              ))}
+           </div>
+           {filteredItems.length === 0 && (
+              <p className="text-center text-muted-foreground py-16">No items match your filter.</p>
+           )}
         </CardContent>
       </Card>
        <AddInventoryItemDialog
@@ -75,6 +163,14 @@ export function InventoryPage({ inventoryItems, onAddItem, onUpdateItem, onDelet
         onOpenChange={setIsAddDialogOpen}
         onAddItem={handleAddItem}
       />
+       {selectedItem && (
+        <AddInventoryItemDialog
+          isOpen={isEditDialogOpen}
+          onOpenChange={setIsEditDialogOpen}
+          onAddItem={handleUpdate}
+          item={selectedItem}
+        />
+      )}
     </>
   );
 }
