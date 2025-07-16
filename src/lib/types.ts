@@ -130,7 +130,7 @@ export type InventoryItem = {
 
 export type GeneratedAsset = {
     id: string;
-    type: 'image' | 'audio';
+    type: 'image' | 'audio' | 'video';
     url: string;
     prompt?: string;
     timestamp: string;
@@ -140,7 +140,10 @@ export type Supplier = {
   id: string;
   name: string;
   location?: string;
-  details?: string;
+  contact?: string;
+  email?: string;
+  vat?: string;
+  note?: string;
   websiteUrl?: string;
   logoUrl?: string;
 };

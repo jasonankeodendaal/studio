@@ -40,7 +40,10 @@ const AddEditSupplierForm = ({
 }) => {
     const [name, setName] = React.useState(supplier?.name || "");
     const [location, setLocation] = React.useState(supplier?.location || "");
-    const [details, setDetails] = React.useState(supplier?.details || "");
+    const [contact, setContact] = React.useState(supplier?.contact || "");
+    const [email, setEmail] = React.useState(supplier?.email || "");
+    const [vat, setVat] = React.useState(supplier?.vat || "");
+    const [note, setNote] = React.useState(supplier?.note || "");
     const [websiteUrl, setWebsiteUrl] = React.useState(supplier?.websiteUrl || "");
     const [logoFile, setLogoFile] = React.useState<File | null>(null);
     const [logoUrl, setLogoUrl] = React.useState(supplier?.logoUrl || "");
@@ -62,7 +65,10 @@ const AddEditSupplierForm = ({
             await onSave({
                 name,
                 location,
-                details,
+                contact,
+                email,
+                vat,
+                note,
                 websiteUrl,
                 logoUrl: finalLogoUrl
             });
@@ -75,24 +81,38 @@ const AddEditSupplierForm = ({
     };
 
     return (
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4 max-h-[70vh] overflow-y-auto p-2">
+             <div>
+                <Label htmlFor="supplier-name">Supplier Name</Label>
+                <Input id="supplier-name" value={name} onChange={e => setName(e.target.value)} placeholder="e.g., Tactical Imports" disabled={isSubmitting} />
+            </div>
             <div className="grid grid-cols-2 gap-4">
                 <div>
-                    <Label htmlFor="supplier-name">Supplier Name</Label>
-                    <Input id="supplier-name" value={name} onChange={e => setName(e.target.value)} placeholder="e.g., Tactical Imports" disabled={isSubmitting} />
+                    <Label htmlFor="supplier-contact">Contact Person</Label>
+                    <Input id="supplier-contact" value={contact} onChange={e => setContact(e.target.value)} placeholder="e.g., John Doe" disabled={isSubmitting} />
                 </div>
                  <div>
                     <Label htmlFor="supplier-location">Location</Label>
                     <Input id="supplier-location" value={location} onChange={e => setLocation(e.target.value)} placeholder="e.g., Johannesburg, SA" disabled={isSubmitting} />
                 </div>
             </div>
+            <div className="grid grid-cols-2 gap-4">
+                <div>
+                    <Label htmlFor="supplier-email">Email</Label>
+                    <Input id="supplier-email" type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="e.g., john@tactical.co.za" disabled={isSubmitting} />
+                </div>
+                 <div>
+                    <Label htmlFor="supplier-vat">VAT Number (Optional)</Label>
+                    <Input id="supplier-vat" value={vat} onChange={e => setVat(e.target.value)} placeholder="e.g., 4123456789" disabled={isSubmitting} />
+                </div>
+            </div>
              <div>
-                <Label htmlFor="supplier-website">Website URL</Label>
+                <Label htmlFor="supplier-website">Website URL (Optional)</Label>
                 <Input id="supplier-website" value={websiteUrl} onChange={e => setWebsiteUrl(e.target.value)} placeholder="https://example.com" disabled={isSubmitting} />
             </div>
              <div>
-                <Label htmlFor="supplier-details">Contact Details / Notes</Label>
-                <Textarea id="supplier-details" value={details} onChange={e => setDetails(e.target.value)} placeholder="e.g., John Doe - 082..." disabled={isSubmitting} />
+                <Label htmlFor="supplier-notes">Notes (Optional)</Label>
+                <Textarea id="supplier-notes" value={note} onChange={e => setNote(e.target.value)} placeholder="e.g., Main contact for rifle parts" disabled={isSubmitting} />
             </div>
             <div>
                 <Label htmlFor="supplier-logo-upload">Logo</Label>
@@ -158,7 +178,7 @@ export function ManageSuppliers({ suppliers, onAdd, onUpdate, onDelete }: Manage
                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {suppliers.map((supplier) => (
                         <Card key={supplier.id} className="flex flex-col">
-                            <CardHeader className="flex-row items-center gap-4">
+                            <CardHeader className="flex-row items-start gap-4">
                                 {supplier.logoUrl && (
                                     <Image 
                                         src={supplier.logoUrl}
@@ -172,17 +192,20 @@ export function ManageSuppliers({ suppliers, onAdd, onUpdate, onDelete }: Manage
                                 <div className="flex-1">
                                     <CardTitle className="text-lg">{supplier.name}</CardTitle>
                                     <CardDescription>{supplier.location}</CardDescription>
+                                     {supplier.websiteUrl && (
+                                        <a href={supplier.websiteUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-primary hover:underline flex items-center gap-1 mt-1">
+                                            <LinkIcon size={14} /> Visit Website
+                                        </a>
+                                    )}
                                 </div>
                             </CardHeader>
-                            <CardContent className="flex-grow">
-                                <p className="text-sm text-muted-foreground">{supplier.details}</p>
-                                {supplier.websiteUrl && (
-                                    <a href={supplier.websiteUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-primary hover:underline flex items-center gap-1 mt-2">
-                                        <LinkIcon size={14} /> Visit Website
-                                    </a>
-                                )}
+                            <CardContent className="flex-grow text-sm space-y-2">
+                               {supplier.contact && <p><strong className="text-muted-foreground">Contact:</strong> {supplier.contact}</p>}
+                               {supplier.email && <p><strong className="text-muted-foreground">Email:</strong> {supplier.email}</p>}
+                               {supplier.vat && <p><strong className="text-muted-foreground">VAT#:</strong> {supplier.vat}</p>}
+                               {supplier.note && <p className="text-xs italic text-muted-foreground pt-2 border-t mt-2">{supplier.note}</p>}
                             </CardContent>
-                            <CardContent className="flex justify-end gap-2">
+                            <CardContent className="flex justify-end gap-2 pt-0">
                                 <Button variant="outline" size="sm" onClick={() => openEditDialog(supplier)}><Edit/> Edit</Button>
                                 <Button variant="destructive" size="sm" onClick={() => onDelete(supplier.id)}><Trash2/> Delete</Button>
                             </CardContent>
@@ -199,7 +222,7 @@ export function ManageSuppliers({ suppliers, onAdd, onUpdate, onDelete }: Manage
       
        {/* Add Dialog */}
       <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
-            <DialogContent>
+            <DialogContent className="sm:max-w-xl">
                 <DialogHeader>
                     <DialogTitle>Add New Supplier</DialogTitle>
                 </DialogHeader>
@@ -209,7 +232,7 @@ export function ManageSuppliers({ suppliers, onAdd, onUpdate, onDelete }: Manage
       
       {/* Edit Dialog */}
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-            <DialogContent>
+            <DialogContent className="sm:max-w-xl">
                 <DialogHeader>
                     <DialogTitle>Edit Supplier</DialogTitle>
                 </DialogHeader>
