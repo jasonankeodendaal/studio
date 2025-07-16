@@ -35,7 +35,7 @@ import { useToast } from "@/hooks/use-toast";
 import { BroadcastForm } from "@/components/admin/broadcast-form";
 import { ManageRequiredGear } from "@/components/admin/manage-required-gear";
 import type { Mission, Player, RequiredGearItem, InventoryItem, Broadcast, GeneratedAsset } from "@/lib/types";
-import { ClipboardList, BarChart, Users, Trophy, Settings, Sparkles, LogOut, Package, Euro, Trash2, MapPin, Shirt, Shield, Flag, Library, ImageIcon, Clapperboard } from "lucide-react";
+import { ClipboardList, BarChart, Users, Trophy, Settings, Sparkles, LogOut, Package, Euro, Trash2, MapPin, Shirt, Shield, Flag, Library, ImageIcon, Clapperboard, SlidersHorizontal } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -94,6 +94,7 @@ const navSections = [
     { id: 'promotions', title: 'Ranks', icon: Trophy },
     { id: 'config', title: 'Config', icon: Settings },
     { id: 'marketing', title: 'Marketing', icon: Sparkles },
+    { id: 'settings', title: 'Settings', icon: SlidersHorizontal },
 ];
 
 
@@ -343,7 +344,7 @@ export default function AdminClientPage({
             </header>
             
             <Tabs defaultValue={initialTab} onValueChange={handleTabChange} className="w-full">
-              <TabsList className="hidden md:grid w-full grid-cols-7">
+              <TabsList className="hidden md:grid w-full grid-cols-8">
                 <TabsTrigger value="missions">Missions</TabsTrigger>
                 <TabsTrigger value="inventory">Inventory</TabsTrigger>
                 <TabsTrigger value="finance">Finance & Analytics</TabsTrigger>
@@ -351,6 +352,7 @@ export default function AdminClientPage({
                 <TabsTrigger value="promotions">Rank Promotions</TabsTrigger>
                 <TabsTrigger value="config">Configuration</TabsTrigger>
                 <TabsTrigger value="marketing">Marketing</TabsTrigger>
+                <TabsTrigger value="settings">Settings</TabsTrigger>
               </TabsList>
               
               <TabsContent value="missions" className="mt-6">
@@ -494,6 +496,20 @@ export default function AdminClientPage({
                       </TabsContent>
                     </Tabs>
                  </Section>
+              </TabsContent>
+
+              <TabsContent value="settings" className="mt-6">
+                <Section title="Application Settings" description="Configure global application settings.">
+                    <Card className="bg-black/50 backdrop-blur-sm border-white/20">
+                        <CardHeader>
+                            <CardTitle>Coming Soon</CardTitle>
+                            <CardDescription>This section is under construction.</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <p>Global settings for the Tactical Ops Center will be managed here in a future update.</p>
+                        </CardContent>
+                    </Card>
+                </Section>
               </TabsContent>
             </Tabs>
         </main>
