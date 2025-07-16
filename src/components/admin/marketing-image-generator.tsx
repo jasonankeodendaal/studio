@@ -1,4 +1,3 @@
-
 "use client";
 
 import * as React from "react";
@@ -11,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Download, Image as ImageIcon, Loader2, Sparkles, UploadCloud, Text, ClipboardList } from "lucide-react";
+import { Download, Image as ImageIcon, Loader2, Sparkles, UploadCloud, Text, ClipboardList, Wand2 } from "lucide-react";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
 import { generateMarketingImage } from "@/ai/flows/generate-marketing-image-flow";
@@ -64,9 +63,12 @@ const fileToDataUri = (file: File): Promise<string> => {
     });
 };
 
+type FilterType = 'grayscale' | 'sepia' | 'invert' | 'contrast' | 'vignette';
+
 export function MarketingImageGenerator({ missions, onAssetGenerated }: { missions: Mission[], onAssetGenerated: () => void }) {
   const [isGenerating, setIsGenerating] = React.useState(false);
   const [backgroundImage, setBackgroundImage] = React.useState<string | null>(null);
+  const [activeFilters, setActiveFilters] = React.useState<Set<FilterType>>(new Set());
   const { toast } = useToast();
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
 
@@ -144,6 +146,18 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
       setIsGenerating(false);
     }
   }
+
+  const toggleFilter = (filter: FilterType) => {
+    setActiveFilters(prev => {
+        const newFilters = new Set(prev);
+        if (newFilters.has(filter)) {
+            newFilters.delete(filter);
+        } else {
+            newFilters.add(filter);
+        }
+        return newFilters;
+    });
+  }
   
   const drawCanvas = React.useCallback(() => {
     const canvas = canvasRef.current;
@@ -158,12 +172,31 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
     img.crossOrigin = "anonymous"; // Important for external images
     img.src = backgroundImage;
     img.onload = () => {
+        let filterString = '';
+        if (activeFilters.has('grayscale')) filterString += 'grayscale(1) ';
+        if (activeFilters.has('sepia')) filterString += 'sepia(1) ';
+        if (activeFilters.has('invert')) filterString += 'invert(1) ';
+        if (activeFilters.has('contrast')) filterString += 'contrast(1.5) ';
+
+        ctx.filter = filterString.trim();
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        ctx.filter = 'none'; // Reset filter for text and other overlays
+
+        if (activeFilters.has('vignette')) {
+            const gradient = ctx.createRadialGradient(
+                canvas.width / 2, canvas.height / 2, 0,
+                canvas.width / 2, canvas.height / 2, canvas.width * 0.65
+            );
+            gradient.addColorStop(0, 'rgba(0,0,0,0)');
+            gradient.addColorStop(1, 'rgba(0,0,0,0.7)');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
         
-        const gradient = ctx.createLinearGradient(0, canvas.height, 0, canvas.height / 2);
-        gradient.addColorStop(0, 'rgba(0,0,0,0.7)');
-        gradient.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = gradient;
+        const textGradient = ctx.createLinearGradient(0, canvas.height, 0, canvas.height / 2);
+        textGradient.addColorStop(0, 'rgba(0,0,0,0.7)');
+        textGradient.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = textGradient;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
         ctx.textAlign = 'center';
@@ -200,7 +233,7 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
         setBackgroundImage(null);
      }
 
-  }, [backgroundImage, formValues, toast]);
+  }, [backgroundImage, formValues, activeFilters, toast]);
 
   React.useEffect(() => {
     drawCanvas();
@@ -301,6 +334,17 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
                         </FormItem>
                     </TabsContent>
                 </Tabs>
+
+                <div className="space-y-4 pt-4 border-t">
+                    <h3 className="text-lg font-semibold flex items-center gap-2"><Wand2 /> Effects &amp; Filters</h3>
+                     <div className="grid grid-cols-3 gap-2">
+                        <Button variant={activeFilters.has('grayscale') ? 'default' : 'outline'} onClick={() => toggleFilter('grayscale')}>Grayscale</Button>
+                        <Button variant={activeFilters.has('sepia') ? 'default' : 'outline'} onClick={() => toggleFilter('sepia')}>Sepia</Button>
+                        <Button variant={activeFilters.has('invert') ? 'default' : 'outline'} onClick={() => toggleFilter('invert')}>Invert</Button>
+                        <Button variant={activeFilters.has('contrast') ? 'default' : 'outline'} onClick={() => toggleFilter('contrast')}>Contrast</Button>
+                        <Button variant={activeFilters.has('vignette') ? 'default' : 'outline'} onClick={() => toggleFilter('vignette')}>Vignette</Button>
+                    </div>
+                </div>
                 
                  <div className="space-y-4 pt-4 border-t">
                     <h3 className="text-lg font-semibold flex items-center gap-2"><Text /> Text Overlay Controls</h3>
