@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 
 // Server Component: Reads searchParams and fetches all necessary data.
 export default async function AdminDashboardPage({ searchParams }: { searchParams: { tab?: string } }) {
-    const tab = searchParams?.tab || 'missions';
+    const { tab = 'missions' } = searchParams;
     
     // Fetch all data required for the admin dashboard here on the server.
     const [
