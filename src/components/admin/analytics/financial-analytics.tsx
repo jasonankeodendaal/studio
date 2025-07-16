@@ -163,27 +163,6 @@ export function FinancialAnalytics({ missions, players }: { missions: Mission[],
             
             <Card className={kpiCardClasses}>
                 <CardHeader>
-                    <CardTitle className="font-headline text-destructive">Mission Performance</CardTitle>
-                    <CardDescription>Revenue and attendance per mission.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <ChartContainer config={chartConfig} className="w-full h-80">
-                        <RechartsBarChart accessibilityLayer data={analytics.missionPerformance} barGap={4}>
-                            <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="hsl(var(--border)/.5)" />
-                            <XAxis dataKey="name" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} tickLine={false} axisLine={false} />
-                            <YAxis yAxisId="left" orientation="left" stroke="hsl(var(--primary))" tick={{ fill: 'hsl(var(--primary))', fontSize: 12 }} label={{ value: 'Revenue (R)', angle: -90, position: 'insideLeft', fill: 'hsl(var(--primary))' }} />
-                            <YAxis yAxisId="right" orientation="right" stroke="hsl(var(--destructive))" tick={{ fill: 'hsl(var(--destructive))', fontSize: 12 }} label={{ value: 'Attendance', angle: 90, position: 'insideRight', fill: 'hsl(var(--destructive))' }} />
-                            <Tooltip content={<ChartTooltipContent />} />
-                            <Legend />
-                            <Bar yAxisId="left" dataKey="totalRevenue" name="Revenue" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-                            <Bar yAxisId="right" dataKey="attendance" name="Attendance" fill="hsl(var(--destructive))" radius={[4, 4, 0, 0]} />
-                        </RechartsBarChart>
-                    </ChartContainer>
-                </CardContent>
-            </Card>
-
-            <Card className={kpiCardClasses}>
-                <CardHeader>
                     <CardTitle className="font-headline text-destructive">Financial Summary</CardTitle>
                     <CardDescription>Revenue totals for completed missions.</CardDescription>
                 </CardHeader>
