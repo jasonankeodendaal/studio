@@ -113,6 +113,7 @@ export default function AdminClientPage({
     try {
       await addMission(newMission);
       toast({ title: "Mission Created!", description: `Operation ${newMission.name} has been created.` });
+      router.refresh();
     } catch (error) {
       toast({ variant: "destructive", title: "Operation Failed", description: `An error occurred while creating the mission.` });
     }
@@ -122,6 +123,7 @@ export default function AdminClientPage({
     try {
       await deleteMission(missionId);
       toast({ title: "Mission Deleted", variant: "destructive" });
+      router.refresh();
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to delete mission." });
     }
@@ -132,6 +134,7 @@ export default function AdminClientPage({
       await promotePlayer(playerId, newRank);
       const player = players.find(p => p.id === playerId);
       toast({ title: "Player Promoted!", description: `${player?.codename} promoted to ${newRank}.` });
+      router.refresh();
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to promote player." });
     }
@@ -143,6 +146,7 @@ export default function AdminClientPage({
     try {
       await suspendPlayer(playerId);
       toast({ title: "Player Suspended", description: `${player.codename} has been suspended.`, variant: "destructive" });
+      router.refresh();
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to suspend player." });
     }
@@ -152,6 +156,7 @@ export default function AdminClientPage({
     try {
         await addPlayer(newPlayer);
         toast({ title: "Player Created!", description: `${newPlayer.codename} has been added to the roster.` });
+        router.refresh();
     } catch (error) {
         toast({ variant: "destructive", title: "Failed to create player." });
     }
@@ -161,6 +166,7 @@ export default function AdminClientPage({
     try {
       await addMissionType(newType);
       toast({ title: "Mission Type Added" });
+      router.refresh();
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to add Mission Type." });
     }
@@ -170,6 +176,7 @@ export default function AdminClientPage({
      try {
       await deleteMissionType(typeId);
       toast({ title: "Mission Type Deleted", variant: "destructive" });
+      router.refresh();
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to delete Mission Type." });
     }
@@ -179,6 +186,7 @@ export default function AdminClientPage({
     try {
       await addMissionTheme(newTheme);
       toast({ title: "Mission Theme Added" });
+      router.refresh();
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to add Mission Theme." });
     }
@@ -188,6 +196,7 @@ export default function AdminClientPage({
     try {
       await deleteMissionTheme(themeId);
       toast({ title: "Mission Theme Deleted", variant: "destructive" });
+      router.refresh();
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to delete Mission Theme." });
     }
@@ -197,6 +206,7 @@ export default function AdminClientPage({
     try {
       await addLocation(newLocation);
       toast({ title: "Location Added" });
+      router.refresh();
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to add location." });
     }
@@ -206,6 +216,7 @@ export default function AdminClientPage({
      try {
       await deleteLocation(locationId);
       toast({ title: "Location Deleted", variant: "destructive" });
+      router.refresh();
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to delete location." });
     }
@@ -215,6 +226,7 @@ export default function AdminClientPage({
     try {
       await addRequiredGearItem(newItem);
       toast({ title: "Gear Item Added" });
+      router.refresh();
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to add gear item." });
     }
@@ -224,6 +236,7 @@ export default function AdminClientPage({
      try {
       await deleteRequiredGearItem(itemId);
       toast({ title: "Gear Item Deleted", variant: "destructive" });
+      router.refresh();
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to delete gear item." });
     }
@@ -233,10 +246,41 @@ export default function AdminClientPage({
     try {
         await sendBroadcast(message);
         toast({ title: "Broadcast Sent!", description: "Your message has been sent to all players." });
+        router.refresh();
     } catch (error) {
         toast({ variant: "destructive", title: "Failed to send broadcast." });
     }
   };
+  
+    const handleAddInventory = async (item: Omit<InventoryItem, 'id'>) => {
+        try {
+            await addInventoryItem(item);
+            toast({ title: "Item Added", description: `${item.name} has been added to the inventory.` });
+            router.refresh();
+        } catch (error) {
+            toast({ variant: "destructive", title: "Failed to add item." });
+        }
+    };
+    
+    const handleUpdateInventory = async (itemId: string, itemData: Partial<InventoryItem>) => {
+        try {
+            await updateInventoryItem(itemId, itemData);
+            toast({ title: "Item Updated", description: `The item has been successfully updated.` });
+            router.refresh();
+        } catch (error) {
+            toast({ variant: "destructive", title: "Failed to update item." });
+        }
+    };
+    
+    const handleDeleteInventory = async (itemId: string) => {
+        try {
+            await deleteInventoryItem(itemId);
+            toast({ title: "Item Deleted", variant: "destructive" });
+            router.refresh();
+        } catch (error) {
+            toast({ variant: "destructive", title: "Failed to delete item." });
+        }
+    };
 
 
   return (
@@ -297,9 +341,9 @@ export default function AdminClientPage({
                 <Section title="Inventory Management" description="Track, manage, and assign all organizational assets.">
                     <InventoryPage
                         inventoryItems={inventory}
-                        onAddItem={addInventoryItem}
-                        onUpdateItem={updateInventoryItem}
-                        onDeleteItem={deleteInventoryItem}
+                        onAddItem={handleAddInventory}
+                        onUpdateItem={handleUpdateInventory}
+                        onDeleteItem={handleDeleteInventory}
                     />
                 </Section>
               </TabsContent>
