@@ -149,3 +149,11 @@ export type Supplier = {
   websiteUrl?: string;
   logoUrl?: string;
 };
+
+export type Sponsor = {
+  id: string;
+  name: string;
+  logoUrl: string;
+  sponsorshipDetails: string;
+  gratitudeMessage: string;
+};

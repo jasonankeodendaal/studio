@@ -4,7 +4,7 @@
 import { db, storage } from '@/lib/firebase/config';
 import { collection, doc, addDoc, updateDoc, deleteDoc, getDocs, query, where, writeBatch, getDoc, runTransaction, setDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import type { Broadcast, Mission, Player, Rank, RequiredGearItem, RegisteredPlayer, InventoryItem, RentalRecord, GeneratedAsset, Supplier, Team } from "@/lib/types";
+import type { Broadcast, Mission, Player, Rank, RequiredGearItem, RegisteredPlayer, InventoryItem, RentalRecord, GeneratedAsset, Supplier, Team, Sponsor } from "@/lib/types";
 import { MissionType, Theme } from "@/components/admin/manage-mission-types";
 import type { LocationType } from "@/app/admin/admin-client-page";
 import type { MissionLogEvent } from "@/components/admin/mission/mission-log";
@@ -113,6 +113,12 @@ export const getSuppliers = async (): Promise<Supplier[]> => {
     const snapshot = await getDocs(collection(db, 'suppliers'));
     return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Supplier));
 };
+
+export const getSponsors = async (): Promise<Sponsor[]> => {
+    const snapshot = await getDocs(collection(db, 'sponsors'));
+    return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Sponsor));
+};
+
 
 export const uploadImage = async (file: File, path: string): Promise<string> => {
     const storageRef = ref(storage, path);
@@ -583,4 +589,14 @@ export const getRanks = async (): Promise<Rank[]> => {
 export const updateRank = async (rankId: string, data: Partial<Rank>) => {
     const rankRef = doc(db, 'ranks', rankId);
     await updateDoc(rankRef, data);
+};
+
+// -- SPONSORS --
+export const addSponsor = async (sponsor: Omit<Sponsor, 'id'>): Promise<string> => {
+    const docRef = await addDoc(collection(db, 'sponsors'), sponsor);
+    return docRef.id;
+};
+
+export const deleteSponsor = async (sponsorId: string) => {
+    await deleteDoc(doc(db, 'sponsors', sponsorId));
 };

@@ -37,12 +37,14 @@ import {
     addSupplier,
     updateSupplier,
     deleteSupplier,
+    addSponsor,
+    deleteSponsor,
 } from "@/services/localDataService";
 import { useToast } from "@/hooks/use-toast";
 import { BroadcastForm } from "@/components/admin/broadcast-form";
 import { ManageRequiredGear } from "@/components/admin/manage-required-gear";
-import type { Mission, Player, RequiredGearItem, InventoryItem, Broadcast, GeneratedAsset, Rank, Supplier } from "@/lib/types";
-import { ClipboardList, BarChart, Users, Trophy, Settings, Sparkles, LogOut, Package, Euro, Trash2, MapPin, Shirt, Shield, Flag, Library, ImageIcon, Clapperboard, SlidersHorizontal, Building, Save, Tag, Rss, Banknote, HelpCircle, Truck, Info } from "lucide-react";
+import type { Mission, Player, RequiredGearItem, InventoryItem, Broadcast, GeneratedAsset, Rank, Supplier, Sponsor } from "@/lib/types";
+import { ClipboardList, BarChart, Users, Trophy, Settings, Sparkles, LogOut, Package, Euro, Trash2, MapPin, Shirt, Shield, Flag, Library, ImageIcon, Clapperboard, SlidersHorizontal, Building, Save, Tag, Rss, Banknote, HelpCircle, Truck, Info, Handshake } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -60,6 +62,7 @@ import { ManageSuppliers } from "@/components/admin/manage-suppliers";
 import { PlayerLeaderboard } from "@/components/admin/analytics/player-leaderboard";
 import { FinancialAnalytics } from "@/components/admin/analytics/financial-analytics";
 import { AdminBackground } from "@/components/background/AdminBackground";
+import { ManageSponsors } from "@/components/admin/manage-sponsors";
 
 
 const RandIcon = (props: React.SVGProps<SVGSVGElement>) => (
@@ -112,12 +115,15 @@ type AdminClientPageProps = {
     settings: { [key: string]: any };
     ranks: Rank[];
     suppliers: Supplier[];
+    sponsors: Sponsor[];
 };
 
-const SettingsSection = ({ title, description, children }: { title: string, description: string, children: React.ReactNode }) => (
+const SettingsSection = ({ title, description, children, icon: Icon }: { title: string, description: string, children: React.ReactNode, icon?: React.ElementType }) => (
     <Card className="bg-card/80 backdrop-blur-sm">
         <CardHeader>
-            <CardTitle className="font-headline text-destructive">{title}</CardTitle>
+            <CardTitle className="font-headline text-destructive flex items-center gap-2">
+               {Icon && <Icon />} {title}
+            </CardTitle>
             <CardDescription>{description}</CardDescription>
         </CardHeader>
         <CardContent>
@@ -153,7 +159,8 @@ export default function AdminClientPage({
     generatedAssets,
     settings: initialSettings,
     ranks: initialRanks,
-    suppliers
+    suppliers,
+    sponsors,
 }: AdminClientPageProps) {
   const router = useRouter();
   const { toast } = useToast();
@@ -420,6 +427,17 @@ export default function AdminClientPage({
         router.refresh();
     };
 
+    const handleAddSponsor = async (sponsor: Omit<Sponsor, 'id'>) => {
+        await addSponsor(sponsor);
+        toast({ title: "Sponsor Added" });
+        router.refresh();
+    };
+
+    const handleDeleteSponsor = async (id: string) => {
+        await deleteSponsor(id);
+        toast({ title: "Sponsor Removed", variant: "destructive" });
+        router.refresh();
+    };
 
     const activeMissionTypes = missionTypes.filter(mt => !mt.isDeleted);
     const deletedMissionTypes = missionTypes.filter(mt => mt.isDeleted);
@@ -647,7 +665,7 @@ export default function AdminClientPage({
 
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                         <div className="lg:col-span-1 space-y-8">
-                            <SettingsSection title="Company Details" description="Manage your organization's brand and contact information.">
+                            <SettingsSection title="Company Details" description="Manage your organization's brand and contact information." icon={Building}>
                                 <div className="space-y-4">
                                     <div>
                                         <Label htmlFor="companyName">Company Name</Label>
@@ -685,7 +703,7 @@ export default function AdminClientPage({
                                 </div>
                             </SettingsSection>
                             
-                            <SettingsSection title="Payment & Financials" description="Configure currency and banking details for invoices.">
+                            <SettingsSection title="Payment & Financials" description="Configure currency and banking details for invoices." icon={Banknote}>
                                 <div className="space-y-4">
                                      <div>
                                         <Label htmlFor="currencySymbol">Currency Symbol</Label>
@@ -717,27 +735,10 @@ export default function AdminClientPage({
                                     </div>
                                 </div>
                             </SettingsSection>
-
-                            <SettingsSection title="Default Values" description="Set default values for new missions.">
-                                <div className="space-y-4">
-                                    <div>
-                                        <Label htmlFor="defaultCommander">Default Event Host</Label>
-                                        <Input id="defaultCommander" value={settings.defaultCommander || ''} onChange={(e) => handleSettingsChange('defaultCommander', e.target.value)} />
-                                    </div>
-                                    <div>
-                                        <Label htmlFor="defaultGameFee">Default Game Fee ({settings.currencySymbol || 'R'})</Label>
-                                        <Input id="defaultGameFee" type="number" value={settings.defaultGameFee || 0} onChange={(e) => handleSettingsChange('defaultGameFee', Number(e.target.value))} />
-                                    </div>
-                                    <div>
-                                        <Label htmlFor="defaultDeathPenalty">Default Death Penalty (XP)</Label>
-                                        <Input id="defaultDeathPenalty" type="number" value={settings.defaultDeathPenalty || 0} onChange={(e) => handleSettingsChange('defaultDeathPenalty', Number(e.target.value))} />
-                                    </div>
-                                </div>
-                            </SettingsSection>
                         </div>
 
                         <div className="lg:col-span-2 space-y-8">
-                            <SettingsSection title="Rank System" description="Edit rank names and the XP required to achieve them.">
+                            <SettingsSection title="Rank System" description="Edit rank names and the XP required to achieve them." icon={Trophy}>
                                 <div className="flex items-start gap-2 bg-blue-950/50 border border-blue-400/50 text-blue-200 p-4 rounded-md mb-4">
                                     <HelpCircle className="h-8 w-8 mt-1 flex-shrink-0" />
                                     <div>
@@ -774,7 +775,14 @@ export default function AdminClientPage({
                                     ))}
                                 </div>
                             </SettingsSection>
-                            <SettingsSection title="System Overview & Capabilities" description="A summary of the core features of the BOSJOL Tactical Ops Center.">
+                            <SettingsSection title="Sponsorships" description="Manage your organization's sponsors and partners." icon={Handshake}>
+                                <ManageSponsors
+                                    sponsors={sponsors}
+                                    onAdd={handleAddSponsor}
+                                    onDelete={handleDeleteSponsor}
+                                />
+                            </SettingsSection>
+                            <SettingsSection title="System Overview" description="A summary of the core features of this application." icon={Info}>
                                 <div className="space-y-4 text-sm text-muted-foreground">
                                     <p>This application is an all-in-one command center designed to manage every aspect of your airsoft organization.</p>
                                     
