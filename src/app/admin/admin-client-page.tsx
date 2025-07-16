@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import * as React from "react";
@@ -65,7 +64,7 @@ const RandIcon = (props: React.SVGProps<SVGSVGElement>) => (
     xmlns="http://www.w3.org/2000/svg"
     width="24"
     height="24"
-    viewBox="0 0 24 24"
+    viewBox="0 0 24"
     fill="none"
     stroke="currentColor"
     strokeWidth="2"
@@ -457,7 +456,7 @@ export default function AdminClientPage({
               <TabsList className="hidden md:grid w-full grid-cols-8">
                 <TabsTrigger value="missions">Missions</TabsTrigger>
                 <TabsTrigger value="inventory">Inventory</TabsTrigger>
-                <TabsTrigger value="finance">Finance & Analytics</TabsTrigger>
+                <TabsTrigger value="finance">Finance</TabsTrigger>
                 <TabsTrigger value="logs">Player Logs</TabsTrigger>
                 <TabsTrigger value="promotions">Rank Promotions</TabsTrigger>
                 <TabsTrigger value="config">Configuration</TabsTrigger>
@@ -704,7 +703,7 @@ export default function AdminClientPage({
                                 </div>
                             </SettingsSection>
                             
-                            <SettingsSection title="Payment & Financials" description="Configure currency and payment details.">
+                            <SettingsSection title="Payment &amp; Financials" description="Configure currency and payment details.">
                                 <div className="space-y-4">
                                     <div>
                                         <Label htmlFor="currencySymbol">Currency Symbol</Label>
