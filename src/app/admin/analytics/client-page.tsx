@@ -172,12 +172,12 @@ export default function AnalyticsClientPage({ missions, players }: { missions: M
     return (
         <div className="text-foreground">
                 <header className="mb-8">
-                    <h1 className="font-headline text-3xl md:text-5xl font-bold tracking-wider text-white">Analytics & Performance</h1>
+                    <h1 className="font-headline text-3xl md:text-5xl font-bold tracking-wider text-white">Analytics &amp; Performance</h1>
                     <p className="text-muted-foreground">Deep dive into mission and player statistics.</p>
                 </header>
 
                 {/* KPI Cards */}
-                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-8">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
                     <Card className={kpiCardClasses}>
                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                             <CardTitle className="text-sm font-medium">Total Revenue (Completed)</CardTitle>
@@ -375,4 +375,5 @@ export default function AnalyticsClientPage({ missions, players }: { missions: M
                 </div>
         </div>
     );
-}
+
+    
