@@ -113,7 +113,11 @@ export default function AdminClientPage({
   const { toast } = useToast();
 
   const handleTabChange = (value: string) => {
-    router.push(`/admin?tab=${value}`);
+    if (value === 'settings') {
+      router.push('/admin/settings');
+    } else {
+      router.push(`/admin?tab=${value}`);
+    }
   };
   
   const handleAddMission = async (newMission: Omit<Mission, 'id'>) => {
@@ -498,19 +502,7 @@ export default function AdminClientPage({
                  </Section>
               </TabsContent>
 
-              <TabsContent value="settings" className="mt-6">
-                <Section title="Application Settings" description="Configure global application settings.">
-                    <Card className="bg-black/50 backdrop-blur-sm border-white/20">
-                        <CardHeader>
-                            <CardTitle>Coming Soon</CardTitle>
-                            <CardDescription>This section is under construction.</CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <p>Global settings for the Tactical Ops Center will be managed here in a future update.</p>
-                        </CardContent>
-                    </Card>
-                </Section>
-              </TabsContent>
+              {/* Settings Tab Content is now handled by its own page */}
             </Tabs>
         </main>
          <MobileFooterNav 

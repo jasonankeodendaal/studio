@@ -67,6 +67,7 @@ export type Player = {
 };
 
 export type Rank = {
+  id?: string;
   name: string;
   xp: number;
   style: BadgeStyle;

@@ -2,7 +2,7 @@
 'use server';
 
 import { db, storage } from '@/lib/firebase/config';
-import { collection, doc, addDoc, updateDoc, deleteDoc, getDocs, query, where, writeBatch, getDoc, runTransaction } from 'firebase/firestore';
+import { collection, doc, addDoc, updateDoc, deleteDoc, getDocs, query, where, writeBatch, getDoc, runTransaction, setDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import type { Broadcast, Mission, Player, Rank, RequiredGearItem, RegisteredPlayer, InventoryItem, RentalRecord, GeneratedAsset } from "@/lib/types";
 import { MissionType, Theme } from "@/components/admin/manage-mission-types";
@@ -711,4 +711,48 @@ export const updateInventoryItem = async (itemId: string, itemData: Partial<Inve
 
 export const deleteInventoryItem = async (itemId: string) => {
     await deleteDoc(doc(db, 'inventory', itemId));
+};
+
+// -- SETTINGS --
+export const getSettings = async (): Promise<{ [key: string]: any }> => {
+    const settingsRef = doc(db, 'app_settings', 'global');
+    const docSnap = await getDoc(settingsRef);
+    if (docSnap.exists()) {
+        return docSnap.data();
+    }
+    // Return default settings if none are found
+    return {
+        companyName: "BOSJOL Tactical Ops",
+        companySlogan: "Squad management and mission planning for airsoft enthusiasts.",
+        logoUrl: "",
+        defaultCommander: "Cmdr. van der Merwe",
+        defaultGameFee: 250,
+        defaultDeathPenalty: 10,
+    };
+};
+
+export const updateSettings = async (settings: { [key: string]: any }) => {
+    const settingsRef = doc(db, 'app_settings', 'global');
+    await setDoc(settingsRef, settings, { merge: true });
+};
+
+export const getRanks = async (): Promise<Rank[]> => {
+    const snapshot = await getDocs(query(collection(db, 'ranks')));
+    if (snapshot.empty) {
+        // If no ranks in DB, populate from mock data and return that
+        const batch = writeBatch(db);
+        mockRanks.forEach((rank, index) => {
+            const rankRef = doc(db, 'ranks', `rank_${index}`);
+            batch.set(rankRef, rank);
+        });
+        await batch.commit();
+        return mockRanks.map((r, i) => ({...r, id: `rank_${i}`}));
+    }
+    const ranks = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Rank));
+    return ranks.sort((a, b) => a.xp - b.xp);
+};
+
+export const updateRank = async (rankId: string, data: Partial<Rank>) => {
+    const rankRef = doc(db, 'ranks', rankId);
+    await updateDoc(rankRef, data);
 };
