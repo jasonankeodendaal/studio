@@ -18,29 +18,29 @@ type SettingsClientPageProps = {
     ranks: Rank[];
 };
 
-const Section = ({ title, description, children, actions }: { title: string, description: string, children: React.ReactNode, actions?: React.ReactNode }) => (
-    <Card>
-        <CardHeader>
-            <div className="flex justify-between items-start">
-                <div>
-                    <CardTitle className="font-headline text-destructive">{title}</CardTitle>
-                    <CardDescription>{description}</CardDescription>
-                </div>
-                {actions}
-            </div>
-        </CardHeader>
-        <CardContent>
-            {children}
-        </CardContent>
-    </Card>
-);
-
 export default function SettingsClientPage({ settings: initialSettings, ranks: initialRanks }: SettingsClientPageProps) {
     const router = useRouter();
     const { toast } = useToast();
     const [settings, setSettings] = React.useState(initialSettings);
     const [ranks, setRanks] = React.useState(initialRanks);
     const [isSaving, setIsSaving] = React.useState(false);
+
+    const Section = ({ title, description, children, actions }: { title: string, description: string, children: React.ReactNode, actions?: React.ReactNode }) => (
+        <Card>
+            <CardHeader>
+                <div className="flex justify-between items-start">
+                    <div>
+                        <CardTitle className="font-headline text-destructive">{title}</CardTitle>
+                        <CardDescription>{description}</CardDescription>
+                    </div>
+                    {actions}
+                </div>
+            </CardHeader>
+            <CardContent>
+                {children}
+            </CardContent>
+        </Card>
+    );
 
     const handleSettingsChange = (key: string, value: any) => {
         setSettings(prev => ({ ...prev, [key]: value }));
