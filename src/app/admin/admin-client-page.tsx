@@ -439,7 +439,7 @@ export default function AdminClientPage({
                     <span className="hidden sm:inline ml-2">Logout</span>
                 </Button>
                 <div className="flex items-center gap-4">
-                  <Image src="https://iili.io/FXMqacX.png" alt="Bosjol Logo" width={40} height={40} />
+                  <Image src="https://iili.io/FXMqacX.png" alt="Bosjol Logo" width={60} height={60} />
                   <h1 className="font-headline text-3xl font-bold tracking-wider text-white">
                       Admin Command
                   </h1>
@@ -689,7 +689,7 @@ export default function AdminClientPage({
                                     </div>
                                     <div>
                                         <Label htmlFor="companyPhone">Phone</Label>
-                                        <Input id="companyPhone" value={settings.phone || ''} onChange={(e) => handleSettingsChange('phone', e.target.value)} />
+                                        <Input id="companyPhone" value={settings.phone || ''} onChange={(e) => handleSettingsChange('companyPhone', e.target.value)} />
                                     </div>
                                     <div>
                                         <Label htmlFor="companyEmail">Email</Label>
