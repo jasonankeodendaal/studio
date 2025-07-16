@@ -2,90 +2,129 @@
 "use client";
 
 import * as React from "react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import type { Player, Rank } from "@/lib/types";
 import { RankIcon } from "../rank-icon";
 import { ranks } from "@/lib/mock-data";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from "@/components/ui/carousel";
-import { Separator } from "../ui/separator";
-import { Award, BarChart, Gem, Trophy, UserCheck } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Progress } from "@/components/ui/progress";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { ArrowUpCircle } from "lucide-react";
 
 type RankPromotionsProps = {
   players: Player[];
   onPromotePlayer: (playerId: string, newRank: string) => void;
 };
 
-const tiers = {
-    "Tier 1: Recruits": ranks.slice(0, 7),
-    "Tier 2: Fighters": ranks.slice(7, 14),
-    "Tier 3: Leaders": ranks.slice(14, 22),
-    "Tier 4: Legends": ranks.slice(22, 32),
-    "Tier 5: Mythic Prestige": ranks.slice(32),
-};
+const getNextRank = (currentRankName: string): Rank | null => {
+    const currentRankIndex = ranks.findIndex(r => r.name === currentRankName);
+    if (currentRankIndex === -1 || currentRankIndex + 1 >= ranks.length) {
+      return null;
+    }
+    return ranks[currentRankIndex + 1];
+}
 
 export function RankPromotions({ players, onPromotePlayer }: RankPromotionsProps) {
-    const [api, setApi] = React.useState<CarouselApi>()
-    const [current, setCurrent] = React.useState(0)
-    const [count, setCount] = React.useState(0)
-    
-    React.useEffect(() => {
-        if (!api) return;
-
-        setCount(api.scrollSnapList().length);
-        setCurrent(api.selectedScrollSnap() + 1);
-
-        api.on("select", () => {
-            setCurrent(api.selectedScrollSnap() + 1);
-        });
-    }, [api]);
+  
+  const playersByRank: { [key: string]: Player[] } = ranks.reduce((acc, rank) => {
+    acc[rank.name] = players.filter(p => p.rank === rank.name);
+    return acc;
+  }, {} as { [key: string]: Player[] });
 
   return (
     <>
-      <Card className="bg-transparent border-none shadow-none">
-        <CardContent className="p-0">
-          <Carousel 
-            setApi={setApi} 
-            className="w-full"
-            opts={{
-                align: "start",
-            }}
-          >
-            <CarouselContent>
-              {Object.entries(tiers).map(([tierName, tierRanks]) =>
-                tierRanks.map((rank, index) => (
-                  <CarouselItem key={rank.name} className="basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5">
-                    <div className="p-1 h-full">
-                       <div className="flex flex-col items-center justify-between text-center bg-card/50 backdrop-blur-sm border-white/20 p-4 rounded-lg h-full">
-                         {index === 0 && (
-                            <p className="text-xs font-bold text-destructive tracking-widest uppercase absolute -top-2 bg-background px-2">{tierName}</p>
-                         )}
-                         <div className="flex-grow flex flex-col items-center justify-center">
-                            <RankIcon rankName={rank.name} className="w-24 h-24 md:w-32 md:h-32 my-4" />
-                            <h3 className="font-headline text-lg text-white">{rank.name}</h3>
-                         </div>
-                         <p className="font-mono text-sm text-primary">{rank.xp.toLocaleString()}+ XP</p>
-                       </div>
-                    </div>
-                  </CarouselItem>
-                ))
-              )}
-            </CarouselContent>
-            <CarouselPrevious className="left-0 md:-left-12" />
-            <CarouselNext className="right-0 md:-right-12" />
-          </Carousel>
+      <Card className="bg-black/50 backdrop-blur-sm border-white/20">
+        <CardHeader>
+          <CardTitle className="font-headline text-destructive">Rank Promotions &amp; Progression</CardTitle>
+          <CardDescription>
+            This is the complete list of all available ranks and the XP required to achieve them. Promotions are awarded automatically as players earn XP, but can be manually overridden.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ScrollArea className="h-[60vh] pr-4">
+            <Accordion type="single" collapsible className="w-full">
+              {ranks.map((rank) => {
+                const playersAtThisRank = playersByRank[rank.name] || [];
+                const nextRank = getNextRank(rank.name);
+
+                return (
+                  <AccordionItem value={rank.name} key={rank.name}>
+                    <AccordionTrigger>
+                      <div className="flex items-center gap-4">
+                        <RankIcon rankName={rank.name} className="h-10 w-10" />
+                        <div>
+                          <h3 className="text-lg font-semibold">{rank.name}</h3>
+                          <p className="text-sm text-muted-foreground">{rank.xp.toLocaleString()} XP Required</p>
+                        </div>
+                      </div>
+                    </AccordionTrigger>
+                    <AccordionContent>
+                      {playersAtThisRank.length > 0 ? (
+                        <div className="p-4 bg-muted/30 rounded-md">
+                          <h4 className="font-semibold mb-2">Players at this rank ({playersAtThisRank.length}):</h4>
+                          <Table>
+                            <TableHeader>
+                              <TableRow>
+                                <TableHead>Player</TableHead>
+                                <TableHead>Progress to {nextRank?.name || 'Max Rank'}</TableHead>
+                                <TableHead className="text-right">Action</TableHead>
+                              </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                              {playersAtThisRank.map(player => {
+                                const xpForNextRank = nextRank ? nextRank.xp - rank.xp : 0;
+                                const xpGainedInCurrentRank = player.xp - rank.xp;
+                                const progressPercentage = xpForNextRank > 0 ? (xpGainedInCurrentRank / xpForNextRank) * 100 : 100;
+
+                                return (
+                                  <TableRow key={player.id}>
+                                    <TableCell>
+                                      <div className="flex items-center gap-2">
+                                        <Avatar className="h-8 w-8">
+                                          <AvatarImage src={player.avatar} alt={player.codename} />
+                                          <AvatarFallback>{player.codename.charAt(0)}</AvatarFallback>
+                                        </Avatar>
+                                        {player.codename}
+                                      </div>
+                                    </TableCell>
+                                    <TableCell>
+                                      <div className="flex items-center gap-2">
+                                        <Progress value={progressPercentage} className="w-40" />
+                                        <span className="text-xs text-muted-foreground font-mono">
+                                            {xpGainedInCurrentRank.toLocaleString()} / {xpForNextRank.toLocaleString()} XP
+                                        </span>
+                                      </div>
+                                    </TableCell>
+                                    <TableCell className="text-right">
+                                      {nextRank && (
+                                        <Button
+                                          variant="outline"
+                                          size="sm"
+                                          onClick={() => onPromotePlayer(player.id, nextRank.name)}
+                                        >
+                                          <ArrowUpCircle />
+                                          Promote Manually
+                                        </Button>
+                                      )}
+                                    </TableCell>
+                                  </TableRow>
+                                )
+                              })}
+                            </TableBody>
+                          </Table>
+                        </div>
+                      ) : (
+                        <p className="text-center text-muted-foreground text-sm py-4">No players currently at this rank.</p>
+                      )}
+                    </AccordionContent>
+                  </AccordionItem>
+                );
+              })}
+            </Accordion>
+          </ScrollArea>
         </CardContent>
       </Card>
     </>
