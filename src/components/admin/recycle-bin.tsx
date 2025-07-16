@@ -2,7 +2,6 @@
 "use client";
 
 import * as React from "react";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Trash2, RotateCcw } from "lucide-react";
@@ -31,15 +30,15 @@ type RecycleBinProps = {
 const DeletedItem = ({ item, onRestore, onDelete }: { item: MissionType | Theme, onRestore: (id: string) => void, onDelete: (id: string, permanent: boolean) => void }) => {
     return (
         <div className="flex items-center justify-between p-2 rounded-md bg-muted/50">
-            <span className="font-medium">{item.name}</span>
+            <span className="font-medium text-sm">{item.name}</span>
             <div className="space-x-2">
-                <Button variant="outline" size="sm" onClick={() => onRestore(item.id!)}>
-                    <RotateCcw className="mr-2 h-4 w-4" /> Restore
+                <Button variant="outline" size="xs" onClick={() => onRestore(item.id!)}>
+                    <RotateCcw className="mr-2 h-3 w-3" /> Restore
                 </Button>
                 <AlertDialog>
                     <AlertDialogTrigger asChild>
-                        <Button variant="destructive" size="sm">
-                            <Trash2 className="mr-2 h-4 w-4" /> Delete Forever
+                        <Button variant="destructive" size="xs">
+                            <Trash2 className="mr-2 h-3 w-3" /> Delete
                         </Button>
                     </AlertDialogTrigger>
                     <AlertDialogContent>
@@ -87,28 +86,32 @@ export function RecycleBin({
                 {!hasDeletedItems ? (
                     <p className="text-center text-muted-foreground py-8">The recycle bin is empty.</p>
                 ) : (
-                    <Accordion type="multiple" className="w-full">
-                        {deletedMissionTypes.length > 0 && (
-                             <AccordionItem value="mission-types">
-                                <AccordionTrigger>Deleted Mission Types ({deletedMissionTypes.length})</AccordionTrigger>
-                                <AccordionContent className="space-y-2">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <h3 className="font-semibold mb-2">Deleted Mission Types ({deletedMissionTypes.length})</h3>
+                            {deletedMissionTypes.length > 0 ? (
+                                <div className="space-y-2 p-2 border rounded-md">
                                     {deletedMissionTypes.map(item => (
                                         <DeletedItem key={item.id} item={item} onRestore={onRestoreType} onDelete={onDeleteType} />
                                     ))}
-                                </AccordionContent>
-                            </AccordionItem>
-                        )}
-                        {deletedMissionThemes.length > 0 && (
-                            <AccordionItem value="mission-themes">
-                                <AccordionTrigger>Deleted Mission Themes ({deletedMissionThemes.length})</AccordionTrigger>
-                                <AccordionContent className="space-y-2">
+                                </div>
+                            ) : (
+                                <p className="text-sm text-muted-foreground p-4 text-center border rounded-md border-dashed">None</p>
+                            )}
+                        </div>
+                        <div>
+                            <h3 className="font-semibold mb-2">Deleted Mission Themes ({deletedMissionThemes.length})</h3>
+                            {deletedMissionThemes.length > 0 ? (
+                                <div className="space-y-2 p-2 border rounded-md">
                                     {deletedMissionThemes.map(item => (
                                          <DeletedItem key={item.id} item={item} onRestore={onRestoreTheme} onDelete={onDeleteTheme} />
                                     ))}
-                                </AccordionContent>
-                            </AccordionItem>
-                        )}
-                    </Accordion>
+                                </div>
+                            ) : (
+                                <p className="text-sm text-muted-foreground p-4 text-center border rounded-md border-dashed">None</p>
+                            )}
+                        </div>
+                    </div>
                 )}
             </CardContent>
         </Card>
