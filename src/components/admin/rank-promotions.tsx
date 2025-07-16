@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import * as React from "react";
@@ -18,8 +17,9 @@ import {
   DialogDescription,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
+import { Separator } from "../ui/separator";
 
 
 type RankPromotionsProps = {
@@ -69,39 +69,39 @@ export function RankPromotions({ players, onPromotePlayer }: RankPromotionsProps
                  <CardDescription>
                     This is a preview of the rank structure. Click any badge for details. See the full list below.
                 </CardDescription>
-                <Tabs defaultValue={Object.keys(tiers)[0]} className="w-full">
-                    <TabsList className="grid w-full grid-cols-3 md:grid-cols-5 text-xs h-auto flex-wrap">
-                        {Object.keys(tiers).map((tierName, index) => (
-                           <TabsTrigger key={tierName} value={tierName} className="h-full py-1.5 text-xs leading-tight">Tier {index + 1}</TabsTrigger>
+                <Carousel
+                    opts={{
+                        align: "start",
+                    }}
+                    className="w-full"
+                >
+                    <CarouselContent>
+                         {Object.values(tiers).flat().map((rank, index) => (
+                            <CarouselItem key={index} className="basis-1/2 md:basis-1/3 p-4">
+                                <Dialog>
+                                    <DialogTrigger asChild>
+                                        <Button variant="ghost" className="h-auto w-full p-1 flex flex-col items-center justify-center rounded-md hover:bg-muted/50 aspect-square">
+                                            <RankIcon rankName={rank.name} className="w-full h-full p-2"/>
+                                        </Button>
+                                    </DialogTrigger>
+                                    <DialogContent className="sm:max-w-md">
+                                        <DialogHeader className="items-center text-center">
+                                            <RankIcon rankName={rank.name} className="h-24 w-24 mb-4"/>
+                                            <DialogTitle className="text-2xl font-headline text-primary">{rank.name}</DialogTitle>
+                                            <DialogDescription className="text-lg font-mono">{rank.xp.toLocaleString()} XP Required</DialogDescription>
+                                        </DialogHeader>
+                                        <div className="text-center text-sm text-muted-foreground">
+                                            <p className="font-bold">{getTierForRank(rank)}</p>
+                                            <p>{tierDescriptions[getTierForRank(rank)]}</p>
+                                        </div>
+                                    </DialogContent>
+                                </Dialog>
+                            </CarouselItem>
                         ))}
-                    </TabsList>
-                    {Object.entries(tiers).map(([tierName, tierRanks]) => (
-                        <TabsContent key={tierName} value={tierName} className="mt-4">
-                            <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-7 gap-4">
-                                {tierRanks.map(rank => (
-                                     <Dialog key={rank.name}>
-                                        <DialogTrigger asChild>
-                                            <Button variant="ghost" className="h-auto w-full p-1 flex items-center justify-center rounded-md hover:bg-muted/50 aspect-square">
-                                                <RankIcon rankName={rank.name} className="w-full h-full"/>
-                                            </Button>
-                                        </DialogTrigger>
-                                        <DialogContent className="sm:max-w-md">
-                                            <DialogHeader className="items-center text-center">
-                                                <RankIcon rankName={rank.name} className="h-24 w-24 mb-4"/>
-                                                <DialogTitle className="text-2xl font-headline text-primary">{rank.name}</DialogTitle>
-                                                <DialogDescription className="text-lg font-mono">{rank.xp.toLocaleString()} XP Required</DialogDescription>
-                                            </DialogHeader>
-                                            <div className="text-center text-sm text-muted-foreground">
-                                                <p className="font-bold">{getTierForRank(rank)}</p>
-                                                <p>{tierDescriptions[getTierForRank(rank)]}</p>
-                                            </div>
-                                        </DialogContent>
-                                    </Dialog>
-                                ))}
-                            </div>
-                        </TabsContent>
-                    ))}
-                </Tabs>
+                    </CarouselContent>
+                    <CarouselPrevious className="ml-12" />
+                    <CarouselNext className="mr-12" />
+                </Carousel>
             </div>
         </CardContent>
         <CardContent>
@@ -142,3 +142,4 @@ export function RankPromotions({ players, onPromotePlayer }: RankPromotionsProps
     </Card>
   );
 }
+
