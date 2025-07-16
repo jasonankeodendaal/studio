@@ -453,13 +453,22 @@ export const addGeneratedAsset = async (asset: Omit<GeneratedAsset, 'id'>) => {
 
 // INVENTORY SERVICE FUNCTIONS
 export const addInventoryItem = async (item: Omit<InventoryItem, 'id'>): Promise<string> => {
-    const docRef = await addDoc(collection(db, 'inventory'), item);
+    const newItem = { ...item };
+    if (newItem.supplierId === 'none') {
+        newItem.supplierId = undefined;
+    }
+    const docRef = await addDoc(collection(db, 'inventory'), newItem);
     return docRef.id;
 };
 
 export const updateInventoryItem = async (itemId: string, itemData: Partial<InventoryItem>) => {
     const itemRef = doc(db, 'inventory', itemId);
     const updateData = { ...itemData };
+
+    if (updateData.supplierId === 'none') {
+        updateData.supplierId = undefined;
+        updateData.supplierName = undefined;
+    }
 
     // Recalculate derived fields if necessary
     const itemDoc = await getDoc(itemRef);

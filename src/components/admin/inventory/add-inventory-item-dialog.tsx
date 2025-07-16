@@ -295,7 +295,7 @@ export function AddInventoryItemDialog({ isOpen, onOpenChange, onAddItem, item, 
                         </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                        <SelectItem value="">None</SelectItem>
+                        <SelectItem value="none">None</SelectItem>
                         {suppliers.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
                     </SelectContent>
                     </Select>
