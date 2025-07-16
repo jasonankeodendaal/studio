@@ -10,7 +10,6 @@ import { ManageMissionThemes } from "@/components/admin/manage-mission-themes";
 import { ManageLocations } from "@/components/admin/manage-locations";
 import { PlayerLogs } from "@/components/admin/player-logs";
 import {
-    useData,
     addMission,
     deleteMission,
     promotePlayer,
@@ -32,7 +31,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { BroadcastForm } from "@/components/admin/broadcast-form";
 import { ManageRequiredGear } from "@/components/admin/manage-required-gear";
-import type { Mission, Player, RequiredGearItem, InventoryItem } from "@/lib/types";
+import type { Mission, Player, RequiredGearItem, InventoryItem, Broadcast } from "@/lib/types";
 import { ClipboardList, BarChart, Users, Trophy, Settings, Sparkles, LogOut, Package, Euro } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -42,7 +41,6 @@ import { MarketingImageGenerator } from "@/components/admin/marketing-image-gene
 import { MobileFooterNav } from "@/components/admin/mobile-footer-nav";
 import { BriefingVideoGenerator } from "@/components/admin/briefing-video-generator";
 import { InventoryPage } from "@/components/admin/inventory/inventory-page";
-import { Loader2 } from "lucide-react";
 
 export type LocationType = {
   id: string;
@@ -50,6 +48,18 @@ export type LocationType = {
   address: string;
   mapUrl?: string;
   imageUrl?: string;
+};
+
+type AdminClientPageProps = {
+    initialTab: string;
+    missions: Mission[];
+    players: Player[];
+    missionTypes: MissionType[];
+    missionThemes: Theme[];
+    locations: LocationType[];
+    requiredGearItems: RequiredGearItem[];
+    inventory: InventoryItem[];
+    broadcasts: Broadcast[];
 };
 
 const ConfigCard = ({ children, className }: { children: React.ReactNode, className?: string }) => (
@@ -81,14 +91,22 @@ const navSections = [
 ];
 
 
-export default function AdminClientPage({ initialTab }: { initialTab: string }) {
+export default function AdminClientPage({ 
+    initialTab,
+    missions,
+    players,
+    missionTypes,
+    missionThemes,
+    locations,
+    requiredGearItems,
+    inventory
+}: AdminClientPageProps) {
   const router = useRouter();
   const { toast } = useToast();
-  
-  const { dataLoaded, missions, players, missionTypes, missionThemes, locations, requiredGearItems, inventory } = useData();
 
   const handleTabChange = (value: string) => {
-    router.push(`/admin?tab=${value}`, { scroll: false });
+    // We use router.push to trigger a navigation, which will re-render the server component
+    router.push(`/admin?tab=${value}`);
   };
   
   const handleAddMission = async (newMission: Omit<Mission, 'id'>) => {
@@ -220,14 +238,6 @@ export default function AdminClientPage({ initialTab }: { initialTab: string }) 
     }
   };
 
-   if (!dataLoaded) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
-        <Loader2 className="h-8 w-8 animate-spin" />
-        <p className="ml-2">Loading Command Center...</p>
-      </div>
-    );
-  }
 
   return (
       <div className="relative flex min-h-screen flex-col bg-background text-foreground">
@@ -295,7 +305,7 @@ export default function AdminClientPage({ initialTab }: { initialTab: string }) 
               </TabsContent>
 
               <TabsContent value="finance" className="mt-6">
-                  <AnalyticsClientPage />
+                  <AnalyticsClientPage missions={missions} players={players} />
               </TabsContent>
               
               <TabsContent value="logs" className="mt-6">

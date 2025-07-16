@@ -9,11 +9,19 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Calendar, MapPin, ArrowRight, Home, Loader2, Users } from "lucide-react";
-import { useData } from "@/services/localDataService";
+import { getMissions } from "@/services/localDataService";
 import { cn } from "@/lib/utils";
 
 export default function MissionsPage() {
-    const { missions, dataLoaded } = useData();
+    const [missions, setMissions] = React.useState<Mission[]>([]);
+    const [dataLoaded, setDataLoaded] = React.useState(false);
+
+    React.useEffect(() => {
+        getMissions().then(data => {
+            setMissions(data);
+            setDataLoaded(true);
+        });
+    }, []);
 
     const upcomingMissions = React.useMemo(() => missions.filter(m => m.status === 'Upcoming'), [missions]);
     const featuredMission = upcomingMissions.length > 0 ? upcomingMissions[0] : null;

@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useData, registerPlayer as registerPlayerService } from "@/services/localDataService";
+import { getMissions, getPlayers, registerPlayer as registerPlayerService } from "@/services/localDataService";
 
 const InfoItem = ({ icon: Icon, label, value }: { icon: React.ElementType, label: string, value: React.ReactNode }) => (
     <div className="flex items-start gap-4">
@@ -39,7 +39,9 @@ export default function MissionDetailPage() {
     const missionId = params.id as string;
     const { toast } = useToast();
 
-    const { missions, players, dataLoaded } = useData();
+    const [missions, setMissions] = React.useState<Mission[]>([]);
+    const [players, setPlayers] = React.useState<Player[]>([]);
+    const [dataLoaded, setDataLoaded] = React.useState(false);
     const [loggedInPlayerId, setLoggedInPlayerId] = React.useState<string | null>(null);
 
     React.useEffect(() => {
@@ -50,16 +52,25 @@ export default function MissionDetailPage() {
             router.push('/');
         }
     }, [router]);
+    
+    React.useEffect(() => {
+        if (loggedInPlayerId) {
+            Promise.all([getMissions(), getPlayers()]).then(([missionData, playerData]) => {
+                setMissions(missionData);
+                setPlayers(playerData);
+                setDataLoaded(true);
+            });
+        }
+    }, [loggedInPlayerId]);
 
     const mission = React.useMemo(() => missions.find(m => m.id === missionId), [missions, missionId]);
 
     React.useEffect(() => {
-        if (!mission && dataLoaded) {
-            // If data is loaded but this mission isn't found
+        if (dataLoaded && !mission) {
             toast({ variant: "destructive", title: "Mission not found" });
             router.push('/missions');
         }
-    }, [mission, dataLoaded, missionId, router, toast]);
+    }, [mission, dataLoaded, router, toast]);
 
 
     if (!dataLoaded || !mission || !loggedInPlayerId) {
@@ -92,6 +103,12 @@ export default function MissionDetailPage() {
                 title: "Registration Successful!",
                 description: `You are now registered for ${mission.name}.`,
             });
+            // Manually update state to show immediate feedback
+            setMissions(prevMissions => prevMissions.map(m => 
+                m.id === missionId 
+                ? { ...m, registeredPlayers: [...m.registeredPlayers, newRegistration] }
+                : m
+            ));
         } catch (error) {
             toast({ variant: "destructive", title: "Registration Failed" });
         }

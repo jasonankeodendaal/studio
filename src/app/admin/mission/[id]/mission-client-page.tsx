@@ -12,12 +12,11 @@ import { MissionInfoCard } from "@/components/admin/mission/mission-info-card";
 import { RegisteredPlayers } from "@/components/admin/mission/registered-players";
 import { AssignXpDialog } from "@/components/admin/assign-xp-dialog";
 import { RegisterPlayerDialog } from "@/components/admin/mission/register-player-dialog";
-import type { Mission, Player, RegisteredPlayer } from "@/lib/types";
+import type { Mission, Player, RegisteredPlayer, MissionLogEvent as MissionLogEventType, MissionType, Theme, LocationType, RequiredGearItem, InventoryItem } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
 import { AddMissionForm } from "@/components/admin/add-mission-form";
 import { TrackDeathDialog } from "@/components/admin/mission/track-death-dialog";
 import {
-    useData,
     updateMission,
     updateMissionStatus,
     registerPlayer,
@@ -30,16 +29,30 @@ import {
     togglePlayerPaymentStatus,
     reconcileMissionInventory,
 } from "@/services/localDataService";
-import { MissionLog, type MissionLogEvent } from "@/components/admin/mission/mission-log";
+import { MissionLog } from "@/components/admin/mission/mission-log";
 import { ReconcileInventoryDialog } from "@/components/admin/mission/reconcile-inventory-dialog";
 
 
-export default function MissionClientPage({ missionId }: { missionId: string }) {
+export default function MissionClientPage({ 
+    mission,
+    players,
+    missionTypes,
+    missionThemes,
+    locations,
+    missionLog,
+    inventory,
+ }: { 
+    mission: Mission | null;
+    players: Player[];
+    missionTypes: MissionType[];
+    missionThemes: Theme[];
+    locations: LocationType[];
+    missionLog: MissionLogEventType[];
+    inventory: InventoryItem[];
+}) {
     const router = useRouter();
     const { toast } = useToast();
     
-    const { missions, players, missionTypes, missionThemes, locations, missionLogs, inventory } = useData();
-
     const [selectedPlayer, setSelectedPlayer] = React.useState<Player | null>(null);
     const [isXpDialogOpen, setIsXpDialogOpen] = React.useState(false);
     const [isRegisterDialogOpen, setIsRegisterDialogOpen] = React.useState(false);
@@ -47,28 +60,24 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
     const [isDeathDialogOpen, setIsDeathDialogOpen] = React.useState(false);
     const [isReconcileDialogOpen, setIsReconcileDialogOpen] = React.useState(false);
 
-    const mission = React.useMemo(() => missions.find(m => m.id === missionId), [missions, missionId]);
-    const missionLog = React.useMemo(() => missionLogs
-        .filter(log => log.missionId === missionId)
-        .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()), 
-        [missionLogs, missionId]
-    );
 
     React.useEffect(() => {
-        if (!mission && missions.length > 0) {
+        if (!mission) {
             toast({ variant: "destructive", title: "Error", description: "Mission not found." });
             router.push('/admin');
         }
-    }, [mission, missionId, router, toast, missions]);
+    }, [mission, router, toast]);
 
 
     const handleMissionStatusChange = async (newStatus: "Upcoming" | "Active" | "Completed") => {
-        if (newStatus === "Completed" && mission?.status === "Active") {
+        if (!mission) return;
+        if (newStatus === "Completed" && mission.status === "Active") {
             setIsReconcileDialogOpen(true);
         } else {
             try {
-                await updateMissionStatus(missionId, newStatus, false); // Don't reconcile here
+                await updateMissionStatus(mission.id, newStatus, false); // Don't reconcile here
                 toast({ title: "Status Updated", description: `Mission is now ${newStatus}.` });
+                router.refresh(); // Refresh server component data
             } catch (error) {
                 toast({ variant: "destructive", title: "Error", description: "Failed to update mission status." });
             }
@@ -76,11 +85,13 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
     };
 
      const handleReconcileAndEndMission = async (reconciliationData: { [itemId: string]: { returned: number; damaged: number; lost: number } }) => {
+        if (!mission) return;
         try {
-            await reconcileMissionInventory(missionId, reconciliationData);
-            await updateMissionStatus(missionId, 'Completed', false);
+            await reconcileMissionInventory(mission.id, reconciliationData);
+            await updateMissionStatus(mission.id, 'Completed', false);
             toast({ title: "Mission Ended & Inventory Updated!", description: `Mission is now Completed and inventory has been reconciled.` });
             setIsReconcileDialogOpen(false);
+            router.refresh(); // Refresh server component data
         } catch (error) {
             console.error(error);
             toast({ variant: "destructive", title: "Error", description: "Failed to reconcile inventory or end mission." });
@@ -94,16 +105,17 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
     };
 
     const handleAssignXp = async (playerId: string, xpToAdd: number, actions: { name: string, quantity: number, value: number }[]) => {
+        if (!mission) return;
         const player = players.find(p => p.id === playerId);
         if (!player) return;
 
         try {
             await updatePlayerXP(playerId, xpToAdd);
 
-            const newLogEvents: Omit<MissionLogEvent, 'id'>[] = actions
+            const newLogEvents: Omit<MissionLogEventType, 'id'>[] = actions
                 .filter(a => a.value !== 0 && a.quantity > 0)
                 .map(a => ({
-                    missionId,
+                    missionId: mission.id,
                     type: a.value > 0 ? 'achievement' : 'elimination',
                     message: `${a.name} (${a.quantity > 1 ? `x${a.quantity}` : ''}${a.value > 0 ? `+${a.value * a.quantity}` : `${a.value * a.quantity}`})`,
                     timestamp: new Date().toISOString(),
@@ -117,6 +129,7 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
             }
 
             toast({ title: "XP Assigned!", description: `${xpToAdd > 0 ? '+' : ''}${xpToAdd} XP has been awarded to ${player.codename}.` });
+            router.refresh();
         } catch (error) {
             toast({ variant: "destructive", title: "Error", description: "Failed to assign XP." });
         }
@@ -129,8 +142,8 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
         if (!player) return;
         
         try {
-            const newLogEvent: Omit<MissionLogEvent, 'id'> = {
-                missionId,
+            const newLogEvent: Omit<MissionLogEventType, 'id'> = {
+                missionId: mission.id,
                 type: 'elimination',
                 message: `Eliminated`,
                 timestamp: new Date().toISOString(),
@@ -140,6 +153,7 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
             };
             await addMissionLogEvent(newLogEvent);
             toast({ title: "Elimination Logged", description: `${player.codename} was eliminated. Penalty will be applied upon mission completion.` });
+            router.refresh();
         } catch (error) {
             toast({ variant: "destructive", title: "Error", description: "Failed to log elimination." });
         }
@@ -148,45 +162,54 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
     const handleFinalizeScores = async () => {
         if (!mission) return;
         try {
-            await finalizeScoresService(missionId);
+            await finalizeScoresService(mission.id);
             toast({ title: "Scores Finalized!", description: "All elimination penalties have been applied to player XP." });
+            router.refresh();
         } catch (error) {
              toast({ variant: "destructive", title: "Error", description: "Failed to finalize scores." });
         }
     };
 
     const handleRegisterPlayer = async (registration: RegisteredPlayer) => {
+        if (!mission) return;
         try {
-            await registerPlayer(missionId, registration);
+            await registerPlayer(mission.id, registration);
             toast({ title: "Player Registered" });
+            router.refresh();
         } catch (error) {
             toast({ variant: "destructive", title: "Error", description: "Failed to register player." });
         }
     };
 
     const handleRemovePlayer = async (playerId: string) => {
+        if (!mission) return;
         try {
-            await removePlayer(missionId, playerId);
+            await removePlayer(mission.id, playerId);
             toast({ title: "Player Removed", variant: "destructive" });
+            router.refresh();
         } catch (error) {
             toast({ variant: "destructive", title: "Error", description: "Failed to remove player." });
         }
     };
     
     const handleTogglePayment = async (playerId: string) => {
+        if (!mission) return;
         try {
-            await togglePlayerPaymentStatus(missionId, playerId);
+            await togglePlayerPaymentStatus(mission.id, playerId);
             toast({ title: "Payment Status Updated" });
+            router.refresh();
         } catch (error) {
             toast({ variant: "destructive", title: "Error", description: "Failed to update payment status." });
         }
     };
 
     const handleEditMission = async (updatedMissionData: Partial<Omit<Mission, 'id' | 'imageUrl' | 'registeredPlayers'>>) => {
+        if (!mission) return;
          try {
-            await updateMission(missionId, updatedMissionData);
+            await updateMission(mission.id, updatedMissionData);
             toast({ title: "Mission Updated", description: "The mission details have been saved." });
             setIsEditDialogOpen(false);
+            router.refresh();
         } catch (error)
         {
             toast({ variant: "destructive", title: "Error", description: "Failed to update mission." });
@@ -211,10 +234,10 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
     };
 
     const handleDeleteMission = async () => {
-        // A redirect will trigger a re-fetch on the main admin page.
-        await deleteMission(missionId);
+        if (!mission) return;
+        await deleteMission(mission.id);
         toast({ title: "Mission Deleted", variant: "destructive" });
-        router.push('/admin');
+        router.push('/admin?tab=missions');
     };
 
     if (!mission) {
@@ -306,7 +329,7 @@ export default function MissionClientPage({ missionId }: { missionId: string }) 
                     onOpenChange={setIsEditDialogOpen}
                     missionTypes={missionTypes}
                     missionThemes={missionThemes}
-                    locations={locations.map(l => l.name)}
+                    locations={locations}
                     onMissionSubmit={handleEditMission}
                     mission={mission}
                     inventory={inventory}

@@ -5,7 +5,7 @@ import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from 'next/navigation';
-import type { Player } from "@/lib/types";
+import type { Player, Broadcast } from "@/lib/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
@@ -18,18 +18,19 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart"
 import { Bar, XAxis, YAxis, CartesianGrid, BarChart as RechartsBarChart } from "recharts";
-import { useData } from "@/services/localDataService";
+import { getPlayers, getBroadcasts } from "@/services/localDataService";
 import { ranks } from "@/lib/mock-data";
 import { RecentBroadcasts } from "@/components/dashboard/recent-broadcasts";
 
 
 export default function PlayerDashboardPage() {
     const router = useRouter();
-    const { players, broadcasts, dataLoaded } = useData();
+    const [players, setPlayers] = React.useState<Player[]>([]);
+    const [broadcasts, setBroadcasts] = React.useState<Broadcast[]>([]);
+    const [dataLoaded, setDataLoaded] = React.useState(false);
     const [loggedInPlayerId, setLoggedInPlayerId] = React.useState<string | null>(null);
 
     React.useEffect(() => {
-        // This code runs only on the client, after hydration
         const storedPlayerId = sessionStorage.getItem('loggedInPlayerId');
         if (!storedPlayerId) {
             router.push('/');
@@ -38,6 +39,16 @@ export default function PlayerDashboardPage() {
         }
     }, [router]);
     
+    React.useEffect(() => {
+        if (loggedInPlayerId) {
+            Promise.all([getPlayers(), getBroadcasts()]).then(([playerData, broadcastData]) => {
+                setPlayers(playerData);
+                setBroadcasts(broadcastData);
+                setDataLoaded(true);
+            });
+        }
+    }, [loggedInPlayerId]);
+
     const handleLogout = () => {
         sessionStorage.removeItem('loggedInPlayerId');
         router.push('/');

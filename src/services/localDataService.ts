@@ -1,11 +1,10 @@
 
 "use client";
 
-import * as React from 'react';
 import { db, storage } from '@/lib/firebase/config';
-import { collection, doc, onSnapshot, addDoc, updateDoc, deleteDoc, setDoc, getDocs, query, where, writeBatch, getDoc, runTransaction } from 'firebase/firestore';
+import { collection, doc, addDoc, updateDoc, deleteDoc, getDocs, query, where, writeBatch, getDoc, runTransaction } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import type { Broadcast, Mission, Player, Rank, RequiredGearItem, RegisteredPlayer, InventoryItem } from "@/lib/types";
+import type { Broadcast, Mission, Player, Rank, RequiredGearItem, RegisteredPlayer, InventoryItem, RentalRecord } from "@/lib/types";
 import { MissionType, Theme } from "@/components/admin/manage-mission-types";
 import type { LocationType } from "@/app/admin/admin-client-page";
 import type { MissionLogEvent } from "@/components/admin/mission/mission-log";
@@ -271,130 +270,69 @@ const checkAndPromotePlayer = async (player: Player): Promise<Player> => {
 };
 
 
-// --- Data Hooks ---
-export function useData() {
-    const [data, setData] = React.useState<AppData>({
-        missions: [],
-        players: [],
-        missionTypes: [],
-        missionThemes: [],
-        locations: [],
-        requiredGearItems: [],
-        missionLogs: [],
-        broadcasts: [],
-        inventory: [],
-    });
-    const [dataLoaded, setDataLoaded] = React.useState(false);
+// --- Service Functions ---
 
-    React.useEffect(() => {
-        const seedData = async () => {
-            // Seed Mission Themes
-            const themesCollection = collection(db, 'missionThemes');
-            const themesSnapshot = await getDocs(themesCollection);
-            if (themesSnapshot.empty) {
-                console.log("Seeding initial mission themes...");
-                const batch = writeBatch(db);
-                initialMissionThemes.forEach(theme => {
-                    const docRef = doc(themesCollection);
-                    batch.set(docRef, theme);
-                });
-                await batch.commit();
-                console.log("Themes seeding complete.");
-            }
-
-            // Seed Mission Types
-            const typesCollection = collection(db, 'missionTypes');
-            const typesSnapshot = await getDocs(typesCollection);
-            if(typesSnapshot.empty) {
-                console.log("Seeding initial mission types...");
-                const batch = writeBatch(db);
-                initialMissionTypes.forEach(type => {
-                    const docRef = doc(typesCollection);
-                    batch.set(docRef, type);
-                });
-                await batch.commit();
-                console.log("Types seeding complete.");
-            }
-            
-            // Seed Inventory
-            const inventoryCollection = collection(db, 'inventory');
-            const inventorySnapshot = await getDocs(inventoryCollection);
-            if(inventorySnapshot.empty) {
-                console.log("Seeding initial inventory...");
-                const batch = writeBatch(db);
-                mockInventory.forEach(item => {
-                    const docRef = doc(inventoryCollection);
-                    batch.set(docRef, item);
-                });
-                await batch.commit();
-                console.log("Inventory seeding complete.");
-            }
-
-             // Seed Required Gear Items
-            const gearCollection = collection(db, 'requiredGearItems');
-            const gearSnapshot = await getDocs(gearCollection);
-            if (gearSnapshot.empty) {
-                console.log("Seeding initial required gear items...");
-                const batch = writeBatch(db);
-                initialRequiredGearItems.forEach(item => {
-                    const docRef = doc(gearCollection);
-                    batch.set(docRef, item);
-                });
-                await batch.commit();
-                console.log("Required gear seeding complete.");
-            }
-        };
-
-        seedData().catch(console.error);
-
-        const unsubscribes = collectionsToFetch.map(collectionName => {
-            const q = collection(db, collectionName);
-            return onSnapshot(q, (querySnapshot) => {
-                const items = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as any[];
-                setData(prevData => ({
-                    ...prevData,
-                    [collectionName]: items,
-                }));
-                 if (!dataLoaded) setDataLoaded(true);
-            }, (error) => {
-                console.error(`Error fetching ${collectionName}:`, error);
-                if (!dataLoaded) setDataLoaded(true);
-            });
-        });
-
-        return () => unsubscribes.forEach(unsub => unsub());
-    }, [dataLoaded]); 
-
-    return { ...data, dataLoaded };
-}
-
-type AppData = {
-    missions: Mission[];
-    players: Player[];
-    missionTypes: MissionType[];
-    missionThemes: Theme[];
-    locations: LocationType[];
-    requiredGearItems: RequiredGearItem[];
-    missionLogs: MissionLogEvent[];
-    broadcasts: Broadcast[];
-    inventory: InventoryItem[];
+export const getMissions = async (): Promise<Mission[]> => {
+    const snapshot = await getDocs(collection(db, 'missions'));
+    return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Mission));
 };
 
-const collectionsToFetch = [
-    'missions',
-    'players',
-    'missionTypes',
-    'missionThemes',
-    'locations',
-    'requiredGearItems',
-    'missionLogs',
-    'broadcasts',
-    'inventory',
-];
+export const getMissionById = async (id: string): Promise<Mission | null> => {
+    const docRef = doc(db, 'missions', id);
+    const docSnap = await getDoc(docRef);
+    return docSnap.exists() ? { id: docSnap.id, ...docSnap.data() } as Mission : null;
+};
 
+export const getPlayers = async (): Promise<Player[]> => {
+    const snapshot = await getDocs(collection(db, 'players'));
+    const players = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Player));
+    // Sort players by XP descending
+    return players.sort((a, b) => b.xp - a.xp);
+};
 
+export const getPlayerById = async (id: string): Promise<Player | null> => {
+    const docRef = doc(db, 'players', id);
+    const docSnap = await getDoc(docRef);
+    return docSnap.exists() ? { id: docSnap.id, ...docSnap.data() } as Player : null;
+};
 
-// --- Service Functions ---
+export const getMissionTypes = async (): Promise<MissionType[]> => {
+    const snapshot = await getDocs(collection(db, 'missionTypes'));
+    return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as MissionType));
+};
+
+export const getMissionThemes = async (): Promise<Theme[]> => {
+    const snapshot = await getDocs(collection(db, 'missionThemes'));
+    return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Theme));
+};
+
+export const getLocations = async (): Promise<LocationType[]> => {
+    const snapshot = await getDocs(collection(db, 'locations'));
+    return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as LocationType));
+};
+
+export const getRequiredGearItems = async (): Promise<RequiredGearItem[]> => {
+    const snapshot = await getDocs(collection(db, 'requiredGearItems'));
+    return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as RequiredGearItem));
+};
+
+export const getMissionLog = async (missionId: string): Promise<MissionLogEvent[]> => {
+    const logQuery = query(collection(db, 'missionLogs'), where('missionId', '==', missionId));
+    const snapshot = await getDocs(logQuery);
+    const logs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as MissionLogEvent));
+    return logs.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+};
+
+export const getInventory = async (): Promise<InventoryItem[]> => {
+    const snapshot = await getDocs(collection(db, 'inventory'));
+    return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as InventoryItem));
+};
+
+export const getBroadcasts = async (): Promise<Broadcast[]> => {
+    const snapshot = await getDocs(collection(db, 'broadcasts'));
+    const broadcasts = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Broadcast));
+    return broadcasts.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+};
 
 export const uploadImage = async (file: File, path: string): Promise<string> => {
     const storageRef = ref(storage, path);
@@ -739,5 +677,3 @@ export const updateInventoryItem = async (itemId: string, itemData: Partial<Inve
 export const deleteInventoryItem = async (itemId: string) => {
     await deleteDoc(doc(db, 'inventory', itemId));
 };
-
-    

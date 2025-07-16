@@ -2,7 +2,6 @@
 "use client";
 
 import * as React from 'react';
-import { useData } from '@/services/localDataService';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Loader2, ArrowLeft, BarChart, Users, DollarSign, Trophy, Calendar, ClipboardList } from 'lucide-react';
@@ -17,6 +16,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Search } from '@/components/ui/search';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import type { Mission, Player } from '@/lib/types';
+
 
 const kpiCardClasses = "bg-card/50 backdrop-blur-sm border-primary/20";
 
@@ -70,14 +71,11 @@ const calculateMissionRevenueDetails = (mission: any) => {
     };
 };
 
-export default function AnalyticsClientPage() {
+export default function AnalyticsClientPage({ missions, players }: { missions: Mission[], players: Player[] }) {
     const router = useRouter();
-    const { missions, players, dataLoaded } = useData();
     const [search, setSearch] = React.useState("");
 
     const analytics = React.useMemo(() => {
-        if (!dataLoaded) return null;
-
         const completedMissions = missions.filter(m => m.status === 'Completed');
         const topPlayer = players.length > 0 ? players.reduce((prev, current) => (prev.xp > current.xp) ? prev : current) : null;
         
@@ -160,17 +158,8 @@ export default function AnalyticsClientPage() {
             monthlySummary,
             grandTotals,
         };
-    }, [missions, players, dataLoaded]);
+    }, [missions, players]);
 
-    if (!dataLoaded || !analytics) {
-        return (
-            <div className="flex items-center justify-center min-h-[50vh]">
-                <Loader2 className="h-8 w-8 animate-spin" />
-                <p className="ml-4">Loading Analytics...</p>
-            </div>
-        );
-    }
-    
     const chartConfig = {
       revenue: { label: "Revenue (R)", color: "hsl(var(--primary))" },
       attendance: { label: "Attendance", color: "hsl(var(--destructive))" },

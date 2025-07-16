@@ -18,17 +18,17 @@ import {
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { LogIn, Loader2 } from 'lucide-react';
-import { useData } from '@/services/localDataService';
+import type { Player } from '@/lib/types';
+
 
 const formSchema = z.object({
   username: z.string().min(1, { message: "Codename is required." }),
   password: z.string().min(1, { message: "PIN is required." }),
 });
 
-export function LoginForm() {
+export function LoginForm({ players }: { players: Player[] }) {
   const router = useRouter();
   const { toast } = useToast();
-  const { players } = useData();
   const [isLoading, setIsLoading] = React.useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({

@@ -1,14 +1,45 @@
 
 import * as React from "react";
-import { Loader2 } from "lucide-react";
 import AdminClientPage from "./admin-client-page";
+import { getMissions, getPlayers, getMissionTypes, getMissionThemes, getLocations, getRequiredGearItems, getInventory, getBroadcasts } from "@/services/localDataService";
 
-// Server Component: Reads searchParams and renders the client component with suspense.
-export default function AdminDashboardPage({ searchParams }: { searchParams: { tab?: string } }) {
+// Server Component: Reads searchParams and fetches all necessary data.
+export default async function AdminDashboardPage({ searchParams }: { searchParams: { tab?: string } }) {
     const tab = searchParams?.tab || 'missions';
+    
+    // Fetch all data required for the admin dashboard here on the server.
+    const [
+        missions,
+        players,
+        missionTypes,
+        missionThemes,
+        locations,
+        requiredGearItems,
+        inventory,
+        broadcasts
+    ] = await Promise.all([
+        getMissions(),
+        getPlayers(),
+        getMissionTypes(),
+        getMissionThemes(),
+        getLocations(),
+        getRequiredGearItems(),
+        getInventory(),
+        getBroadcasts()
+    ]);
+
     return (
-        <React.Suspense fallback={<div className="flex min-h-screen items-center justify-center bg-background"><Loader2 className="h-8 w-8 animate-spin" /><p className="ml-2">Loading...</p></div>}>
-            <AdminClientPage initialTab={tab} />
-        </React.Suspense>
+        // Pass the fetched data as props to the client component.
+        <AdminClientPage 
+            initialTab={tab}
+            missions={missions}
+            players={players}
+            missionTypes={missionTypes}
+            missionThemes={missionThemes}
+            locations={locations}
+            requiredGearItems={requiredGearItems}
+            inventory={inventory}
+            broadcasts={broadcasts}
+        />
     );
 }

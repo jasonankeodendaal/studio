@@ -8,14 +8,19 @@ import { AnimatedBackground } from '@/components/background/AnimatedBackground';
 import { SignUpForm } from '@/components/signup-form';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { addPlayer } from '@/services/localDataService';
+import { addPlayer, getPlayers } from '@/services/localDataService';
 import { useToast } from '@/hooks/use-toast';
 import type { Player } from '@/lib/types';
 
 
 export default function Home() {
   const [isSignUpOpen, setIsSignUpOpen] = React.useState(false);
+  const [players, setPlayers] = React.useState<Player[]>([]);
   const { toast } = useToast();
+
+  React.useEffect(() => {
+    getPlayers().then(setPlayers);
+  }, []);
 
   const handlePlayerSubmit = async (player: Omit<Player, 'id'>) => {
     try {
@@ -45,7 +50,7 @@ export default function Home() {
               Log in to access mission details, player stats, and squad management tools.
             </p>
             <div className="mt-8">
-              <LoginForm />
+              <LoginForm players={players} />
             </div>
              <Separator className="my-6" />
              <div className="text-center">

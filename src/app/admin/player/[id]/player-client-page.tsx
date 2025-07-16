@@ -13,7 +13,7 @@ import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import type { Player, Mission } from "@/lib/types";
 import { ranks } from "@/lib/mock-data";
-import { useData, suspendPlayer, updatePlayer, resetPlayerPin } from "@/services/localDataService";
+import { suspendPlayer, updatePlayer, resetPlayerPin } from "@/services/localDataService";
 import { useToast } from "@/hooks/use-toast";
 import { EditPlayerForm } from "@/components/admin/edit-player-form";
 import { ResetPinDialog } from "@/components/admin/reset-pin-dialog";
@@ -35,29 +35,31 @@ type RentalHistoryItem = {
     price: number;
 };
 
-export default function PlayerClientPage({ playerId }: { playerId: string }) {
+export default function PlayerClientPage({ player: initialPlayer, missions }: { player: Player | null, missions: Mission[] }) {
     const router = useRouter();
     const { toast } = useToast();
-    const { players, missions, dataLoaded } = useData();
+    // Use the initial player data passed from the server
+    const [player, setPlayer] = React.useState(initialPlayer);
     const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
     const [isPinDialogOpen, setIsPinDialogOpen] = React.useState(false);
 
-    const player = React.useMemo(() => players.find(p => p.id === playerId), [players, playerId]);
 
     React.useEffect(() => {
-        if (!player && dataLoaded) {
+        if (!player) {
             toast({ variant: "destructive", title: "Error", description: "Player not found." });
             router.push('/admin');
         }
-    }, [player, dataLoaded, router, toast]);
+    }, [player, router, toast]);
 
     const handleToggleSuspend = async () => {
         if (!player) return;
         try {
             await suspendPlayer(player.id);
+            const newStatus = player.status === 'active' ? 'suspended' : 'active';
+            setPlayer(prev => prev ? { ...prev, status: newStatus } : null);
             toast({ 
                 title: `Player ${player.status === 'active' ? 'Suspended' : 'Reactivated'}`, 
-                description: `${player.codename} is now ${player.status === 'active' ? 'suspended' : 'active'}.`,
+                description: `${player.codename} is now ${newStatus}.`,
                 variant: player.status === 'active' ? "destructive" : "default"
             });
         } catch (error) {
@@ -69,6 +71,7 @@ export default function PlayerClientPage({ playerId }: { playerId: string }) {
         if (!player) return;
         try {
             await updatePlayer(player.id, updatedPlayerData);
+            setPlayer(prev => prev ? { ...prev, ...updatedPlayerData } : null);
             toast({ title: "Player Updated", description: "The player's details have been saved." });
             setIsEditDialogOpen(false);
         } catch (error) {
@@ -80,6 +83,7 @@ export default function PlayerClientPage({ playerId }: { playerId: string }) {
         if (!player) return;
         try {
             await resetPlayerPin(player.id, newPin);
+            setPlayer(prev => prev ? { ...prev, pin: newPin } : null);
             toast({ title: "PIN Reset Successful", description: `${player.codename}'s PIN has been updated.` });
             setIsPinDialogOpen(false);
         } catch (error) {
@@ -87,7 +91,7 @@ export default function PlayerClientPage({ playerId }: { playerId: string }) {
         }
     };
 
-    if (!player || !dataLoaded) {
+    if (!player) {
         return (
             <div className="flex items-center justify-center min-h-screen">
                 <Loader2 className="h-8 w-8 animate-spin" />
@@ -119,13 +123,16 @@ export default function PlayerClientPage({ playerId }: { playerId: string }) {
         };
 
         (Object.keys(registration.rentals) as Array<keyof typeof registration.rentals>).forEach(key => {
-            if (registration.rentals[key] && mission.gearRentals[key]?.available) {
-                rentals.push({
-                    missionName: mission.name,
-                    date: mission.date,
-                    item: rentalMapping[key],
-                    price: mission.gearRentals[key]?.price || 0,
-                });
+            if (registration.rentals[key] && mission.availableRentals?.find(ar => ar.name === rentalMapping[key])) {
+                 const rentalInfo = mission.availableRentals.find(ar => ar.name === rentalMapping[key]);
+                if (rentalInfo) {
+                    rentals.push({
+                        missionName: mission.name,
+                        date: mission.date,
+                        item: rentalInfo.name,
+                        price: rentalInfo.price,
+                    });
+                }
             }
         });
         return rentals;
