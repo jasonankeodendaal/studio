@@ -2,7 +2,6 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { LogOut } from "lucide-react";
 import * as React from "react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
@@ -16,11 +15,7 @@ type MobileFooterNavProps = {
 export function MobileFooterNav({ sections, activeSection, setActiveSection }: MobileFooterNavProps) {
     const handleNavigation = (sectionId: string) => {
         // Use window.location.href to ensure a full page reload and data refresh on mobile
-        if (sectionId === 'settings') {
-             window.location.href = `/admin/settings`;
-        } else {
-            window.location.href = `/admin?tab=${sectionId}`;
-        }
+        window.location.href = `/admin?tab=${sectionId}`;
     };
 
     return (
@@ -51,6 +46,3 @@ export function MobileFooterNav({ sections, activeSection, setActiveSection }: M
         </footer>
     );
 }
-
-
-    
