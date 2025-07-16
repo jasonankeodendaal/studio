@@ -228,8 +228,8 @@ export function ManageMissionThemes({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 {missionThemes.map((theme) => (
                     <Accordion type="single" collapsible className="w-full" key={theme.id}>
-                        <AccordionItem value={theme.id || theme.name}>
-                            <div className="flex items-center justify-between bg-muted/30 px-2 rounded-t-md border">
+                        <AccordionItem value={theme.id || theme.name} className="border-b-0">
+                            <div className="flex items-center justify-between px-2 rounded-t-md border border-b-0">
                                 <AccordionTrigger className="flex-grow text-sm py-2 px-2">{theme.name}</AccordionTrigger>
                                 {theme.imageUrl && (
                                     <a href={theme.imageUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline mr-2">
