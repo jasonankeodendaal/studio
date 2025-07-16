@@ -68,16 +68,16 @@ export const TextControls = ({ name, label }: { name: "headline" | "body" | "pri
                     )}
                 />
             </div>
-            <div className="flex items-center gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 items-center gap-4">
                  <FormField
                     control={control}
                     name={`${name}.weight`}
                     render={({ field }) => (
                         <FormItem>
                         <FormLabel>Weight</FormLabel>
-                        <ToggleGroup type="single" variant="outline" value={field.value} onValueChange={field.onChange}>
-                            <ToggleGroupItem value="normal">Normal</ToggleGroupItem>
-                            <ToggleGroupItem value="bold"><Bold /></ToggleGroupItem>
+                        <ToggleGroup type="single" variant="outline" value={field.value} onValueChange={field.onChange} className="w-full">
+                            <ToggleGroupItem value="normal" className="flex-1">Normal</ToggleGroupItem>
+                            <ToggleGroupItem value="bold" className="flex-1"><Bold /></ToggleGroupItem>
                         </ToggleGroup>
                         </FormItem>
                     )}
@@ -88,10 +88,10 @@ export const TextControls = ({ name, label }: { name: "headline" | "body" | "pri
                     render={({ field }) => (
                         <FormItem>
                         <FormLabel>Align</FormLabel>
-                        <ToggleGroup type="single" variant="outline" value={field.value} onValueChange={field.onChange}>
-                            <ToggleGroupItem value="left"><AlignLeft /></ToggleGroupItem>
-                            <ToggleGroupItem value="center"><AlignCenter /></ToggleGroupItem>
-                            <ToggleGroupItem value="right"><AlignRight /></ToggleGroupItem>
+                        <ToggleGroup type="single" variant="outline" value={field.value} onValueChange={field.onChange} className="w-full">
+                            <ToggleGroupItem value="left" className="flex-1"><AlignLeft /></ToggleGroupItem>
+                            <ToggleGroupItem value="center" className="flex-1"><AlignCenter /></ToggleGroupItem>
+                            <ToggleGroupItem value="right" className="flex-1"><AlignRight /></ToggleGroupItem>
                         </ToggleGroup>
                         </FormItem>
                     )}
