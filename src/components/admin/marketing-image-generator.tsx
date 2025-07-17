@@ -80,13 +80,12 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
     const mission = missions.find(m => m.id === missionId);
     if (!mission) return;
 
-    // Clear existing text blocks and add new ones
-    setValue('textBlocks', []);
-    append([
+    setValue('textBlocks', [
         { text: mission.name, x: 0.5, y: 0.4, size: 72, color: "#FFFFFF", font: "Exo 2", weight: "bold", align: "center", transform: "uppercase" },
         { text: `${new Date(mission.date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })} at ${mission.location}`, x: 0.5, y: 0.55, size: 36, color: "#FFFFFF", font: "Inter", weight: "normal", align: "center", transform: "none" },
         { text: `R${mission.gameFee} Entry`, x: 0.5, y: 0.7, size: 48, color: "#FBBF24", font: "Exo 2", weight: "bold", align: "center", transform: "none" }
     ]);
+    setActiveBlockIndex(0); // Select the first new block
     
     setValue('prompt', `A dramatic, epic, cinematic, photorealistic action shot for an airsoft event called "${mission.name}". The theme is ${mission.theme}. The setting is ${mission.location}. The objective is ${mission.missionType}.`);
     
@@ -196,7 +195,6 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
             ctx.shadowBlur = 10;
             ctx.fillText(textToDraw, block.x * canvas.width, block.y * canvas.height);
 
-            // Draw selection box if active
             if (index === activeBlockIndex) {
                 const textMetrics = ctx.measureText(textToDraw);
                 const width = textMetrics.width;
@@ -236,14 +234,14 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
   }, [drawCanvas]);
 
 
-  const handleMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
+  const handleInteractionStart = (clientX: number, clientY: number) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     const rect = canvas.getBoundingClientRect();
-    const mouseX = (e.clientX - rect.left) / rect.width;
-    const mouseY = (e.clientY - rect.top) / rect.height;
+    const mouseX = (clientX - rect.left) / rect.width;
+    const mouseY = (clientY - rect.top) / rect.height;
 
     const checkHit = (block: z.infer<typeof textBlockSchema>) => {
         ctx.font = `${block.weight} ${block.size}px '${block.font}', sans-serif`;
@@ -257,7 +255,7 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
             textLeft = block.x - textWidth / 2;
         } else if (block.align === 'right') {
             textLeft = block.x - textWidth;
-        } else { // left
+        } else {
             textLeft = block.x;
         }
         
@@ -285,19 +283,19 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
     }
   };
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
+  const handleInteractionMove = (clientX: number, clientY: number) => {
       if (draggingIndex === null) return;
       const canvas = canvasRef.current;
       if (!canvas) return;
       const rect = canvas.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / rect.width;
-      const y = (e.clientY - rect.top) / rect.height;
+      const x = (clientX - rect.left) / rect.width;
+      const y = (clientY - rect.top) / rect.height;
 
       setValue(`textBlocks.${draggingIndex}.x`, x - dragOffset.x);
       setValue(`textBlocks.${draggingIndex}.y`, y - dragOffset.y);
   };
 
-  const handleMouseUp = () => {
+  const handleInteractionEnd = () => {
       setDraggingIndex(null);
   };
 
@@ -315,7 +313,6 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
   return (
      <Card className="bg-black/50 backdrop-blur-sm border-white/20">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-border">
-        {/* Left Side: Form */}
         <div className="bg-card p-6">
           <CardHeader className="p-0 mb-6">
             <CardTitle className="font-headline text-destructive flex items-center gap-2">
@@ -400,7 +397,7 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
 
                 <div className="space-y-4 pt-4 border-t">
                     <h3 className="text-lg font-semibold flex items-center gap-2"><Wand2 /> Effects & Filters</h3>
-                     <div className="grid grid-cols-3 gap-2">
+                     <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
                         <Button type="button" variant={activeFilters.has('grayscale') ? 'default' : 'outline'} onClick={() => toggleFilter('grayscale')}>Grayscale</Button>
                         <Button type="button" variant={activeFilters.has('sepia') ? 'default' : 'outline'} onClick={() => toggleFilter('sepia')}>Sepia</Button>
                         <Button type="button" variant={activeFilters.has('invert') ? 'default' : 'outline'} onClick={() => toggleFilter('invert')}>Invert</Button>
@@ -410,24 +407,36 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
                 </div>
                 
                 <div className="space-y-4 pt-4 border-t">
-                    <h3 className="text-lg font-semibold flex items-center gap-2"><Text /> Add Text Layers</h3>
-                    <div className="grid grid-cols-3 gap-2">
+                     <h3 className="text-lg font-semibold flex items-center gap-2"><Text /> Add Text Layers</h3>
+                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                         <Button 
                             variant="outline" 
                             type="button" 
-                            onClick={() => append({ text: "Headline", x: 0.5, y: 0.5, size: 72, color: "#FFFFFF", font: "Exo 2", weight: "bold", align: "center", transform: "uppercase" })}>
+                            onClick={() => {
+                                const newIndex = fields.length;
+                                append({ text: "Headline", x: 0.5, y: 0.5, size: 72, color: "#FFFFFF", font: "Exo 2", weight: "bold", align: "center", transform: "uppercase" });
+                                setActiveBlockIndex(newIndex);
+                            }}>
                                 <Type/> Add Headline
                         </Button>
                         <Button 
                             variant="outline" 
                             type="button" 
-                            onClick={() => append({ text: "Body Text", x: 0.5, y: 0.6, size: 36, color: "#FFFFFF", font: "Inter", weight: "normal", align: "center", transform: "none" })}>
+                            onClick={() => {
+                                const newIndex = fields.length;
+                                append({ text: "Body Text", x: 0.5, y: 0.6, size: 36, color: "#FFFFFF", font: "Inter", weight: "normal", align: "center", transform: "none" });
+                                setActiveBlockIndex(newIndex);
+                            }}>
                                 <Pilcrow/> Add Body
                         </Button>
                          <Button 
                             variant="outline" 
                             type="button" 
-                            onClick={() => append({ text: "Price", x: 0.5, y: 0.7, size: 48, color: "#FBBF24", font: "Exo 2", weight: "bold", align: "center", transform: "none" })}>
+                            onClick={() => {
+                                const newIndex = fields.length;
+                                append({ text: "Price", x: 0.5, y: 0.7, size: 48, color: "#FBBF24", font: "Exo 2", weight: "bold", align: "center", transform: "none" });
+                                setActiveBlockIndex(newIndex);
+                            }}>
                                 <Type/> Add Price
                         </Button>
                     </div>
@@ -450,7 +459,6 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
           </FormProvider>
         </div>
 
-        {/* Right Side: Preview */}
         <div className="bg-card p-6 flex flex-col">
             <CardHeader className="p-0 mb-6">
                  <CardTitle className="font-headline text-destructive flex items-center gap-2">
@@ -461,7 +469,7 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
                     <Move className="h-4 w-4" /> Click and drag text on the canvas to reposition it.
                 </CardDescription>
             </CardHeader>
-            <CardContent className="flex-grow flex items-center justify-center bg-muted/30 rounded-lg p-4 min-h-[300px] md:min-h-0">
+            <CardContent className="flex-grow flex items-center justify-center bg-muted/30 rounded-lg p-4 aspect-video">
                  {isGenerating && (
                     <div className="text-center text-muted-foreground">
                         <Loader2 className="h-10 w-10 animate-spin mb-4 mx-auto" />
@@ -483,10 +491,13 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
                         { 'cursor-grabbing': draggingIndex !== null },
                         { 'cursor-grab': draggingIndex === null && backgroundImage }
                     )}
-                    onMouseDown={handleMouseDown}
-                    onMouseMove={handleMouseMove}
-                    onMouseUp={handleMouseUp}
-                    onMouseLeave={handleMouseUp} // Stop dragging if mouse leaves canvas
+                    onMouseDown={(e) => handleInteractionStart(e.clientX, e.clientY)}
+                    onMouseMove={(e) => handleInteractionMove(e.clientX, e.clientY)}
+                    onMouseUp={handleInteractionEnd}
+                    onMouseLeave={handleInteractionEnd}
+                    onTouchStart={(e) => handleInteractionStart(e.touches[0].clientX, e.touches[0].clientY)}
+                    onTouchMove={(e) => handleInteractionMove(e.touches[0].clientX, e.touches[0].clientY)}
+                    onTouchEnd={handleInteractionEnd}
                 />
             </CardContent>
             {backgroundImage && !isGenerating && (
