@@ -4,6 +4,7 @@ import '@/components/background/background.css';
 import { Toaster } from "@/components/ui/toaster";
 import { Footer } from '@/components/footer';
 import Script from 'next/script';
+import { SocialLinks } from '@/components/social-links';
 
 export const metadata: Metadata = {
   title: 'Bosjol Tactical Ops Center',
@@ -27,6 +28,7 @@ export default function RootLayout({
         <main className="flex-grow">
           {children}
         </main>
+        <SocialLinks />
         <Footer />
         <Toaster />
       </body>
