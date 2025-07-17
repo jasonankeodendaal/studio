@@ -579,6 +579,7 @@ export const getSettings = async (): Promise<{ [key: string]: any }> => {
         defaultCommander: "Cmdr. van der Merwe",
         defaultGameFee: 250,
         defaultDeathPenalty: 10,
+        universalRules: "1. Call your hits.\n2. Do not remove eye protection in designated game zones.\n3. Respect the minimum engagement distance.",
     };
 };
 

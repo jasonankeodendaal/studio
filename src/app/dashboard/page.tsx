@@ -9,8 +9,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { RankIcon } from "@/components/rank-icon";
-import { LogOut, Shield, Swords, Hash, Loader2, MapPin, History, Trophy, ArrowRight, BarChart, Rss, Gamepad2, Award } from "lucide-react";
-import { getPlayers, getBroadcasts, getSponsors, getMissions, getRanks } from "@/services/localDataService";
+import { LogOut, Shield, Swords, Hash, Loader2, MapPin, History, Trophy, ArrowRight, BarChart, Rss, Gamepad2, Award, Gavel } from "lucide-react";
+import { getPlayers, getBroadcasts, getSponsors, getMissions, getRanks, getSettings } from "@/services/localDataService";
 import { RecentBroadcasts } from "@/components/dashboard/recent-broadcasts";
 import { SponsorBanner } from "@/components/dashboard/sponsor-banner";
 import { RankPromotions } from "@/components/admin/rank-promotions";
@@ -114,6 +114,7 @@ export default function PlayerDashboardPage() {
     const [broadcasts, setBroadcasts] = React.useState<Broadcast[]>([]);
     const [sponsors, setSponsors] = React.useState<Sponsor[]>([]);
     const [ranks, setRanks] = React.useState<Rank[]>([]);
+    const [settings, setSettings] = React.useState<{ [key: string]: any }>({});
     const [dataLoaded, setDataLoaded] = React.useState(false);
     const [loggedInPlayerId, setLoggedInPlayerId] = React.useState<string | null>(null);
 
@@ -128,12 +129,13 @@ export default function PlayerDashboardPage() {
     
     React.useEffect(() => {
         if (loggedInPlayerId) {
-            Promise.all([getPlayers(), getMissions(), getBroadcasts(), getSponsors(), getRanks()]).then(([playerData, missionData, broadcastData, sponsorData, rankData]) => {
+            Promise.all([getPlayers(), getMissions(), getBroadcasts(), getSponsors(), getRanks(), getSettings()]).then(([playerData, missionData, broadcastData, sponsorData, rankData, settingsData]) => {
                 setPlayers(playerData);
                 setMissions(missionData);
                 setBroadcasts(broadcastData);
                 setSponsors(sponsorData);
                 setRanks(rankData);
+                setSettings(settingsData);
                 setDataLoaded(true);
             });
         }
@@ -203,7 +205,7 @@ export default function PlayerDashboardPage() {
                     <div className="lg:col-span-2 space-y-8">
                        <Tabs defaultValue="missions" className="w-full">
                         <TabsList className="grid w-full grid-cols-4">
-                            <TabsTrigger value="missions"><Swords/> Missions</TabsTrigger>
+                            <TabsTrigger value="missions"><Swords/>Missions</TabsTrigger>
                             <TabsTrigger value="history"><History /> My History</TabsTrigger>
                             <TabsTrigger value="ranks"><Trophy/> Ranks</TabsTrigger>
                             <TabsTrigger value="broadcasts"><Rss/> Broadcasts</TabsTrigger>
@@ -249,6 +251,21 @@ export default function PlayerDashboardPage() {
                        </Tabs>
                     </div>
                 </div>
+
+                {settings.universalRules && (
+                    <Card className="mt-8 bg-black/30 backdrop-blur-sm border-white/20">
+                        <CardHeader>
+                            <CardTitle className="font-headline text-destructive flex items-center gap-2">
+                                <Gavel />
+                                Universal Rules of Engagement
+                            </CardTitle>
+                            <CardDescription>These rules apply to all players at all times.</CardDescription>
+                        </CardHeader>
+                        <CardContent className="prose prose-invert max-w-none text-muted-foreground whitespace-pre-wrap">
+                            {settings.universalRules}
+                        </CardContent>
+                    </Card>
+                )}
             </div>
         </div>
     );

@@ -44,7 +44,7 @@ import { useToast } from "@/hooks/use-toast";
 import { BroadcastForm } from "@/components/admin/broadcast-form";
 import { ManageRequiredGear } from "@/components/admin/manage-required-gear";
 import type { Mission, Player, RequiredGearItem, InventoryItem, Broadcast, GeneratedAsset, Rank, Supplier, Sponsor } from "@/lib/types";
-import { ClipboardList, BarChart, Users, Trophy, Settings, Sparkles, LogOut, Package, Euro, Trash2, MapPin, Shirt, Shield, Flag, Library, ImageIcon, Clapperboard, SlidersHorizontal, Building, Save, Tag, Rss, Banknote, HelpCircle, Truck, Info, Handshake, Plus, X, FileText } from "lucide-react";
+import { ClipboardList, BarChart, Users, Trophy, Settings, Sparkles, LogOut, Package, Euro, Trash2, MapPin, Shirt, Shield, Flag, Library, ImageIcon, Clapperboard, SlidersHorizontal, Building, Save, Tag, Rss, Banknote, HelpCircle, Truck, Info, Handshake, Plus, X, FileText, Gavel } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -765,6 +765,22 @@ export default function AdminClientPage({
                                   </div>
                               </SettingsSection>
                               
+                              <SettingsSection title="Universal Rules" description="Set the core rules for all missions and players." icon={Gavel}>
+                                  <div className="space-y-4">
+                                      <div>
+                                          <Label htmlFor="universalRules">Core Rules</Label>
+                                          <Textarea
+                                              id="universalRules"
+                                              value={settings.universalRules || ''}
+                                              onChange={(e) => handleSettingsChange('universalRules', e.target.value)}
+                                              rows={8}
+                                              placeholder="Enter rules that apply to all games, e.g., safety protocols, hit-calling rules, etc."
+                                          />
+                                          <p className="text-xs text-muted-foreground mt-2">These rules will be displayed on the player dashboard.</p>
+                                      </div>
+                                  </div>
+                              </SettingsSection>
+                              
                               <SettingsSection title="Payment & Financials" description="Configure currency and banking details for invoices." icon={Banknote}>
                                   <div className="space-y-4">
                                        <div>
@@ -964,6 +980,7 @@ export default function AdminClientPage({
 
 
     
+
 
 
 
