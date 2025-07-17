@@ -17,6 +17,8 @@ import { RankPromotions } from "@/components/admin/rank-promotions";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
+import { MissionHistory } from "@/components/dashboard/mission-history";
+import { RentalHistory } from "@/components/dashboard/rental-history";
 
 
 const UpcomingMissionCard = ({ mission }: { mission: Mission }) => {
@@ -180,12 +182,6 @@ export default function PlayerDashboardPage() {
                         </Button>
                          <h1 className="font-headline text-3xl md:text-4xl text-white">Player Ops Center</h1>
                     </div>
-                    <Link href="/admin">
-                        <Button variant="destructive">
-                            <Shield />
-                            Admin Command
-                        </Button>
-                    </Link>
                 </header>
 
                 <div className="mb-8">
@@ -201,8 +197,9 @@ export default function PlayerDashboardPage() {
                     {/* Right Column: Community & Ranks */}
                     <div className="lg:col-span-2 space-y-8">
                        <Tabs defaultValue="missions" className="w-full">
-                        <TabsList className="grid w-full grid-cols-3">
+                        <TabsList className="grid w-full grid-cols-4">
                             <TabsTrigger value="missions"><Swords/> Missions</TabsTrigger>
+                            <TabsTrigger value="history"><History /> My History</TabsTrigger>
                             <TabsTrigger value="ranks"><Trophy/> Ranks</TabsTrigger>
                             <TabsTrigger value="broadcasts"><Rss/> Broadcasts</TabsTrigger>
                         </TabsList>
@@ -233,6 +230,10 @@ export default function PlayerDashboardPage() {
                                     )}
                                 </CardContent>
                             </Card>
+                        </TabsContent>
+                         <TabsContent value="history" className="mt-4 space-y-6">
+                            <MissionHistory missions={missionsAttended} />
+                            <RentalHistory missions={missionsAttended} player={player} />
                         </TabsContent>
                         <TabsContent value="ranks" className="mt-4">
                             <RankPromotions />

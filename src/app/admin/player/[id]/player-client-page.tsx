@@ -17,6 +17,8 @@ import { suspendPlayer, updatePlayer, resetPlayerPin } from "@/services/localDat
 import { useToast } from "@/hooks/use-toast";
 import { EditPlayerForm } from "@/components/admin/edit-player-form";
 import { ResetPinDialog } from "@/components/admin/reset-pin-dialog";
+import { MissionHistory } from "@/components/dashboard/mission-history";
+import { RentalHistory } from "@/components/dashboard/rental-history";
 
 const InfoItem = ({ icon: Icon, label, value }: { icon: React.ElementType, label: string, value?: React.ReactNode }) => (
     <div className="flex items-start gap-3">
@@ -28,12 +30,6 @@ const InfoItem = ({ icon: Icon, label, value }: { icon: React.ElementType, label
     </div>
 );
 
-type RentalHistoryItem = {
-    missionName: string;
-    date: string;
-    item: string;
-    price: number;
-};
 
 export default function PlayerClientPage({ player: initialPlayer, missions }: { player: Player | null, missions: Mission[] }) {
     const router = useRouter();
@@ -110,33 +106,6 @@ export default function PlayerClientPage({ player: initialPlayer, missions }: { 
     
     const missionsAttended = missions.filter(m => m.registeredPlayers?.some(rp => rp.id === player.id));
 
-    const rentalHistory = missionsAttended.flatMap(mission => {
-        const registration = mission.registeredPlayers.find(rp => rp.id === player.id);
-        if (!registration || !registration.rentals) return [];
-        
-        const rentals: RentalHistoryItem[] = [];
-        const rentalMapping: { [key: string]: string } = {
-            guns: 'Gun',
-            vests: 'Vest',
-            gloves: 'Gloves',
-            bbBullets: 'BBs / Ammo',
-        };
-
-        (Object.keys(registration.rentals) as Array<keyof typeof registration.rentals>).forEach(key => {
-            if (registration.rentals[key] && mission.availableRentals?.find(ar => ar.name === rentalMapping[key])) {
-                 const rentalInfo = mission.availableRentals.find(ar => ar.name === rentalMapping[key]);
-                if (rentalInfo) {
-                    rentals.push({
-                        missionName: mission.name,
-                        date: mission.date,
-                        item: rentalInfo.name,
-                        price: rentalInfo.price,
-                    });
-                }
-            }
-        });
-        return rentals;
-    }).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
     return (
         <>
@@ -217,58 +186,8 @@ export default function PlayerClientPage({ player: initialPlayer, missions }: { 
 
                      {/* Right Column: History */}
                     <div className="lg:col-span-2 space-y-8">
-                         <Card>
-                            <CardHeader>
-                                <CardTitle className="font-headline text-destructive flex items-center gap-2">
-                                    <History />
-                                    Mission History
-                                </CardTitle>
-                                <CardDescription>All missions this player has attended.</CardDescription>
-                            </CardHeader>
-                            <CardContent>
-                                {missionsAttended.length > 0 ? (
-                                    <ul className="space-y-3">
-                                        {missionsAttended.map(mission => (
-                                            <li key={mission.id} className="flex items-center justify-between p-3 rounded-md bg-muted/50 transition-colors hover:bg-muted">
-                                                <div>
-                                                    <p className="font-semibold">{mission.name}</p>
-                                                    <p className="text-xs text-muted-foreground">{new Date(mission.date).toLocaleDateString()}</p>
-                                                </div>
-                                                <Badge variant={mission.status === 'Completed' ? 'secondary' : 'default'}>{mission.status}</Badge>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                ) : (
-                                    <p className="text-muted-foreground text-center py-4">No missions attended yet.</p>
-                                )}
-                            </CardContent>
-                        </Card>
-                         <Card>
-                            <CardHeader>
-                                <CardTitle className="font-headline text-destructive flex items-center gap-2">
-                                    <Shirt />
-                                    Rental History
-                                </CardTitle>
-                                <CardDescription>All gear this player has rented.</CardDescription>
-                            </CardHeader>
-                            <CardContent>
-                                {rentalHistory.length > 0 ? (
-                                    <ul className="space-y-3">
-                                        {rentalHistory.map((rental, index) => (
-                                            <li key={index} className="flex items-center justify-between p-3 rounded-md bg-muted/50">
-                                                <div>
-                                                    <p className="font-semibold">{rental.item}</p>
-                                                    <p className="text-xs text-muted-foreground">{rental.missionName} - {new Date(rental.date).toLocaleDateString()}</p>
-                                                </div>
-                                                <span className="font-mono text-sm">R{rental.price}</span>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                ) : (
-                                    <p className="text-muted-foreground text-center py-4">No rental history found.</p>
-                                )}
-                            </CardContent>
-                        </Card>
+                         <MissionHistory missions={missionsAttended} />
+                         <RentalHistory missions={missionsAttended} player={player} />
                     </div>
                 </div>
 
