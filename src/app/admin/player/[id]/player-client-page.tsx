@@ -4,21 +4,22 @@
 import * as React from "react";
 import Image from "next/image";
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Award, Ban, BarChart, Calendar, Edit, Gem, Hash, KeyRound, Loader2, Mail, Phone, Shield, User, UserCheck, Swords, History, Shirt, MapPin, LogOut } from "lucide-react";
+import { ArrowLeft, Award, Ban, BarChart, Calendar, Edit, Gem, Hash, KeyRound, Loader2, Mail, Phone, Shield, User, UserCheck, Swords, History, Shirt, MapPin, LogOut, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
-import type { Player, Mission } from "@/lib/types";
+import type { Player, Mission, MissionLogEvent } from "@/lib/types";
 import { ranks } from "@/lib/mock-data";
-import { suspendPlayer, updatePlayer, resetPlayerPin, getPlayers } from "@/services/localDataService";
+import { suspendPlayer, updatePlayer, resetPlayerPin, getPlayers, getMissionLogForPlayer, uploadImage } from "@/services/localDataService";
 import { useToast } from "@/hooks/use-toast";
 import { EditPlayerForm } from "@/components/admin/edit-player-form";
 import { ResetPinDialog } from "@/components/admin/reset-pin-dialog";
 import { MissionHistory } from "@/components/dashboard/mission-history";
 import { RentalHistory } from "@/components/dashboard/rental-history";
+import { PlayerXpHistory } from "@/components/dashboard/player-xp-history";
 
 const InfoItem = ({ icon: Icon, label, value }: { icon: React.ElementType, label: string, value?: React.ReactNode }) => (
     <div className="flex items-start gap-3">
@@ -35,6 +36,7 @@ export default function PlayerClientPage({ player: initialPlayer, missions }: { 
     const router = useRouter();
     const { toast } = useToast();
     const [player, setPlayer] = React.useState(initialPlayer);
+    const [xpLog, setXpLog] = React.useState<MissionLogEvent[]>([]);
     const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
     const [isPinDialogOpen, setIsPinDialogOpen] = React.useState(false);
     const [isOwnProfile, setIsOwnProfile] = React.useState(false);
@@ -42,9 +44,12 @@ export default function PlayerClientPage({ player: initialPlayer, missions }: { 
 
     React.useEffect(() => {
         getPlayers().then(setAllPlayers);
-        const storedPlayerId = sessionStorage.getItem('loggedInPlayerId');
-        if (player && storedPlayerId === player.id) {
-            setIsOwnProfile(true);
+        if (player) {
+            const storedPlayerId = sessionStorage.getItem('loggedInPlayerId');
+            if (storedPlayerId === player.id) {
+                setIsOwnProfile(true);
+            }
+            getMissionLogForPlayer(player.id).then(setXpLog);
         }
     }, [player]);
 
@@ -71,11 +76,24 @@ export default function PlayerClientPage({ player: initialPlayer, missions }: { 
         }
     };
 
-     const handleEditPlayer = async (updatedPlayerData: Partial<Omit<Player, 'id' | 'avatar'>>) => {
+     const handleEditPlayer = async (updatedPlayerData: Partial<Omit<Player, 'id' | 'avatar'>>, avatarFile?: File) => {
         if (!player) return;
+
+        let finalPlayerData = { ...updatedPlayerData };
+
+        if (avatarFile) {
+            try {
+                const avatarUrl = await uploadImage(avatarFile, `avatars/${player.id}-${Date.now()}`);
+                finalPlayerData.avatar = avatarUrl;
+            } catch (error) {
+                toast({ variant: "destructive", title: "Image Upload Failed", description: "Could not update profile picture." });
+                return; // Stop if image upload fails
+            }
+        }
+
         try {
-            await updatePlayer(player.id, updatedPlayerData);
-            setPlayer(prev => prev ? { ...prev, ...updatedPlayerData } : null);
+            await updatePlayer(player.id, finalPlayerData);
+            setPlayer(prev => prev ? { ...prev, ...finalPlayerData } : null);
             toast({ title: "Player Updated", description: "Your details have been saved." });
             setIsEditDialogOpen(false);
         } catch (error) {
@@ -200,6 +218,7 @@ export default function PlayerClientPage({ player: initialPlayer, missions }: { 
                     <div className="lg:col-span-2 space-y-8">
                          <MissionHistory missions={missionsAttended} />
                          <RentalHistory missions={missionsAttended} player={player} />
+                         <PlayerXpHistory xpLog={xpLog} />
                     </div>
                 </div>
 
@@ -209,7 +228,7 @@ export default function PlayerClientPage({ player: initialPlayer, missions }: { 
                 onOpenChange={setIsEditDialogOpen}
                 player={player}
                 onPlayerSubmit={handleEditPlayer}
-                showPin={false}
+                isOwnProfile={isOwnProfile}
             />
             {!isOwnProfile && (
                  <ResetPinDialog

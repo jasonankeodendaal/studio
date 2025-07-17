@@ -24,7 +24,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Loader2 } from "lucide-react";
+import { Loader2, Upload } from "lucide-react";
 import type { Player } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
 import { Textarea } from "../ui/textarea";
@@ -37,17 +37,18 @@ const formSchema = z.object({
   age: z.coerce.number().min(16, "You must be at least 16 years old.").max(99),
   location: z.string().min(1, "Location is required."),
   bio: z.string().max(200, "Bio must be 200 characters or less.").optional(),
+  avatarFile: z.instanceof(File).optional(),
 });
 
 type EditPlayerFormProps = {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   player: Player;
-  onPlayerSubmit: (player: Partial<Omit<Player, 'id'>>) => Promise<void>;
-  showPin?: boolean;
+  onPlayerSubmit: (playerData: Partial<Omit<Player, 'id' | 'avatar'>>, avatarFile?: File) => Promise<void>;
+  isOwnProfile: boolean;
 };
 
-export function EditPlayerForm({ isOpen, onOpenChange, player, onPlayerSubmit, showPin = true }: EditPlayerFormProps) {
+export function EditPlayerForm({ isOpen, onOpenChange, player, onPlayerSubmit, isOwnProfile }: EditPlayerFormProps) {
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const { toast } = useToast();
 
@@ -74,15 +75,16 @@ export function EditPlayerForm({ isOpen, onOpenChange, player, onPlayerSubmit, s
             age: player.age,
             location: player.location,
             bio: player.bio,
+            avatarFile: undefined,
         });
     }
   }, [isOpen, form, player]);
   
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
-    
+    const { avatarFile, ...playerData } = values;
     try {
-      await onPlayerSubmit(values);
+      await onPlayerSubmit(playerData, avatarFile);
       onOpenChange(false);
     } catch (error) {
        toast({
@@ -201,6 +203,26 @@ export function EditPlayerForm({ isOpen, onOpenChange, player, onPlayerSubmit, s
                     </FormItem>
                 )}
             />
+             {isOwnProfile && (
+                <FormField
+                    control={form.control}
+                    name="avatarFile"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Update Profile Picture</FormLabel>
+                        <FormControl>
+                            <Input 
+                                type="file" 
+                                onChange={(e) => field.onChange(e.target.files?.[0])}
+                                accept="image/png, image/jpeg, image/gif"
+                                disabled={isSubmitting}
+                            />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+            )}
             <DialogFooter>
               <DialogClose asChild>
                 <Button type="button" variant="secondary" disabled={isSubmitting}>Cancel</Button>

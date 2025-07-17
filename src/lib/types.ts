@@ -1,6 +1,9 @@
 
 import type { LucideIcon } from "lucide-react";
 import type { FunctionComponent, SVGProps } from "react";
+import type { MissionLogEvent as MissionLogEventType } from "@/components/admin/mission/mission-log";
+
+export type MissionLogEvent = MissionLogEventType;
 
 export type RentalRecord = {
     itemId: string;
@@ -159,5 +162,3 @@ export type Sponsor = {
   sponsorshipDetails: string;
   gratitudeMessage: string;
 };
-
-    

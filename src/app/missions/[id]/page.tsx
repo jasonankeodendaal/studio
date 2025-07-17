@@ -6,12 +6,14 @@ import Image from "next/image";
 import { useParams, useRouter } from 'next/navigation';
 import type { Mission, Player, RegisteredPlayer } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, ArrowLeft, Calendar, MapPin, User, Tag, Shield, Gem, MinusCircle, UserPlus, CheckCircle, Axe } from "lucide-react";
+import { Loader2, ArrowLeft, Calendar, MapPin, User, Tag, Shield, Gem, MinusCircle, UserPlus, CheckCircle, Axe, Calculator } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { getMissions, getPlayers, registerPlayer as registerPlayerService } from "@/services/localDataService";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 
 const InfoItem = ({ icon: Icon, label, value }: { icon: React.ElementType, label: string, value: React.ReactNode }) => (
     <div className="flex items-start gap-4">
@@ -43,6 +45,20 @@ export default function MissionDetailPage() {
     const [players, setPlayers] = React.useState<Player[]>([]);
     const [dataLoaded, setDataLoaded] = React.useState(false);
     const [loggedInPlayerId, setLoggedInPlayerId] = React.useState<string | null>(null);
+    const [selectedRentals, setSelectedRentals] = React.useState<Set<string>>(new Set());
+    const [isRegistering, setIsRegistering] = React.useState(false);
+    
+    const mission = React.useMemo(() => missions.find(m => m.id === missionId), [missions, missionId]);
+    
+    const totalFee = React.useMemo(() => {
+        if (!mission) return 0;
+        let fee = mission.gameFee;
+        selectedRentals.forEach(itemId => {
+            const rental = mission.availableRentals.find(r => r.itemId === itemId);
+            if (rental) fee += rental.price;
+        });
+        return fee;
+    }, [mission, selectedRentals]);
 
     React.useEffect(() => {
         const storedPlayerId = sessionStorage.getItem('loggedInPlayerId');
@@ -63,7 +79,6 @@ export default function MissionDetailPage() {
         }
     }, [loggedInPlayerId]);
 
-    const mission = React.useMemo(() => missions.find(m => m.id === missionId), [missions, missionId]);
 
     React.useEffect(() => {
         if (dataLoaded && !mission) {
@@ -71,6 +86,55 @@ export default function MissionDetailPage() {
             router.push('/missions');
         }
     }, [mission, dataLoaded, router, toast]);
+
+    const handleRentalToggle = (itemId: string) => {
+        setSelectedRentals(prev => {
+            const newSet = new Set(prev);
+            if (newSet.has(itemId)) {
+                newSet.delete(itemId);
+            } else {
+                newSet.add(itemId);
+            }
+            return newSet;
+        });
+    };
+
+    const handleRegister = async () => {
+        if (isPlayerRegistered || !loggedInPlayerId || !mission) return;
+        setIsRegistering(true);
+
+        try {
+            const rentals = mission.availableRentals
+                .filter(r => selectedRentals.has(r.itemId))
+                .map(r => ({ itemId: r.itemId, name: r.name, price: r.price }));
+
+            const newRegistration: RegisteredPlayer = { 
+                id: loggedInPlayerId, 
+                rentals,
+                paymentStatus: 'Unpaid',
+                paymentMethod: 'Unspecified',
+                totalFee: totalFee,
+                team: "Unassigned"
+            };
+
+            await registerPlayerService(missionId, newRegistration);
+            
+            toast({
+                title: "Registration Successful!",
+                description: `You are now registered for ${mission.name}.`,
+            });
+            // Manually update state to show immediate feedback
+            setMissions(prevMissions => prevMissions.map(m => 
+                m.id === missionId 
+                ? { ...m, registeredPlayers: [...m.registeredPlayers, newRegistration] }
+                : m
+            ));
+        } catch (error) {
+            toast({ variant: "destructive", title: "Registration Failed", description: "This might be due to low stock on a rental item." });
+        } finally {
+            setIsRegistering(false);
+        }
+    }
 
 
     if (!dataLoaded || !mission || !loggedInPlayerId) {
@@ -86,33 +150,6 @@ export default function MissionDetailPage() {
     const hasRentals = mission.availableRentals && mission.availableRentals.length > 0;
     const registeredPlayerDetails = mission.registeredPlayers.map(rp => players.find(p => p.id === rp.id)).filter((p): p is Player => !!p);
 
-
-    const handleRegister = async () => {
-        if (isPlayerRegistered || !loggedInPlayerId) return;
-
-        try {
-            const newRegistration: RegisteredPlayer = { 
-                id: loggedInPlayerId, 
-                rentals: [], // Simplified, full flow would have rental selection
-                paymentStatus: 'Unpaid',
-                paymentMethod: 'Unspecified',
-                totalFee: mission.gameFee, // Base fee, rentals would be added in a more complex flow
-            };
-            await registerPlayerService(missionId, newRegistration);
-            toast({
-                title: "Registration Successful!",
-                description: `You are now registered for ${mission.name}.`,
-            });
-            // Manually update state to show immediate feedback
-            setMissions(prevMissions => prevMissions.map(m => 
-                m.id === missionId 
-                ? { ...m, registeredPlayers: [...m.registeredPlayers, newRegistration] }
-                : m
-            ));
-        } catch (error) {
-            toast({ variant: "destructive", title: "Registration Failed" });
-        }
-    }
 
     return (
         <div className="min-h-screen bg-background text-foreground p-4 md:p-8">
@@ -190,10 +227,12 @@ export default function MissionDetailPage() {
                             <InfoItem icon={Shield} label="Mission Theme" value={mission.theme} />
                             <InfoItem icon={Gem} label="Game Fee" value={`R${mission.gameFee}`} />
                             <InfoItem icon={MinusCircle} label="Death Penalty" value={`${mission.deathPenalty} XP`} />
+                        </CardContent>
 
-                             {mission.gear && mission.gear.length > 0 && (
-                                <div>
-                                    <Separator className="my-4" />
+                         {mission.gear && mission.gear.length > 0 && (
+                            <>
+                                <Separator />
+                                <CardContent>
                                     <InfoItem
                                         icon={Axe}
                                         label="Required Gear"
@@ -203,33 +242,46 @@ export default function MissionDetailPage() {
                                             </ul>
                                         }
                                     />
+                                </CardContent>
+                            </>
+                        )}
+                    </Card>
+
+                    <Card>
+                        <CardHeader>
+                             <CardTitle>Register & Gear Up</CardTitle>
+                             <CardDescription>Select optional rentals and confirm your registration.</CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                             {hasRentals && !isPlayerRegistered && (
+                                <div className="space-y-2">
+                                    <h4 className="font-semibold mb-2">Gear Rentals</h4>
+                                    {mission.availableRentals.map(item => (
+                                        <div key={item.itemId} className="flex items-center justify-between p-2 rounded-md border">
+                                            <Label htmlFor={item.itemId} className="flex-grow">{item.name} (+R{item.price})</Label>
+                                            <Checkbox id={item.itemId} onCheckedChange={() => handleRentalToggle(item.itemId)} />
+                                        </div>
+                                    ))}
                                 </div>
                             )}
 
-                            {hasRentals && (
-                                <div>
-                                    <Separator className="my-4" />
-                                    <h4 className="font-semibold mb-2">Gear Rentals</h4>
-                                    <div className="space-y-2">
-                                        {mission.availableRentals.map(item => (
-                                            <RentalItem key={item.itemId} name={item.name} price={item.price} />
-                                        ))}
-                                    </div>
+                             <div className="flex justify-between items-center bg-muted p-3 rounded-md">
+                                <div className="flex items-center gap-2 font-bold">
+                                    <Calculator className="h-4 w-4" />
+                                    Total Fee:
                                 </div>
-                            )}
-                        </CardContent>
-                    </Card>
-                     <Card>
-                        <CardContent className="p-6">
+                                <div className="text-xl font-headline text-primary">R{totalFee}</div>
+                            </div>
+                        
                             {isPlayerRegistered ? (
                                 <Button className="w-full" disabled>
                                     <CheckCircle />
                                     You are Registered
                                 </Button>
                             ) : (
-                                <Button className="w-full" onClick={handleRegister}>
-                                    <UserPlus />
-                                    Register for Mission
+                                <Button className="w-full" onClick={handleRegister} disabled={isRegistering}>
+                                    {isRegistering ? <Loader2 className="animate-spin" /> : <UserPlus />}
+                                    {isRegistering ? 'Registering...' : 'Confirm Registration'}
                                 </Button>
                             )}
                         </CardContent>

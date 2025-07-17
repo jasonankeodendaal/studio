@@ -2,7 +2,7 @@
 'use server';
 
 import { db, storage } from '@/lib/firebase/config';
-import { collection, doc, addDoc, updateDoc, deleteDoc, getDocs, query, where, writeBatch, getDoc, runTransaction, setDoc } from 'firebase/firestore';
+import { collection, doc, addDoc, updateDoc, deleteDoc, getDocs, query, where, writeBatch, getDoc, runTransaction, setDoc, orderBy } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import type { Broadcast, Mission, Player, Rank, RequiredGearItem, RegisteredPlayer, InventoryItem, RentalRecord, GeneratedAsset, Supplier, Team, Sponsor } from "@/lib/types";
 import { MissionType, Theme } from "@/components/admin/manage-mission-types";
@@ -42,7 +42,7 @@ const checkAndPromotePlayer = async (player: Player): Promise<Player> => {
 // --- Service Functions ---
 
 export const getMissions = async (): Promise<Mission[]> => {
-    const snapshot = await getDocs(collection(db, 'missions'));
+    const snapshot = await getDocs(query(collection(db, 'missions'), orderBy('date', 'desc')));
     return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Mission));
 };
 
@@ -87,6 +87,13 @@ export const getRequiredGearItems = async (): Promise<RequiredGearItem[]> => {
 
 export const getMissionLog = async (missionId: string): Promise<MissionLogEvent[]> => {
     const logQuery = query(collection(db, 'missionLogs'), where('missionId', '==', missionId));
+    const snapshot = await getDocs(logQuery);
+    const logs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as MissionLogEvent));
+    return logs.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+};
+
+export const getMissionLogForPlayer = async (playerId: string): Promise<MissionLogEvent[]> => {
+    const logQuery = query(collection(db, 'missionLogs'), where('playerId', '==', playerId));
     const snapshot = await getDocs(logQuery);
     const logs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as MissionLogEvent));
     return logs.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
@@ -610,5 +617,3 @@ export const addSponsor = async (sponsor: Omit<Sponsor, 'id'>): Promise<string> 
 export const deleteSponsor = async (sponsorId: string) => {
     await deleteDoc(doc(db, 'sponsors', sponsorId));
 };
-
-    
