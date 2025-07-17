@@ -199,10 +199,18 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
             // Draw selection box if active
             if (index === activeBlockIndex) {
                 const textMetrics = ctx.measureText(textToDraw);
-                const textLeft = block.x * canvas.width - (textMetrics.actualBoundingBoxLeft);
-                const textTop = block.y * canvas.height - (textMetrics.actualBoundingBoxAscent);
                 const width = textMetrics.width;
                 const height = textMetrics.actualBoundingBoxAscent + textMetrics.actualBoundingBoxDescent;
+                
+                let textLeft;
+                if (block.align === 'center') {
+                    textLeft = block.x * canvas.width - width / 2;
+                } else if (block.align === 'right') {
+                    textLeft = block.x * canvas.width - width;
+                } else {
+                    textLeft = block.x * canvas.width;
+                }
+                const textTop = block.y * canvas.height - height / 2;
                 
                 ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
                 ctx.lineWidth = 2;
@@ -241,11 +249,9 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
         ctx.font = `${block.weight} ${block.size}px '${block.font}', sans-serif`;
         const metrics = ctx.measureText(block.text);
         
-        // Approximate width and height based on font metrics
         const textWidth = metrics.width / canvas.width;
         const textHeight = (metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent) / canvas.height;
         
-        // Calculate bounding box based on alignment
         let textLeft;
         if (block.align === 'center') {
             textLeft = block.x - textWidth / 2;
@@ -261,7 +267,6 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
                mouseY >= textTop && mouseY <= textTop + textHeight;
     };
 
-    // Find the topmost text block that was clicked
     let clickedIndex = -1;
     for (let i = fields.length - 1; i >= 0; i--) {
         if (checkHit(fields[i] as any)) {
@@ -381,7 +386,8 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
                             )}
                         />
                         <Button type="button" onClick={handleGenerate} disabled={isGenerating} className="w-full mt-2">
-                           {isGenerating ? <Loader2 className="animate-spin" /> : <Sparkles />} Generate AI Background
+                           {isGenerating ? <Loader2 className="animate-spin" /> : <Sparkles />} 
+                           <span className="text-center w-full">Generate AI Background</span>
                         </Button>
                     </TabsContent>
                     <TabsContent value="upload" className="pt-4">
@@ -426,7 +432,7 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
                         </Button>
                     </div>
 
-                    {activeBlockIndex !== null && formValues.textBlocks[activeBlockIndex] ? (
+                    {activeBlockIndex !== null && formValues.textBlocks?.[activeBlockIndex] ? (
                         <div className="border-t pt-4">
                             <div className="flex justify-between items-center mb-2">
                                 <h4 className="font-semibold">{`Editing Layer: "${formValues.textBlocks[activeBlockIndex]?.text}"`}</h4>
