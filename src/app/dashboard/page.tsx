@@ -62,23 +62,21 @@ const PlayerStatsCard = ({ player, missionsAttended, ranks }: { player: Player, 
     return (
         <Card className="bg-black/30 backdrop-blur-sm border-white/20 h-full">
             <CardHeader className="flex flex-col items-center text-center">
-                <Avatar className="h-24 w-24 mb-4 border-4 border-primary">
-                    <AvatarImage src={player.avatar} alt={player.codename} data-ai-hint="player avatar"/>
-                    <AvatarFallback>{player.codename.charAt(0)}</AvatarFallback>
-                </Avatar>
-                <CardTitle className="font-headline text-3xl text-primary">{player.codename}</CardTitle>
-                <div className="flex items-center gap-4 text-muted-foreground font-mono text-sm mt-1">
-                    <div className="flex items-center gap-1">
-                        <Hash className="h-4 w-4" />
-                        <span>{player.playerCode}</span>
-                    </div>
+                 <div className="relative mb-4">
+                    <Avatar className="h-24 w-24 border-4 border-primary">
+                        <AvatarImage src={player.avatar} alt={player.codename} data-ai-hint="player avatar"/>
+                        <AvatarFallback>{player.codename.charAt(0)}</AvatarFallback>
+                    </Avatar>
+                     <div className="absolute -bottom-4 -right-4 w-16 h-16">
+                        <RankIcon rankName={player.rank} />
+                     </div>
                 </div>
-                <CardDescription className="flex items-center gap-2 mt-2">
-                    <RankIcon rankName={player.rank} />
-                    {player.rank}
+                <CardTitle className="font-headline text-3xl text-primary">{player.codename}</CardTitle>
+                <CardDescription className="font-mono text-sm text-muted-foreground">
+                    #{player.playerCode}
                 </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-6">
+            <CardContent className="space-y-6 pt-2">
                 <div className="grid grid-cols-2 gap-4 text-center">
                     <div>
                         <p className="text-sm text-muted-foreground">TOTAL XP</p>
