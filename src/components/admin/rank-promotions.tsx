@@ -62,10 +62,10 @@ export function RankPromotions() {
                              <p className="text-muted-foreground text-sm mb-4">
                                Each tier is broken down into several ranks. Your rank shows your current standing and progress toward the next tier.
                             </p>
-                            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                                  {selectedTier.ranks.map(rank => (
                                     <Button variant="ghost" className="h-auto flex flex-col items-center p-3 text-center border rounded-lg bg-muted/20 hover:border-primary/50 transition-colors" key={rank.name} onClick={() => handleRankClick(rank)}>
-                                        <RankIcon rankName={rank.name} className="w-20 h-20 mb-2" />
+                                        <RankIcon rankName={rank.name} className="w-28 h-28 mb-2" />
                                         <h5 className="font-semibold text-sm flex-grow">{rank.name}</h5>
                                         <div className="flex items-center gap-1 text-xs font-mono text-muted-foreground mt-2">
                                             <Award className="h-3 w-3" />
