@@ -112,7 +112,7 @@ type AdminClientPageProps = {
     inventory: InventoryItem[];
     broadcasts: Broadcast[];
     generatedAssets: GeneratedAsset[];
-    settings: { [key: string]: any };
+    settings: { [key:string]: any };
     ranks: Rank[];
     suppliers: Supplier[];
     sponsors: Sponsor[];
@@ -834,19 +834,67 @@ export default function AdminClientPage({
                                     onDelete={handleDeleteSponsor}
                                 />
                             </SettingsSection>
-                            <SettingsSection title="System Overview" description="A summary of the core features of this application." icon={Info}>
-                                <div className="space-y-4 text-sm text-muted-foreground">
-                                    <p>This application is an all-in-one command center designed to manage every aspect of your airsoft organization.</p>
-                                    
+                            <SettingsSection title="System Overview" description="A comprehensive guide to the features of this application." icon={Info}>
+                                <div className="space-y-6 text-sm text-muted-foreground">
+                                    <p>This application is an all-in-one command center designed to manage every aspect of your airsoft organization. Below is a detailed breakdown of its core functionalities and workflows.</p>
+
                                     <div className="space-y-2">
-                                        <h4 className="font-bold text-foreground">Key Features:</h4>
-                                        <ul className="list-disc list-outside space-y-1 pl-5">
-                                            <li><strong className="text-primary">Mission Management:</strong> Create, deploy, and manage live-fire missions with detailed briefings, custom rules, objectives, and rental gear manifests.</li>
-                                            <li><strong className="text-primary">Player Progression:</strong> A robust XP and ranking system to track operator performance. Players are automatically promoted based on XP earned from in-game actions.</li>
-                                            <li><strong className="text-primary">Inventory & Logistics:</strong> Manage all organizational assets, from weapons to gear. Rental items are automatically tracked and reconciled after missions.</li>
-                                            <li><strong className="text-primary">Financial Analytics:</strong> Monitor revenue streams from game fees and rentals to track the financial health of your operations.</li>
-                                            <li><strong className="text-primary">AI Marketing Toolkit:</strong> Generate professional marketing assets, including promotional images and video briefings, using cutting-edge AI tools.</li>
-                                            <li><strong className="text-primary">Centralized Command:</strong> A unified dashboard for all administrative tasks, from player management and global application settings to broadcasting messages to all players.</li>
+                                        <h4 className="font-bold text-foreground">Core Features & Workflows</h4>
+                                        <ul className="list-disc list-outside space-y-3 pl-5">
+                                            <li>
+                                                <strong className="text-primary">Player Management & Progression:</strong>
+                                                <ul className="list-disc list-outside space-y-1 pl-5 mt-1">
+                                                    <li>Players can sign up and receive a unique Codename and PIN for login.</li>
+                                                    <li>Admins can create, edit, view, and suspend players from the <strong className="text-foreground">Players</strong> tab.</li>
+                                                    <li>The <strong className="text-foreground">Ranks</strong> tab details the entire progression system. As players earn XP, they are automatically promoted to higher ranks, unlocking perks that you define in the <strong className="text-foreground">Settings</strong> tab.</li>
+                                                </ul>
+                                            </li>
+                                            <li>
+                                                <strong className="text-primary">Modular Mission Creation:</strong>
+                                                <ul className="list-disc list-outside space-y-1 pl-5 mt-1">
+                                                    <li>First, use the <strong className="text-foreground">Config</strong> tab to define reusable components: <strong className="text-foreground">Mission Types</strong> (the objective), <strong className="text-foreground">Themes</strong> (the story/flavor), <strong className="text-foreground">Locations</strong>, and required <strong className="text-foreground">Gear</strong>.</li>
+                                                    <li>In the <strong className="text-foreground">Missions</strong> tab, combine these components to create a new mission. The briefing is auto-generated based on your selections, which you can then fine-tune.</li>
+                                                </ul>
+                                            </li>
+                                             <li>
+                                                <strong className="text-primary">Live Mission Management:</strong>
+                                                <ul className="list-disc list-outside space-y-1 pl-5 mt-1">
+                                                     <li>From the <strong className="text-foreground">Missions</strong> tab, select a mission to access its control panel.</li>
+                                                    <li>Register players, manage rental gear, and track payments.</li>
+                                                    <li>Start the mission, assign players to teams, and track eliminations in real-time.</li>
+                                                    <li>Award XP for specific achievements during the game.</li>
+                                                     <li>At the end, end the mission, reconcile the inventory (marking items as returned, damaged, or lost), and finalize scores to apply XP penalties.</li>
+                                                </ul>
+                                            </li>
+                                            <li>
+                                                <strong className="text-primary">Inventory & Logistics:</strong>
+                                                <ul className="list-disc list-outside space-y-1 pl-5 mt-1">
+                                                    <li>The <strong className="text-foreground">Inventory</strong> tab is your central hub for all physical assets.</li>
+                                                    <li>Add items, categorize them, set rental prices, and track their condition and availability.</li>
+                                                    <li>When a player rents gear for a mission, the system automatically marks it as "checked out." The post-mission reconciliation process updates the stock levels.</li>
+                                                </ul>
+                                            </li>
+                                             <li>
+                                                <strong className="text-primary">Financial Analytics:</strong>
+                                                <ul className="list-disc list-outside space-y-1 pl-5 mt-1">
+                                                    <li>The <strong className="text-foreground">Finance</strong> tab provides a dashboard to monitor revenue from game fees and rentals, giving you a clear picture of your organization's financial health.</li>
+                                                </ul>
+                                            </li>
+                                            <li>
+                                                <strong className="text-primary">AI-Powered Marketing:</strong>
+                                                <ul className="list-disc list-outside space-y-1 pl-5 mt-1">
+                                                    <li>Use the <strong className="text-foreground">Marketing</strong> tab to generate professional assets.</li>
+                                                    <li>The <strong className="text-foreground">Image Studio</strong> lets you create promotional ads by generating AI backgrounds and adding text and filter overlays.</li>
+                                                    <li>The <strong className="text-foreground">Briefing Video</strong> tool allows you to upload pre-made videos to your asset library.</li>
+                                                </ul>
+                                            </li>
+                                             <li>
+                                                <strong className="text-primary">Global Configuration:</strong>
+                                                <ul className="list-disc list-outside space-y-1 pl-5 mt-1">
+                                                    <li>The <strong className="text-foreground">Settings</strong> tab allows for global control over branding (logos, company name), financial details for invoicing, and the entire rank and perk system.</li>
+                                                    <li>Manage your <strong className="text-foreground">Sponsors</strong> and broadcast messages to all players from the main dashboard.</li>
+                                                </ul>
+                                            </li>
                                         </ul>
                                     </div>
                                 </div>
@@ -863,5 +911,8 @@ export default function AdminClientPage({
         />
       </div>
   );
+
+    
+
 
     
