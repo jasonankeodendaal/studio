@@ -170,6 +170,7 @@ export default function AdminClientPage({
   const [ranks, setRanks] = React.useState(initialRanks);
   const [isSaving, setIsSaving] = React.useState(false);
   const [perkInputs, setPerkInputs] = React.useState<Record<string, string>>({});
+  const [isInvoiceGeneratorOpen, setIsInvoiceGeneratorOpen] = React.useState(false);
 
 
   const handleSettingsChange = (key: string, value: any) => {
@@ -473,450 +474,461 @@ export default function AdminClientPage({
 
 
   return (
-      <div className="relative flex min-h-screen flex-col bg-black text-foreground">
-        <AdminBackground />
+      <>
+        <div className="relative flex min-h-screen flex-col bg-black text-foreground">
+          <AdminBackground />
 
-        <main className="relative z-10 p-4 md:p-8 space-y-8 mb-16 md:mb-0" id="main-content">
-            <header className="flex items-center justify-between">
-              <div>
-                <Button variant="outline" size="sm" onClick={() => router.push('/')} className="mb-2">
-                    <LogOut />
-                    <span className="hidden sm:inline ml-2">Logout</span>
-                </Button>
-                <div className="flex items-center gap-4">
-                  <div className="bg-white rounded-full p-2 shadow-md">
-                    <Image src="https://iili.io/FXMqacX.png" alt="Bosjol Logo" width={80} height={80} />
+          <main className="relative z-10 p-4 md:p-8 space-y-8 mb-16 md:mb-0" id="main-content">
+              <header className="flex items-center justify-between">
+                <div>
+                  <Button variant="outline" size="sm" onClick={() => router.push('/')} className="mb-2">
+                      <LogOut />
+                      <span className="hidden sm:inline ml-2">Logout</span>
+                  </Button>
+                  <div className="flex items-center gap-4">
+                    <div className="bg-white rounded-full p-2 shadow-md">
+                      <Image src="https://iili.io/FXMqacX.png" alt="Bosjol Logo" width={80} height={80} />
+                    </div>
+                    <h1 className="font-headline text-3xl font-bold tracking-wider text-white">
+                        Admin Command
+                    </h1>
                   </div>
-                  <h1 className="font-headline text-3xl font-bold tracking-wider text-white">
-                      Admin Command
-                  </h1>
+                  <p className="text-muted-foreground mt-1">Welcome back, Commander.</p>
                 </div>
-                <p className="text-muted-foreground mt-1">Welcome back, Commander.</p>
-              </div>
-              <div className="hidden md:flex items-center gap-4">
-                 <div className="w-96">
-                    <BroadcastForm onSend={handleSendBroadcast} />
-                 </div>
-              </div>
-            </header>
-            
-            <Tabs defaultValue={initialTab} onValueChange={handleTabChange} className="w-full">
-              <TabsList className="hidden md:grid w-full grid-cols-8">
-                <TabsTrigger value="missions">Missions</TabsTrigger>
-                <TabsTrigger value="inventory">Inventory</TabsTrigger>
-                <TabsTrigger value="finance">Finance</TabsTrigger>
-                <TabsTrigger value="players">Players</TabsTrigger>
-                <TabsTrigger value="ranks">Ranks</TabsTrigger>
-                <TabsTrigger value="config">Config</TabsTrigger>
-                <TabsTrigger value="marketing">Marketing</TabsTrigger>
-                <TabsTrigger value="settings">Settings</TabsTrigger>
-              </TabsList>
-              
-              <TabsContent value="missions" className="mt-6">
-                <ManageMissions 
-                    missions={missions}
-                    missionTypes={activeMissionTypes} 
-                    missionThemes={activeMissionThemes}
-                    locations={locations}
-                    requiredGearItems={requiredGearItems}
-                    inventory={inventory}
-                    onMissionAdd={handleAddMission}
-                    onMissionDelete={handleDeleteMission}
-                />
-              </TabsContent>
-
-              <TabsContent value="inventory" className="mt-6">
-                <InventoryPage
-                    inventoryItems={inventory}
-                    suppliers={suppliers}
-                    onAddItem={handleAddInventory}
-                    onUpdateItem={handleUpdateInventory}
-                    onDeleteItem={handleDeleteInventory}
-                />
-              </TabsContent>
-
-              <TabsContent value="finance" className="mt-6">
-                  <FinancialAnalytics missions={missions} players={players} />
-              </TabsContent>
-              
-              <TabsContent value="players" className="mt-6">
-                 <PlayerLogs 
-                    players={players}
-                    onSuspendPlayer={handleSuspendPlayer}
-                    onAddPlayer={handleAddPlayer}
-                    onPromotePlayer={handlePromotePlayer}
-                />
-              </TabsContent>
-
-              <TabsContent value="ranks" className="mt-6">
-                <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
-                    <div className="lg:col-span-3">
-                        <RankPromotions />
-                    </div>
-                    <div className="lg:col-span-2">
-                        <PlayerLeaderboard players={players} missions={missions} />
-                    </div>
+                <div className="hidden md:flex items-center gap-4">
+                   <div className="w-96">
+                      <BroadcastForm onSend={handleSendBroadcast} />
+                   </div>
                 </div>
-              </TabsContent>
+              </header>
+              
+              <Tabs defaultValue={initialTab} onValueChange={handleTabChange} className="w-full">
+                <TabsList className="hidden md:grid w-full grid-cols-8">
+                  <TabsTrigger value="missions">Missions</TabsTrigger>
+                  <TabsTrigger value="inventory">Inventory</TabsTrigger>
+                  <TabsTrigger value="finance">Finance</TabsTrigger>
+                  <TabsTrigger value="players">Players</TabsTrigger>
+                  <TabsTrigger value="ranks">Ranks</TabsTrigger>
+                  <TabsTrigger value="config">Config</TabsTrigger>
+                  <TabsTrigger value="marketing">Marketing</TabsTrigger>
+                  <TabsTrigger value="settings">Settings</TabsTrigger>
+                </TabsList>
+                
+                <TabsContent value="missions" className="mt-6">
+                  <ManageMissions 
+                      missions={missions}
+                      missionTypes={activeMissionTypes} 
+                      missionThemes={activeMissionThemes}
+                      locations={locations}
+                      requiredGearItems={requiredGearItems}
+                      inventory={inventory}
+                      onMissionAdd={handleAddMission}
+                      onMissionDelete={handleDeleteMission}
+                  />
+                </TabsContent>
 
-              <TabsContent value="config" className="mt-6">
-                <div className="space-y-6">
-                    <header>
-                        <h2 className="font-headline text-3xl font-bold tracking-wider text-white">Configuration</h2>
-                        <p className="text-muted-foreground">Manage game parameters, locations, and gear.</p>
-                    </header>
-                    <Tabs defaultValue="types" className="w-full">
-                        <TabsList className="grid w-full grid-cols-5">
-                            <TabsTrigger value="types">
-                                <Flag className="h-4 w-4 md:mr-2" />
-                                <span className="hidden md:inline">Types</span>
+                <TabsContent value="inventory" className="mt-6">
+                  <InventoryPage
+                      inventoryItems={inventory}
+                      suppliers={suppliers}
+                      onAddItem={handleAddInventory}
+                      onUpdateItem={handleUpdateInventory}
+                      onDeleteItem={handleDeleteInventory}
+                  />
+                </TabsContent>
+
+                <TabsContent value="finance" className="mt-6">
+                    <FinancialAnalytics missions={missions} players={players} />
+                </TabsContent>
+                
+                <TabsContent value="players" className="mt-6">
+                   <PlayerLogs 
+                      players={players}
+                      onSuspendPlayer={handleSuspendPlayer}
+                      onAddPlayer={handleAddPlayer}
+                      onPromotePlayer={handlePromotePlayer}
+                  />
+                </TabsContent>
+
+                <TabsContent value="ranks" className="mt-6">
+                  <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
+                      <div className="lg:col-span-3">
+                          <RankPromotions />
+                      </div>
+                      <div className="lg:col-span-2">
+                          <PlayerLeaderboard players={players} missions={missions} />
+                      </div>
+                  </div>
+                </TabsContent>
+
+                <TabsContent value="config" className="mt-6">
+                  <div className="space-y-6">
+                      <header>
+                          <h2 className="font-headline text-3xl font-bold tracking-wider text-white">Configuration</h2>
+                          <p className="text-muted-foreground">Manage game parameters, locations, and gear.</p>
+                      </header>
+                      <Tabs defaultValue="types" className="w-full">
+                          <TabsList className="grid w-full grid-cols-5">
+                              <TabsTrigger value="types">
+                                  <Flag className="h-4 w-4 md:mr-2" />
+                                  <span className="hidden md:inline">Types</span>
+                              </TabsTrigger>
+                              <TabsTrigger value="themes">
+                                  <Shield className="h-4 w-4 md:mr-2" />
+                                  <span className="hidden md:inline">Themes</span>
+                              </TabsTrigger>
+                              <TabsTrigger value="locations">
+                                  <MapPin className="h-4 w-4 md:mr-2" />
+                                  <span className="hidden md:inline">Locations</span>
+                              </TabsTrigger>
+                              <TabsTrigger value="gear">
+                                  <Shirt className="h-4 w-4 md:mr-2" />
+                                  <span className="hidden md:inline">Gear</span>
+                              </TabsTrigger>
+                              <TabsTrigger value="suppliers">
+                                  <Building className="h-4 w-4 md:mr-2" />
+                                  <span className="hidden md:inline">Suppliers</span>
+                              </TabsTrigger>
+                          </TabsList>
+                          <TabsContent value="types" className="mt-4">
+                              <ManageMissionTypes
+                                  missionTypes={activeMissionTypes}
+                                  onAdd={handleAddMissionType}
+                                  onDelete={handleDeleteMissionType}
+                              />
+                          </TabsContent>
+                          <TabsContent value="themes" className="mt-4">
+                              <ManageMissionThemes
+                                  missionThemes={activeMissionThemes}
+                                  onAdd={handleAddMissionTheme}
+                                  onDelete={handleDeleteMissionTheme}
+                              />
+                          </TabsContent>
+                          <TabsContent value="locations" className="mt-4">
+                                <ManageLocations 
+                                  locations={locations}
+                                  onAdd={handleAddLocation}
+                                  onDelete={handleDeleteLocation}
+                              />
+                          </TabsContent>
+                          <TabsContent value="gear" className="mt-4">
+                              <ManageRequiredGear
+                                  gearItems={requiredGearItems}
+                                  onAdd={handleAddRequiredGear}
+                                  onDelete={handleDeleteRequiredGear}
+                              />
+                          </TabsContent>
+                          <TabsContent value="suppliers" className="mt-4">
+                              <ManageSuppliers
+                                  suppliers={suppliers}
+                                  onAdd={handleAddSupplier}
+                                  onUpdate={handleUpdateSupplier}
+                                  onDelete={handleDeleteSupplier}
+                              />
+                          </TabsContent>
+                      </Tabs>
+                      <div className="mt-8">
+                          <RecycleBin 
+                              deletedMissionTypes={deletedMissionTypes}
+                              deletedMissionThemes={deletedMissionThemes}
+                              onRestoreType={handleRestoreMissionType}
+                              onDeleteType={handleDeleteMissionType}
+                              onRestoreTheme={handleRestoreMissionTheme}
+                              onDeleteTheme={handleDeleteMissionTheme}
+                          />
+                      </div>
+                   </div>
+                </TabsContent>
+
+                 <TabsContent value="marketing" className="mt-6">
+                  <div className="space-y-6">
+                      <header>
+                          <h2 className="font-headline text-3xl font-bold tracking-wider text-white">AI Marketing Toolkit</h2>
+                          <p className="text-muted-foreground">Generate promotional assets for missions, social media, and more.</p>
+                      </header>
+                      <Tabs defaultValue="image" className="w-full">
+                        <TabsList className="grid w-full grid-cols-3">
+                          <TabsTrigger value="image">
+                              <ImageIcon className="h-4 w-4 md:mr-2" />
+                              <span className="hidden md:inline">Image Studio</span>
                             </TabsTrigger>
-                            <TabsTrigger value="themes">
-                                <Shield className="h-4 w-4 md:mr-2" />
-                                <span className="hidden md:inline">Themes</span>
+                            <TabsTrigger value="video">
+                              <Clapperboard className="h-4 w-4 md:mr-2" />
+                              <span className="hidden md:inline">Briefing Video</span>
                             </TabsTrigger>
-                            <TabsTrigger value="locations">
-                                <MapPin className="h-4 w-4 md:mr-2" />
-                                <span className="hidden md:inline">Locations</span>
-                            </TabsTrigger>
-                            <TabsTrigger value="gear">
-                                <Shirt className="h-4 w-4 md:mr-2" />
-                                <span className="hidden md:inline">Gear</span>
-                            </TabsTrigger>
-                            <TabsTrigger value="suppliers">
-                                <Building className="h-4 w-4 md:mr-2" />
-                                <span className="hidden md:inline">Suppliers</span>
+                            <TabsTrigger value="library">
+                              <Library className="h-4 w-4 md:mr-2" />
+                              <span className="hidden md:inline">Asset Library</span>
                             </TabsTrigger>
                         </TabsList>
-                        <TabsContent value="types" className="mt-4">
-                            <ManageMissionTypes
-                                missionTypes={activeMissionTypes}
-                                onAdd={handleAddMissionType}
-                                onDelete={handleDeleteMissionType}
-                            />
+                        <TabsContent value="image" className="mt-4">
+                          <MarketingImageGenerator 
+                              onAssetGenerated={router.refresh}
+                              missions={missions}
+                          />
                         </TabsContent>
-                        <TabsContent value="themes" className="mt-4">
-                            <ManageMissionThemes
-                                missionThemes={activeMissionThemes}
-                                onAdd={handleAddMissionTheme}
-                                onDelete={handleDeleteMissionTheme}
-                            />
+                        <TabsContent value="video" className="mt-4">
+                          <BriefingVideoGenerator missionTypes={activeMissionTypes} onAssetGenerated={router.refresh} />
                         </TabsContent>
-                        <TabsContent value="locations" className="mt-4">
-                              <ManageLocations 
-                                locations={locations}
-                                onAdd={handleAddLocation}
-                                onDelete={handleDeleteLocation}
-                            />
+                        <TabsContent value="library" className="mt-4">
+                          <AssetLibrary assets={generatedAssets} />
                         </TabsContent>
-                        <TabsContent value="gear" className="mt-4">
-                            <ManageRequiredGear
-                                gearItems={requiredGearItems}
-                                onAdd={handleAddRequiredGear}
-                                onDelete={handleDeleteRequiredGear}
-                            />
-                        </TabsContent>
-                        <TabsContent value="suppliers" className="mt-4">
-                            <ManageSuppliers
-                                suppliers={suppliers}
-                                onAdd={handleAddSupplier}
-                                onUpdate={handleUpdateSupplier}
-                                onDelete={handleDeleteSupplier}
-                            />
-                        </TabsContent>
-                    </Tabs>
-                    <div className="mt-8">
-                        <RecycleBin 
-                            deletedMissionTypes={deletedMissionTypes}
-                            deletedMissionThemes={deletedMissionThemes}
-                            onRestoreType={handleRestoreMissionType}
-                            onDeleteType={handleDeleteMissionType}
-                            onRestoreTheme={handleRestoreMissionTheme}
-                            onDeleteTheme={handleDeleteMissionTheme}
-                        />
+                      </Tabs>
                     </div>
-                 </div>
-              </TabsContent>
+                </TabsContent>
 
-               <TabsContent value="marketing" className="mt-6">
-                <div className="space-y-6">
-                    <header>
-                        <h2 className="font-headline text-3xl font-bold tracking-wider text-white">AI Marketing Toolkit</h2>
-                        <p className="text-muted-foreground">Generate promotional assets for missions, social media, and more.</p>
-                    </header>
-                    <Tabs defaultValue="image" className="w-full">
-                      <TabsList className="grid w-full grid-cols-3">
-                        <TabsTrigger value="image">
-                            <ImageIcon className="h-4 w-4 md:mr-2" />
-                            <span className="hidden md:inline">Image Studio</span>
-                          </TabsTrigger>
-                          <TabsTrigger value="video">
-                            <Clapperboard className="h-4 w-4 md:mr-2" />
-                            <span className="hidden md:inline">Briefing Video</span>
-                          </TabsTrigger>
-                          <TabsTrigger value="library">
-                            <Library className="h-4 w-4 md:mr-2" />
-                            <span className="hidden md:inline">Asset Library</span>
-                          </TabsTrigger>
-                      </TabsList>
-                      <TabsContent value="image" className="mt-4">
-                        <MarketingImageGenerator 
-                            onAssetGenerated={router.refresh}
-                            missions={missions}
-                        />
-                      </TabsContent>
-                      <TabsContent value="video" className="mt-4">
-                        <BriefingVideoGenerator missionTypes={activeMissionTypes} onAssetGenerated={router.refresh} />
-                      </TabsContent>
-                      <TabsContent value="library" className="mt-4">
-                        <AssetLibrary assets={generatedAssets} />
-                      </TabsContent>
-                    </Tabs>
+                <TabsContent value="settings" className="mt-6">
+                  <div className="space-y-6">
+                      <header className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                          <div>
+                              <h1 className="font-headline text-3xl font-bold tracking-wider text-white">
+                                  Application Settings
+                              </h1>
+                              <p className="text-muted-foreground">Manage global branding, defaults, and game systems.</p>
+                          </div>
+                          <Button onClick={handleSaveChanges} disabled={isSaving}>
+                              <Save className="mr-2 h-4 w-4" />
+                              {isSaving ? "Saving..." : "Save Changes"}
+                          </Button>
+                      </header>
+
+                      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                          <div className="lg:col-span-1 space-y-8">
+                              <SettingsSection title="Company Details" description="Manage your organization's brand and contact information." icon={Building}>
+                                  <div className="space-y-4">
+                                      <div>
+                                          <Label htmlFor="companyName">Company Name</Label>
+                                          <Input id="companyName" value={settings.companyName || ''} onChange={(e) => handleSettingsChange('companyName', e.target.value)} />
+                                      </div>
+                                      <div>
+                                          <Label htmlFor="companySlogan">Slogan / Tagline</Label>
+                                          <Input id="companySlogan" value={settings.companySlogan || ''} onChange={(e) => handleSettingsChange('companySlogan', e.target.value)} />
+                                      </div>
+                                      <div>
+                                          <Label htmlFor="vatNumber">VAT Number (Optional)</Label>
+                                          <Input id="vatNumber" value={settings.vatNumber || ''} onChange={(e) => handleSettingsChange('vatNumber', e.target.value)} />
+                                      </div>
+                                      <div>
+                                          <Label htmlFor="registrationNumber">Registration Number (Optional)</Label>
+                                          <Input id="registrationNumber" value={settings.registrationNumber || ''} onChange={(e) => handleSettingsChange('registrationNumber', e.target.value)} />
+                                      </div>
+                                      <div>
+                                          <Label htmlFor="companyAddress">Address</Label>
+                                          <Input id="companyAddress" value={settings.address || ''} onChange={(e) => handleSettingsChange('address', e.target.value)} />
+                                      </div>
+                                      <div>
+                                          <Label htmlFor="companyPhone">Phone</Label>
+                                          <Input id="companyPhone" value={settings.phone || ''} onChange={(e) => handleSettingsChange('phone', e.target.value)} />
+                                      </div>
+                                      <div>
+                                          <Label htmlFor="companyEmail">Email</Label>
+                                          <Input id="companyEmail" type="email" value={settings.email || ''} onChange={(e) => handleSettingsChange('email', e.target.value)} />
+                                      </div>
+                                      <div>
+                                          <Label htmlFor="logoUpload">Company Logo</Label>
+                                          <Input id="logoUpload" type="file" onChange={(e) => e.target.files?.[0] && handleLogoUpload(e.target.files[0])} disabled={isSaving}/>
+                                          {settings.logoUrl && <img src={settings.logoUrl} alt="logo" className="w-24 h-auto mt-2 rounded-md"/>}
+                                      </div>
+                                  </div>
+                              </SettingsSection>
+                              
+                              <SettingsSection title="Payment & Financials" description="Configure currency and banking details for invoices." icon={Banknote}>
+                                  <div className="space-y-4">
+                                       <div>
+                                          <Label htmlFor="currencySymbol">Currency Symbol</Label>
+                                          <Input id="currencySymbol" value={settings.currencySymbol || 'R'} onChange={(e) => handleSettingsChange('currencySymbol', e.target.value)} />
+                                      </div>
+                                      <div>
+                                          <Label htmlFor="bankName">Bank Name</Label>
+                                          <Input id="bankName" value={settings.bankName || ''} onChange={(e) => handleSettingsChange('bankName', e.target.value)} />
+                                      </div>
+                                      <div>
+                                          <Label htmlFor="accountHolder">Account Holder</Label>
+                                          <Input id="accountHolder" value={settings.accountHolder || ''} onChange={(e) => handleSettingsChange('accountHolder', e.target.value)} />
+                                      </div>
+                                      <div>
+                                          <Label htmlFor="accountNumber">Account Number</Label>
+                                          <Input id="accountNumber" value={settings.accountNumber || ''} onChange={(e) => handleSettingsChange('accountNumber', e.target.value)} />
+                                      </div>
+                                      <div>
+                                          <Label htmlFor="branchCode">Branch Code</Label>
+                                          <Input id="branchCode" value={settings.branchCode || ''} onChange={(e) => handleSettingsChange('branchCode', e.target.value)} />
+                                      </div>
+                                      <div>
+                                          <Label htmlFor="accountType">Account Type</Label>
+                                          <Input id="accountType" value={settings.accountType || ''} onChange={(e) => handleSettingsChange('accountType', e.target.value)} />
+                                      </div>
+                                       <div>
+                                          <Label htmlFor="paymentReference">Payment Reference</Label>
+                                          <Input id="paymentReference" value={settings.paymentReference || ''} onChange={(e) => handleSettingsChange('paymentReference', e.target.value)} placeholder="e.g. YourName/Mission" />
+                                      </div>
+                                  </div>
+                              </SettingsSection>
+                          </div>
+
+                          <div className="lg:col-span-2 space-y-8">
+                              <SettingsSection title="Rank System" description="Edit rank names and the XP required to achieve them." icon={Trophy}>
+                                  <div className="flex items-start gap-2 bg-blue-950/50 border border-blue-400/50 text-blue-200 p-4 rounded-md mb-4">
+                                      <HelpCircle className="h-8 w-8 mt-1 flex-shrink-0" />
+                                      <div>
+                                          <h4 className="font-bold">How The Rank System Works</h4>
+                                          <p className="text-sm">
+                                              The rank system is designed to reward player engagement and performance. Players earn Experience Points (XP) by participating in missions and completing objectives. As they accumulate XP, they are automatically promoted to higher ranks. Each rank may unlock new perks, such as discounts, special abilities, or cosmetic items, which you can define below. Changing XP values will immediately adjust promotion thresholds for all players. Changing a rank's name will update it across the entire application.
+                                          </p>
+                                      </div>
+                                  </div>
+
+                                  <div className="max-h-[60vh] overflow-y-auto space-y-2 pr-4">
+                                      {ranks.map(rank => (
+                                          <div key={rank.id} className="p-4 border rounded-md bg-muted/30 space-y-4">
+                                              <div className="grid grid-cols-1 md:grid-cols-12 items-center gap-y-2 gap-x-4">
+                                                  <div className="md:col-span-2 justify-self-center md:justify-self-start">
+                                                      <RankIcon rankName={rank.name} className="w-16 h-16" />
+                                                  </div>
+                                                  <div className="md:col-span-6">
+                                                      <Label className="text-xs text-muted-foreground">Rank Name</Label>
+                                                      <Input
+                                                          value={rank.name}
+                                                          onChange={(e) => handleRankChange(rank.id!, 'name', e.target.value)}
+                                                          className="font-bold"
+                                                      />
+                                                  </div>
+                                                  <div className="md:col-span-4">
+                                                      <Label className="text-xs text-muted-foreground">XP Required</Label>
+                                                      <Input
+                                                          type="number"
+                                                          value={rank.xp}
+                                                          onChange={(e) => handleRankChange(rank.id!, 'xp', Number(e.target.value))}
+                                                      />
+                                                  </div>
+                                              </div>
+                                              <div>
+                                                  <Label className="text-xs text-muted-foreground">Rank Perks</Label>
+                                                  <div className="space-y-2 mt-1">
+                                                      {(rank.perks || []).map((perk, perkIndex) => (
+                                                          <div key={perkIndex} className="flex items-center justify-between text-sm bg-background/50 p-2 rounded-md">
+                                                              <span>{perk}</span>
+                                                              <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleRemovePerk(rank.id!, perkIndex)}>
+                                                                  <X className="h-4 w-4" />
+                                                              </Button>
+                                                          </div>
+                                                      ))}
+                                                       <div className="flex items-center gap-2">
+                                                          <Input
+                                                              placeholder="Add a new perk..."
+                                                              value={perkInputs[rank.id!] || ''}
+                                                              onChange={(e) => setPerkInputs(prev => ({...prev, [rank.id!]: e.target.value}))}
+                                                              onKeyDown={(e) => { if(e.key === 'Enter') { e.preventDefault(); handleAddPerk(rank.id!)} }}
+                                                          />
+                                                          <Button size="icon" onClick={() => handleAddPerk(rank.id!)}>
+                                                              <Plus />
+                                                          </Button>
+                                                      </div>
+                                                  </div>
+                                              </div>
+                                          </div>
+                                      ))}
+                                  </div>
+                              </SettingsSection>
+                              <SettingsSection title="Invoice & Quote Generator" description="Create financial documents for players or sponsors." icon={FileText}>
+                                <Button onClick={() => setIsInvoiceGeneratorOpen(true)} className="w-full">
+                                    <FileText className="mr-2" />
+                                    Open Document Generator
+                                </Button>
+                              </SettingsSection>
+                              <SettingsSection title="Sponsorships" description="Manage your organization's sponsors and partners." icon={Handshake}>
+                                  <ManageSponsors
+                                      sponsors={sponsors}
+                                      onAdd={handleAddSponsor}
+                                      onDelete={handleDeleteSponsor}
+                                  />
+                              </SettingsSection>
+                              <SettingsSection title="System Overview" description="A comprehensive guide to the features of this application." icon={Info}>
+                                  <div className="space-y-6 text-sm text-muted-foreground">
+                                      <p>This application is an all-in-one command center designed to manage every aspect of your airsoft organization. Below is a detailed breakdown of its core functionalities and workflows.</p>
+
+                                      <div className="space-y-2">
+                                          <h4 className="font-bold text-foreground">Core Features & Workflows</h4>
+                                          <ul className="list-disc list-outside space-y-3 pl-5">
+                                              <li>
+                                                  <strong className="text-primary">Player Management & Progression:</strong>
+                                                  <ul className="list-disc list-outside space-y-1 pl-5 mt-1">
+                                                      <li>Players can sign up and receive a unique Codename and PIN for login.</li>
+                                                      <li>Admins can create, edit, view, and suspend players from the <strong className="text-foreground">Players</strong> tab.</li>
+                                                      <li>The <strong className="text-foreground">Ranks</strong> tab details the entire progression system. As players earn XP, they are automatically promoted to higher ranks, unlocking perks that you define in the <strong className="text-foreground">Settings</strong> tab.</li>
+                                                  </ul>
+                                              </li>
+                                              <li>
+                                                  <strong className="text-primary">Modular Mission Creation:</strong>
+                                                  <ul className="list-disc list-outside space-y-1 pl-5 mt-1">
+                                                      <li>First, use the <strong className="text-foreground">Config</strong> tab to define reusable components: <strong className="text-foreground">Mission Types</strong> (the objective), <strong className="text-foreground">Themes</strong> (the story/flavor), <strong className="text-foreground">Locations</strong>, and required <strong className="text-foreground">Gear</strong>.</li>
+                                                      <li>In the <strong className="text-foreground">Missions</strong> tab, combine these components to create a new mission. The briefing is auto-generated based on your selections, which you can then fine-tune.</li>
+                                                  </ul>
+                                              </li>
+                                               <li>
+                                                  <strong className="text-primary">Live Mission Management:</strong>
+                                                  <ul className="list-disc list-outside space-y-1 pl-5 mt-1">
+                                                       <li>From the <strong className="text-foreground">Missions</strong> tab, select a mission to access its control panel.</li>
+                                                      <li>Register players, manage rental gear, and track payments.</li>
+                                                      <li>Start the mission, assign players to teams, and track eliminations in real-time.</li>
+                                                      <li>Award XP for specific achievements during the game.</li>
+                                                       <li>At the end, end the mission, reconcile the inventory (marking items as returned, damaged, or lost), and finalize scores to apply XP penalties.</li>
+                                                  </ul>
+                                              </li>
+                                              <li>
+                                                  <strong className="text-primary">Inventory & Logistics:</strong>
+                                                  <ul className="list-disc list-outside space-y-1 pl-5 mt-1">
+                                                      <li>The <strong className="text-foreground">Inventory</strong> tab is your central hub for all physical assets.</li>
+                                                      <li>Add items, categorize them, set rental prices, and track their condition and availability.</li>
+                                                      <li>When a player rents gear for a mission, the system automatically marks it as "checked out." The post-mission reconciliation process updates the stock levels.</li>
+                                                  </ul>
+                                              </li>
+                                               <li>
+                                                  <strong className="text-primary">Financial Analytics:</strong>
+                                                  <ul className="list-disc list-outside space-y-1 pl-5 mt-1">
+                                                      <li>The <strong className="text-foreground">Finance</strong> tab provides a dashboard to monitor revenue from game fees and rentals, giving you a clear picture of your organization's financial health.</li>
+                                                  </ul>
+                                              </li>
+                                              <li>
+                                                  <strong className="text-primary">AI-Powered Marketing:</strong>
+                                                  <ul className="list-disc list-outside space-y-1 pl-5 mt-1">
+                                                      <li>Use the <strong className="text-foreground">Marketing</strong> tab to generate professional assets.</li>
+                                                      <li>The <strong className="text-foreground">Image Studio</strong> lets you create promotional ads by generating AI backgrounds and adding text and filter overlays.</li>
+                                                      <li>The <strong className="text-foreground">Briefing Video</strong> tool allows you to upload pre-made videos to your asset library.</li>
+                                                  </ul>
+                                              </li>
+                                               <li>
+                                                  <strong className="text-primary">Global Configuration:</strong>
+                                                  <ul className="list-disc list-outside space-y-1 pl-5 mt-1">
+                                                      <li>The <strong className="text-foreground">Settings</strong> tab allows for global control over branding (logos, company name), financial details for invoicing, and the entire rank and perk system.</li>
+                                                      <li>Manage your <strong className="text-foreground">Sponsors</strong> and broadcast messages to all players from the main dashboard.</li>
+                                                  </ul>
+                                              </li>
+                                          </ul>
+                                      </div>
+                                  </div>
+                              </SettingsSection>
+                          </div>
+                      </div>
                   </div>
-              </TabsContent>
-
-              <TabsContent value="settings" className="mt-6">
-                <div className="space-y-6">
-                    <header className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                        <div>
-                            <h1 className="font-headline text-3xl font-bold tracking-wider text-white">
-                                Application Settings
-                            </h1>
-                            <p className="text-muted-foreground">Manage global branding, defaults, and game systems.</p>
-                        </div>
-                        <Button onClick={handleSaveChanges} disabled={isSaving}>
-                            <Save className="mr-2 h-4 w-4" />
-                            {isSaving ? "Saving..." : "Save Changes"}
-                        </Button>
-                    </header>
-
-                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                        <div className="lg:col-span-1 space-y-8">
-                            <SettingsSection title="Company Details" description="Manage your organization's brand and contact information." icon={Building}>
-                                <div className="space-y-4">
-                                    <div>
-                                        <Label htmlFor="companyName">Company Name</Label>
-                                        <Input id="companyName" value={settings.companyName || ''} onChange={(e) => handleSettingsChange('companyName', e.target.value)} />
-                                    </div>
-                                    <div>
-                                        <Label htmlFor="companySlogan">Slogan / Tagline</Label>
-                                        <Input id="companySlogan" value={settings.companySlogan || ''} onChange={(e) => handleSettingsChange('companySlogan', e.target.value)} />
-                                    </div>
-                                    <div>
-                                        <Label htmlFor="vatNumber">VAT Number (Optional)</Label>
-                                        <Input id="vatNumber" value={settings.vatNumber || ''} onChange={(e) => handleSettingsChange('vatNumber', e.target.value)} />
-                                    </div>
-                                    <div>
-                                        <Label htmlFor="registrationNumber">Registration Number (Optional)</Label>
-                                        <Input id="registrationNumber" value={settings.registrationNumber || ''} onChange={(e) => handleSettingsChange('registrationNumber', e.target.value)} />
-                                    </div>
-                                    <div>
-                                        <Label htmlFor="companyAddress">Address</Label>
-                                        <Input id="companyAddress" value={settings.address || ''} onChange={(e) => handleSettingsChange('address', e.target.value)} />
-                                    </div>
-                                    <div>
-                                        <Label htmlFor="companyPhone">Phone</Label>
-                                        <Input id="companyPhone" value={settings.phone || ''} onChange={(e) => handleSettingsChange('phone', e.target.value)} />
-                                    </div>
-                                    <div>
-                                        <Label htmlFor="companyEmail">Email</Label>
-                                        <Input id="companyEmail" type="email" value={settings.email || ''} onChange={(e) => handleSettingsChange('email', e.target.value)} />
-                                    </div>
-                                    <div>
-                                        <Label htmlFor="logoUpload">Company Logo</Label>
-                                        <Input id="logoUpload" type="file" onChange={(e) => e.target.files?.[0] && handleLogoUpload(e.target.files[0])} disabled={isSaving}/>
-                                        {settings.logoUrl && <img src={settings.logoUrl} alt="logo" className="w-24 h-auto mt-2 rounded-md"/>}
-                                    </div>
-                                </div>
-                            </SettingsSection>
-                            
-                            <SettingsSection title="Payment & Financials" description="Configure currency and banking details for invoices." icon={Banknote}>
-                                <div className="space-y-4">
-                                     <div>
-                                        <Label htmlFor="currencySymbol">Currency Symbol</Label>
-                                        <Input id="currencySymbol" value={settings.currencySymbol || 'R'} onChange={(e) => handleSettingsChange('currencySymbol', e.target.value)} />
-                                    </div>
-                                    <div>
-                                        <Label htmlFor="bankName">Bank Name</Label>
-                                        <Input id="bankName" value={settings.bankName || ''} onChange={(e) => handleSettingsChange('bankName', e.target.value)} />
-                                    </div>
-                                    <div>
-                                        <Label htmlFor="accountHolder">Account Holder</Label>
-                                        <Input id="accountHolder" value={settings.accountHolder || ''} onChange={(e) => handleSettingsChange('accountHolder', e.target.value)} />
-                                    </div>
-                                    <div>
-                                        <Label htmlFor="accountNumber">Account Number</Label>
-                                        <Input id="accountNumber" value={settings.accountNumber || ''} onChange={(e) => handleSettingsChange('accountNumber', e.target.value)} />
-                                    </div>
-                                    <div>
-                                        <Label htmlFor="branchCode">Branch Code</Label>
-                                        <Input id="branchCode" value={settings.branchCode || ''} onChange={(e) => handleSettingsChange('branchCode', e.target.value)} />
-                                    </div>
-                                    <div>
-                                        <Label htmlFor="accountType">Account Type</Label>
-                                        <Input id="accountType" value={settings.accountType || ''} onChange={(e) => handleSettingsChange('accountType', e.target.value)} />
-                                    </div>
-                                     <div>
-                                        <Label htmlFor="paymentReference">Payment Reference</Label>
-                                        <Input id="paymentReference" value={settings.paymentReference || ''} onChange={(e) => handleSettingsChange('paymentReference', e.target.value)} placeholder="e.g. YourName/Mission" />
-                                    </div>
-                                </div>
-                            </SettingsSection>
-                        </div>
-
-                        <div className="lg:col-span-2 space-y-8">
-                            <SettingsSection title="Rank System" description="Edit rank names and the XP required to achieve them." icon={Trophy}>
-                                <div className="flex items-start gap-2 bg-blue-950/50 border border-blue-400/50 text-blue-200 p-4 rounded-md mb-4">
-                                    <HelpCircle className="h-8 w-8 mt-1 flex-shrink-0" />
-                                    <div>
-                                        <h4 className="font-bold">How The Rank System Works</h4>
-                                        <p className="text-sm">
-                                            The rank system is designed to reward player engagement and performance. Players earn Experience Points (XP) by participating in missions and completing objectives. As they accumulate XP, they are automatically promoted to higher ranks. Each rank may unlock new perks, such as discounts, special abilities, or cosmetic items, which you can define below. Changing XP values will immediately adjust promotion thresholds for all players. Changing a rank's name will update it across the entire application.
-                                        </p>
-                                    </div>
-                                </div>
-
-                                <div className="max-h-[60vh] overflow-y-auto space-y-2 pr-4">
-                                    {ranks.map(rank => (
-                                        <div key={rank.id} className="p-4 border rounded-md bg-muted/30 space-y-4">
-                                            <div className="grid grid-cols-1 md:grid-cols-12 items-center gap-y-2 gap-x-4">
-                                                <div className="md:col-span-2 justify-self-center md:justify-self-start">
-                                                    <RankIcon rankName={rank.name} className="w-16 h-16" />
-                                                </div>
-                                                <div className="md:col-span-6">
-                                                    <Label className="text-xs text-muted-foreground">Rank Name</Label>
-                                                    <Input
-                                                        value={rank.name}
-                                                        onChange={(e) => handleRankChange(rank.id!, 'name', e.target.value)}
-                                                        className="font-bold"
-                                                    />
-                                                </div>
-                                                <div className="md:col-span-4">
-                                                    <Label className="text-xs text-muted-foreground">XP Required</Label>
-                                                    <Input
-                                                        type="number"
-                                                        value={rank.xp}
-                                                        onChange={(e) => handleRankChange(rank.id!, 'xp', Number(e.target.value))}
-                                                    />
-                                                </div>
-                                            </div>
-                                            <div>
-                                                <Label className="text-xs text-muted-foreground">Rank Perks</Label>
-                                                <div className="space-y-2 mt-1">
-                                                    {(rank.perks || []).map((perk, perkIndex) => (
-                                                        <div key={perkIndex} className="flex items-center justify-between text-sm bg-background/50 p-2 rounded-md">
-                                                            <span>{perk}</span>
-                                                            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleRemovePerk(rank.id!, perkIndex)}>
-                                                                <X className="h-4 w-4" />
-                                                            </Button>
-                                                        </div>
-                                                    ))}
-                                                     <div className="flex items-center gap-2">
-                                                        <Input
-                                                            placeholder="Add a new perk..."
-                                                            value={perkInputs[rank.id!] || ''}
-                                                            onChange={(e) => setPerkInputs(prev => ({...prev, [rank.id!]: e.target.value}))}
-                                                            onKeyDown={(e) => { if(e.key === 'Enter') { e.preventDefault(); handleAddPerk(rank.id!)} }}
-                                                        />
-                                                        <Button size="icon" onClick={() => handleAddPerk(rank.id!)}>
-                                                            <Plus />
-                                                        </Button>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            </SettingsSection>
-                            <SettingsSection title="Invoice & Quote Generator" description="Create financial documents for players or sponsors." icon={FileText}>
-                                <InvoiceGenerator settings={settings} />
-                            </SettingsSection>
-                            <SettingsSection title="Sponsorships" description="Manage your organization's sponsors and partners." icon={Handshake}>
-                                <ManageSponsors
-                                    sponsors={sponsors}
-                                    onAdd={handleAddSponsor}
-                                    onDelete={handleDeleteSponsor}
-                                />
-                            </SettingsSection>
-                            <SettingsSection title="System Overview" description="A comprehensive guide to the features of this application." icon={Info}>
-                                <div className="space-y-6 text-sm text-muted-foreground">
-                                    <p>This application is an all-in-one command center designed to manage every aspect of your airsoft organization. Below is a detailed breakdown of its core functionalities and workflows.</p>
-
-                                    <div className="space-y-2">
-                                        <h4 className="font-bold text-foreground">Core Features & Workflows</h4>
-                                        <ul className="list-disc list-outside space-y-3 pl-5">
-                                            <li>
-                                                <strong className="text-primary">Player Management & Progression:</strong>
-                                                <ul className="list-disc list-outside space-y-1 pl-5 mt-1">
-                                                    <li>Players can sign up and receive a unique Codename and PIN for login.</li>
-                                                    <li>Admins can create, edit, view, and suspend players from the <strong className="text-foreground">Players</strong> tab.</li>
-                                                    <li>The <strong className="text-foreground">Ranks</strong> tab details the entire progression system. As players earn XP, they are automatically promoted to higher ranks, unlocking perks that you define in the <strong className="text-foreground">Settings</strong> tab.</li>
-                                                </ul>
-                                            </li>
-                                            <li>
-                                                <strong className="text-primary">Modular Mission Creation:</strong>
-                                                <ul className="list-disc list-outside space-y-1 pl-5 mt-1">
-                                                    <li>First, use the <strong className="text-foreground">Config</strong> tab to define reusable components: <strong className="text-foreground">Mission Types</strong> (the objective), <strong className="text-foreground">Themes</strong> (the story/flavor), <strong className="text-foreground">Locations</strong>, and required <strong className="text-foreground">Gear</strong>.</li>
-                                                    <li>In the <strong className="text-foreground">Missions</strong> tab, combine these components to create a new mission. The briefing is auto-generated based on your selections, which you can then fine-tune.</li>
-                                                </ul>
-                                            </li>
-                                             <li>
-                                                <strong className="text-primary">Live Mission Management:</strong>
-                                                <ul className="list-disc list-outside space-y-1 pl-5 mt-1">
-                                                     <li>From the <strong className="text-foreground">Missions</strong> tab, select a mission to access its control panel.</li>
-                                                    <li>Register players, manage rental gear, and track payments.</li>
-                                                    <li>Start the mission, assign players to teams, and track eliminations in real-time.</li>
-                                                    <li>Award XP for specific achievements during the game.</li>
-                                                     <li>At the end, end the mission, reconcile the inventory (marking items as returned, damaged, or lost), and finalize scores to apply XP penalties.</li>
-                                                </ul>
-                                            </li>
-                                            <li>
-                                                <strong className="text-primary">Inventory & Logistics:</strong>
-                                                <ul className="list-disc list-outside space-y-1 pl-5 mt-1">
-                                                    <li>The <strong className="text-foreground">Inventory</strong> tab is your central hub for all physical assets.</li>
-                                                    <li>Add items, categorize them, set rental prices, and track their condition and availability.</li>
-                                                    <li>When a player rents gear for a mission, the system automatically marks it as "checked out." The post-mission reconciliation process updates the stock levels.</li>
-                                                </ul>
-                                            </li>
-                                             <li>
-                                                <strong className="text-primary">Financial Analytics:</strong>
-                                                <ul className="list-disc list-outside space-y-1 pl-5 mt-1">
-                                                    <li>The <strong className="text-foreground">Finance</strong> tab provides a dashboard to monitor revenue from game fees and rentals, giving you a clear picture of your organization's financial health.</li>
-                                                </ul>
-                                            </li>
-                                            <li>
-                                                <strong className="text-primary">AI-Powered Marketing:</strong>
-                                                <ul className="list-disc list-outside space-y-1 pl-5 mt-1">
-                                                    <li>Use the <strong className="text-foreground">Marketing</strong> tab to generate professional assets.</li>
-                                                    <li>The <strong className="text-foreground">Image Studio</strong> lets you create promotional ads by generating AI backgrounds and adding text and filter overlays.</li>
-                                                    <li>The <strong className="text-foreground">Briefing Video</strong> tool allows you to upload pre-made videos to your asset library.</li>
-                                                </ul>
-                                            </li>
-                                             <li>
-                                                <strong className="text-primary">Global Configuration:</strong>
-                                                <ul className="list-disc list-outside space-y-1 pl-5 mt-1">
-                                                    <li>The <strong className="text-foreground">Settings</strong> tab allows for global control over branding (logos, company name), financial details for invoicing, and the entire rank and perk system.</li>
-                                                    <li>Manage your <strong className="text-foreground">Sponsors</strong> and broadcast messages to all players from the main dashboard.</li>
-                                                </ul>
-                                            </li>
-                                        </ul>
-                                    </div>
-                                </div>
-                            </SettingsSection>
-                        </div>
-                    </div>
-                </div>
-              </TabsContent>
-            </Tabs>
-        </main>
-         <MobileFooterNav 
-            sections={navSections}
-            activeSection={initialTab}
+                </TabsContent>
+              </Tabs>
+          </main>
+           <MobileFooterNav 
+              sections={navSections}
+              activeSection={initialTab}
+          />
+        </div>
+        <InvoiceGenerator
+            isOpen={isInvoiceGeneratorOpen}
+            onOpenChange={setIsInvoiceGeneratorOpen}
+            settings={settings}
         />
-      </div>
+      </>
   );
 
     
 
 
     
+
