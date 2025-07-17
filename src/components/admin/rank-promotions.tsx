@@ -64,14 +64,18 @@ export function RankPromotions() {
                             </p>
                             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                                  {selectedTier.ranks.map(rank => (
-                                    <Button variant="ghost" className="h-auto flex flex-col items-center p-3 text-center border rounded-lg bg-muted/20 hover:border-primary/50 transition-colors" key={rank.name} onClick={() => handleRankClick(rank)}>
-                                        <RankIcon rankName={rank.name} className="w-28 h-28 mb-2" />
+                                    <div 
+                                        key={rank.name} 
+                                        onClick={() => handleRankClick(rank)}
+                                        className="group flex flex-col items-center p-2 text-center rounded-lg cursor-pointer transition-all duration-300 hover:[&>div:first-child]:drop-shadow-[0_0_15px_hsl(var(--primary)/0.7)]"
+                                    >
+                                        <RankIcon rankName={rank.name} className="w-32 h-32 mb-2 transition-transform duration-300 group-hover:scale-110" />
                                         <h5 className="font-semibold text-sm flex-grow">{rank.name}</h5>
-                                        <div className="flex items-center gap-1 text-xs font-mono text-muted-foreground mt-2">
+                                        <div className="flex items-center gap-1 text-xs font-mono text-muted-foreground mt-1">
                                             <Award className="h-3 w-3" />
                                             <span>{rank.xp.toLocaleString()} XP</span>
                                         </div>
-                                    </Button>
+                                    </div>
                                 ))}
                             </div>
                         </div>
