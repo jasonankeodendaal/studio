@@ -44,14 +44,14 @@ const PlayerCard = ({ player }: { player: Player }) => {
                         <AvatarImage src={player.avatar} alt={player.codename} data-ai-hint="player avatar" />
                         <AvatarFallback>{player.codename?.charAt(0) ?? '?'}</AvatarFallback>
                     </Avatar>
-                     <div className="text-right">
-                        <Badge variant={player.status === 'active' ? 'default' : 'destructive'}>
-                            {player.status === 'active' ? 'Active' : 'Suspended'}
-                        </Badge>
-                    </div>
+                     <Badge variant={player.status === 'active' ? 'default' : 'destructive'} className="absolute top-2 right-2">
+                        {player.status === 'active' ? 'Active' : 'Suspended'}
+                    </Badge>
                 </div>
-                <CardTitle className="font-headline text-lg text-primary">{player.codename}</CardTitle>
-                <CardDescription>{player.fullName}</CardDescription>
+                <div className="mt-2">
+                    <CardTitle className="font-headline text-lg text-primary">{player.codename}</CardTitle>
+                    <CardDescription>{player.fullName}</CardDescription>
+                </div>
             </CardHeader>
             <CardContent className="p-4 flex-grow space-y-3">
                  <div className="flex items-center gap-2 text-sm">
