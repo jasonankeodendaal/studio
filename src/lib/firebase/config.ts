@@ -11,7 +11,7 @@ const firebaseConfig = {
   apiKey: "AIzaSyAW-nJWtuVeAN3WxWYAh4__owQNLk2bmLQ",
   authDomain: "bosjol-tactical-57def.firebaseapp.com",
   projectId: "bosjol-tactical-57def",
-  storageBucket: "bosjol-tactical-57def.firebasestorage.app",
+  storageBucket: "bosjol-tactical-57def.appspot.com",
   messagingSenderId: "828939140856",
   appId: "1:828939140856:web:64f4bef1393936cfe9850d"
 };
