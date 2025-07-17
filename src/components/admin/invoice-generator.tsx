@@ -229,5 +229,3 @@ export function InvoiceGenerator({ isOpen, onOpenChange, settings }: { isOpen: b
     </Dialog>
   );
 }
-
-    
