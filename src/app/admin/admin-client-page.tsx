@@ -768,9 +768,9 @@ export default function AdminClientPage({
                                 <div className="flex items-start gap-2 bg-blue-950/50 border border-blue-400/50 text-blue-200 p-4 rounded-md mb-4">
                                     <HelpCircle className="h-8 w-8 mt-1 flex-shrink-0" />
                                     <div>
-                                        <h4 className="font-bold">How This Works</h4>
+                                        <h4 className="font-bold">How The Rank System Works</h4>
                                         <p className="text-sm">
-                                            Changing XP values will immediately adjust promotion thresholds for all players. Changing a rank's name will update it across the entire application, including player profiles and dashboards.
+                                            The rank system is designed to reward player engagement and performance. Players earn Experience Points (XP) by participating in missions and completing objectives. As they accumulate XP, they are automatically promoted to higher ranks. Each rank may unlock new perks, such as discounts, special abilities, or cosmetic items, which you can define below. Changing XP values will immediately adjust promotion thresholds for all players. Changing a rank's name will update it across the entire application.
                                         </p>
                                     </div>
                                 </div>
