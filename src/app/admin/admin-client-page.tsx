@@ -31,8 +31,8 @@ import {
     updateInventoryItem,
     deleteInventoryItem,
     getGeneratedAssets,
-    updateSettings,
-    updateRank,
+    updateSettings as updateSettingsService,
+    updateRank as updateRankService,
     uploadImage,
     addSupplier,
     updateSupplier,
@@ -149,25 +149,38 @@ const navSections = [
 
 export default function AdminClientPage({ 
     initialTab,
-    missions,
-    players,
-    missionTypes,
-    missionThemes,
-    locations,
-    requiredGearItems,
-    inventory,
-    broadcasts,
-    generatedAssets,
+    missions: initialMissions,
+    players: initialPlayers,
+    missionTypes: initialMissionTypes,
+    missionThemes: initialMissionThemes,
+    locations: initialLocations,
+    requiredGearItems: initialRequiredGearItems,
+    inventory: initialInventory,
+    broadcasts: initialBroadcasts,
+    generatedAssets: initialGeneratedAssets,
     settings: initialSettings,
     ranks: initialRanks,
-    suppliers,
-    sponsors,
+    suppliers: initialSuppliers,
+    sponsors: initialSponsors,
 }: AdminClientPageProps) {
   const router = useRouter();
   const { toast } = useToast();
 
+  // --- Centralized State Management ---
+  const [missions, setMissions] = React.useState(initialMissions);
+  const [players, setPlayers] = React.useState(initialPlayers);
+  const [missionTypes, setMissionTypes] = React.useState(initialMissionTypes);
+  const [missionThemes, setMissionThemes] = React.useState(initialMissionThemes);
+  const [locations, setLocations] = React.useState(initialLocations);
+  const [requiredGearItems, setRequiredGearItems] = React.useState(initialRequiredGearItems);
+  const [inventory, setInventory] = React.useState(initialInventory);
+  const [broadcasts, setBroadcasts] = React.useState(initialBroadcasts);
+  const [generatedAssets, setGeneratedAssets] = React.useState(initialGeneratedAssets);
   const [settings, setSettings] = React.useState(initialSettings);
   const [ranks, setRanks] = React.useState(initialRanks);
+  const [suppliers, setSuppliers] = React.useState(initialSuppliers);
+  const [sponsors, setSponsors] = React.useState(initialSponsors);
+
   const [isSaving, setIsSaving] = React.useState(false);
   const [perkInputs, setPerkInputs] = React.useState<Record<string, string>>({});
   const [isInvoiceGeneratorOpen, setIsInvoiceGeneratorOpen] = React.useState(false);
@@ -223,14 +236,13 @@ export default function AdminClientPage({
   const handleSaveChanges = async () => {
     setIsSaving(true);
     try {
-        await updateSettings(settings);
+        await updateSettingsService(settings);
         
         for (const rank of ranks) {
-            await updateRank(rank.id!, { name: rank.name, xp: rank.xp, perks: rank.perks });
+            await updateRankService(rank.id!, { name: rank.name, xp: rank.xp, perks: rank.perks });
         }
 
         toast({ title: "Settings Saved", description: "Your changes have been successfully saved." });
-        router.refresh();
     } catch (error) {
         console.error("Failed to save settings:", error);
         toast({ variant: "destructive", title: "Error", description: "Failed to save settings." });
@@ -244,11 +256,12 @@ export default function AdminClientPage({
     router.push(`/admin?tab=${value}`);
   };
   
-  const handleAddMission = async (newMission: Omit<Mission, 'id'>) => {
+  const handleAddMission = async (newMissionData: Omit<Mission, 'id'>) => {
     try {
-      await addMission(newMission);
+      const newMissionId = await addMission(newMissionData);
+      const newMission = { ...newMissionData, id: newMissionId };
+      setMissions(prev => [newMission, ...prev]);
       toast({ title: "Mission Created!", description: `Operation ${newMission.name} has been created.` });
-      router.refresh();
     } catch (error) {
       toast({ variant: "destructive", title: "Operation Failed", description: `An error occurred while creating the mission.` });
     }
@@ -257,8 +270,8 @@ export default function AdminClientPage({
   const handleDeleteMission = async (missionId: string) => {
     try {
       await deleteMission(missionId);
+      setMissions(prev => prev.filter(m => m.id !== missionId));
       toast({ title: "Mission Deleted", variant: "destructive" });
-      router.refresh();
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to delete mission." });
     }
@@ -267,9 +280,9 @@ export default function AdminClientPage({
   const handlePromotePlayer = async (playerId: string, newRank: string) => {
      try {
       await promotePlayer(playerId, newRank);
+      setPlayers(prev => prev.map(p => p.id === playerId ? { ...p, rank: newRank } : p));
       const player = players.find(p => p.id === playerId);
       toast({ title: "Player Promoted!", description: `${player?.codename} promoted to ${newRank}.` });
-      router.refresh();
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to promote player." });
     }
@@ -280,28 +293,31 @@ export default function AdminClientPage({
     if (!player) return;
     try {
       await suspendPlayer(playerId);
-      toast({ title: "Player Suspended", description: `${player.codename} has been suspended.`, variant: "destructive" });
-      router.refresh();
+      const newStatus = player.status === 'active' ? 'suspended' : 'active';
+      setPlayers(prev => prev.map(p => p.id === playerId ? { ...p, status: newStatus } : p));
+      toast({ title: `Player ${newStatus === 'active' ? 'Reactivated' : 'Suspended'}`, description: `${player.codename} is now ${newStatus}.`, variant: newStatus === 'active' ? 'default' : 'destructive'});
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to suspend player." });
     }
   };
 
-  const handleAddPlayer = async (newPlayer: Omit<Player, 'id'>) => {
+  const handleAddPlayer = async (newPlayerData: Omit<Player, 'id'>) => {
     try {
-        await addPlayer(newPlayer);
+        const newPlayerId = await addPlayer(newPlayerData);
+        const newPlayer = { ...newPlayerData, id: newPlayerId };
+        setPlayers(prev => [newPlayer, ...prev]);
         toast({ title: "Player Created!", description: `${newPlayer.codename} has been added to the roster.` });
-        router.refresh();
     } catch (error) {
         toast({ variant: "destructive", title: "Failed to create player." });
     }
   };
 
-  const handleAddMissionType = async (newType: Omit<MissionType, 'id'>) => {
+  const handleAddMissionType = async (newTypeData: Omit<MissionType, 'id'>) => {
     try {
-      await addMissionType(newType);
+      const newTypeId = await addMissionType(newTypeData);
+      const newType = { ...newTypeData, id: newTypeId };
+      setMissionTypes(prev => [newType, ...prev]);
       toast({ title: "Mission Type Added" });
-      router.refresh();
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to add Mission Type." });
     }
@@ -310,8 +326,12 @@ export default function AdminClientPage({
   const handleDeleteMissionType = async (typeId: string, permanent: boolean = false) => {
      try {
       await deleteMissionType(typeId, permanent);
+      if (permanent) {
+        setMissionTypes(prev => prev.filter(mt => mt.id !== typeId || mt.isDeleted));
+      } else {
+        setMissionTypes(prev => prev.map(mt => mt.id === typeId ? { ...mt, isDeleted: true } : mt));
+      }
       toast({ title: `Mission Type ${permanent ? 'Permanently Deleted' : 'Moved to Recycle Bin'}`, variant: "destructive" });
-      router.refresh();
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to delete Mission Type." });
     }
@@ -320,18 +340,19 @@ export default function AdminClientPage({
   const handleRestoreMissionType = async (typeId: string) => {
     try {
       await updateMissionType(typeId, { isDeleted: false });
+      setMissionTypes(prev => prev.map(mt => mt.id === typeId ? { ...mt, isDeleted: false } : mt));
       toast({ title: "Mission Type Restored" });
-      router.refresh();
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to restore Mission Type." });
     }
   };
   
-  const handleAddMissionTheme = async (newTheme: Omit<Theme, 'id'>) => {
+  const handleAddMissionTheme = async (newThemeData: Omit<Theme, 'id'>) => {
     try {
-      await addMissionTheme(newTheme);
+      const newThemeId = await addMissionTheme(newThemeData);
+      const newTheme = { ...newThemeData, id: newThemeId };
+      setMissionThemes(prev => [newTheme, ...prev]);
       toast({ title: "Mission Theme Added" });
-      router.refresh();
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to add Mission Theme." });
     }
@@ -340,8 +361,12 @@ export default function AdminClientPage({
   const handleDeleteMissionTheme = async (themeId: string, permanent: boolean = false) => {
     try {
       await deleteMissionTheme(themeId, permanent);
+      if (permanent) {
+        setMissionThemes(prev => prev.filter(mt => mt.id !== themeId || mt.isDeleted));
+      } else {
+        setMissionThemes(prev => prev.map(mt => mt.id === themeId ? { ...mt, isDeleted: true } : mt));
+      }
       toast({ title: `Mission Theme ${permanent ? 'Permanently Deleted' : 'Moved to Recycle Bin'}`, variant: "destructive" });
-      router.refresh();
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to delete Mission Theme." });
     }
@@ -350,18 +375,19 @@ export default function AdminClientPage({
     const handleRestoreMissionTheme = async (themeId: string) => {
     try {
       await updateMissionTheme(themeId, { isDeleted: false });
+      setMissionThemes(prev => prev.map(mt => mt.id === themeId ? { ...mt, isDeleted: false } : mt));
       toast({ title: "Mission Theme Restored" });
-      router.refresh();
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to restore Mission Theme." });
     }
   };
   
-  const handleAddLocation = async (newLocation: Omit<LocationType, 'id'>) => {
+  const handleAddLocation = async (newLocationData: Omit<LocationType, 'id'>) => {
     try {
-      await addLocation(newLocation);
+      const newLocationId = await addLocation(newLocationData);
+      const newLocation = { ...newLocationData, id: newLocationId };
+      setLocations(prev => [newLocation, ...prev]);
       toast({ title: "Location Added" });
-      router.refresh();
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to add location." });
     }
@@ -370,18 +396,19 @@ export default function AdminClientPage({
   const handleDeleteLocation = async (locationId: string) => {
      try {
       await deleteLocation(locationId);
+      setLocations(prev => prev.filter(l => l.id !== locationId));
       toast({ title: "Location Deleted", variant: "destructive" });
-      router.refresh();
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to delete location." });
     }
   };
 
-  const handleAddRequiredGear = async (newItem: Omit<RequiredGearItem, 'id'>) => {
+  const handleAddRequiredGear = async (newItemData: Omit<RequiredGearItem, 'id'>) => {
     try {
-      await addRequiredGearItem(newItem);
+      const newItemId = await addRequiredGearItem(newItemData);
+      const newItem = { ...newItemData, id: newItemId };
+      setRequiredGearItems(prev => [newItem, ...prev]);
       toast({ title: "Gear Item Added" });
-      router.refresh();
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to add gear item." });
     }
@@ -390,8 +417,8 @@ export default function AdminClientPage({
   const handleDeleteRequiredGear = async (itemId: string) => {
      try {
       await deleteRequiredGearItem(itemId);
+      setRequiredGearItems(prev => prev.filter(i => i.id !== itemId));
       toast({ title: "Gear Item Deleted", variant: "destructive" });
-      router.refresh();
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to delete gear item." });
     }
@@ -399,19 +426,21 @@ export default function AdminClientPage({
 
   const handleSendBroadcast = async (message: string) => {
     try {
-        await sendBroadcast(message);
+        const newBroadcastId = await sendBroadcast(message);
+        const newBroadcast: Broadcast = { id: newBroadcastId, message, timestamp: new Date().toISOString() };
+        setBroadcasts(prev => [newBroadcast, ...prev]);
         toast({ title: "Broadcast Sent!", description: "Your message has been sent to all players." });
-        router.refresh();
     } catch (error) {
         toast({ variant: "destructive", title: "Failed to send broadcast." });
     }
   };
   
-    const handleAddInventory = async (item: Omit<InventoryItem, 'id'>) => {
+    const handleAddInventory = async (itemData: Omit<InventoryItem, 'id'>) => {
         try {
-            const newItemId = await addInventoryItem(item);
-            toast({ title: "Item Added", description: `${item.name} has been added to the inventory.` });
-            router.refresh();
+            const newItemId = await addInventoryItem(itemData);
+            const newItem = { ...itemData, id: newItemId };
+            setInventory(prev => [newItem, ...prev]);
+            toast({ title: "Item Added", description: `${itemData.name} has been added to the inventory.` });
         } catch (error) {
             toast({ variant: "destructive", title: "Failed to add item." });
         }
@@ -420,8 +449,8 @@ export default function AdminClientPage({
     const handleUpdateInventory = async (itemId: string, itemData: Partial<InventoryItem>) => {
         try {
             await updateInventoryItem(itemId, itemData);
+            setInventory(prev => prev.map(i => i.id === itemId ? { ...i, ...itemData } : i));
             toast({ title: "Item Updated", description: `The item has been successfully updated.` });
-            router.refresh();
         } catch (error) {
             toast({ variant: "destructive", title: "Failed to update item." });
         }
@@ -430,41 +459,46 @@ export default function AdminClientPage({
     const handleDeleteInventory = async (itemId: string) => {
         try {
             await deleteInventoryItem(itemId);
+            setInventory(prev => prev.filter(i => i.id !== itemId));
             toast({ title: "Item Deleted", variant: "destructive" });
-            router.refresh();
         } catch (error) {
             toast({ variant: "destructive", title: "Failed to delete item." });
         }
     };
     
-    const handleAddSupplier = async (supplier: Omit<Supplier, 'id'>) => {
-        await addSupplier(supplier);
+    const handleAddSupplier = async (supplierData: Omit<Supplier, 'id'>) => {
+        const newId = await addSupplier(supplierData);
+        setSuppliers(prev => [{...supplierData, id: newId}, ...prev]);
         toast({ title: "Supplier Added" });
-        router.refresh();
     };
 
-    const handleUpdateSupplier = async (id: string, supplier: Partial<Omit<Supplier, 'id'>>) => {
-        await updateSupplier(id, supplier);
+    const handleUpdateSupplier = async (id: string, supplierData: Partial<Omit<Supplier, 'id'>>) => {
+        await updateSupplier(id, supplierData);
+        setSuppliers(prev => prev.map(s => s.id === id ? {...s, ...supplierData} : s));
         toast({ title: "Supplier Updated" });
-        router.refresh();
     };
 
     const handleDeleteSupplier = async (id: string) => {
         await deleteSupplier(id);
+        setSuppliers(prev => prev.filter(s => s.id !== id));
         toast({ title: "Supplier Deleted", variant: "destructive" });
-        router.refresh();
     };
 
-    const handleAddSponsor = async (sponsor: Omit<Sponsor, 'id'>) => {
-        await addSponsor(sponsor);
+    const handleAddSponsor = async (sponsorData: Omit<Sponsor, 'id'>) => {
+        const newId = await addSponsor(sponsorData);
+        setSponsors(prev => [{...sponsorData, id: newId}, ...prev]);
         toast({ title: "Sponsor Added" });
-        router.refresh();
     };
 
     const handleDeleteSponsor = async (id: string) => {
         await deleteSponsor(id);
+        setSponsors(prev => prev.filter(s => s.id !== id));
         toast({ title: "Sponsor Removed", variant: "destructive" });
-        router.refresh();
+    };
+
+    const refreshGeneratedAssets = async () => {
+        const assets = await getGeneratedAssets();
+        setGeneratedAssets(assets);
     };
 
     const activeMissionTypes = missionTypes.filter(mt => !mt.isDeleted);
@@ -663,12 +697,12 @@ export default function AdminClientPage({
                         </TabsList>
                         <TabsContent value="image" className="mt-4">
                           <MarketingImageGenerator 
-                              onAssetGenerated={router.refresh}
+                              onAssetGenerated={refreshGeneratedAssets}
                               missions={missions}
                           />
                         </TabsContent>
                         <TabsContent value="video" className="mt-4">
-                          <BriefingVideoGenerator missionTypes={activeMissionTypes} onAssetGenerated={router.refresh} />
+                          <BriefingVideoGenerator missionTypes={activeMissionTypes} onAssetGenerated={refreshGeneratedAssets} />
                         </TabsContent>
                         <TabsContent value="library" className="mt-4">
                           <AssetLibrary assets={generatedAssets} />
@@ -931,4 +965,5 @@ export default function AdminClientPage({
 
 
     
+
 
