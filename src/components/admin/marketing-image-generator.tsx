@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Download, Image as ImageIcon, Loader2, Sparkles, UploadCloud, Text, ClipboardList, Wand2, Move, Type, Pilcrow } from "lucide-react";
+import { Download, Image as ImageIcon, Loader2, Sparkles, UploadCloud, Text, ClipboardList, Wand2, Move, Type, Pilcrow, Trash2 } from "lucide-react";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
 import { generateMarketingImage } from "@/ai/flows/generate-marketing-image-flow";
@@ -65,11 +65,7 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
     defaultValues: {
       imageType: "social-post-square",
       prompt: "Photorealistic action shot of an airsoft player sliding into cover, with dramatic lighting.",
-      textBlocks: [
-        { text: "Operation Downfall", x: 0.5, y: 0.4, size: 72, color: "#FFFFFF", font: "Exo 2", weight: "bold", align: "center", transform: "uppercase" },
-        { text: "This Saturday at The Scrap Yard", x: 0.5, y: 0.55, size: 36, color: "#FFFFFF", font: "Inter", weight: "normal", align: "center", transform: "none" },
-        { text: "R250 Entry", x: 0.5, y: 0.7, size: 48, color: "#FBBF24", font: "Exo 2", weight: "bold", align: "center", transform: "none" }
-      ]
+      textBlocks: []
     },
   });
   
@@ -84,9 +80,14 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
     const mission = missions.find(m => m.id === missionId);
     if (!mission) return;
 
-    setValue('textBlocks.0.text', mission.name);
-    setValue('textBlocks.1.text', `${new Date(mission.date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })} at ${mission.location}`);
-    setValue('textBlocks.2.text', `R${mission.gameFee} Entry`);
+    // Clear existing text blocks and add new ones
+    setValue('textBlocks', []);
+    append([
+        { text: mission.name, x: 0.5, y: 0.4, size: 72, color: "#FFFFFF", font: "Exo 2", weight: "bold", align: "center", transform: "uppercase" },
+        { text: `${new Date(mission.date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })} at ${mission.location}`, x: 0.5, y: 0.55, size: 36, color: "#FFFFFF", font: "Inter", weight: "normal", align: "center", transform: "none" },
+        { text: `R${mission.gameFee} Entry`, x: 0.5, y: 0.7, size: 48, color: "#FBBF24", font: "Exo 2", weight: "bold", align: "center", transform: "none" }
+    ]);
+    
     setValue('prompt', `A dramatic, epic, cinematic, photorealistic action shot for an airsoft event called "${mission.name}". The theme is ${mission.theme}. The setting is ${mission.location}. The objective is ${mission.missionType}.`);
     
     if (mission.imageUrl) {
@@ -198,15 +199,15 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
             // Draw selection box if active
             if (index === activeBlockIndex) {
                 const textMetrics = ctx.measureText(textToDraw);
-                const x = block.x * canvas.width - (textMetrics.actualBoundingBoxLeft);
-                const y = block.y * canvas.height - (textMetrics.actualBoundingBoxAscent);
+                const textLeft = block.x * canvas.width - (textMetrics.actualBoundingBoxLeft);
+                const textTop = block.y * canvas.height - (textMetrics.actualBoundingBoxAscent);
                 const width = textMetrics.width;
                 const height = textMetrics.actualBoundingBoxAscent + textMetrics.actualBoundingBoxDescent;
                 
                 ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
                 ctx.lineWidth = 2;
                 ctx.setLineDash([6, 3]);
-                ctx.strokeRect(x, y, width, height);
+                ctx.strokeRect(textLeft, textTop, width, height);
                 ctx.setLineDash([]);
             }
         });
@@ -239,11 +240,22 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
     const checkHit = (block: z.infer<typeof textBlockSchema>) => {
         ctx.font = `${block.weight} ${block.size}px '${block.font}', sans-serif`;
         const metrics = ctx.measureText(block.text);
+        
+        // Approximate width and height based on font metrics
         const textWidth = metrics.width / canvas.width;
         const textHeight = (metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent) / canvas.height;
         
-        const textLeft = block.x - (metrics.actualBoundingBoxLeft / canvas.width);
-        const textTop = block.y - (metrics.actualBoundingBoxAscent / canvas.height);
+        // Calculate bounding box based on alignment
+        let textLeft;
+        if (block.align === 'center') {
+            textLeft = block.x - textWidth / 2;
+        } else if (block.align === 'right') {
+            textLeft = block.x - textWidth;
+        } else { // left
+            textLeft = block.x;
+        }
+        
+        const textTop = block.y - (textHeight / 2);
 
         return mouseX >= textLeft && mouseX <= textLeft + textWidth &&
                mouseY >= textTop && mouseY <= textTop + textHeight;
@@ -403,17 +415,18 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
                         <Button 
                             variant="outline" 
                             type="button" 
-                            onClick={() => append({ text: "Body Text", x: 0.5, y: 0.5, size: 36, color: "#FFFFFF", font: "Inter", weight: "normal", align: "center", transform: "none" })}>
+                            onClick={() => append({ text: "Body Text", x: 0.5, y: 0.6, size: 36, color: "#FFFFFF", font: "Inter", weight: "normal", align: "center", transform: "none" })}>
                                 <Pilcrow/> Add Body
                         </Button>
                          <Button 
                             variant="outline" 
                             type="button" 
-                            onClick={() => append({ text: "Price", x: 0.5, y: 0.5, size: 48, color: "#FBBF24", font: "Exo 2", weight: "bold", align: "center", transform: "none" })}>
+                            onClick={() => append({ text: "Price", x: 0.5, y: 0.7, size: 48, color: "#FBBF24", font: "Exo 2", weight: "bold", align: "center", transform: "none" })}>
                                 <Type/> Add Price
                         </Button>
                     </div>
-                    {activeBlockIndex !== null ? (
+
+                    {activeBlockIndex !== null && formValues.textBlocks[activeBlockIndex] ? (
                         <div className="border-t pt-4">
                             <div className="flex justify-between items-center mb-2">
                                 <h4 className="font-semibold">{`Editing Layer: "${formValues.textBlocks[activeBlockIndex]?.text}"`}</h4>
