@@ -586,7 +586,7 @@ export const getRanks = async (): Promise<Rank[]> => {
     return ranks.sort((a, b) => a.xp - b.xp);
 };
 
-export const updateRank = async (rankId: string, data: Partial<Rank>) => {
+export const updateRank = async (rankId: string, data: Partial<Omit<Rank, 'id'>>) => {
     const rankRef = doc(db, 'ranks', rankId);
     await updateDoc(rankRef, data);
 };
@@ -600,3 +600,5 @@ export const addSponsor = async (sponsor: Omit<Sponsor, 'id'>): Promise<string> 
 export const deleteSponsor = async (sponsorId: string) => {
     await deleteDoc(doc(db, 'sponsors', sponsorId));
 };
+
+    

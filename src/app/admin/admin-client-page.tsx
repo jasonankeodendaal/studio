@@ -44,7 +44,7 @@ import { useToast } from "@/hooks/use-toast";
 import { BroadcastForm } from "@/components/admin/broadcast-form";
 import { ManageRequiredGear } from "@/components/admin/manage-required-gear";
 import type { Mission, Player, RequiredGearItem, InventoryItem, Broadcast, GeneratedAsset, Rank, Supplier, Sponsor } from "@/lib/types";
-import { ClipboardList, BarChart, Users, Trophy, Settings, Sparkles, LogOut, Package, Euro, Trash2, MapPin, Shirt, Shield, Flag, Library, ImageIcon, Clapperboard, SlidersHorizontal, Building, Save, Tag, Rss, Banknote, HelpCircle, Truck, Info, Handshake } from "lucide-react";
+import { ClipboardList, BarChart, Users, Trophy, Settings, Sparkles, LogOut, Package, Euro, Trash2, MapPin, Shirt, Shield, Flag, Library, ImageIcon, Clapperboard, SlidersHorizontal, Building, Save, Tag, Rss, Banknote, HelpCircle, Truck, Info, Handshake, Plus, X } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -168,6 +168,8 @@ export default function AdminClientPage({
   const [settings, setSettings] = React.useState(initialSettings);
   const [ranks, setRanks] = React.useState(initialRanks);
   const [isSaving, setIsSaving] = React.useState(false);
+  const [perkInputs, setPerkInputs] = React.useState<Record<string, string>>({});
+
 
   const handleSettingsChange = (key: string, value: any) => {
     setSettings(prev => ({ ...prev, [key]: value }));
@@ -176,6 +178,30 @@ export default function AdminClientPage({
   const handleRankChange = (rankId: string, field: 'name' | 'xp', value: string | number) => {
     setRanks(prev => prev.map(r => r.id === rankId ? { ...r, [field]: value } : r));
   };
+
+    const handleAddPerk = (rankId: string) => {
+        const perkText = perkInputs[rankId]?.trim();
+        if (perkText) {
+            setRanks(prevRanks => prevRanks.map(rank => {
+                if (rank.id === rankId) {
+                    const newPerks = [...(rank.perks || []), perkText];
+                    return { ...rank, perks: newPerks };
+                }
+                return rank;
+            }));
+            setPerkInputs(prev => ({ ...prev, [rankId]: '' }));
+        }
+    };
+
+    const handleRemovePerk = (rankId: string, perkIndex: number) => {
+        setRanks(prevRanks => prevRanks.map(rank => {
+            if (rank.id === rankId) {
+                const newPerks = (rank.perks || []).filter((_, index) => index !== perkIndex);
+                return { ...rank, perks: newPerks };
+            }
+            return rank;
+        }));
+    };
   
   const handleLogoUpload = async (file: File) => {
     setIsSaving(true);
@@ -198,7 +224,7 @@ export default function AdminClientPage({
         await updateSettings(settings);
         
         for (const rank of ranks) {
-            await updateRank(rank.id!, { name: rank.name, xp: rank.xp });
+            await updateRank(rank.id!, { name: rank.name, xp: rank.xp, perks: rank.perks });
         }
 
         toast({ title: "Settings Saved", description: "Your changes have been successfully saved." });
@@ -751,25 +777,51 @@ export default function AdminClientPage({
 
                                 <div className="max-h-[60vh] overflow-y-auto space-y-2 pr-4">
                                     {ranks.map(rank => (
-                                        <div key={rank.id} className="grid grid-cols-1 md:grid-cols-12 items-center gap-y-2 gap-x-4 p-2 border rounded-md bg-muted/30">
-                                            <div className="md:col-span-2 justify-self-center md:justify-self-start">
-                                                <RankIcon rankName={rank.name} className="w-16 h-16" />
+                                        <div key={rank.id} className="p-4 border rounded-md bg-muted/30 space-y-4">
+                                            <div className="grid grid-cols-1 md:grid-cols-12 items-center gap-y-2 gap-x-4">
+                                                <div className="md:col-span-2 justify-self-center md:justify-self-start">
+                                                    <RankIcon rankName={rank.name} className="w-16 h-16" />
+                                                </div>
+                                                <div className="md:col-span-6">
+                                                    <Label className="text-xs text-muted-foreground">Rank Name</Label>
+                                                    <Input
+                                                        value={rank.name}
+                                                        onChange={(e) => handleRankChange(rank.id!, 'name', e.target.value)}
+                                                        className="font-bold"
+                                                    />
+                                                </div>
+                                                <div className="md:col-span-4">
+                                                    <Label className="text-xs text-muted-foreground">XP Required</Label>
+                                                    <Input
+                                                        type="number"
+                                                        value={rank.xp}
+                                                        onChange={(e) => handleRankChange(rank.id!, 'xp', Number(e.target.value))}
+                                                    />
+                                                </div>
                                             </div>
-                                            <div className="md:col-span-6">
-                                                <Label className="text-xs text-muted-foreground">Rank Name</Label>
-                                                <Input
-                                                    value={rank.name}
-                                                    onChange={(e) => handleRankChange(rank.id!, 'name', e.target.value)}
-                                                    className="font-bold"
-                                                />
-                                            </div>
-                                            <div className="md:col-span-4">
-                                                <Label className="text-xs text-muted-foreground">XP Required</Label>
-                                                <Input
-                                                    type="number"
-                                                    value={rank.xp}
-                                                    onChange={(e) => handleRankChange(rank.id!, 'xp', Number(e.target.value))}
-                                                />
+                                            <div>
+                                                <Label className="text-xs text-muted-foreground">Rank Perks</Label>
+                                                <div className="space-y-2 mt-1">
+                                                    {(rank.perks || []).map((perk, perkIndex) => (
+                                                        <div key={perkIndex} className="flex items-center justify-between text-sm bg-background/50 p-2 rounded-md">
+                                                            <span>{perk}</span>
+                                                            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleRemovePerk(rank.id!, perkIndex)}>
+                                                                <X className="h-4 w-4" />
+                                                            </Button>
+                                                        </div>
+                                                    ))}
+                                                     <div className="flex items-center gap-2">
+                                                        <Input
+                                                            placeholder="Add a new perk..."
+                                                            value={perkInputs[rank.id!] || ''}
+                                                            onChange={(e) => setPerkInputs(prev => ({...prev, [rank.id!]: e.target.value}))}
+                                                            onKeyDown={(e) => { if(e.key === 'Enter') { e.preventDefault(); handleAddPerk(rank.id!)} }}
+                                                        />
+                                                        <Button size="icon" onClick={() => handleAddPerk(rank.id!)}>
+                                                            <Plus />
+                                                        </Button>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
                                     ))}

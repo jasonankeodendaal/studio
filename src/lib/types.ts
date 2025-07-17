@@ -75,6 +75,7 @@ export type Rank = {
   style: BadgeStyle;
   division: number;
   tier: string;
+  perks?: string[];
 };
 
 export type Badge = {
@@ -157,3 +158,5 @@ export type Sponsor = {
   sponsorshipDetails: string;
   gratitudeMessage: string;
 };
+
+    
