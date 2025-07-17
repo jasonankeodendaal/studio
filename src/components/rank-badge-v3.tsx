@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from 'react';
@@ -144,7 +145,7 @@ const BadgeIcon: React.FC<BadgeIconProps> = ({ style, division }) => {
     const uniqueId = React.useId().replace(/:/g, "");
 
     return (
-        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label={`Rank badge: ${emblem} division ${division}`}>
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label={`Rank badge: ${emblem} division ${division}`} width="100%" height="100%">
             <Defs p={palette} id={uniqueId} />
             <g filter={`url(#filter-drop-shadow-${uniqueId})`}>
                 <HexFrame p={palette} id={uniqueId} />
