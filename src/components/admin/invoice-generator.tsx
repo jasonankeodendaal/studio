@@ -16,10 +16,10 @@ import html2canvas from "html2canvas";
 
 interface LineItem {
   id: number;
-  qty: number;
+  qty: string;
   description: string;
-  price: number;
-  discount: number;
+  price: string;
+  discount: string;
 }
 
 interface ClientDetails {
@@ -38,7 +38,7 @@ export function InvoiceGenerator({ isOpen, onOpenChange, settings }: { isOpen: b
     contactPerson: "", companyName: "", email: "", phone: "", address: "", vat: "", regNo: ""
   });
   const [lineItems, setLineItems] = React.useState<LineItem[]>([
-    { id: 1, qty: 1, description: "", price: 0, discount: 0 },
+    { id: 1, qty: "1", description: "", price: "", discount: "" },
   ]);
   const [vatRate, setVatRate] = React.useState(15);
   const [currentDate, setCurrentDate] = React.useState("");
@@ -46,10 +46,8 @@ export function InvoiceGenerator({ isOpen, onOpenChange, settings }: { isOpen: b
   const invoiceRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
-    // This runs only on the client, avoiding hydration errors
     setCurrentDate(new Date().toLocaleDateString('en-ZA'));
   }, []);
-
 
   const handleClientChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setClientDetails({ ...clientDetails, [e.target.name]: e.target.value });
@@ -59,13 +57,13 @@ export function InvoiceGenerator({ isOpen, onOpenChange, settings }: { isOpen: b
     const { name, value } = e.target;
     setLineItems(
       lineItems.map((item) =>
-        item.id === id ? { ...item, [name]: name !== "description" ? parseFloat(value) || 0 : value } : item
+        item.id === id ? { ...item, [name]: value } : item
       )
     );
   };
 
   const addItem = () => {
-    setLineItems([...lineItems, { id: Date.now(), qty: 1, description: "", price: 0, discount: 0 }]);
+    setLineItems([...lineItems, { id: Date.now(), qty: "1", description: "", price: "", discount: "" }]);
   };
 
   const removeItem = (id: number) => {
@@ -73,7 +71,12 @@ export function InvoiceGenerator({ isOpen, onOpenChange, settings }: { isOpen: b
   };
   
   const hasVat = !!settings.vatNumber;
-  const subtotal = lineItems.reduce((acc, item) => acc + (item.qty * item.price * (1 - item.discount / 100)), 0);
+  const subtotal = lineItems.reduce((acc, item) => {
+      const qty = parseFloat(item.qty) || 0;
+      const price = parseFloat(item.price) || 0;
+      const discount = parseFloat(item.discount) || 0;
+      return acc + (qty * price * (1 - discount / 100));
+  }, 0);
   const vatAmount = hasVat ? subtotal * (vatRate / 100) : 0;
   const total = subtotal + vatAmount;
 
@@ -87,7 +90,7 @@ export function InvoiceGenerator({ isOpen, onOpenChange, settings }: { isOpen: b
         const canvas = await html2canvas(invoiceElement, {
             scale: 2,
             useCORS: true,
-            backgroundColor: '#0a0a0a'
+            backgroundColor: '#0a0a0a',
         });
 
         const imgData = canvas.toDataURL('image/png');
@@ -182,10 +185,10 @@ export function InvoiceGenerator({ isOpen, onOpenChange, settings }: { isOpen: b
                                 {lineItems.map((item) => (
                                     <TableRow key={item.id}>
                                         <TableCell><Input name="description" placeholder="Item or service description" value={item.description} onChange={(e) => handleItemChange(item.id, e)} /></TableCell>
-                                        <TableCell><Input type="number" name="qty" value={item.qty} onChange={(e) => handleItemChange(item.id, e)} className="w-16"/></TableCell>
-                                        <TableCell><Input type="number" name="price" value={item.price} onChange={(e) => handleItemChange(item.id, e)} className="w-24"/></TableCell>
-                                        <TableCell><Input type="number" name="discount" value={item.discount} onChange={(e) => handleItemChange(item.id, e)} className="w-20"/></TableCell>
-                                        <TableCell className="font-mono text-right">{(item.qty * item.price * (1 - item.discount / 100)).toFixed(2)}</TableCell>
+                                        <TableCell><Input type="number" name="qty" placeholder="1" value={item.qty} onChange={(e) => handleItemChange(item.id, e)} className="w-16"/></TableCell>
+                                        <TableCell><Input type="number" name="price" placeholder="0.00" value={item.price} onChange={(e) => handleItemChange(item.id, e)} className="w-24"/></TableCell>
+                                        <TableCell><Input type="number" name="discount" placeholder="0" value={item.discount} onChange={(e) => handleItemChange(item.id, e)} className="w-20"/></TableCell>
+                                        <TableCell className="font-mono text-right">{((parseFloat(item.qty) || 0) * (parseFloat(item.price) || 0) * (1 - (parseFloat(item.discount) || 0) / 100)).toFixed(2)}</TableCell>
                                         <TableCell><Button variant="ghost" size="icon" onClick={() => removeItem(item.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button></TableCell>
                                     </TableRow>
                                 ))}
