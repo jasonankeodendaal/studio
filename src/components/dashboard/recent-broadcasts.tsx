@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { ScrollArea } from "@/components/ui/scroll-area";
 import type { Broadcast } from "@/lib/types";
 import { Megaphone } from "lucide-react";
-import { formatDistanceToNow } from "date-fns";
+import { formatDistanceToNow, isValid } from "date-fns";
 
 type RecentBroadcastsProps = {
     broadcasts: Broadcast[];
@@ -43,14 +43,21 @@ export function RecentBroadcasts({ broadcasts }: RecentBroadcastsProps) {
             <ScrollArea className="h-80">
                  {sortedBroadcasts.length > 0 ? (
                     <ul className="space-y-4">
-                        {sortedBroadcasts.map((broadcast) => (
-                            <li key={broadcast.id} className="text-sm">
-                                <p className="text-foreground whitespace-pre-wrap">{broadcast.message}</p>
-                                <p className="text-xs text-muted-foreground mt-1">
-                                    {formatDistanceToNow(new Date(broadcast.timestamp), { addSuffix: true })}
-                                </p>
-                            </li>
-                        ))}
+                        {sortedBroadcasts.map((broadcast) => {
+                            const date = new Date(broadcast.timestamp);
+                            const displayDate = isValid(date) 
+                                ? formatDistanceToNow(date, { addSuffix: true })
+                                : "a moment ago";
+                            
+                            return (
+                                <li key={broadcast.id} className="text-sm">
+                                    <p className="text-foreground whitespace-pre-wrap">{broadcast.message}</p>
+                                    <p className="text-xs text-muted-foreground mt-1">
+                                        {displayDate}
+                                    </p>
+                                </li>
+                            );
+                        })}
                     </ul>
                  ) : (
                     <p className="text-center text-muted-foreground py-8">No recent broadcasts.</p>
