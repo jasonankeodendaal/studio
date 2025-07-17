@@ -31,7 +31,7 @@ export function RecentBroadcasts({ broadcasts }: RecentBroadcastsProps) {
 
 
   return (
-    <Card className="desktop:col-span-1 bg-black/30 backdrop-blur-sm border-white/20">
+    <Card className="bg-black/30 backdrop-blur-sm border-white/20">
         <CardHeader>
             <CardTitle className={`font-headline text-destructive flex items-center gap-2 ${isNew ? 'animate-pulse' : ''}`}>
                 <Megaphone />
@@ -40,7 +40,7 @@ export function RecentBroadcasts({ broadcasts }: RecentBroadcastsProps) {
             <CardDescription>Updates from Command.</CardDescription>
         </CardHeader>
         <CardContent>
-            <ScrollArea className="h-80">
+            <ScrollArea className="h-60">
                  {sortedBroadcasts.length > 0 ? (
                     <ul className="space-y-4">
                         {sortedBroadcasts.map((broadcast) => {
