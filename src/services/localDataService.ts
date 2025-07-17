@@ -8,7 +8,7 @@ import type { Broadcast, Mission, Player, Rank, RequiredGearItem, RegisteredPlay
 import { MissionType, Theme } from "@/components/admin/manage-mission-types";
 import type { LocationType } from "@/app/admin/admin-client-page";
 import type { MissionLogEvent } from "@/components/admin/mission/mission-log";
-import { ranks as mockRanks, inventory as mockInventory } from "@/lib/mock-data";
+import { ranks as mockRanks, inventory as mockInventory, sponsors as mockSponsors } from "@/lib/mock-data";
 
 
 // --- Helper Functions ---
@@ -116,6 +116,15 @@ export const getSuppliers = async (): Promise<Supplier[]> => {
 
 export const getSponsors = async (): Promise<Sponsor[]> => {
     const snapshot = await getDocs(collection(db, 'sponsors'));
+    if (snapshot.empty) {
+        const batch = writeBatch(db);
+        mockSponsors.forEach((sponsor) => {
+            const sponsorRef = doc(collection(db, 'sponsors'));
+            batch.set(sponsorRef, sponsor);
+        });
+        await batch.commit();
+        return mockSponsors.map((s, i) => ({ ...s, id: `sponsor_${i}` }));
+    }
     return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Sponsor));
 };
 
@@ -534,7 +543,8 @@ export const deleteInventoryItem = async (itemId: string) => {
 
 // SUPPLIER (COMPANY) SERVICE FUNCTIONS
 export const addSupplier = async (supplier: Omit<Supplier, 'id'>) => {
-    await addDoc(collection(db, 'suppliers'), supplier);
+    const docRef = await addDoc(collection(db, 'suppliers'), supplier);
+    return docRef.id;
 };
 
 export const updateSupplier = async (supplierId: string, supplierData: Partial<Omit<Supplier, 'id'>>) => {

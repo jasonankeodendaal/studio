@@ -1,6 +1,6 @@
 
 
-import type { Mission, Player, Rank, InventoryItem, Badge, BadgeStyle, EmblemShape } from './types';
+import type { Mission, Player, Rank, InventoryItem, Badge, BadgeStyle, EmblemShape, Sponsor } from './types';
 import type { MissionLogEvent } from '@/components/admin/mission/mission-log';
 import { inventory as mockInventory } from './inventory-data';
 
@@ -176,7 +176,7 @@ export const missions: Mission[] = [
     commander: 'Cmdr. van der Merwe',
     status: 'Completed',
     registeredPlayers: [
-        { id: 'alpha123', rentals: [], paymentStatus: 'Paid', paymentMethod: 'Card', totalFee: 200 }
+        { id: 'alpha123', rentals: [], paymentStatus: 'Paid', paymentMethod: 'Card', totalFee: 200, team: 'Alpha' }
     ]
   },
 ];
@@ -321,4 +321,24 @@ export const players: Player[] = [
 
 export const inventory: Omit<InventoryItem, 'id'>[] = mockInventory;
 
+export const sponsors: Omit<Sponsor, 'id'>[] = [
+    {
+        name: "Valken",
+        logoUrl: "https://iili.io/Jc9PZfS.png",
+        sponsorshipDetails: "Gear for monthly giveaways",
+        gratitudeMessage: "A big thanks to Valken for their continued support!",
+    },
+    {
+        name: "G&G Armament",
+        logoUrl: "https://iili.io/Jc9P44x.png",
+        sponsorshipDetails: "Provided CM16 Raider rentals",
+        gratitudeMessage: "Shoutout to G&G for our reliable rental fleet.",
+    },
+    {
+        name: "Evike.com",
+        logoUrl: "https://iili.io/Jc9PSvV.png",
+        sponsorshipDetails: "Online Store Partner",
+        gratitudeMessage: "Check out Evike.com for all your airsoft needs!",
+    },
+];
     
