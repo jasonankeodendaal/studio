@@ -20,6 +20,7 @@ import { Progress } from "@/components/ui/progress";
 import { MissionHistory } from "@/components/dashboard/mission-history";
 import { RentalHistory } from "@/components/dashboard/rental-history";
 import { PlayerXpHistory } from "@/components/dashboard/player-xp-history";
+import { AmbientAudioPlayer } from "@/components/ambient-audio-player";
 
 
 const UpcomingMissionCard = ({ mission }: { mission: Mission }) => {
@@ -192,6 +193,7 @@ export default function PlayerDashboardPage() {
 
     return (
         <div className="relative min-h-screen bg-background text-foreground">
+            <AmbientAudioPlayer />
              <div 
                 className="absolute inset-0 bg-cover bg-center bg-no-repeat bg-fixed opacity-20"
                 style={{ backgroundImage: "url('https://iili.io/FVxP3ap.jpg')" }}
@@ -268,4 +270,3 @@ export default function PlayerDashboardPage() {
         </div>
     );
 }
-

@@ -2,6 +2,8 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from 'react';
+import { AmbientAudioPlayer } from '../ambient-audio-player';
+
 
 declare const THREE: any;
 
@@ -455,6 +457,7 @@ export const AdminBackground = () => {
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
         >
+            <AmbientAudioPlayer />
             <div className="absolute inset-0 z-0 pointer-events-none"><BackgroundImage /></div>
             <div className="absolute inset-0 z-1 pointer-events-none"><Plexus mousePosition={mousePosition} /></div>
             <div className="absolute inset-0 z-5 pointer-events-none"><Particles /></div>
