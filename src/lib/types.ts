@@ -66,6 +66,7 @@ export type Player = {
     location?: string;
     bio?: string;
     pin?: string;
+    team?: Team;
 };
 
 export type Rank = {
