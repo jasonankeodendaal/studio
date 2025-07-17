@@ -46,7 +46,8 @@ export function InvoiceGenerator({ isOpen, onOpenChange, settings }: { isOpen: b
   const invoiceRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
-    setCurrentDate(new Date().toLocaleDateString('en-ZA')); // Use a consistent locale format
+    // This runs only on the client, avoiding hydration errors
+    setCurrentDate(new Date().toLocaleDateString('en-ZA'));
   }, []);
 
 
@@ -70,9 +71,10 @@ export function InvoiceGenerator({ isOpen, onOpenChange, settings }: { isOpen: b
   const removeItem = (id: number) => {
     setLineItems(lineItems.filter((item) => item.id !== id));
   };
-
+  
+  const hasVat = !!settings.vatNumber;
   const subtotal = lineItems.reduce((acc, item) => acc + (item.qty * item.price * (1 - item.discount / 100)), 0);
-  const vatAmount = subtotal * (vatRate / 100);
+  const vatAmount = hasVat ? subtotal * (vatRate / 100) : 0;
   const total = subtotal + vatAmount;
 
   const handleDownloadPdf = async () => {
@@ -144,8 +146,8 @@ export function InvoiceGenerator({ isOpen, onOpenChange, settings }: { isOpen: b
                         <div>
                             <h3 className="font-semibold text-primary mb-2">Bill To:</h3>
                             <div className="text-sm text-foreground space-y-2">
-                                <Input name="companyName" placeholder="Company Name (Optional)" value={clientDetails.companyName} onChange={handleClientChange} className="text-base font-bold"/>
                                 <Input name="contactPerson" placeholder="Contact Person" value={clientDetails.contactPerson} onChange={handleClientChange} />
+                                <Input name="companyName" placeholder="Company Name (Optional)" value={clientDetails.companyName} onChange={handleClientChange} />
                                 <Textarea name="address" placeholder="Client Address" value={clientDetails.address} onChange={handleClientChange} rows={2}/>
                                 <Input type="email" name="email" placeholder="Email Address" value={clientDetails.email} onChange={handleClientChange} />
                                 <Input type="tel" name="phone" placeholder="Phone Number" value={clientDetails.phone} onChange={handleClientChange} />
@@ -198,10 +200,12 @@ export function InvoiceGenerator({ isOpen, onOpenChange, settings }: { isOpen: b
                                 <span className="text-muted-foreground">Subtotal</span>
                                 <span className="font-mono">{settings.currencySymbol || 'R'}{subtotal.toFixed(2)}</span>
                             </div>
-                            <div className="flex justify-between items-center text-sm">
-                                <span className="text-muted-foreground">VAT ({vatRate}%)</span>
-                                <span className="font-mono">{settings.currencySymbol || 'R'}{vatAmount.toFixed(2)}</span>
-                            </div>
+                            {hasVat && (
+                                <div className="flex justify-between items-center text-sm">
+                                    <span className="text-muted-foreground">VAT ({vatRate}%)</span>
+                                    <span className="font-mono">{settings.currencySymbol || 'R'}{vatAmount.toFixed(2)}</span>
+                                </div>
+                            )}
                             <div className="flex justify-between font-bold text-lg pt-2 border-t">
                                 <span className="text-foreground">Total</span>
                                 <span className="font-mono text-primary">{settings.currencySymbol || 'R'}{total.toFixed(2)}</span>
