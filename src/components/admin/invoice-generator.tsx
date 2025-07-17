@@ -26,6 +26,13 @@ export function InvoiceGenerator({ settings }: { settings: { [key: string]: any 
     { id: 1, code: "", description: "", price: 0, discount: 0 },
   ]);
   const [vatRate, setVatRate] = React.useState(15);
+  const [currentDate, setCurrentDate] = React.useState("");
+
+  React.useEffect(() => {
+    // This ensures the date is only generated on the client-side, avoiding hydration mismatches.
+    setCurrentDate(new Date().toLocaleDateString());
+  }, []);
+
 
   const handleClientChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setClientDetails({ ...clientDetails, [e.target.name]: e.target.value });
@@ -88,7 +95,7 @@ export function InvoiceGenerator({ settings }: { settings: { [key: string]: any 
           <div className="text-right">
             <h2 className="text-3xl font-headline text-destructive tracking-wider">{documentType.toUpperCase()}</h2>
             <div className="text-sm text-muted-foreground mt-2">
-              <p><strong>Date:</strong> {new Date().toLocaleDateString()}</p>
+              <p><strong>Date:</strong> {currentDate}</p>
               <p><strong>{documentType} #:</strong> INV-001</p>
             </div>
           </div>
