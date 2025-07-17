@@ -92,8 +92,11 @@ export function SignUpForm({ isOpen, onOpenChange, onPlayerSubmit }: SignUpFormP
         }
     }
 
+    // Create a copy of values and remove the File object before submission
+    const { avatarFile, ...playerData } = values;
+
     const newPlayer: Omit<Player, 'id'> = {
-        ...values,
+        ...playerData,
         playerCode: `${values.codename.slice(0, 4).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`,
         rank: 'Civilian',
         xp: 0,
