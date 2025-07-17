@@ -249,7 +249,7 @@ export function ManageMissionTypes({
               {missionTypes.map((type) => (
                 <Accordion type="single" collapsible className="w-full" key={type.id}>
                     <AccordionItem value={type.id || type.name} className="border rounded-md mb-2">
-                        <AccordionTrigger className="px-4 text-sm hover:no-underline">
+                        <AccordionTrigger className="px-4 py-4 text-base hover:no-underline">
                           <span className="flex-grow text-left">{type.name}</span>
                            <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
                                 {type.imageUrl && (
