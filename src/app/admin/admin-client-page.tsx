@@ -44,7 +44,7 @@ import { useToast } from "@/hooks/use-toast";
 import { BroadcastForm } from "@/components/admin/broadcast-form";
 import { ManageRequiredGear } from "@/components/admin/manage-required-gear";
 import type { Mission, Player, RequiredGearItem, InventoryItem, Broadcast, GeneratedAsset, Rank, Supplier, Sponsor } from "@/lib/types";
-import { ClipboardList, BarChart, Users, Trophy, Settings, Sparkles, LogOut, Package, Euro, Trash2, MapPin, Shirt, Shield, Flag, Library, ImageIcon, Clapperboard, SlidersHorizontal, Building, Save, Tag, Rss, Banknote, HelpCircle, Truck, Info, Handshake, Plus, X } from "lucide-react";
+import { ClipboardList, BarChart, Users, Trophy, Settings, Sparkles, LogOut, Package, Euro, Trash2, MapPin, Shirt, Shield, Flag, Library, ImageIcon, Clapperboard, SlidersHorizontal, Building, Save, Tag, Rss, Banknote, HelpCircle, Truck, Info, Handshake, Plus, X, FileText } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -63,6 +63,7 @@ import { PlayerLeaderboard } from "@/components/admin/analytics/player-leaderboa
 import { FinancialAnalytics } from "@/components/admin/analytics/financial-analytics";
 import { AdminBackground } from "@/components/background/AdminBackground";
 import { ManageSponsors } from "@/components/admin/manage-sponsors";
+import { InvoiceGenerator } from "@/components/admin/invoice-generator";
 
 
 const RandIcon = (props: React.SVGProps<SVGSVGElement>) => (
@@ -475,7 +476,7 @@ export default function AdminClientPage({
       <div className="relative flex min-h-screen flex-col bg-black text-foreground">
         <AdminBackground />
 
-        <main className="relative z-10 p-4 md:p-8 space-y-8 mb-16 md:mb-0">
+        <main className="relative z-10 p-4 md:p-8 space-y-8 mb-16 md:mb-0" id="main-content">
             <header className="flex items-center justify-between">
               <div>
                 <Button variant="outline" size="sm" onClick={() => router.push('/')} className="mb-2">
@@ -826,6 +827,9 @@ export default function AdminClientPage({
                                         </div>
                                     ))}
                                 </div>
+                            </SettingsSection>
+                            <SettingsSection title="Invoice & Quote Generator" description="Create financial documents for players or sponsors." icon={FileText}>
+                                <InvoiceGenerator settings={settings} />
                             </SettingsSection>
                             <SettingsSection title="Sponsorships" description="Manage your organization's sponsors and partners." icon={Handshake}>
                                 <ManageSponsors

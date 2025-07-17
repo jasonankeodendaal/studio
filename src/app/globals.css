@@ -1,3 +1,4 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -189,5 +190,23 @@
   * {
     scrollbar-width: auto;
     scrollbar-color: hsl(var(--secondary)) hsl(var(--muted));
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #invoice-section, #invoice-section * {
+    visibility: visible;
+  }
+  #invoice-section {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+  main {
+    padding: 0 !important;
   }
 }
