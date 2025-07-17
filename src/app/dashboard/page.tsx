@@ -222,41 +222,38 @@ export default function PlayerDashboardPage() {
 
                     {/* Right Column: Community & Ranks */}
                     <div className="lg:col-span-2 space-y-8">
-                       <Tabs defaultValue="missions" className="w-full">
-                        <TabsList className="grid w-full grid-cols-4">
-                            <TabsTrigger value="missions"><Swords/>Missions</TabsTrigger>
+                       <Card className="bg-black/30 backdrop-blur-sm border-white/20">
+                            <CardHeader>
+                                <CardTitle className="font-headline text-destructive flex items-center gap-2">
+                                    <Swords />
+                                    Upcoming Missions
+                                </CardTitle>
+                                <CardDescription>Your next assignments. Click to view details and register.</CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                {upcomingMissions.length > 0 ? (
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        {upcomingMissions.slice(0, 4).map(mission => (
+                                            <UpcomingMissionCard key={mission.id} mission={mission} />
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <p className="text-muted-foreground text-center py-8">No upcoming missions scheduled. Check back soon.</p>
+                                )}
+                                {upcomingMissions.length > 0 && (
+                                    <Button asChild variant="outline" className="w-full mt-4">
+                                        <Link href="/missions">View All Upcoming Missions</Link>
+                                    </Button>
+                                )}
+                            </CardContent>
+                        </Card>
+                       <Tabs defaultValue="history" className="w-full">
+                        <TabsList className="grid w-full grid-cols-3">
                             <TabsTrigger value="history"><History /> My History</TabsTrigger>
                             <TabsTrigger value="ranks"><Trophy/> Ranks</TabsTrigger>
                             <TabsTrigger value="broadcasts"><Rss/> Broadcasts</TabsTrigger>
                         </TabsList>
 
-                        <TabsContent value="missions" className="mt-4">
-                            <Card className="bg-black/30 backdrop-blur-sm border-white/20">
-                                <CardHeader>
-                                    <CardTitle className="font-headline text-destructive flex items-center gap-2">
-                                        <Swords />
-                                        Upcoming Missions
-                                    </CardTitle>
-                                    <CardDescription>Your next assignments. Click to view details and register.</CardDescription>
-                                </CardHeader>
-                                <CardContent>
-                                    {upcomingMissions.length > 0 ? (
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                            {upcomingMissions.slice(0, 4).map(mission => (
-                                                <UpcomingMissionCard key={mission.id} mission={mission} />
-                                            ))}
-                                        </div>
-                                    ) : (
-                                        <p className="text-muted-foreground text-center py-8">No upcoming missions scheduled. Check back soon.</p>
-                                    )}
-                                    {upcomingMissions.length > 4 && (
-                                        <Button asChild variant="outline" className="w-full mt-4">
-                                            <Link href="/missions">View All Upcoming Missions</Link>
-                                        </Button>
-                                    )}
-                                </CardContent>
-                            </Card>
-                        </TabsContent>
                          <TabsContent value="history" className="mt-4 space-y-6">
                             <MissionHistory missions={missionsAttended} />
                             <RentalHistory missions={missionsAttended} player={player} />
@@ -290,3 +287,4 @@ export default function PlayerDashboardPage() {
         </div>
     );
 }
+
