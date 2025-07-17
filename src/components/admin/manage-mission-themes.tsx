@@ -229,19 +229,21 @@ export function ManageMissionThemes({
                 {missionThemes.map((theme) => (
                     <Accordion type="single" collapsible className="w-full" key={theme.id}>
                         <AccordionItem value={theme.id || theme.name} className="border rounded-md mb-2">
-                           <AccordionTrigger className="px-4 py-4 text-base hover:no-underline">
-                              <span className="flex-grow text-left">{theme.name}</span>
-                              <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
-                                {theme.imageUrl && (
-                                    <a href={theme.imageUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
-                                        <ImageIcon className="h-5 w-5" />
-                                    </a>
-                                )}
-                                <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0" onClick={() => onDelete(theme.id!)}>
-                                    <Trash2 size={16} />
-                                </Button>
-                              </div>
-                            </AccordionTrigger>
+                            <div className="flex items-center justify-between px-4">
+                               <AccordionTrigger className="flex-grow text-left text-base py-4 hover:no-underline">
+                                  {theme.name}
+                                </AccordionTrigger>
+                               <div className="flex items-center gap-2">
+                                    {theme.imageUrl && (
+                                        <a href={theme.imageUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                                            <ImageIcon className="h-5 w-5" />
+                                        </a>
+                                    )}
+                                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0" onClick={() => onDelete(theme.id!)}>
+                                        <Trash2 size={16} />
+                                    </Button>
+                                </div>
+                            </div>
                             <AccordionContent className="px-4 text-sm text-muted-foreground space-y-4">
                                 <div className="flex gap-4 pt-4">
                                 {theme.imageUrl && <Image src={theme.imageUrl} alt={theme.name} width={150} height={100} className="rounded-md object-cover" />}
