@@ -4,7 +4,7 @@
 import * as React from "react";
 import Image from "next/image";
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Award, Ban, BarChart, Calendar, Edit, Gem, Hash, KeyRound, Loader2, Mail, Phone, Shield, User, UserCheck, Swords, History, Shirt, MapPin } from "lucide-react";
+import { ArrowLeft, Award, Ban, BarChart, Calendar, Edit, Gem, Hash, KeyRound, Loader2, Mail, Phone, Shield, User, UserCheck, Swords, History, Shirt, MapPin, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -13,7 +13,7 @@ import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import type { Player, Mission } from "@/lib/types";
 import { ranks } from "@/lib/mock-data";
-import { suspendPlayer, updatePlayer, resetPlayerPin } from "@/services/localDataService";
+import { suspendPlayer, updatePlayer, resetPlayerPin, getPlayers } from "@/services/localDataService";
 import { useToast } from "@/hooks/use-toast";
 import { EditPlayerForm } from "@/components/admin/edit-player-form";
 import { ResetPinDialog } from "@/components/admin/reset-pin-dialog";
@@ -34,16 +34,24 @@ const InfoItem = ({ icon: Icon, label, value }: { icon: React.ElementType, label
 export default function PlayerClientPage({ player: initialPlayer, missions }: { player: Player | null, missions: Mission[] }) {
     const router = useRouter();
     const { toast } = useToast();
-    // Use the initial player data passed from the server
     const [player, setPlayer] = React.useState(initialPlayer);
     const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
     const [isPinDialogOpen, setIsPinDialogOpen] = React.useState(false);
+    const [isOwnProfile, setIsOwnProfile] = React.useState(false);
+    const [allPlayers, setAllPlayers] = React.useState<Player[]>([]);
 
+    React.useEffect(() => {
+        getPlayers().then(setAllPlayers);
+        const storedPlayerId = sessionStorage.getItem('loggedInPlayerId');
+        if (player && storedPlayerId === player.id) {
+            setIsOwnProfile(true);
+        }
+    }, [player]);
 
     React.useEffect(() => {
         if (!player) {
             toast({ variant: "destructive", title: "Error", description: "Player not found." });
-            router.push('/admin');
+            router.push('/admin?tab=players');
         }
     }, [player, router, toast]);
 
@@ -68,7 +76,7 @@ export default function PlayerClientPage({ player: initialPlayer, missions }: { 
         try {
             await updatePlayer(player.id, updatedPlayerData);
             setPlayer(prev => prev ? { ...prev, ...updatedPlayerData } : null);
-            toast({ title: "Player Updated", description: "The player's details have been saved." });
+            toast({ title: "Player Updated", description: "Your details have been saved." });
             setIsEditDialogOpen(false);
         } catch (error) {
             toast({ variant: "destructive", title: "Error", description: "Failed to update player." });
@@ -110,9 +118,9 @@ export default function PlayerClientPage({ player: initialPlayer, missions }: { 
     return (
         <>
             <div className="min-h-screen bg-background text-foreground p-4 md:p-8">
-                <Button variant="outline" size="sm" onClick={() => router.push('/admin?tab=logs')} className="mb-6">
+                <Button variant="outline" size="sm" onClick={() => router.back()} className="mb-6">
                     <ArrowLeft />
-                    <span className="hidden sm:inline-block ml-2">Back to Player Logs</span>
+                    <span className="hidden sm:inline-block ml-2">Back</span>
                 </Button>
                 
                 <header className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-8">
@@ -130,16 +138,20 @@ export default function PlayerClientPage({ player: initialPlayer, missions }: { 
                         </div>
                     </div>
                     <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
-                         <Button variant="secondary" onClick={() => setIsPinDialogOpen(true)}>
-                            <KeyRound /> <span className="sm:ml-2">Reset PIN</span>
-                        </Button>
                         <Button variant="outline" onClick={() => setIsEditDialogOpen(true)}>
-                            <Edit /> <span className="sm:ml-2">Edit Player</span>
+                            <Edit /> <span className="sm:ml-2">Edit Profile</span>
                         </Button>
-                        <Button variant="destructive" onClick={handleToggleSuspend}>
-                            {player.status === 'active' ? <Ban/> : <UserCheck />}
-                            <span className="sm:ml-2">{player.status === 'active' ? 'Suspend' : 'Reactivate'}</span>
-                        </Button>
+                        {!isOwnProfile && (
+                             <Button variant="secondary" onClick={() => setIsPinDialogOpen(true)}>
+                                <KeyRound /> <span className="sm:ml-2">Reset PIN</span>
+                            </Button>
+                        )}
+                        {!isOwnProfile && (
+                             <Button variant="destructive" onClick={handleToggleSuspend}>
+                                {player.status === 'active' ? <Ban/> : <UserCheck />}
+                                <span className="sm:ml-2">{player.status === 'active' ? 'Suspend' : 'Reactivate'}</span>
+                            </Button>
+                        )}
                     </div>
                 </header>
 
@@ -177,7 +189,7 @@ export default function PlayerClientPage({ player: initialPlayer, missions }: { 
                                 <InfoItem icon={Phone} label="Phone" value={player.phone} />
                                 <InfoItem icon={Calendar} label="Age" value={`${player.age} years`} />
                                 <InfoItem icon={MapPin} label="Location" value={player.location} />
-                                <InfoItem icon={KeyRound} label="Login PIN" value={player.pin ? "••••" : "Not set"} />
+                                {isOwnProfile ? null : <InfoItem icon={KeyRound} label="Login PIN" value={player.pin ? "••••" : "Not set"} />}
                                 <Separator />
                                 <InfoItem icon={User} label="Bio" value={player.bio || 'No bio provided.'} />
                             </CardContent>
@@ -197,18 +209,16 @@ export default function PlayerClientPage({ player: initialPlayer, missions }: { 
                 onOpenChange={setIsEditDialogOpen}
                 player={player}
                 onPlayerSubmit={handleEditPlayer}
+                showPin={false}
             />
-            <ResetPinDialog
-                isOpen={isPinDialogOpen}
-                onOpenChange={setIsPinDialogOpen}
-                playerCodename={player.codename}
-                onConfirm={handleResetPin}
-            />
+            {!isOwnProfile && (
+                 <ResetPinDialog
+                    isOpen={isPinDialogOpen}
+                    onOpenChange={setIsPinDialogOpen}
+                    playerCodename={player.codename}
+                    onConfirm={handleResetPin}
+                />
+            )}
         </>
     );
 }
-
-
-
-
-    

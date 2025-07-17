@@ -44,9 +44,10 @@ type EditPlayerFormProps = {
   onOpenChange: (isOpen: boolean) => void;
   player: Player;
   onPlayerSubmit: (player: Partial<Omit<Player, 'id'>>) => Promise<void>;
+  showPin?: boolean;
 };
 
-export function EditPlayerForm({ isOpen, onOpenChange, player, onPlayerSubmit }: EditPlayerFormProps) {
+export function EditPlayerForm({ isOpen, onOpenChange, player, onPlayerSubmit, showPin = true }: EditPlayerFormProps) {
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const { toast } = useToast();
 
@@ -98,9 +99,9 @@ export function EditPlayerForm({ isOpen, onOpenChange, player, onPlayerSubmit }:
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>Edit Player: {player.codename}</DialogTitle>
+          <DialogTitle>Edit Profile: {player.codename}</DialogTitle>
           <DialogDescription>
-             Update the details for this operator.
+             Update your operator details.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>

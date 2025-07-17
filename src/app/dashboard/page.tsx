@@ -94,6 +94,13 @@ const PlayerStatsCard = ({ player, missionsAttended, ranks }: { player: Player, 
                     </div>
                     <Progress value={progressPercentage} />
                 </div>
+                 <div className="mt-4">
+                    <Button asChild variant="outline" className="w-full">
+                        <Link href={`/admin/player/${player.id}`}>
+                            View Full Profile & Edit
+                        </Link>
+                    </Button>
+                </div>
             </CardContent>
         </Card>
     )
