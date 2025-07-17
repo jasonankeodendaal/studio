@@ -8,6 +8,7 @@ import type { Broadcast } from "@/lib/types";
 import { Megaphone, ChevronLeft, ChevronRight } from "lucide-react";
 import { format, isValid, startOfDay, isSameDay } from "date-fns";
 import { Button } from "../ui/button";
+import { cn } from "@/lib/utils";
 
 type RecentBroadcastsProps = {
     broadcasts: Broadcast[];
@@ -36,7 +37,7 @@ export function RecentBroadcasts({ broadcasts }: RecentBroadcastsProps) {
     const filteredByDay = React.useMemo(() => {
         if (broadcastDays.length === 0) return [];
         const selectedDate = new Date(broadcastDays[selectedDayIndex]);
-        return sortedBroadcasts.filter(b => isSameDay(new Date(b.timestamp), selectedDate));
+        return sortedBroadcasts.filter(b => isValid(new Date(b.timestamp)) && isSameDay(new Date(b.timestamp), selectedDate));
     }, [sortedBroadcasts, broadcastDays, selectedDayIndex]);
 
     React.useEffect(() => {
@@ -61,7 +62,7 @@ export function RecentBroadcasts({ broadcasts }: RecentBroadcastsProps) {
         <CardHeader>
             <div className="flex justify-between items-center">
                 <div>
-                    <CardTitle className={`font-headline text-destructive flex items-center gap-2 ${isNew ? 'animate-pulse' : ''}`}>
+                    <CardTitle className={cn("font-headline text-destructive flex items-center gap-2", isNew && "animate-pulse")}>
                         <Megaphone />
                         Recent Broadcasts
                     </CardTitle>

@@ -4,13 +4,13 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from 'next/navigation';
-import type { Player, Broadcast, Sponsor, Mission, Rank } from "@/lib/types";
+import type { Player, Broadcast, Sponsor, Mission, Rank, MissionLogEvent } from "@/lib/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { RankIcon } from "@/components/rank-icon";
 import { LogOut, Shield, Swords, Hash, Loader2, MapPin, History, Trophy, ArrowRight, BarChart, Rss, Gamepad2, Award, Gavel } from "lucide-react";
-import { getPlayers, getBroadcasts, getSponsors, getMissions, getRanks, getSettings } from "@/services/localDataService";
+import { getPlayers, getBroadcasts, getSponsors, getMissions, getRanks, getSettings, getMissionLogForPlayer } from "@/services/localDataService";
 import { RecentBroadcasts } from "@/components/dashboard/recent-broadcasts";
 import { SponsorBanner } from "@/components/dashboard/sponsor-banner";
 import { RankPromotions } from "@/components/admin/rank-promotions";
@@ -19,6 +19,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
 import { MissionHistory } from "@/components/dashboard/mission-history";
 import { RentalHistory } from "@/components/dashboard/rental-history";
+import { PlayerXpHistory } from "@/components/dashboard/player-xp-history";
 
 
 const UpcomingMissionCard = ({ mission }: { mission: Mission }) => {
@@ -115,6 +116,7 @@ export default function PlayerDashboardPage() {
     const [sponsors, setSponsors] = React.useState<Sponsor[]>([]);
     const [ranks, setRanks] = React.useState<Rank[]>([]);
     const [settings, setSettings] = React.useState<{ [key: string]: any }>({});
+    const [xpLog, setXpLog] = React.useState<MissionLogEvent[]>([]);
     const [dataLoaded, setDataLoaded] = React.useState(false);
     const [loggedInPlayerId, setLoggedInPlayerId] = React.useState<string | null>(null);
 
@@ -129,13 +131,30 @@ export default function PlayerDashboardPage() {
     
     React.useEffect(() => {
         if (loggedInPlayerId) {
-            Promise.all([getPlayers(), getMissions(), getBroadcasts(), getSponsors(), getRanks(), getSettings()]).then(([playerData, missionData, broadcastData, sponsorData, rankData, settingsData]) => {
+            Promise.all([
+                getPlayers(), 
+                getMissions(), 
+                getBroadcasts(), 
+                getSponsors(), 
+                getRanks(), 
+                getSettings(),
+                getMissionLogForPlayer(loggedInPlayerId)
+            ]).then(([
+                playerData, 
+                missionData, 
+                broadcastData, 
+                sponsorData, 
+                rankData, 
+                settingsData,
+                xpLogData
+            ]) => {
                 setPlayers(playerData);
                 setMissions(missionData);
                 setBroadcasts(broadcastData);
                 setSponsors(sponsorData);
                 setRanks(rankData);
                 setSettings(settingsData);
+                setXpLog(xpLogData);
                 setDataLoaded(true);
             });
         }
@@ -241,6 +260,7 @@ export default function PlayerDashboardPage() {
                          <TabsContent value="history" className="mt-4 space-y-6">
                             <MissionHistory missions={missionsAttended} />
                             <RentalHistory missions={missionsAttended} player={player} />
+                            <PlayerXpHistory xpLog={xpLog} />
                         </TabsContent>
                         <TabsContent value="ranks" className="mt-4">
                             <RankPromotions />

@@ -39,9 +39,9 @@ export function SponsorBanner({ sponsors }: { sponsors: Sponsor[] }) {
                   <Image
                     src={sponsor.logoUrl}
                     alt={`${sponsor.name} logo`}
-                    width={50}
-                    height={50}
-                    className="rounded-md object-contain h-14 w-14 flex-shrink-0"
+                    width={64}
+                    height={64}
+                    className="rounded-md object-contain h-16 w-16 flex-shrink-0"
                     data-ai-hint="company logo"
                   />
                   <div>
