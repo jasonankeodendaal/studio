@@ -22,18 +22,19 @@ const Vignette = () => {
   );
 };
 
-const BackgroundImage = () => {
-  const imageUrl = "https://iili.io/J2S8g81.png";
+const BackgroundVideo = () => {
+  const videoUrl = "https://stream.media.jmp-view.com/645161/oog3qvNxCnoJU3s1CR3Y.mp4";
   return (
-    <div
-      className="absolute inset-0 w-full h-full bg-cover bg-center"
-      style={{
-        backgroundImage: `url(${imageUrl})`,
-        opacity: 0.15,
-        filter: 'blur(1px)',
-      }}
-      aria-hidden="true"
-    />
+     <video
+        autoPlay
+        loop
+        muted
+        playsInline
+        className="absolute inset-0 w-full h-full object-cover"
+        style={{ opacity: 0.15, filter: 'blur(1px)' }}
+      >
+        <source src={videoUrl} type="video/mp4" />
+      </video>
   );
 };
 
@@ -459,7 +460,7 @@ export const AdminBackground = () => {
             onMouseLeave={handleMouseLeave}
         >
             <AmbientAudioPlayer />
-            <div className="absolute inset-0 z-0 pointer-events-none"><BackgroundImage /></div>
+            <div className="absolute inset-0 z-0 pointer-events-none"><BackgroundVideo /></div>
             <div className="absolute inset-0 z-1 pointer-events-none"><Plexus mousePosition={mousePosition} /></div>
             <div className="absolute inset-0 z-5 pointer-events-none"><Particles /></div>
             <div className="absolute inset-0 z-8 pointer-events-none"><BackgroundLasers /></div>

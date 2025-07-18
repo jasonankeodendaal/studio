@@ -226,10 +226,13 @@ export default function PlayerDashboardPage() {
     return (
         <div className="relative min-h-screen bg-background text-foreground">
             <AmbientAudioPlayer />
-             <div 
-                className="absolute inset-0 bg-cover bg-center bg-no-repeat bg-fixed opacity-20"
-                style={{ backgroundImage: "url('https://iili.io/J2S8g81.png')" }}
-                data-ai-hint="airsoft player"
+             <video
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="absolute inset-0 w-full h-full object-cover -z-10 opacity-20"
+                src="https://stream.media.jmp-view.com/645161/oog3qvNxCnoJU3s1CR3Y.mp4"
             />
             <div className="absolute inset-0 bg-gradient-to-b from-black/80 to-background" />
 
