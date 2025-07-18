@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import * as React from "react";
@@ -25,7 +24,7 @@ import { AmbientAudioPlayer } from "@/components/ambient-audio-player";
 import { cn } from "@/lib/utils";
 
 
-const PlayerStatsCard = ({ player, ranks }: { player: Player, ranks: Rank[] }) => {
+const PlayerStatsCard = ({ player, ranks, missionsAttendedCount }: { player: Player, ranks: Rank[], missionsAttendedCount: number }) => {
     const currentRank = ranks.find(r => r.name === player.rank);
     const nextRankIndex = ranks.findIndex(r => r.name === player.rank) + 1;
     const nextRank = nextRankIndex < ranks.length ? ranks[nextRankIndex] : null;
@@ -59,7 +58,7 @@ const PlayerStatsCard = ({ player, ranks }: { player: Player, ranks: Rank[] }) =
                     </div>
                      <div>
                         <p className="text-sm text-muted-foreground">MISSIONS</p>
-                        <p className="font-headline text-4xl">{player.missionsAttended || 0}</p>
+                        <p className="font-headline text-4xl">{missionsAttendedCount || 0}</p>
                     </div>
                 </div>
                  <div>
@@ -89,7 +88,7 @@ const LoyaltyRewardsCard = ({ player, settings, vouchers }: { player: Player, se
     const progress = (missionsAttended % loyaltyMissions);
 
     const playerLoyaltyVouchers = vouchers.filter(v => 
-        v.code.startsWith(`${player.codename.toUpperCase()}-LOYALTY`)
+        v.playerId === player.id && v.code.includes('-LOYALTY')
     );
 
     return (
@@ -254,7 +253,7 @@ export default function PlayerDashboardPage() {
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
                     {/* Left Column: Player Info */}
                     <div className="lg:col-span-1 space-y-8">
-                        <PlayerStatsCard player={player} ranks={ranks} />
+                        <PlayerStatsCard player={player} ranks={ranks} missionsAttendedCount={missionsAttended.length} />
                         <LoyaltyRewardsCard player={player} settings={settings} vouchers={playerVouchers} />
                     </div>
 
