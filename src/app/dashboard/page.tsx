@@ -1,16 +1,17 @@
 
+
 "use client";
 
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from 'next/navigation';
-import type { Player, Broadcast, Sponsor, Mission, Rank, MissionLogEvent } from "@/lib/types";
+import type { Player, Broadcast, Sponsor, Mission, Rank, MissionLogEvent, Voucher } from "@/lib/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { RankIcon } from "@/components/rank-icon";
-import { LogOut, Shield, Swords, Hash, Loader2, MapPin, History, Trophy, ArrowRight, BarChart, Rss, Gamepad2, Award, Gavel } from "lucide-react";
-import { getPlayers, getBroadcasts, getSponsors, getMissions, getRanks, getSettings, getMissionLogForPlayer } from "@/services/localDataService";
+import { LogOut, Shield, Swords, Hash, Loader2, MapPin, History, Trophy, ArrowRight, BarChart, Rss, Gamepad2, Award, Gavel, Gift, Check, Ticket, X } from "lucide-react";
+import { getPlayers, getBroadcasts, getSponsors, getMissions, getRanks, getSettings, getMissionLogForPlayer, getVouchersForPlayer } from "@/services/localDataService";
 import { RecentBroadcasts } from "@/components/dashboard/recent-broadcasts";
 import { SponsorBanner } from "@/components/dashboard/sponsor-banner";
 import { RankPromotions } from "@/components/admin/rank-promotions";
@@ -21,36 +22,8 @@ import { MissionHistory } from "@/components/dashboard/mission-history";
 import { RentalHistory } from "@/components/dashboard/rental-history";
 import { PlayerXpHistory } from "@/components/dashboard/player-xp-history";
 import { AmbientAudioPlayer } from "@/components/ambient-audio-player";
+import { cn } from "@/lib/utils";
 
-
-const UpcomingMissionCard = ({ mission }: { mission: Mission }) => {
-    return (
-        <Card className="flex flex-col bg-card/80 backdrop-blur-sm hover:border-primary transition-all overflow-hidden group">
-            <CardHeader className="p-4">
-                <CardTitle className="font-headline text-lg">{mission.name}</CardTitle>
-                <CardDescription>{new Date(mission.date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</CardDescription>
-            </CardHeader>
-            <CardContent className="flex-grow text-sm space-y-2">
-                 <div className="flex items-center gap-2 text-muted-foreground">
-                    <MapPin className="h-4 w-4" />
-                    <span>{mission.location}</span>
-                </div>
-                <div className="flex items-center gap-2 text-muted-foreground">
-                    <Trophy className="h-4 w-4" />
-                    <span>{mission.missionType}</span>
-                </div>
-            </CardContent>
-            <CardContent className="p-4 pt-0">
-                <Button asChild className="w-full">
-                    <Link href={`/missions/${mission.id}`}>
-                        View Details & Register
-                        <ArrowRight />
-                    </Link>
-                </Button>
-            </CardContent>
-        </Card>
-    );
-}
 
 const PlayerStatsCard = ({ player, missionsAttended, ranks }: { player: Player, missionsAttended: number, ranks: Rank[] }) => {
     const currentRank = ranks.find(r => r.name === player.rank);
@@ -86,7 +59,7 @@ const PlayerStatsCard = ({ player, missionsAttended, ranks }: { player: Player, 
                     </div>
                      <div>
                         <p className="text-sm text-muted-foreground">MISSIONS</p>
-                        <p className="font-headline text-4xl">{missionsAttended}</p>
+                        <p className="font-headline text-4xl">{player.missionsAttended || 0}</p>
                     </div>
                 </div>
                  <div>
@@ -108,6 +81,62 @@ const PlayerStatsCard = ({ player, missionsAttended, ranks }: { player: Player, 
     )
 }
 
+const LoyaltyRewardsCard = ({ player, settings, vouchers }: { player: Player, settings: { [key: string]: any }, vouchers: Voucher[] }) => {
+    const { loyaltyEnabled, loyaltyMissions, loyaltyDiscount } = settings;
+    if (!loyaltyEnabled) return null;
+
+    const missionsAttended = player.missionsAttended || 0;
+    const progress = (missionsAttended % loyaltyMissions);
+
+    const playerLoyaltyVouchers = vouchers.filter(v => 
+        v.code.startsWith(`${player.codename.toUpperCase()}-LOYALTY`)
+    );
+
+    return (
+        <Card className="bg-black/30 backdrop-blur-sm border-white/20">
+            <CardHeader>
+                <CardTitle className="font-headline text-destructive flex items-center gap-2">
+                    <Gift /> Loyalty Rewards
+                </CardTitle>
+                <CardDescription>Get rewarded for your dedication.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                <div className="text-center bg-muted/50 p-4 rounded-md">
+                    <p className="text-sm text-muted-foreground">Attend {loyaltyMissions} missions to get</p>
+                    <p className="text-2xl font-bold text-primary my-1">{loyaltyDiscount}% OFF</p>
+                    <p className="text-xs text-muted-foreground">your next game fee!</p>
+                </div>
+                <div className="flex justify-center items-center gap-2">
+                    {Array.from({ length: loyaltyMissions }).map((_, i) => (
+                        <div key={i} className={cn(
+                            "w-10 h-10 flex items-center justify-center rounded-md border text-lg font-bold",
+                            i < progress ? "bg-primary border-primary text-primary-foreground" : "bg-muted border-border"
+                        )}>
+                            {i < progress ? <Check /> : i + 1}
+                        </div>
+                    ))}
+                </div>
+                 {playerLoyaltyVouchers.length > 0 && (
+                    <div className="pt-4 border-t">
+                        <h4 className="font-semibold mb-2">Your Available Rewards:</h4>
+                        <div className="space-y-2">
+                            {playerLoyaltyVouchers.map(v => (
+                                <div key={v.id} className="flex items-center justify-between text-sm bg-primary/10 border border-primary/20 p-2 rounded-md">
+                                    <div className="flex items-center gap-2">
+                                        <Ticket className="h-4 w-4 text-primary"/>
+                                        <span className="font-mono font-bold">{v.code}</span>
+                                    </div>
+                                    <span className="font-semibold">{v.discountValue}% OFF</span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                 )}
+            </CardContent>
+        </Card>
+    )
+}
+
 
 export default function PlayerDashboardPage() {
     const router = useRouter();
@@ -118,6 +147,7 @@ export default function PlayerDashboardPage() {
     const [ranks, setRanks] = React.useState<Rank[]>([]);
     const [settings, setSettings] = React.useState<{ [key: string]: any }>({});
     const [xpLog, setXpLog] = React.useState<MissionLogEvent[]>([]);
+    const [playerVouchers, setPlayerVouchers] = React.useState<Voucher[]>([]);
     const [dataLoaded, setDataLoaded] = React.useState(false);
     const [loggedInPlayerId, setLoggedInPlayerId] = React.useState<string | null>(null);
 
@@ -139,7 +169,8 @@ export default function PlayerDashboardPage() {
                 getSponsors(), 
                 getRanks(), 
                 getSettings(),
-                getMissionLogForPlayer(loggedInPlayerId)
+                getMissionLogForPlayer(loggedInPlayerId),
+                getVouchersForPlayer(loggedInPlayerId),
             ]).then(([
                 playerData, 
                 missionData, 
@@ -147,7 +178,8 @@ export default function PlayerDashboardPage() {
                 sponsorData, 
                 rankData, 
                 settingsData,
-                xpLogData
+                xpLogData,
+                voucherData,
             ]) => {
                 setPlayers(playerData);
                 setMissions(missionData);
@@ -156,6 +188,7 @@ export default function PlayerDashboardPage() {
                 setRanks(rankData);
                 setSettings(settingsData);
                 setXpLog(xpLogData);
+                setPlayerVouchers(voucherData);
                 setDataLoaded(true);
             });
         }
@@ -188,7 +221,6 @@ export default function PlayerDashboardPage() {
     }
     
     const missionsAttended = missions.filter(m => m.registeredPlayers?.some(rp => rp.id === player.id));
-    const upcomingMissions = missions.filter(m => m.status === 'Upcoming').sort((a,b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 
 
     return (
@@ -219,7 +251,7 @@ export default function PlayerDashboardPage() {
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
                     {/* Left Column: Player Info */}
                     <div className="lg:col-span-1 space-y-8">
-                        <PlayerStatsCard player={player} missionsAttended={missionsAttended.length} ranks={ranks} />
+                        <PlayerStatsCard player={player} missionsAttended={player.missionsAttended || 0} ranks={ranks} />
                     </div>
 
                     {/* Right Column: Community & Ranks */}
@@ -231,8 +263,9 @@ export default function PlayerDashboardPage() {
                             </Link>
                         </Button>
                        <Tabs defaultValue="history" className="w-full">
-                        <TabsList className="grid w-full grid-cols-3">
+                        <TabsList className="grid w-full grid-cols-4">
                             <TabsTrigger value="history"><History /> My History</TabsTrigger>
+                            <TabsTrigger value="rewards"><Gift/> My Rewards</TabsTrigger>
                             <TabsTrigger value="ranks"><Trophy/> Ranks</TabsTrigger>
                             <TabsTrigger value="broadcasts"><Rss/> Broadcasts</TabsTrigger>
                         </TabsList>
@@ -241,6 +274,9 @@ export default function PlayerDashboardPage() {
                             <MissionHistory missions={missionsAttended} />
                             <RentalHistory missions={missionsAttended} player={player} />
                             <PlayerXpHistory xpLog={xpLog} />
+                        </TabsContent>
+                         <TabsContent value="rewards" className="mt-4">
+                            <LoyaltyRewardsCard player={player} settings={settings} vouchers={playerVouchers} />
                         </TabsContent>
                         <TabsContent value="ranks" className="mt-4">
                             <RankPromotions />
@@ -270,3 +306,5 @@ export default function PlayerDashboardPage() {
         </div>
     );
 }
+
+    

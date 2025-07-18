@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import * as React from "react";
@@ -72,10 +73,14 @@ export default function MissionDetailPage() {
             return Math.min(appliedVoucher.discountValue, baseFee);
         }
         if (appliedVoucher.discountType === 'percentage') {
+             // For loyalty vouchers, only discount the game fee
+            if (appliedVoucher.code.includes('-LOYALTY')) {
+                return (mission?.gameFee || 0) * (appliedVoucher.discountValue / 100);
+            }
             return baseFee * (appliedVoucher.discountValue / 100);
         }
         return 0;
-    }, [appliedVoucher, baseFee]);
+    }, [appliedVoucher, baseFee, mission?.gameFee]);
 
     const totalFee = React.useMemo(() => baseFee - discountAmount, [baseFee, discountAmount]);
 
@@ -124,9 +129,9 @@ export default function MissionDetailPage() {
         setVoucherError(null);
         setAppliedVoucher(null);
 
-        const result = await validateVoucher(voucherCode.trim());
-        if (result.isValid) {
-            setAppliedVoucher(result.voucher as Voucher);
+        const result = await validateVoucher(voucherCode.trim(), loggedInPlayerId ?? undefined);
+        if (result.isValid && result.voucher) {
+            setAppliedVoucher(result.voucher);
             toast({ title: "Voucher Applied!", description: `You've received a discount.` });
         } else {
             setVoucherError(result.error || "Invalid voucher code.");
@@ -152,7 +157,7 @@ export default function MissionDetailPage() {
                 team: "Unassigned"
             };
 
-            await registerPlayerService(missionId, newRegistration);
+            await registerPlayerService(missionId, newRegistration, appliedVoucher?.code);
             
             toast({
                 title: "Registration Successful!",
@@ -357,3 +362,5 @@ export default function MissionDetailPage() {
         </div>
     )
 }
+
+    

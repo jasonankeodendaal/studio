@@ -1,4 +1,5 @@
 
+
 import type { LucideIcon } from "lucide-react";
 import type { FunctionComponent, SVGProps } from "react";
 import type { MissionLogEvent as MissionLogEventType } from "@/components/admin/mission/mission-log";
@@ -70,6 +71,7 @@ export type Player = {
     bio?: string;
     pin?: string;
     team?: Team;
+    missionsAttended?: number;
 };
 
 export type Rank = {
@@ -170,4 +172,9 @@ export type Voucher = {
     discountValue: number;
     expiresAt?: string; // ISO string
     createdAt: string; // ISO string
+    isSingleUse: boolean;
+    isUsed: boolean;
+    playerId?: string; // If this voucher is for a specific player
 };
+
+    

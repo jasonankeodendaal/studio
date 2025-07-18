@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import * as React from "react";
@@ -46,7 +47,7 @@ import { useToast } from "@/hooks/use-toast";
 import { BroadcastForm } from "@/components/admin/broadcast-form";
 import { ManageRequiredGear } from "@/components/admin/manage-required-gear";
 import type { Mission, Player, RequiredGearItem, InventoryItem, Broadcast, GeneratedAsset, Rank, Supplier, Sponsor, Voucher } from "@/lib/types";
-import { ClipboardList, BarChart, Users, Trophy, Settings, Sparkles, LogOut, Package, Euro, Trash2, MapPin, Shirt, Shield, Flag, Library, ImageIcon, Clapperboard, SlidersHorizontal, Building, Save, Tag, Rss, Banknote, HelpCircle, Truck, Info, Handshake, Plus, X, FileText, Gavel, Ticket } from "lucide-react";
+import { ClipboardList, BarChart, Users, Trophy, Settings, Sparkles, LogOut, Package, Euro, Trash2, MapPin, Shirt, Shield, Flag, Library, ImageIcon, Clapperboard, SlidersHorizontal, Building, Save, Tag, Rss, Banknote, HelpCircle, Truck, Info, Handshake, Plus, X, FileText, Gavel, Ticket, Gift } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -67,6 +68,7 @@ import { AdminBackground } from "@/components/background/AdminBackground";
 import { ManageSponsors } from "@/components/admin/manage-sponsors";
 import { InvoiceGenerator } from "@/components/admin/invoice-generator";
 import { ManageVouchers } from "@/components/admin/manage-vouchers";
+import { Switch } from "@/components/ui/switch";
 
 
 const RandIcon = (props: React.SVGProps<SVGSVGElement>) => (
@@ -814,6 +816,32 @@ export default function AdminClientPage({
                                   </div>
                               </SettingsSection>
                               
+                               <SettingsSection title="Loyalty Program" description="Automatically reward players for attending missions." icon={Gift}>
+                                  <div className="space-y-4">
+                                      <div className="flex items-center justify-between rounded-lg border p-3">
+                                          <Label htmlFor="loyaltyEnabled" className="flex flex-col space-y-1">
+                                            <span>Enable Program</span>
+                                            <span className="font-normal leading-snug text-muted-foreground text-xs">
+                                                Turn the automated loyalty voucher system on or off.
+                                            </span>
+                                          </Label>
+                                          <Switch
+                                            id="loyaltyEnabled"
+                                            checked={settings.loyaltyEnabled || false}
+                                            onCheckedChange={(checked) => handleSettingsChange('loyaltyEnabled', checked)}
+                                          />
+                                      </div>
+                                      <div>
+                                          <Label htmlFor="loyaltyMissions">Missions to Attend for Reward</Label>
+                                          <Input id="loyaltyMissions" type="number" value={settings.loyaltyMissions || 5} onChange={(e) => handleSettingsChange('loyaltyMissions', Number(e.target.value))} />
+                                      </div>
+                                      <div>
+                                          <Label htmlFor="loyaltyDiscount">Reward Discount (%)</Label>
+                                          <Input id="loyaltyDiscount" type="number" value={settings.loyaltyDiscount || 30} onChange={(e) => handleSettingsChange('loyaltyDiscount', Number(e.target.value))} />
+                                      </div>
+                                  </div>
+                              </SettingsSection>
+
                               <SettingsSection title="Payment & Financials" description="Configure currency and banking details for invoices." icon={Banknote}>
                                   <div className="space-y-4">
                                        <div>
@@ -1008,3 +1036,5 @@ export default function AdminClientPage({
         />
       </>
   );
+
+    

@@ -1,4 +1,5 @@
 
+
 'use server';
 
 import { db, storage } from '@/lib/firebase/config';
@@ -140,6 +141,16 @@ export const getVouchers = async (): Promise<Voucher[]> => {
     return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Voucher));
 }
 
+export const getVouchersForPlayer = async (playerId: string): Promise<Voucher[]> => {
+    const q = query(
+        collection(db, 'vouchers'), 
+        where('playerId', '==', playerId),
+        where('isUsed', '==', false)
+    );
+    const snapshot = await getDocs(q);
+    return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Voucher));
+}
+
 
 export const uploadImage = async (file: File, path: string): Promise<string> => {
     const storageRef = ref(storage, path);
@@ -238,7 +249,7 @@ export const reconcileMissionInventory = async (missionId: string, reconciliatio
     });
 };
 
-export const registerPlayer = async (missionId: string, registration: RegisteredPlayer) => {
+export const registerPlayer = async (missionId: string, registration: RegisteredPlayer, voucherCode?: string) => {
     await runTransaction(db, async (transaction) => {
         const missionRef = doc(db, 'missions', missionId);
         const missionDoc = await transaction.get(missionRef);
@@ -250,6 +261,19 @@ export const registerPlayer = async (missionId: string, registration: Registered
         if (existingPlayers.some(p => p.id === registration.id)) {
             // Player already registered, no need to do anything.
             return;
+        }
+
+        // Handle voucher usage
+        if (voucherCode) {
+            const voucherQuery = query(collection(db, 'vouchers'), where('code', '==', voucherCode));
+            const voucherSnapshot = await getDocs(voucherQuery);
+            if (!voucherSnapshot.empty) {
+                const voucherDoc = voucherSnapshot.docs[0];
+                const voucher = voucherDoc.data() as Voucher;
+                if (voucher.isSingleUse) {
+                    transaction.update(voucherDoc.ref, { isUsed: true });
+                }
+            }
         }
 
         // Update inventory quantities
@@ -354,47 +378,84 @@ export const addMissionLogEvent = async (log: Omit<MissionLogEvent, 'id'>) => {
 };
 
 export const finalizeScores = async (missionId: string) => {
+    const settings = await getSettings();
     const missionDocRef = doc(db, 'missions', missionId);
-    const missionDoc = await getDoc(missionDocRef);
-    if(!missionDoc.exists()) return;
-    const mission = missionDoc.data() as Mission;
+    
+    await runTransaction(db, async (transaction) => {
+        const missionDoc = await transaction.get(missionDocRef);
+        if(!missionDoc.exists()) throw new Error("Mission not found");
+        const mission = missionDoc.data() as Mission;
 
-    const logsQuery = query(collection(db, 'missionLogs'), where('missionId', '==', missionId), where('type', '==', 'elimination'));
-    const logsSnapshot = await getDocs(logsQuery);
+        // Handle XP penalties
+        const logsQuery = query(collection(db, 'missionLogs'), where('missionId', '==', missionId), where('type', '==', 'elimination'));
+        const logsSnapshot = await getDocs(logsQuery);
+        const penaltyMap = new Map<string, number>();
+        logsSnapshot.forEach(logDoc => {
+            const log = logDoc.data() as MissionLogEvent;
+            if(log.playerId) {
+                penaltyMap.set(log.playerId, (penaltyMap.get(log.playerId) || 0) + mission.deathPenalty);
+            }
+        });
 
-    const penaltyMap = new Map<string, number>();
-    logsSnapshot.docs.forEach(logDoc => {
-        const log = logDoc.data() as MissionLogEvent;
-        if(log.playerId) {
-            penaltyMap.set(log.playerId, (penaltyMap.get(log.playerId) || 0) + mission.deathPenalty);
+        for (const [playerId, penalty] of penaltyMap.entries()) {
+            const playerRef = doc(db, 'players', playerId);
+            const playerDoc = await transaction.get(playerRef);
+            if (playerDoc.exists()) {
+                const player = playerDoc.data() as Player;
+                const newXp = player.xp - penalty;
+                transaction.update(playerRef, { xp: newXp });
+                await checkAndPromotePlayer({ ...player, id: playerId, xp: newXp });
+            }
+        }
+
+        // Handle loyalty program
+        if (settings.loyaltyEnabled) {
+            for (const registeredPlayer of mission.registeredPlayers) {
+                const playerRef = doc(db, 'players', registeredPlayer.id);
+                const playerDoc = await transaction.get(playerRef);
+                if (playerDoc.exists()) {
+                    const player = playerDoc.data() as Player;
+                    const newMissionsAttended = (player.missionsAttended || 0) + 1;
+                    transaction.update(playerRef, { missionsAttended: newMissionsAttended });
+
+                    if (newMissionsAttended % settings.loyaltyMissions === 0) {
+                        const voucherCode = `${player.codename.toUpperCase()}-LOYALTY${newMissionsAttended}`;
+                        const newVoucher: Omit<Voucher, 'id'> = {
+                            code: voucherCode,
+                            discountType: 'percentage',
+                            discountValue: settings.loyaltyDiscount || 30,
+                            createdAt: new Date().toISOString(),
+                            isSingleUse: true,
+                            isUsed: false,
+                            playerId: player.id,
+                        };
+                        const voucherRef = doc(collection(db, 'vouchers'));
+                        transaction.set(voucherRef, newVoucher);
+                    }
+                }
+            }
         }
     });
-
-    for (const [playerId, penalty] of penaltyMap.entries()) {
-        const playerRef = doc(db, 'players', playerId);
-        const playerDoc = await getDoc(playerRef);
-        if (playerDoc.exists()) {
-            const player = playerDoc.data() as Player;
-            const newXp = player.xp - penalty;
-            await updateDoc(playerRef, { xp: newXp });
-            await checkAndPromotePlayer({ ...player, id: playerId, xp: newXp });
-        }
-    }
 };
 
 export const updatePlayerXP = async (playerId: string, xpChange: number) => {
     const playerRef = doc(db, 'players', playerId);
-    const playerDoc = await getDoc(playerRef);
-    if (playerDoc.exists()) {
-        const player = playerDoc.data() as Player;
-        const newXp = player.xp + xpChange;
-        await updateDoc(playerRef, { xp: newXp });
-        await checkAndPromotePlayer({ ...player, id: playerId, xp: newXp });
-    }
+    await runTransaction(db, async (transaction) => {
+        const playerDoc = await transaction.get(playerRef);
+        if (playerDoc.exists()) {
+            const player = playerDoc.data() as Player;
+            const newXp = player.xp + xpChange;
+            transaction.update(playerRef, { xp: newXp });
+            await checkAndPromotePlayer({ ...player, id: playerId, xp: newXp });
+        }
+    });
 };
 
 export const addPlayer = async (player: Omit<Player, 'id'>): Promise<string> => {
-    const docRef = await addDoc(collection(db, 'players'), player);
+    const docRef = await addDoc(collection(db, 'players'), {
+        ...player,
+        missionsAttended: 0,
+    });
     return docRef.id;
 };
 
@@ -585,6 +646,9 @@ export const getSettings = async (): Promise<{ [key: string]: any }> => {
         defaultGameFee: 250,
         defaultDeathPenalty: 10,
         universalRules: "1. Call your hits.\n2. Do not remove eye protection in designated game zones.\n3. Respect the minimum engagement distance.",
+        loyaltyEnabled: true,
+        loyaltyMissions: 5,
+        loyaltyDiscount: 30,
     };
 };
 
@@ -644,7 +708,7 @@ export const deleteVoucher = async (voucherId: string) => {
     await deleteDoc(doc(db, 'vouchers', voucherId));
 };
 
-export const validateVoucher = async (code: string): Promise<{ isValid: boolean; voucher?: Voucher; error?: string }> => {
+export const validateVoucher = async (code: string, playerId?: string): Promise<{ isValid: boolean; voucher?: Voucher; error?: string }> => {
     const voucherQuery = query(collection(db, 'vouchers'), where('code', '==', code.toUpperCase()));
     const snapshot = await getDocs(voucherQuery);
 
@@ -655,9 +719,19 @@ export const validateVoucher = async (code: string): Promise<{ isValid: boolean;
     const voucherDoc = snapshot.docs[0];
     const voucher = { id: voucherDoc.id, ...voucherDoc.data() } as Voucher;
 
+    if (voucher.isUsed) {
+        return { isValid: false, error: "This voucher has already been used." };
+    }
+
     if (voucher.expiresAt && new Date(voucher.expiresAt) < new Date()) {
         return { isValid: false, error: "This voucher has expired." };
+    }
+    
+    if (voucher.playerId && voucher.playerId !== playerId) {
+        return { isValid: false, error: "This voucher is not valid for your account."}
     }
 
     return { isValid: true, voucher: voucher };
 };
+
+    

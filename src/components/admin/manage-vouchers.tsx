@@ -1,11 +1,12 @@
 
+
 "use client";
 
 import * as React from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { PlusCircle, Trash2, Ticket, Loader2, Calendar as CalendarIcon } from "lucide-react";
+import { PlusCircle, Trash2, Ticket, Loader2, Calendar as CalendarIcon, Infinity } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import type { Voucher } from "@/lib/types";
@@ -16,11 +17,12 @@ import { cn } from "@/lib/utils";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { Switch } from "../ui/switch";
 
 
 type ManageVouchersProps = {
   vouchers: Voucher[];
-  onAdd: (voucher: Omit<Voucher, 'id' | 'createdAt'>) => Promise<void>;
+  onAdd: (voucher: Omit<Voucher, 'id' | 'createdAt' | 'isUsed'>) => Promise<void>;
   onDelete: (voucherId: string) => Promise<void>;
 };
 
@@ -29,6 +31,7 @@ export function ManageVouchers({ vouchers, onAdd, onDelete }: ManageVouchersProp
   const [newDiscountType, setNewDiscountType] = React.useState<'fixed' | 'percentage'>('fixed');
   const [newDiscountValue, setNewDiscountValue] = React.useState<number | "">("");
   const [newExpiresAt, setNewExpiresAt] = React.useState<Date | undefined>();
+  const [isSingleUse, setIsSingleUse] = React.useState<boolean>(true);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const { toast } = useToast();
 
@@ -45,6 +48,7 @@ export function ManageVouchers({ vouchers, onAdd, onDelete }: ManageVouchersProp
             discountType: newDiscountType,
             discountValue: newDiscountValue,
             expiresAt: newExpiresAt ? newExpiresAt.toISOString() : undefined,
+            isSingleUse,
         });
 
         // Reset form
@@ -52,6 +56,7 @@ export function ManageVouchers({ vouchers, onAdd, onDelete }: ManageVouchersProp
         setNewDiscountType('fixed');
         setNewDiscountValue("");
         setNewExpiresAt(undefined);
+        setIsSingleUse(true);
     } catch(e) {
         // error toast is handled by the parent
     } finally {
@@ -64,7 +69,7 @@ export function ManageVouchers({ vouchers, onAdd, onDelete }: ManageVouchersProp
       <CardHeader>
         <CardTitle className="font-headline text-destructive">Vouchers & Promotions</CardTitle>
         <CardDescription>
-          Create discount codes for your players.
+          Create discount codes for your players. Does not apply to loyalty rewards.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -128,6 +133,20 @@ export function ManageVouchers({ vouchers, onAdd, onDelete }: ManageVouchersProp
                 />
               </div>
            </div>
+           <div className="flex items-center justify-between rounded-lg border p-3">
+                <Label htmlFor="is-single-use" className="flex flex-col space-y-1">
+                    <span>One-Time Use</span>
+                    <span className="font-normal leading-snug text-muted-foreground text-xs">
+                        If enabled, this voucher can only be used once.
+                    </span>
+                </Label>
+                <Switch
+                    id="is-single-use"
+                    checked={isSingleUse}
+                    onCheckedChange={setIsSingleUse}
+                    disabled={isSubmitting}
+                />
+            </div>
            <Button onClick={handleAddVoucher} className="w-full" disabled={isSubmitting}>
                 {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <PlusCircle />}
                 {isSubmitting ? "Creating..." : "Create Voucher"}
@@ -146,6 +165,8 @@ export function ManageVouchers({ vouchers, onAdd, onDelete }: ManageVouchersProp
                                     <p className="font-semibold font-mono text-primary">{voucher.code}</p>
                                     <p className="text-xs text-muted-foreground">
                                         Discount: {voucher.discountType === 'fixed' ? `R${voucher.discountValue}` : `${voucher.discountValue}%`}
+                                        {' | '}
+                                        Use: {voucher.isSingleUse ? (voucher.isUsed ? 'Used' : 'Single Use') : 'Multiple Use'}
                                         {voucher.expiresAt && ` | Expires: ${format(new Date(voucher.expiresAt), 'PPP')}`}
                                     </p>
                                 </div>
@@ -180,3 +201,5 @@ export function ManageVouchers({ vouchers, onAdd, onDelete }: ManageVouchersProp
     </>
   );
 }
+
+    
