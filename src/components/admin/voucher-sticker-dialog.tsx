@@ -15,7 +15,7 @@ type VoucherStickerDialogProps = {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   voucher: Voucher;
-  settings: { [key: string]: any };
+  settings: { [key: string]: any }; // logoUrl here can be a data URI
 };
 
 // This is a self-contained component for rendering the sticker visually
@@ -76,8 +76,8 @@ export function VoucherStickerDialog({ isOpen, onOpenChange, voucher, settings }
 
     try {
       const canvas = await html2canvas(stickerRef.current, {
-        useCORS: true,
-        proxy: 'https://cors-anywhere.herokuapp.com/',
+        allowTaint: true, // Necessary for external images
+        useCORS: true,    // Instructs html2canvas to use CORS proxying
         backgroundColor: null,
         scale: 3, 
       });

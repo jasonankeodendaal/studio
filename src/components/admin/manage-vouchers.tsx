@@ -38,10 +38,29 @@ export function ManageVouchers({ vouchers, onAdd, onDelete }: ManageVouchersProp
   const [settings, setSettings] = React.useState<{[key:string]:any}>({});
   const [selectedVoucher, setSelectedVoucher] = React.useState<Voucher | null>(null);
   const [isStickerDialogOpen, setIsStickerDialogOpen] = React.useState(false);
+  const [logoDataUri, setLogoDataUri] = React.useState<string | null>(null);
   const { toast } = useToast();
 
   React.useEffect(() => {
-    getSettings().then(setSettings);
+    getSettings().then(async (s) => {
+        setSettings(s);
+        if (s.logoUrl) {
+            try {
+                // Fetch the image and convert it to a data URI
+                const response = await fetch(s.logoUrl);
+                if (!response.ok) throw new Error('Network response was not ok');
+                const blob = await response.blob();
+                const reader = new FileReader();
+                reader.onloadend = () => {
+                    setLogoDataUri(reader.result as string);
+                };
+                reader.readAsDataURL(blob);
+            } catch (error) {
+                console.error("Failed to fetch and convert logo:", error);
+                setLogoDataUri(null); // Fallback
+            }
+        }
+    });
   }, []);
 
   const handleAddVoucher = async () => {
@@ -222,7 +241,7 @@ export function ManageVouchers({ vouchers, onAdd, onDelete }: ManageVouchersProp
             isOpen={isStickerDialogOpen}
             onOpenChange={setIsStickerDialogOpen}
             voucher={selectedVoucher}
-            settings={settings}
+            settings={{...settings, logoUrl: logoDataUri}}
         />
       )}
     </>
