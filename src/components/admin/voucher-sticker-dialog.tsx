@@ -77,6 +77,7 @@ export function VoucherStickerDialog({ isOpen, onOpenChange, voucher, settings }
     try {
       const canvas = await html2canvas(stickerRef.current, {
         useCORS: true,
+        proxy: 'https://cors-anywhere.herokuapp.com/',
         backgroundColor: null,
         scale: 3, 
       });
