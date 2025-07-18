@@ -26,14 +26,7 @@ const VoucherSticker = React.forwardRef<HTMLDivElement, { voucher: Voucher, sett
     return (
       <div
         ref={ref}
-        className="w-[400px] h-[225px] p-4 bg-gray-800 text-white font-sans flex flex-col justify-between rounded-xl shadow-lg border-2 border-dashed border-gray-500"
-        style={{
-          backgroundImage: `
-            radial-gradient(circle at 1px 1px, rgba(255,255,255,0.2) 1px, transparent 0),
-            radial-gradient(circle at 10px 10px, rgba(255,255,255,0.2) 1px, transparent 0)
-          `,
-          backgroundSize: '20px 20px',
-        }}
+        className="w-[400px] h-[225px] p-4 bg-[#2C2F33] text-white font-sans flex flex-col justify-between rounded-xl shadow-lg border-2 border-dashed border-gray-500 overflow-hidden"
       >
         <div className="flex justify-between items-start">
           <div className="flex items-center gap-3">
@@ -46,7 +39,7 @@ const VoucherSticker = React.forwardRef<HTMLDivElement, { voucher: Voucher, sett
             </div>
           </div>
           <div className="text-right">
-            <p className="text-4xl font-black text-yellow-400 drop-shadow-[0_2px_2px_rgba(0,0,0,0.5)]">{discount}</p>
+            <p className="text-4xl font-black text-yellow-400" style={{ textShadow: '0 2px 2px rgba(0,0,0,0.5)' }}>{discount}</p>
             <p className="text-lg font-bold -mt-1">OFF</p>
           </div>
         </div>
@@ -61,7 +54,7 @@ const VoucherSticker = React.forwardRef<HTMLDivElement, { voucher: Voucher, sett
         <div className="flex justify-between items-end text-xs text-gray-400">
           <p>{voucher.isSingleUse ? "VALID FOR SINGLE USE" : "MULTI-USE VOUCHER"}</p>
           {voucher.expiresAt && (
-            <p>Expires: {new Date(voucher.expiresAt).toLocaleDateString('en-ZA')}</p>
+            <p>Expires: {new Date(voucher.expiresAt).toLocaleDateString('en-CA')}</p>
           )}
         </div>
       </div>
@@ -81,8 +74,9 @@ export function VoucherStickerDialog({ isOpen, onOpenChange, voucher, settings }
 
     try {
       const canvas = await html2canvas(stickerRef.current, {
-        backgroundColor: null, // for transparency in PNG
-        scale: 3, // for higher resolution
+        useCORS: true, // <-- This is the main fix for the logo
+        backgroundColor: null,
+        scale: 3, 
       });
 
       const dataUrl = canvas.toDataURL(`image/${format}`, format === 'jpeg' ? 0.9 : 1.0);
@@ -104,17 +98,13 @@ export function VoucherStickerDialog({ isOpen, onOpenChange, voucher, settings }
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-max">
-        <DialogHeader>
-          <DialogTitle>Share Voucher: {voucher.code}</DialogTitle>
-        </DialogHeader>
-        
+      <DialogContent className="max-w-max bg-transparent border-none shadow-none">
         {/* Rendered Sticker */}
         <div className="p-4 flex justify-center">
           <VoucherSticker ref={stickerRef} voucher={voucher} settings={settings} />
         </div>
 
-        <DialogFooter>
+        <DialogFooter className="justify-center gap-4">
           <Button variant="outline" onClick={() => handleDownload('png')} disabled={isDownloading}>
             {isDownloading ? <Loader2 className="animate-spin" /> : <ImageIcon />}
             Download PNG (Sticker)
@@ -128,4 +118,3 @@ export function VoucherStickerDialog({ isOpen, onOpenChange, voucher, settings }
     </Dialog>
   );
 }
-
