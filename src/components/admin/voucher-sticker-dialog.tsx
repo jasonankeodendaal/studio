@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Voucher } from "@/lib/types";
 import Image from "next/image";
 import { Download, Image as ImageIcon, Loader2 } from "lucide-react";
+import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
+
 
 type VoucherStickerDialogProps = {
   isOpen: boolean;
@@ -74,7 +76,7 @@ export function VoucherStickerDialog({ isOpen, onOpenChange, voucher, settings }
 
     try {
       const canvas = await html2canvas(stickerRef.current, {
-        useCORS: true, // <-- This is the main fix for the logo
+        useCORS: true,
         backgroundColor: null,
         scale: 3, 
       });
@@ -99,6 +101,12 @@ export function VoucherStickerDialog({ isOpen, onOpenChange, voucher, settings }
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-max bg-transparent border-none shadow-none">
+        <DialogHeader>
+            <VisuallyHidden>
+                <DialogTitle>Voucher Sticker Preview for {voucher.code}</DialogTitle>
+            </VisuallyHidden>
+        </DialogHeader>
+
         {/* Rendered Sticker */}
         <div className="p-4 flex justify-center">
           <VoucherSticker ref={stickerRef} voucher={voucher} settings={settings} />
