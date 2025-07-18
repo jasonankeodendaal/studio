@@ -255,6 +255,7 @@ export default function PlayerDashboardPage() {
                     {/* Left Column: Player Info */}
                     <div className="lg:col-span-1 space-y-8">
                         <PlayerStatsCard player={player} ranks={ranks} />
+                        <LoyaltyRewardsCard player={player} settings={settings} vouchers={playerVouchers} />
                     </div>
 
                     {/* Right Column: Community & Ranks */}
@@ -266,9 +267,8 @@ export default function PlayerDashboardPage() {
                             </Link>
                         </Button>
                        <Tabs defaultValue="history" className="w-full">
-                        <TabsList className="grid w-full grid-cols-4">
+                        <TabsList className="grid w-full grid-cols-3">
                             <TabsTrigger value="history"><History /> My History</TabsTrigger>
-                            <TabsTrigger value="rewards"><Gift/> My Rewards</TabsTrigger>
                             <TabsTrigger value="ranks"><Trophy/> Ranks</TabsTrigger>
                             <TabsTrigger value="broadcasts"><Rss/> Broadcasts</TabsTrigger>
                         </TabsList>
@@ -277,9 +277,6 @@ export default function PlayerDashboardPage() {
                             <MissionHistory missions={missionsAttended} />
                             <RentalHistory missions={missionsAttended} player={player} />
                             <PlayerXpHistory xpLog={xpLog} />
-                        </TabsContent>
-                         <TabsContent value="rewards" className="mt-4">
-                            <LoyaltyRewardsCard player={player} settings={settings} vouchers={playerVouchers} />
                         </TabsContent>
                         <TabsContent value="ranks" className="mt-4">
                             <RankPromotions />
