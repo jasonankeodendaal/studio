@@ -704,19 +704,27 @@ export const updateSettings = async (settings: { [key: string]: any }) => {
 };
 
 export const getRanks = async (): Promise<Rank[]> => {
-    const snapshot = await getDocs(query(collection(db, 'ranks')));
+    const snapshot = await getDocs(query(collection(db, 'ranks'), orderBy('xp')));
     if (snapshot.empty) {
         // If no ranks in DB, populate from mock data and return that
         const batch = writeBatch(db);
-        mockRanks.forEach((rank, index) => {
-            const rankRef = doc(db, 'ranks', `rank_${index}`);
+        mockRanks.forEach((rank) => {
+            const rankRef = doc(collection(db, 'ranks'));
             batch.set(rankRef, rank);
         });
         await batch.commit();
-        return mockRanks.map((r, i) => ({...r, id: `rank_${i}`}));
+        const newSnapshot = await getDocs(query(collection(db, 'ranks'), orderBy('xp')));
+        const ranks = newSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Rank));
+        return ranks;
     }
     const ranks = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Rank));
-    return ranks.sort((a, b) => a.xp - b.xp);
+    return ranks;
+};
+
+
+export const addRank = async (rank: Omit<Rank, 'id'>): Promise<string> => {
+    const docRef = await addDoc(collection(db, 'ranks'), rank);
+    return docRef.id;
 };
 
 export const updateRank = async (rankId: string, data: Partial<Omit<Rank, 'id'>>) => {

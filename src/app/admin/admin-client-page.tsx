@@ -33,6 +33,7 @@ import {
     deleteInventoryItem,
     getGeneratedAssets,
     updateSettings as updateSettingsService,
+    addRank as addRankService,
     updateRank as updateRankService,
     uploadImage,
     addSupplier,
@@ -47,7 +48,7 @@ import { useToast } from "@/hooks/use-toast";
 import { BroadcastForm } from "@/components/admin/broadcast-form";
 import { ManageRequiredGear } from "@/components/admin/manage-required-gear";
 import type { Mission, Player, RequiredGearItem, InventoryItem, Broadcast, GeneratedAsset, Rank, Supplier, Sponsor, Voucher } from "@/lib/types";
-import { ClipboardList, BarChart, Users, Trophy, Settings, Sparkles, LogOut, Package, Euro, Trash2, MapPin, Shirt, Shield, Flag, Library, ImageIcon, Clapperboard, SlidersHorizontal, Building, Save, Tag, Rss, Banknote, HelpCircle, Truck, Info, Handshake, Plus, X, FileText, Gavel, Ticket, Gift, Share2 } from "lucide-react";
+import { ClipboardList, BarChart, Users, Trophy, Settings, Sparkles, LogOut, Package, Euro, Trash2, MapPin, Shirt, Shield, Flag, Library, ImageIcon, Clapperboard, SlidersHorizontal, Building, Save, Tag, Rss, Banknote, HelpCircle, Truck, Info, Handshake, Plus, X, FileText, Gavel, Ticket, Gift, Share2, Upload } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -69,7 +70,15 @@ import { ManageSponsors } from "@/components/admin/manage-sponsors";
 import { InvoiceGenerator } from "@/components/admin/invoice-generator";
 import { ManageVouchers } from "@/components/admin/manage-vouchers";
 import { Switch } from "@/components/ui/switch";
-
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+  DialogClose,
+} from "@/components/ui/dialog";
 
 const RandIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg
@@ -191,15 +200,31 @@ export default function AdminClientPage({
   const [isSaving, setIsSaving] = React.useState(false);
   const [perkInputs, setPerkInputs] = React.useState<Record<string, string>>({});
   const [isInvoiceGeneratorOpen, setIsInvoiceGeneratorOpen] = React.useState(false);
+  const [isAddRankDialogOpen, setIsAddRankDialogOpen] = React.useState(false);
+  const [newRankData, setNewRankData] = React.useState({ name: '', xp: 0, imageFile: null as File | null });
 
 
   const handleSettingsChange = (key: string, value: any) => {
     setSettings(prev => ({ ...prev, [key]: value }));
   };
 
-  const handleRankChange = (rankId: string, field: 'name' | 'xp', value: string | number) => {
+  const handleRankChange = (rankId: string, field: 'name' | 'xp' | 'imageUrl', value: string | number) => {
     setRanks(prev => prev.map(r => r.id === rankId ? { ...r, [field]: value } : r));
   };
+
+    const handleRankImageUpload = async (rankId: string, file: File) => {
+        setIsSaving(true);
+        toast({ title: `Uploading image for rank...` });
+        try {
+            const imageUrl = await uploadImage(file, `ranks/${rankId}-${Date.now()}`);
+            handleRankChange(rankId, 'imageUrl', imageUrl);
+            toast({ title: "Image uploaded!", description: "Save changes to apply." });
+        } catch (error) {
+            toast({ variant: "destructive", title: "Upload Failed" });
+        } finally {
+            setIsSaving(false);
+        }
+    };
 
     const handleAddPerk = (rankId: string) => {
         const perkText = perkInputs[rankId]?.trim();
@@ -225,6 +250,38 @@ export default function AdminClientPage({
         }));
     };
   
+    const handleAddRank = async () => {
+        if (!newRankData.name || newRankData.xp <= 0) {
+            toast({ variant: "destructive", title: "Invalid Data", description: "Please provide a valid name and XP value." });
+            return;
+        }
+        setIsSaving(true);
+        try {
+            let imageUrl: string | undefined = undefined;
+            if (newRankData.imageFile) {
+                imageUrl = await uploadImage(newRankData.imageFile, `ranks/${newRankData.name}-${Date.now()}`);
+            }
+
+            const newRank: Omit<Rank, 'id'> = {
+                name: newRankData.name,
+                xp: newRankData.xp,
+                imageUrl: imageUrl,
+                perks: [],
+            };
+
+            const newRankId = await addRankService(newRank);
+            setRanks(prev => [...prev, { ...newRank, id: newRankId }].sort((a,b) => a.xp - b.xp));
+            toast({ title: "Rank Added", description: `${newRank.name} has been added to the rank system.` });
+            setIsAddRankDialogOpen(false);
+            setNewRankData({ name: '', xp: 0, imageFile: null });
+        } catch (error) {
+            toast({ variant: "destructive", title: "Error Adding Rank" });
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+
   const handleLogoUpload = async (file: File) => {
     setIsSaving(true);
     toast({ title: "Uploading Logo..." });
@@ -246,7 +303,7 @@ export default function AdminClientPage({
         await updateSettingsService(settings);
         
         for (const rank of ranks) {
-            await updateRankService(rank.id!, { name: rank.name, xp: rank.xp, perks: rank.perks });
+            await updateRankService(rank.id!, { name: rank.name, xp: rank.xp, perks: rank.perks, imageUrl: rank.imageUrl });
         }
 
         toast({ title: "Settings Saved", description: "Your changes have been successfully saved." });
@@ -905,23 +962,25 @@ export default function AdminClientPage({
                           </div>
 
                           <div className="lg:col-span-2 space-y-8">
-                              <SettingsSection title="Rank System" description="Edit rank names and the XP required to achieve them." icon={Trophy}>
+                              <SettingsSection title="Rank System" description="Edit rank names, XP, and upload custom badges." icon={Trophy}>
                                   <div className="flex items-start gap-2 bg-blue-950/50 border border-blue-400/50 text-blue-200 p-4 rounded-md mb-4">
                                       <HelpCircle className="h-8 w-8 mt-1 flex-shrink-0" />
                                       <div>
                                           <h4 className="font-bold">How The Rank System Works</h4>
                                           <p className="text-sm">
-                                              The rank system is designed to reward player engagement and performance. Players earn Experience Points (XP) by participating in missions and completing objectives. As they accumulate XP, they are automatically promoted to higher ranks. Each rank may unlock new perks, such as discounts, special abilities, or cosmetic items, which you can define below. Changing XP values will immediately adjust promotion thresholds for all players. Changing a rank's name will update it across the entire application.
+                                              Players earn XP to be automatically promoted. Edit names and XP thresholds below. You can upload a custom PNG/JPG for the badge, otherwise, a default generative badge will be used.
                                           </p>
                                       </div>
                                   </div>
-
+                                  <Button onClick={() => setIsAddRankDialogOpen(true)} className="w-full mb-4">
+                                    <Plus/> Add New Rank
+                                  </Button>
                                   <div className="max-h-[60vh] overflow-y-auto space-y-2 pr-4">
                                       {ranks.map(rank => (
                                           <div key={rank.id} className="p-4 border rounded-md bg-muted/30 space-y-4">
                                               <div className="grid grid-cols-1 md:grid-cols-12 items-center gap-y-2 gap-x-4">
                                                   <div className="md:col-span-2 justify-self-center md:justify-self-start">
-                                                      <RankIcon rankName={rank.name} className="w-16 h-16" />
+                                                      <RankIcon rankName={rank.name} rank={rank} className="w-16 h-16" />
                                                   </div>
                                                   <div className="md:col-span-6">
                                                       <Label className="text-xs text-muted-foreground">Rank Name</Label>
@@ -939,6 +998,13 @@ export default function AdminClientPage({
                                                           onChange={(e) => handleRankChange(rank.id!, 'xp', Number(e.target.value))}
                                                       />
                                                   </div>
+                                              </div>
+                                              <div>
+                                                <Label className="text-xs text-muted-foreground">Custom Badge</Label>
+                                                <div className="flex items-center gap-2">
+                                                    <Input type="file" onChange={(e) => e.target.files?.[0] && handleRankImageUpload(rank.id!, e.target.files[0])} disabled={isSaving} />
+                                                    {rank.imageUrl && <Button variant="ghost" size="icon" onClick={() => handleRankChange(rank.id!, 'imageUrl', '')}><X/></Button>}
+                                                </div>
                                               </div>
                                               <div>
                                                   <Label className="text-xs text-muted-foreground">Rank Perks</Label>
@@ -1062,5 +1128,33 @@ export default function AdminClientPage({
             onOpenChange={setIsInvoiceGeneratorOpen}
             settings={settings}
         />
+        <Dialog open={isAddRankDialogOpen} onOpenChange={setIsAddRankDialogOpen}>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Add New Rank</DialogTitle>
+                    <DialogDescription>Create a new rank for your players to achieve.</DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4">
+                    <div>
+                        <Label htmlFor="newRankName">Rank Name</Label>
+                        <Input id="newRankName" value={newRankData.name} onChange={(e) => setNewRankData(p => ({ ...p, name: e.target.value }))} />
+                    </div>
+                    <div>
+                        <Label htmlFor="newRankXp">XP Required</Label>
+                        <Input id="newRankXp" type="number" value={newRankData.xp} onChange={(e) => setNewRankData(p => ({ ...p, xp: Number(e.target.value) }))} />
+                    </div>
+                     <div>
+                        <Label htmlFor="newRankImage">Custom Badge (Optional)</Label>
+                        <Input id="newRankImage" type="file" onChange={(e) => setNewRankData(p => ({ ...p, imageFile: e.target.files?.[0] || null }))} />
+                    </div>
+                </div>
+                <DialogFooter>
+                    <DialogClose asChild><Button variant="ghost">Cancel</Button></DialogClose>
+                    <Button onClick={handleAddRank} disabled={isSaving}>
+                        {isSaving ? "Saving..." : "Add Rank"}
+                    </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
       </>
   );

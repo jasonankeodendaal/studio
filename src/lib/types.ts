@@ -78,10 +78,11 @@ export type Rank = {
   id?: string;
   name: string;
   xp: number;
-  style: BadgeStyle;
-  division: number;
-  tier: string;
+  style?: BadgeStyle;
+  division?: number;
+  tier?: string;
   perks?: string[];
+  imageUrl?: string;
 };
 
 export type Badge = {
