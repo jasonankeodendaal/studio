@@ -25,7 +25,7 @@ import { AmbientAudioPlayer } from "@/components/ambient-audio-player";
 import { cn } from "@/lib/utils";
 
 
-const PlayerStatsCard = ({ player, missionsAttended, ranks }: { player: Player, missionsAttended: number, ranks: Rank[] }) => {
+const PlayerStatsCard = ({ player, ranks }: { player: Player, ranks: Rank[] }) => {
     const currentRank = ranks.find(r => r.name === player.rank);
     const nextRankIndex = ranks.findIndex(r => r.name === player.rank) + 1;
     const nextRank = nextRankIndex < ranks.length ? ranks[nextRankIndex] : null;
@@ -254,7 +254,7 @@ export default function PlayerDashboardPage() {
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
                     {/* Left Column: Player Info */}
                     <div className="lg:col-span-1 space-y-8">
-                        <PlayerStatsCard player={player} missionsAttended={player.missionsAttended || 0} ranks={ranks} />
+                        <PlayerStatsCard player={player} ranks={ranks} />
                     </div>
 
                     {/* Right Column: Community & Ranks */}
