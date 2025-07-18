@@ -138,6 +138,46 @@ export const getSponsors = async (): Promise<Sponsor[]> => {
 
 export const getVouchers = async (): Promise<Voucher[]> => {
     const snapshot = await getDocs(query(collection(db, 'vouchers'), orderBy('createdAt', 'desc')));
+    if (snapshot.empty) {
+        const mockVouchers: Omit<Voucher, 'id'>[] = [
+            {
+                code: 'NEWPLAYER20',
+                discountType: 'percentage',
+                discountValue: 20,
+                isSingleUse: true,
+                expiresAt: new Date('2025-12-31').toISOString(),
+                createdAt: new Date().toISOString(),
+                isUsed: false,
+            },
+            {
+                code: 'GEARUP50',
+                discountType: 'fixed',
+                discountValue: 50,
+                isSingleUse: false,
+                expiresAt: new Date('2025-12-31').toISOString(),
+                createdAt: new Date().toISOString(),
+                isUsed: false,
+            },
+            {
+                code: 'EXPIRED',
+                discountType: 'percentage',
+                discountValue: 10,
+                isSingleUse: true,
+                expiresAt: new Date('2020-01-01').toISOString(),
+                createdAt: new Date('2019-12-01').toISOString(),
+                isUsed: false,
+            }
+        ];
+        const batch = writeBatch(db);
+        mockVouchers.forEach((voucher) => {
+            const voucherRef = doc(collection(db, 'vouchers'));
+            batch.set(voucherRef, voucher);
+        });
+        await batch.commit();
+        // Re-fetch after creating them to get the IDs
+        const newSnapshot = await getDocs(query(collection(db, 'vouchers'), orderBy('createdAt', 'desc')));
+        return newSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Voucher));
+    }
     return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Voucher));
 }
 
