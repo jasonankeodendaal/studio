@@ -6,7 +6,7 @@ import * as React from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { PlusCircle, Trash2, Ticket, Loader2, Calendar as CalendarIcon, Infinity } from "lucide-react";
+import { PlusCircle, Trash2, Ticket, Loader2, Calendar as CalendarIcon, Infinity, Share2 } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import type { Voucher } from "@/lib/types";
@@ -18,6 +18,8 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Switch } from "../ui/switch";
+import { getSettings } from "@/services/localDataService";
+import { VoucherStickerDialog } from "./voucher-sticker-dialog";
 
 
 type ManageVouchersProps = {
@@ -33,7 +35,14 @@ export function ManageVouchers({ vouchers, onAdd, onDelete }: ManageVouchersProp
   const [newExpiresAt, setNewExpiresAt] = React.useState<Date | undefined>();
   const [isSingleUse, setIsSingleUse] = React.useState<boolean>(true);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [settings, setSettings] = React.useState<{[key:string]:any}>({});
+  const [selectedVoucher, setSelectedVoucher] = React.useState<Voucher | null>(null);
+  const [isStickerDialogOpen, setIsStickerDialogOpen] = React.useState(false);
   const { toast } = useToast();
+
+  React.useEffect(() => {
+    getSettings().then(setSettings);
+  }, []);
 
   const handleAddVoucher = async () => {
     if (!newCode.trim() || !newDiscountValue || isSubmitting) {
@@ -62,6 +71,11 @@ export function ManageVouchers({ vouchers, onAdd, onDelete }: ManageVouchersProp
     } finally {
         setIsSubmitting(false);
     }
+  };
+
+  const handleShareClick = (voucher: Voucher) => {
+    setSelectedVoucher(voucher);
+    setIsStickerDialogOpen(true);
   };
   
   return (
@@ -171,23 +185,28 @@ export function ManageVouchers({ vouchers, onAdd, onDelete }: ManageVouchersProp
                                     </p>
                                 </div>
                             </div>
-                             <AlertDialog>
-                                <AlertDialogTrigger asChild>
-                                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0">
-                                        <Trash2 size={16} />
-                                    </Button>
-                                </AlertDialogTrigger>
-                                <AlertDialogContent>
-                                    <AlertDialogHeader>
-                                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                                        <AlertDialogDescription>This will permanently delete the voucher <span className="font-bold">{voucher.code}</span>.</AlertDialogDescription>
-                                    </AlertDialogHeader>
-                                    <AlertDialogFooter>
-                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                        <AlertDialogAction onClick={() => onDelete(voucher.id)}>Delete</AlertDialogAction>
-                                    </AlertDialogFooter>
-                                </AlertDialogContent>
-                            </AlertDialog>
+                            <div className="flex items-center gap-2">
+                                <Button variant="outline" size="xs" onClick={() => handleShareClick(voucher)}>
+                                    <Share2 className="h-3 w-3 mr-1" /> Share
+                                </Button>
+                                <AlertDialog>
+                                    <AlertDialogTrigger asChild>
+                                        <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0">
+                                            <Trash2 size={16} />
+                                        </Button>
+                                    </AlertDialogTrigger>
+                                    <AlertDialogContent>
+                                        <AlertDialogHeader>
+                                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                            <AlertDialogDescription>This will permanently delete the voucher <span className="font-bold">{voucher.code}</span>.</AlertDialogDescription>
+                                        </AlertDialogHeader>
+                                        <AlertDialogFooter>
+                                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                            <AlertDialogAction onClick={() => onDelete(voucher.id)}>Delete</AlertDialogAction>
+                                        </AlertDialogFooter>
+                                    </AlertDialogContent>
+                                </AlertDialog>
+                            </div>
                         </div>
                     ))}
                 </div>
@@ -198,8 +217,14 @@ export function ManageVouchers({ vouchers, onAdd, onDelete }: ManageVouchersProp
             )}
         </div>
       </CardContent>
+       {selectedVoucher && (
+         <VoucherStickerDialog
+            isOpen={isStickerDialogOpen}
+            onOpenChange={setIsStickerDialogOpen}
+            voucher={selectedVoucher}
+            settings={settings}
+        />
+      )}
     </>
   );
 }
-
-    

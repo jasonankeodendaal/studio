@@ -177,5 +177,3 @@ export type Voucher = {
     isUsed: boolean;
     playerId?: string; // If this voucher is for a specific player
 };
-
-    
