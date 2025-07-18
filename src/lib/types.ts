@@ -162,3 +162,12 @@ export type Sponsor = {
   sponsorshipDetails: string;
   gratitudeMessage: string;
 };
+
+export type Voucher = {
+    id: string;
+    code: string;
+    discountType: 'fixed' | 'percentage';
+    discountValue: number;
+    expiresAt?: string; // ISO string
+    createdAt: string; // ISO string
+};

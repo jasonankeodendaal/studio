@@ -39,12 +39,14 @@ import {
     deleteSupplier,
     addSponsor,
     deleteSponsor,
+    addVoucher,
+    deleteVoucher,
 } from "@/services/localDataService";
 import { useToast } from "@/hooks/use-toast";
 import { BroadcastForm } from "@/components/admin/broadcast-form";
 import { ManageRequiredGear } from "@/components/admin/manage-required-gear";
-import type { Mission, Player, RequiredGearItem, InventoryItem, Broadcast, GeneratedAsset, Rank, Supplier, Sponsor } from "@/lib/types";
-import { ClipboardList, BarChart, Users, Trophy, Settings, Sparkles, LogOut, Package, Euro, Trash2, MapPin, Shirt, Shield, Flag, Library, ImageIcon, Clapperboard, SlidersHorizontal, Building, Save, Tag, Rss, Banknote, HelpCircle, Truck, Info, Handshake, Plus, X, FileText, Gavel } from "lucide-react";
+import type { Mission, Player, RequiredGearItem, InventoryItem, Broadcast, GeneratedAsset, Rank, Supplier, Sponsor, Voucher } from "@/lib/types";
+import { ClipboardList, BarChart, Users, Trophy, Settings, Sparkles, LogOut, Package, Euro, Trash2, MapPin, Shirt, Shield, Flag, Library, ImageIcon, Clapperboard, SlidersHorizontal, Building, Save, Tag, Rss, Banknote, HelpCircle, Truck, Info, Handshake, Plus, X, FileText, Gavel, Ticket } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -64,6 +66,7 @@ import { FinancialAnalytics } from "@/components/admin/analytics/financial-analy
 import { AdminBackground } from "@/components/background/AdminBackground";
 import { ManageSponsors } from "@/components/admin/manage-sponsors";
 import { InvoiceGenerator } from "@/components/admin/invoice-generator";
+import { ManageVouchers } from "@/components/admin/manage-vouchers";
 
 
 const RandIcon = (props: React.SVGProps<SVGSVGElement>) => (
@@ -117,6 +120,7 @@ type AdminClientPageProps = {
     ranks: Rank[];
     suppliers: Supplier[];
     sponsors: Sponsor[];
+    vouchers: Voucher[];
 };
 
 const SettingsSection = ({ title, description, children, icon: Icon }: { title: string, description: string, children: React.ReactNode, icon?: React.ElementType }) => (
@@ -162,6 +166,7 @@ export default function AdminClientPage({
     ranks: initialRanks,
     suppliers: initialSuppliers,
     sponsors: initialSponsors,
+    vouchers: initialVouchers,
 }: AdminClientPageProps) {
   const router = useRouter();
   const { toast } = useToast();
@@ -179,6 +184,7 @@ export default function AdminClientPage({
   const [ranks, setRanks] = React.useState(initialRanks);
   const [suppliers, setSuppliers] = React.useState(initialSuppliers);
   const [sponsors, setSponsors] = React.useState(initialSponsors);
+  const [vouchers, setVouchers] = React.useState(initialVouchers);
 
   const [isSaving, setIsSaving] = React.useState(false);
   const [perkInputs, setPerkInputs] = React.useState<Record<string, string>>({});
@@ -494,6 +500,22 @@ export default function AdminClientPage({
         setSponsors(prev => prev.filter(s => s.id !== id));
         toast({ title: "Sponsor Removed", variant: "destructive" });
     };
+    
+    const handleAddVoucher = async (voucherData: Omit<Voucher, 'id'>) => {
+        try {
+            const newId = await addVoucher(voucherData);
+            setVouchers(prev => [{...voucherData, id: newId}, ...prev]);
+            toast({title: "Voucher Created", description: `Code: ${voucherData.code}`})
+        } catch (error: any) {
+            toast({variant: "destructive", title: "Failed to create voucher.", description: error.message})
+        }
+    };
+    
+    const handleDeleteVoucher = async (id: string) => {
+        await deleteVoucher(id);
+        setVouchers(prev => prev.filter(v => v.id !== id));
+        toast({title: "Voucher Deleted", variant: "destructive"})
+    };
 
     const refreshGeneratedAssets = async () => {
         const assets = await getGeneratedAssets();
@@ -601,7 +623,7 @@ export default function AdminClientPage({
                           <p className="text-muted-foreground">Manage game parameters, locations, and gear.</p>
                       </header>
                       <Tabs defaultValue="types" className="w-full">
-                          <TabsList className="grid w-full grid-cols-5">
+                          <TabsList className="grid w-full grid-cols-6">
                               <TabsTrigger value="types">
                                   <Flag className="h-4 w-4 md:mr-2" />
                                   <span className="hidden md:inline">Types</span>
@@ -621,6 +643,10 @@ export default function AdminClientPage({
                               <TabsTrigger value="suppliers">
                                   <Building className="h-4 w-4 md:mr-2" />
                                   <span className="hidden md:inline">Suppliers</span>
+                              </TabsTrigger>
+                              <TabsTrigger value="vouchers">
+                                  <Ticket className="h-4 w-4 md:mr-2" />
+                                  <span className="hidden md:inline">Vouchers</span>
                               </TabsTrigger>
                           </TabsList>
                           <TabsContent value="types" className="mt-4">
@@ -657,6 +683,13 @@ export default function AdminClientPage({
                                   onAdd={handleAddSupplier}
                                   onUpdate={handleUpdateSupplier}
                                   onDelete={handleDeleteSupplier}
+                              />
+                          </TabsContent>
+                           <TabsContent value="vouchers" className="mt-4">
+                              <ManageVouchers
+                                  vouchers={vouchers}
+                                  onAdd={handleAddVoucher}
+                                  onDelete={handleDeleteVoucher}
                               />
                           </TabsContent>
                       </Tabs>
@@ -975,12 +1008,3 @@ export default function AdminClientPage({
         />
       </>
   );
-
-    
-
-
-    
-
-
-
-

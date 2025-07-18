@@ -4,7 +4,7 @@
 import { db, storage } from '@/lib/firebase/config';
 import { collection, doc, addDoc, updateDoc, deleteDoc, getDocs, query, where, writeBatch, getDoc, runTransaction, setDoc, orderBy } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import type { Broadcast, Mission, Player, Rank, RequiredGearItem, RegisteredPlayer, InventoryItem, RentalRecord, GeneratedAsset, Supplier, Team, Sponsor } from "@/lib/types";
+import type { Broadcast, Mission, Player, Rank, RequiredGearItem, RegisteredPlayer, InventoryItem, RentalRecord, GeneratedAsset, Supplier, Team, Sponsor, Voucher } from "@/lib/types";
 import { MissionType, Theme } from "@/components/admin/manage-mission-types";
 import type { LocationType } from "@/app/admin/admin-client-page";
 import type { MissionLogEvent } from "@/components/admin/mission/mission-log";
@@ -134,6 +134,11 @@ export const getSponsors = async (): Promise<Sponsor[]> => {
     }
     return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Sponsor));
 };
+
+export const getVouchers = async (): Promise<Voucher[]> => {
+    const snapshot = await getDocs(query(collection(db, 'vouchers'), orderBy('createdAt', 'desc')));
+    return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Voucher));
+}
 
 
 export const uploadImage = async (file: File, path: string): Promise<string> => {
@@ -617,4 +622,42 @@ export const addSponsor = async (sponsor: Omit<Sponsor, 'id'>): Promise<string> 
 
 export const deleteSponsor = async (sponsorId: string) => {
     await deleteDoc(doc(db, 'sponsors', sponsorId));
+};
+
+// -- VOUCHERS --
+export const addVoucher = async (voucher: Omit<Voucher, 'id'>): Promise<string> => {
+    const existingVoucherQuery = query(collection(db, 'vouchers'), where('code', '==', voucher.code.toUpperCase()));
+    const snapshot = await getDocs(existingVoucherQuery);
+    if (!snapshot.empty) {
+        throw new Error(`Voucher code "${voucher.code}" already exists.`);
+    }
+
+    const docRef = await addDoc(collection(db, 'vouchers'), {
+        ...voucher,
+        code: voucher.code.toUpperCase(),
+        createdAt: new Date().toISOString()
+    });
+    return docRef.id;
+};
+
+export const deleteVoucher = async (voucherId: string) => {
+    await deleteDoc(doc(db, 'vouchers', voucherId));
+};
+
+export const validateVoucher = async (code: string): Promise<{ isValid: boolean; voucher?: Voucher; error?: string }> => {
+    const voucherQuery = query(collection(db, 'vouchers'), where('code', '==', code.toUpperCase()));
+    const snapshot = await getDocs(voucherQuery);
+
+    if (snapshot.empty) {
+        return { isValid: false, error: "Voucher not found." };
+    }
+
+    const voucherDoc = snapshot.docs[0];
+    const voucher = { id: voucherDoc.id, ...voucherDoc.data() } as Voucher;
+
+    if (voucher.expiresAt && new Date(voucher.expiresAt) < new Date()) {
+        return { isValid: false, error: "This voucher has expired." };
+    }
+
+    return { isValid: true, voucher: voucher };
 };

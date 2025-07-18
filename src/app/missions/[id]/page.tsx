@@ -4,16 +4,19 @@
 import * as React from "react";
 import Image from "next/image";
 import { useParams, useRouter } from 'next/navigation';
-import type { Mission, Player, RegisteredPlayer } from "@/lib/types";
+import type { Mission, Player, RegisteredPlayer, Voucher } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, ArrowLeft, Calendar, MapPin, User, Tag, Shield, Gem, MinusCircle, UserPlus, CheckCircle, Axe, Calculator } from "lucide-react";
+import { Loader2, ArrowLeft, Calendar, MapPin, User, Tag, Shield, Gem, MinusCircle, UserPlus, CheckCircle, Axe, Calculator, Ticket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { getMissions, getPlayers, registerPlayer as registerPlayerService } from "@/services/localDataService";
+import { getMissions, getPlayers, registerPlayer as registerPlayerService, validateVoucher } from "@/services/localDataService";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+
 
 const InfoItem = ({ icon: Icon, label, value }: { icon: React.ElementType, label: string, value: React.ReactNode }) => (
     <div className="flex items-start gap-4">
@@ -47,10 +50,13 @@ export default function MissionDetailPage() {
     const [loggedInPlayerId, setLoggedInPlayerId] = React.useState<string | null>(null);
     const [selectedRentals, setSelectedRentals] = React.useState<Set<string>>(new Set());
     const [isRegistering, setIsRegistering] = React.useState(false);
+    const [voucherCode, setVoucherCode] = React.useState("");
+    const [appliedVoucher, setAppliedVoucher] = React.useState<Voucher | null>(null);
+    const [voucherError, setVoucherError] = React.useState<string | null>(null);
     
     const mission = React.useMemo(() => missions.find(m => m.id === missionId), [missions, missionId]);
     
-    const totalFee = React.useMemo(() => {
+    const baseFee = React.useMemo(() => {
         if (!mission) return 0;
         let fee = mission.gameFee;
         selectedRentals.forEach(itemId => {
@@ -59,6 +65,20 @@ export default function MissionDetailPage() {
         });
         return fee;
     }, [mission, selectedRentals]);
+
+    const discountAmount = React.useMemo(() => {
+        if (!appliedVoucher || baseFee === 0) return 0;
+        if (appliedVoucher.discountType === 'fixed') {
+            return Math.min(appliedVoucher.discountValue, baseFee);
+        }
+        if (appliedVoucher.discountType === 'percentage') {
+            return baseFee * (appliedVoucher.discountValue / 100);
+        }
+        return 0;
+    }, [appliedVoucher, baseFee]);
+
+    const totalFee = React.useMemo(() => baseFee - discountAmount, [baseFee, discountAmount]);
+
 
     React.useEffect(() => {
         const storedPlayerId = sessionStorage.getItem('loggedInPlayerId');
@@ -98,6 +118,21 @@ export default function MissionDetailPage() {
             return newSet;
         });
     };
+
+    const handleApplyVoucher = async () => {
+        if (!voucherCode.trim()) return;
+        setVoucherError(null);
+        setAppliedVoucher(null);
+
+        const result = await validateVoucher(voucherCode.trim());
+        if (result.isValid) {
+            setAppliedVoucher(result.voucher as Voucher);
+            toast({ title: "Voucher Applied!", description: `You've received a discount.` });
+        } else {
+            setVoucherError(result.error || "Invalid voucher code.");
+        }
+    };
+
 
     const handleRegister = async () => {
         if (isPlayerRegistered || !loggedInPlayerId || !mission) return;
@@ -265,13 +300,44 @@ export default function MissionDetailPage() {
                                 </div>
                             )}
 
+                            {!isPlayerRegistered && (
+                                 <div className="space-y-2 pt-2 border-t">
+                                    <Label htmlFor="voucher-code" className="font-semibold">Have a voucher?</Label>
+                                    <div className="flex gap-2">
+                                        <Input
+                                            id="voucher-code"
+                                            placeholder="Enter code"
+                                            value={voucherCode}
+                                            onChange={(e) => setVoucherCode(e.target.value.toUpperCase())}
+                                            disabled={!!appliedVoucher}
+                                        />
+                                        <Button onClick={handleApplyVoucher} disabled={!voucherCode || !!appliedVoucher}>Apply</Button>
+                                    </div>
+                                    {voucherError && <p className="text-sm text-destructive">{voucherError}</p>}
+                                    {appliedVoucher && (
+                                         <Alert variant="default" className="bg-primary/10 border-primary/30">
+                                            <Ticket className="h-4 w-4" />
+                                            <AlertTitle>Voucher Applied!</AlertTitle>
+                                            <AlertDescription>
+                                                Code <span className="font-bold">{appliedVoucher.code}</span> applied for a {appliedVoucher.discountType === 'fixed' ? `R${appliedVoucher.discountValue}` : `${appliedVoucher.discountValue}%`} discount.
+                                            </AlertDescription>
+                                        </Alert>
+                                    )}
+                                </div>
+                            )}
+
                              <div className="flex justify-between items-center bg-muted p-3 rounded-md">
                                 <div className="flex items-center gap-2 font-bold">
                                     <Calculator className="h-4 w-4" />
                                     Total Fee:
                                 </div>
-                                <div className="text-xl font-headline text-primary">R{totalFee}</div>
+                                <div className="text-xl font-headline text-primary">R{totalFee.toFixed(2)}</div>
                             </div>
+                            {discountAmount > 0 && (
+                                 <p className="text-xs text-muted-foreground text-right -mt-2">
+                                    (Base: R{baseFee.toFixed(2)}, Discount: -R{discountAmount.toFixed(2)})
+                                </p>
+                            )}
                         
                             {isPlayerRegistered ? (
                                 <Button className="w-full" disabled>
