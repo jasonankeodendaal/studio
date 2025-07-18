@@ -47,7 +47,7 @@ import { useToast } from "@/hooks/use-toast";
 import { BroadcastForm } from "@/components/admin/broadcast-form";
 import { ManageRequiredGear } from "@/components/admin/manage-required-gear";
 import type { Mission, Player, RequiredGearItem, InventoryItem, Broadcast, GeneratedAsset, Rank, Supplier, Sponsor, Voucher } from "@/lib/types";
-import { ClipboardList, BarChart, Users, Trophy, Settings, Sparkles, LogOut, Package, Euro, Trash2, MapPin, Shirt, Shield, Flag, Library, ImageIcon, Clapperboard, SlidersHorizontal, Building, Save, Tag, Rss, Banknote, HelpCircle, Truck, Info, Handshake, Plus, X, FileText, Gavel, Ticket, Gift } from "lucide-react";
+import { ClipboardList, BarChart, Users, Trophy, Settings, Sparkles, LogOut, Package, Euro, Trash2, MapPin, Shirt, Shield, Flag, Library, ImageIcon, Clapperboard, SlidersHorizontal, Building, Save, Tag, Rss, Banknote, HelpCircle, Truck, Info, Handshake, Plus, X, FileText, Gavel, Ticket, Gift, Share2 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -874,6 +874,34 @@ export default function AdminClientPage({
                                       </div>
                                   </div>
                               </SettingsSection>
+                                <SettingsSection title="Social Links" description="Set the URLs for your social media pages." icon={Share2}>
+                                    <div className="space-y-4">
+                                        <div>
+                                            <Label htmlFor="socialFacebook">Facebook URL</Label>
+                                            <Input id="socialFacebook" value={settings.socialFacebook || ''} onChange={(e) => handleSettingsChange('socialFacebook', e.target.value)} />
+                                        </div>
+                                        <div>
+                                            <Label htmlFor="socialInstagram">Instagram URL</Label>
+                                            <Input id="socialInstagram" value={settings.socialInstagram || ''} onChange={(e) => handleSettingsChange('socialInstagram', e.target.value)} />
+                                        </div>
+                                        <div>
+                                            <Label htmlFor="socialTikTok">TikTok URL</Label>
+                                            <Input id="socialTikTok" value={settings.socialTikTok || ''} onChange={(e) => handleSettingsChange('socialTikTok', e.target.value)} />
+                                        </div>
+                                        <div>
+                                            <Label htmlFor="socialYouTube">YouTube URL</Label>
+                                            <Input id="socialYouTube" value={settings.socialYouTube || ''} onChange={(e) => handleSettingsChange('socialYouTube', e.target.value)} />
+                                        </div>
+                                        <div>
+                                            <Label htmlFor="socialWhatsApp">WhatsApp URL</Label>
+                                            <Input id="socialWhatsApp" value={settings.socialWhatsApp || ''} onChange={(e) => handleSettingsChange('socialWhatsApp', e.target.value)} />
+                                        </div>
+                                        <div>
+                                            <Label htmlFor="socialTwitter">Twitter/X URL</Label>
+                                            <Input id="socialTwitter" value={settings.socialTwitter || ''} onChange={(e) => handleSettingsChange('socialTwitter', e.target.value)} />
+                                        </div>
+                                    </div>
+                                </SettingsSection>
                           </div>
 
                           <div className="lg:col-span-2 space-y-8">
@@ -1036,5 +1064,3 @@ export default function AdminClientPage({
         />
       </>
   );
-
-    

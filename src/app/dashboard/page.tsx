@@ -228,7 +228,7 @@ export default function PlayerDashboardPage() {
             <AmbientAudioPlayer />
              <div 
                 className="absolute inset-0 bg-cover bg-center bg-no-repeat bg-fixed opacity-20"
-                style={{ backgroundImage: "url('https://iili.io/FVxP3ap.jpg')" }}
+                style={{ backgroundImage: "url('https://iili.io/J2S8g81.png')" }}
                 data-ai-hint="airsoft player"
             />
             <div className="absolute inset-0 bg-gradient-to-b from-black/80 to-background" />
@@ -306,5 +306,3 @@ export default function PlayerDashboardPage() {
         </div>
     );
 }
-
-    

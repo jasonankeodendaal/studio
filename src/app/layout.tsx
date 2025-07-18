@@ -5,17 +5,21 @@ import { Toaster } from "@/components/ui/toaster";
 import { Footer } from '@/components/footer';
 import Script from 'next/script';
 import { SocialLinks } from '@/components/social-links';
+import { getSettings } from '@/services/localDataService';
+
 
 export const metadata: Metadata = {
   title: 'Bosjol Tactical Ops Center',
   description: 'Squad management and mission planning for airsoft enthusiasts.',
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const settings = await getSettings();
+
   return (
     <html lang="en" className="dark">
       <head>
@@ -28,7 +32,7 @@ export default function RootLayout({
         <main className="flex-grow">
           {children}
         </main>
-        <SocialLinks />
+        <SocialLinks settings={settings} />
         <Footer />
         <Toaster />
       </body>

@@ -22,7 +22,7 @@ const Vignette = () => {
 };
 
 const BackgroundImage = () => {
-  const imageUrl = "https://iili.io/FVhnaGp.png";
+  const imageUrl = "https://iili.io/J2S8g81.png";
   return (
     <div
       className="absolute inset-0 w-full h-full bg-cover bg-center"

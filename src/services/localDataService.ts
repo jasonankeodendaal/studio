@@ -689,6 +689,12 @@ export const getSettings = async (): Promise<{ [key: string]: any }> => {
         loyaltyEnabled: true,
         loyaltyMissions: 5,
         loyaltyDiscount: 30,
+        socialFacebook: '#',
+        socialInstagram: '#',
+        socialTikTok: '#',
+        socialYouTube: '#',
+        socialWhatsApp: '#',
+        socialTwitter: '#',
     };
 };
 
@@ -773,5 +779,3 @@ export const validateVoucher = async (code: string, playerId?: string): Promise<
 
     return { isValid: true, voucher: voucher };
 };
-
-    
