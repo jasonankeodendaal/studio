@@ -2,7 +2,7 @@
 
 'use server';
 
-import { db, storage } from '@/lib/firebase/config';
+import { getFirebaseServices } from '@/lib/firebase/config';
 import { collection, doc, addDoc, updateDoc, deleteDoc, getDocs, query, where, writeBatch, getDoc, runTransaction, setDoc, orderBy } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import type { Broadcast, Mission, Player, Rank, RequiredGearItem, RegisteredPlayer, InventoryItem, RentalRecord, GeneratedAsset, Supplier, Team, Sponsor, Voucher } from "@/lib/types";
@@ -22,6 +22,7 @@ const getNextRank = (currentRankName: string): Rank | null => {
 };
 
 const checkAndPromotePlayer = async (player: Player): Promise<Player> => {
+    const { db } = await getFirebaseServices();
     let nextRank = getNextRank(player.rank);
     let promotedPlayer = { ...player };
 
@@ -43,17 +44,20 @@ const checkAndPromotePlayer = async (player: Player): Promise<Player> => {
 // --- Service Functions ---
 
 export const getMissions = async (): Promise<Mission[]> => {
+    const { db } = await getFirebaseServices();
     const snapshot = await getDocs(query(collection(db, 'missions'), orderBy('date', 'desc')));
     return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Mission));
 };
 
 export const getMissionById = async (id: string): Promise<Mission | null> => {
+    const { db } = await getFirebaseServices();
     const docRef = doc(db, 'missions', id);
     const docSnap = await getDoc(docRef);
     return docSnap.exists() ? { id: docSnap.id, ...docSnap.data() } as Mission : null;
 };
 
 export const getPlayers = async (): Promise<Player[]> => {
+    const { db } = await getFirebaseServices();
     const snapshot = await getDocs(collection(db, 'players'));
     const players = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Player));
     // Sort players by XP descending
@@ -61,32 +65,38 @@ export const getPlayers = async (): Promise<Player[]> => {
 };
 
 export const getPlayerById = async (id: string): Promise<Player | null> => {
+    const { db } = await getFirebaseServices();
     const docRef = doc(db, 'players', id);
     const docSnap = await getDoc(docRef);
     return docSnap.exists() ? { id: docSnap.id, ...docSnap.data() } as Player : null;
 };
 
 export const getMissionTypes = async (): Promise<MissionType[]> => {
+    const { db } = await getFirebaseServices();
     const snapshot = await getDocs(collection(db, 'missionTypes'));
     return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as MissionType));
 };
 
 export const getMissionThemes = async (): Promise<Theme[]> => {
+    const { db } = await getFirebaseServices();
     const snapshot = await getDocs(collection(db, 'missionThemes'));
     return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Theme));
 };
 
 export const getLocations = async (): Promise<LocationType[]> => {
+    const { db } = await getFirebaseServices();
     const snapshot = await getDocs(collection(db, 'locations'));
     return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as LocationType));
 };
 
 export const getRequiredGearItems = async (): Promise<RequiredGearItem[]> => {
+    const { db } = await getFirebaseServices();
     const snapshot = await getDocs(collection(db, 'requiredGearItems'));
     return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as RequiredGearItem));
 };
 
 export const getMissionLog = async (missionId: string): Promise<MissionLogEvent[]> => {
+    const { db } = await getFirebaseServices();
     const logQuery = query(collection(db, 'missionLogs'), where('missionId', '==', missionId));
     const snapshot = await getDocs(logQuery);
     const logs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as MissionLogEvent));
@@ -94,6 +104,7 @@ export const getMissionLog = async (missionId: string): Promise<MissionLogEvent[
 };
 
 export const getMissionLogForPlayer = async (playerId: string): Promise<MissionLogEvent[]> => {
+    const { db } = await getFirebaseServices();
     const logQuery = query(collection(db, 'missionLogs'), where('playerId', '==', playerId));
     const snapshot = await getDocs(logQuery);
     const logs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as MissionLogEvent));
@@ -101,28 +112,33 @@ export const getMissionLogForPlayer = async (playerId: string): Promise<MissionL
 };
 
 export const getInventory = async (): Promise<InventoryItem[]> => {
+    const { db } = await getFirebaseServices();
     const snapshot = await getDocs(collection(db, 'inventory'));
     return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as InventoryItem));
 };
 
 export const getBroadcasts = async (): Promise<Broadcast[]> => {
+    const { db } = await getFirebaseServices();
     const snapshot = await getDocs(collection(db, 'broadcasts'));
     const broadcasts = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Broadcast));
     return broadcasts.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
 };
 
 export const getGeneratedAssets = async (): Promise<GeneratedAsset[]> => {
+    const { db } = await getFirebaseServices();
     const snapshot = await getDocs(collection(db, 'generatedAssets'));
     const assets = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as GeneratedAsset));
     return assets.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
 }
 
 export const getSuppliers = async (): Promise<Supplier[]> => {
+    const { db } = await getFirebaseServices();
     const snapshot = await getDocs(collection(db, 'suppliers'));
     return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Supplier));
 };
 
 export const getSponsors = async (): Promise<Sponsor[]> => {
+    const { db } = await getFirebaseServices();
     const snapshot = await getDocs(collection(db, 'sponsors'));
     if (snapshot.empty) {
         const batch = writeBatch(db);
@@ -137,6 +153,7 @@ export const getSponsors = async (): Promise<Sponsor[]> => {
 };
 
 export const getVouchers = async (): Promise<Voucher[]> => {
+    const { db } = await getFirebaseServices();
     const snapshot = await getDocs(query(collection(db, 'vouchers'), orderBy('createdAt', 'desc')));
     if (snapshot.empty) {
         const mockVouchers: Omit<Voucher, 'id'>[] = [
@@ -182,6 +199,7 @@ export const getVouchers = async (): Promise<Voucher[]> => {
 }
 
 export const getVouchersForPlayer = async (playerId: string): Promise<Voucher[]> => {
+    const { db } = await getFirebaseServices();
     const q = query(
         collection(db, 'vouchers'), 
         where('playerId', '==', playerId),
@@ -193,6 +211,7 @@ export const getVouchersForPlayer = async (playerId: string): Promise<Voucher[]>
 
 
 export const uploadImage = async (file: File, path: string): Promise<string> => {
+    const { storage } = await getFirebaseServices();
     const storageRef = ref(storage, path);
     const metadata = { contentType: file.type };
     try {
@@ -206,6 +225,7 @@ export const uploadImage = async (file: File, path: string): Promise<string> => 
 };
 
 export const addMission = async (mission: Omit<Mission, 'id'>): Promise<string> => {
+    const { db } = await getFirebaseServices();
     const docRef = await addDoc(collection(db, 'missions'), {
         ...mission,
         status: 'Upcoming',
@@ -215,12 +235,14 @@ export const addMission = async (mission: Omit<Mission, 'id'>): Promise<string> 
 };
 
 export const updateMission = async (missionId: string, missionData: Partial<Omit<Mission, 'id' | 'registeredPlayers'>>) => {
+    const { db } = await getFirebaseServices();
     const missionRef = doc(db, 'missions', missionId);
     await updateDoc(missionRef, missionData);
 };
 
 
 export const deleteMission = async (missionId: string) => {
+    const { db } = await getFirebaseServices();
     await deleteDoc(doc(db, 'missions', missionId));
     
     const logsQuery = query(collection(db, 'missionLogs'), where('missionId', '==', missionId));
@@ -238,6 +260,7 @@ export const cloneMissionService = async (missionData: Omit<Mission, 'id'>): Pro
 
 
 export const updateMissionStatus = async (missionId: string, status: "Upcoming" | "Active" | "Completed", reconcile: boolean) => {
+    const { db } = await getFirebaseServices();
     const missionRef = doc(db, 'missions', missionId);
     if (reconcile) {
         // This is now handled by the ReconcileInventoryDialog, so we just update the status.
@@ -247,6 +270,7 @@ export const updateMissionStatus = async (missionId: string, status: "Upcoming" 
 };
 
 export const reconcileMissionInventory = async (missionId: string, reconciliationData: { [itemId: string]: { returned: number; damaged: number; lost: number } }) => {
+    const { db } = await getFirebaseServices();
     await runTransaction(db, async (transaction) => {
         const missionRef = doc(db, 'missions', missionId);
         const missionDoc = await transaction.get(missionRef);
@@ -290,6 +314,7 @@ export const reconcileMissionInventory = async (missionId: string, reconciliatio
 };
 
 export const registerPlayer = async (missionId: string, registration: RegisteredPlayer, voucherCode?: string) => {
+    const { db } = await getFirebaseServices();
     await runTransaction(db, async (transaction) => {
         const missionRef = doc(db, 'missions', missionId);
         const missionDoc = await transaction.get(missionRef);
@@ -343,6 +368,7 @@ export const registerPlayer = async (missionId: string, registration: Registered
 };
 
 export const updateTeamAssignments = async (missionId: string, assignments: { [playerId: string]: Team }) => {
+    const { db } = await getFirebaseServices();
     const missionRef = doc(db, 'missions', missionId);
     await runTransaction(db, async (transaction) => {
         const missionDoc = await transaction.get(missionRef);
@@ -363,6 +389,7 @@ export const updateTeamAssignments = async (missionId: string, assignments: { [p
 };
 
 export const removePlayer = async (missionId: string, playerId: string) => {
+    const { db } = await getFirebaseServices();
      await runTransaction(db, async (transaction) => {
         const missionRef = doc(db, 'missions', missionId);
         const missionDoc = await transaction.get(missionRef);
@@ -397,6 +424,7 @@ export const removePlayer = async (missionId: string, playerId: string) => {
 };
 
 export const togglePlayerPaymentStatus = async (missionId: string, playerId: string) => {
+    const { db } = await getFirebaseServices();
     const missionRef = doc(db, 'missions', missionId);
     const missionDoc = await getDoc(missionRef);
     if (!missionDoc.exists()) throw new Error("Mission not found");
@@ -414,10 +442,12 @@ export const togglePlayerPaymentStatus = async (missionId: string, playerId: str
 };
 
 export const addMissionLogEvent = async (log: Omit<MissionLogEvent, 'id'>) => {
+    const { db } = await getFirebaseServices();
     await addDoc(collection(db, 'missionLogs'), log);
 };
 
 export const finalizeScores = async (missionId: string) => {
+    const { db } = await getFirebaseServices();
     const settings = await getSettings();
     const missionDocRef = doc(db, 'missions', missionId);
     
@@ -479,6 +509,7 @@ export const finalizeScores = async (missionId: string) => {
 };
 
 export const updatePlayerXP = async (playerId: string, xpChange: number) => {
+    const { db } = await getFirebaseServices();
     const playerRef = doc(db, 'players', playerId);
     await runTransaction(db, async (transaction) => {
         const playerDoc = await transaction.get(playerRef);
@@ -492,6 +523,7 @@ export const updatePlayerXP = async (playerId: string, xpChange: number) => {
 };
 
 export const addPlayer = async (player: Omit<Player, 'id'>): Promise<string> => {
+    const { db } = await getFirebaseServices();
     const docRef = await addDoc(collection(db, 'players'), {
         ...player,
         missionsAttended: 0,
@@ -500,19 +532,23 @@ export const addPlayer = async (player: Omit<Player, 'id'>): Promise<string> => 
 };
 
 export const updatePlayer = async (playerId: string, playerData: Partial<Omit<Player, 'id'>>) => {
+    const { db } = await getFirebaseServices();
     const playerRef = doc(db, 'players', playerId);
     await updateDoc(playerRef, playerData);
 };
 
 export const resetPlayerPin = async (playerId: string, newPin: string) => {
+    const { db } = await getFirebaseServices();
     await updateDoc(doc(db, 'players', playerId), { pin: newPin });
 };
 
 export const promotePlayer = async (playerId: string, newRank: string) => {
+    const { db } = await getFirebaseServices();
     await updateDoc(doc(db, 'players', playerId), { rank: newRank });
 };
 
 export const suspendPlayer = async (playerId: string) => {
+    const { db } = await getFirebaseServices();
     const playerRef = doc(db, 'players', playerId);
     const playerDoc = await getDoc(playerRef);
     if (playerDoc.exists()) {
@@ -522,6 +558,7 @@ export const suspendPlayer = async (playerId: string) => {
 };
 
 export const sendBroadcast = async (message: string) => {
+    const { db } = await getFirebaseServices();
     await addDoc(collection(db, 'broadcasts'), {
         message,
         timestamp: new Date().toISOString(),
@@ -529,6 +566,7 @@ export const sendBroadcast = async (message: string) => {
 };
 
 export async function addLocation(location: Omit<LocationType, 'id'>) {
+    const { db } = await getFirebaseServices();
     const locationData: Partial<LocationType> = { ...location };
     if (!locationData.mapUrl) delete locationData.mapUrl;
     if (!locationData.imageUrl) delete locationData.imageUrl;
@@ -536,10 +574,12 @@ export async function addLocation(location: Omit<LocationType, 'id'>) {
 };
 
 export const deleteLocation = async (locationId: string) => {
+    const { db } = await getFirebaseServices();
     await deleteDoc(doc(db, 'locations', locationId));
 };
 
 export async function addMissionType(missionType: Omit<MissionType, 'id'>) {
+    const { db } = await getFirebaseServices();
     const typeData: Partial<MissionType> & { isDeleted: boolean, xpActions: {action: string, value: number}[] } = { 
         ...missionType,
         isDeleted: false, 
@@ -550,10 +590,12 @@ export async function addMissionType(missionType: Omit<MissionType, 'id'>) {
 };
 
 export const updateMissionType = async (typeId: string, data: Partial<MissionType>) => {
+    const { db } = await getFirebaseServices();
     await updateDoc(doc(db, 'missionTypes', typeId), data);
 }
 
 export const deleteMissionType = async (typeId: string, permanent: boolean = false) => {
+    const { db } = await getFirebaseServices();
     if (permanent) {
         await deleteDoc(doc(db, 'missionTypes', typeId));
     } else {
@@ -562,6 +604,7 @@ export const deleteMissionType = async (typeId: string, permanent: boolean = fal
 };
 
 export async function addMissionTheme(missionTheme: Omit<Theme, 'id'>) {
+    const { db } = await getFirebaseServices();
     const themeData: Partial<Theme> & { isDeleted: boolean, xpActions: {action: string, value: number}[] } = { 
         ...missionTheme,
         isDeleted: false, 
@@ -572,10 +615,12 @@ export async function addMissionTheme(missionTheme: Omit<Theme, 'id'>) {
 };
 
 export const updateMissionTheme = async (themeId: string, data: Partial<Theme>) => {
+    const { db } = await getFirebaseServices();
     await updateDoc(doc(db, 'missionThemes', themeId), data);
 };
 
 export const deleteMissionTheme = async (themeId: string, permanent: boolean = false) => {
+    const { db } = await getFirebaseServices();
     if (permanent) {
         await deleteDoc(doc(db, 'missionThemes', themeId));
     } else {
@@ -584,22 +629,26 @@ export const deleteMissionTheme = async (themeId: string, permanent: boolean = f
 };
 
 export async function addRequiredGearItem(item: Omit<RequiredGearItem, 'id'>) {
+    const { db } = await getFirebaseServices();
     const itemData: Partial<RequiredGearItem> = { ...item };
     if (!itemData.imageUrl) delete itemData.imageUrl;
     await addDoc(collection(db, 'requiredGearItems'), itemData);
 };
 
 export const deleteRequiredGearItem = async (itemId: string) => {
+    const { db } = await getFirebaseServices();
     await deleteDoc(doc(db, 'requiredGearItems', itemId));
 };
 
 // Marketing / Generated Asset Functions
 export const addGeneratedAsset = async (asset: Omit<GeneratedAsset, 'id'>) => {
+    const { db } = await getFirebaseServices();
     await addDoc(collection(db, 'generatedAssets'), asset);
 };
 
 // INVENTORY SERVICE FUNCTIONS
 export const addInventoryItem = async (item: Omit<InventoryItem, 'id'>): Promise<string> => {
+    const { db } = await getFirebaseServices();
     const newItemData = {
         ...item,
         quantity_checked_out: 0,
@@ -618,6 +667,7 @@ export const addInventoryItem = async (item: Omit<InventoryItem, 'id'>): Promise
 };
 
 export const updateInventoryItem = async (itemId: string, itemData: Partial<InventoryItem>) => {
+    const { db } = await getFirebaseServices();
     const itemRef = doc(db, 'inventory', itemId);
     const updateData = { ...itemData };
 
@@ -650,28 +700,33 @@ export const updateInventoryItem = async (itemId: string, itemData: Partial<Inve
 };
 
 export const deleteInventoryItem = async (itemId: string) => {
+    const { db } = await getFirebaseServices();
     await deleteDoc(doc(db, 'inventory', itemId));
 };
 
 
 // SUPPLIER (COMPANY) SERVICE FUNCTIONS
 export const addSupplier = async (supplier: Omit<Supplier, 'id'>) => {
+    const { db } = await getFirebaseServices();
     const docRef = await addDoc(collection(db, 'suppliers'), supplier);
     return docRef.id;
 };
 
 export const updateSupplier = async (supplierId: string, supplierData: Partial<Omit<Supplier, 'id'>>) => {
+    const { db } = await getFirebaseServices();
     const supplierRef = doc(db, 'suppliers', supplierId);
     await updateDoc(supplierRef, supplierData);
 };
 
 export const deleteSupplier = async (supplierId: string) => {
+    const { db } = await getFirebaseServices();
     await deleteDoc(doc(db, 'suppliers', supplierId));
 };
 
 
 // -- SETTINGS --
 export const getSettings = async (): Promise<{ [key: string]: any }> => {
+    const { db } = await getFirebaseServices();
     const settingsRef = doc(db, 'app_settings', 'global');
     const docSnap = await getDoc(settingsRef);
     if (docSnap.exists()) {
@@ -699,11 +754,13 @@ export const getSettings = async (): Promise<{ [key: string]: any }> => {
 };
 
 export const updateSettings = async (settings: { [key: string]: any }) => {
+    const { db } = await getFirebaseServices();
     const settingsRef = doc(db, 'app_settings', 'global');
     await setDoc(settingsRef, settings, { merge: true });
 };
 
 export const getRanks = async (): Promise<Rank[]> => {
+    const { db } = await getFirebaseServices();
     const snapshot = await getDocs(query(collection(db, 'ranks'), orderBy('xp')));
     if (snapshot.empty) {
         // If no ranks in DB, populate from mock data and return that
@@ -723,27 +780,32 @@ export const getRanks = async (): Promise<Rank[]> => {
 
 
 export const addRank = async (rank: Omit<Rank, 'id'>): Promise<string> => {
+    const { db } = await getFirebaseServices();
     const docRef = await addDoc(collection(db, 'ranks'), rank);
     return docRef.id;
 };
 
 export const updateRank = async (rankId: string, data: Partial<Omit<Rank, 'id'>>) => {
+    const { db } = await getFirebaseServices();
     const rankRef = doc(db, 'ranks', rankId);
     await updateDoc(rankRef, data);
 };
 
 // -- SPONSORS --
 export const addSponsor = async (sponsor: Omit<Sponsor, 'id'>): Promise<string> => {
+    const { db } = await getFirebaseServices();
     const docRef = await addDoc(collection(db, 'sponsors'), sponsor);
     return docRef.id;
 };
 
 export const deleteSponsor = async (sponsorId: string) => {
+    const { db } = await getFirebaseServices();
     await deleteDoc(doc(db, 'sponsors', sponsorId));
 };
 
 // -- VOUCHERS --
 export const addVoucher = async (voucher: Omit<Voucher, 'id'>): Promise<string> => {
+    const { db } = await getFirebaseServices();
     const existingVoucherQuery = query(collection(db, 'vouchers'), where('code', '==', voucher.code.toUpperCase()));
     const snapshot = await getDocs(existingVoucherQuery);
     if (!snapshot.empty) {
@@ -759,10 +821,12 @@ export const addVoucher = async (voucher: Omit<Voucher, 'id'>): Promise<string> 
 };
 
 export const deleteVoucher = async (voucherId: string) => {
+    const { db } = await getFirebaseServices();
     await deleteDoc(doc(db, 'vouchers', voucherId));
 };
 
 export const validateVoucher = async (code: string, playerId?: string): Promise<{ isValid: boolean; voucher?: Voucher; error?: string }> => {
+    const { db } = await getFirebaseServices();
     const voucherQuery = query(collection(db, 'vouchers'), where('code', '==', code.toUpperCase()));
     const snapshot = await getDocs(voucherQuery);
 
