@@ -30,7 +30,7 @@ export function SocialLinks({ settings }: { settings: { [key: string]: any } }) 
                 </a>
             ))}
             <a 
-                href="#" 
+                href={settings['socialArena'] || '#'}
                 target="_blank" 
                 rel="noopener noreferrer" 
                 className="text-muted-foreground hover:opacity-80 transition-opacity"

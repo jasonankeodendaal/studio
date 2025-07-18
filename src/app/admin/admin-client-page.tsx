@@ -957,6 +957,10 @@ export default function AdminClientPage({
                                             <Label htmlFor="socialTwitter">Twitter/X URL</Label>
                                             <Input id="socialTwitter" value={settings.socialTwitter || ''} onChange={(e) => handleSettingsChange('socialTwitter', e.target.value)} />
                                         </div>
+                                         <div>
+                                            <Label htmlFor="socialArena">Bosjol Arena URL</Label>
+                                            <Input id="socialArena" value={settings.socialArena || ''} onChange={(e) => handleSettingsChange('socialArena', e.target.value)} />
+                                        </div>
                                     </div>
                                 </SettingsSection>
                           </div>
