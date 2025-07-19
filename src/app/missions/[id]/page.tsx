@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { getMissions, getPlayers, registerPlayer as registerPlayerService, validateVoucher } from "@/services/localDataService";
+import { getMissions, getPlayers, registerPlayer as registerPlayerService, validateVoucher, getYocoKeys } from "@/services/localDataService";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -51,9 +51,11 @@ export default function MissionDetailPage() {
     const [loggedInPlayerId, setLoggedInPlayerId] = React.useState<string | null>(null);
     const [selectedRentals, setSelectedRentals] = React.useState<Set<string>>(new Set());
     const [isRegistering, setIsRegistering] = React.useState(false);
+    const [isPaying, setIsPaying] = React.useState(false);
     const [voucherCode, setVoucherCode] = React.useState("");
     const [appliedVoucher, setAppliedVoucher] = React.useState<Voucher | null>(null);
     const [voucherError, setVoucherError] = React.useState<string | null>(null);
+    const [yocoConfig, setYocoConfig] = React.useState<{ mode?: 'test' | 'live' }>({});
     
     const mission = React.useMemo(() => missions.find(m => m.id === missionId), [missions, missionId]);
     
@@ -96,9 +98,10 @@ export default function MissionDetailPage() {
     
     React.useEffect(() => {
         if (loggedInPlayerId) {
-            Promise.all([getMissions(), getPlayers()]).then(([missionData, playerData]) => {
+            Promise.all([getMissions(), getPlayers(), getYocoKeys()]).then(([missionData, playerData, yocoData]) => {
                 setMissions(missionData);
                 setPlayers(playerData);
+                setYocoConfig(yocoData);
                 setDataLoaded(true);
             });
         }
@@ -138,10 +141,8 @@ export default function MissionDetailPage() {
         }
     };
 
-
-    const handleRegister = async () => {
-        if (isPlayerRegistered || !loggedInPlayerId || !mission) return;
-        setIsRegistering(true);
+    const performRegistration = async (paymentMethod: 'Unspecified' | 'Card', paymentStatus: 'Unpaid' | 'Paid') => {
+        if (!loggedInPlayerId || !mission) return;
 
         try {
             const rentals = mission.availableRentals
@@ -151,8 +152,8 @@ export default function MissionDetailPage() {
             const newRegistration: RegisteredPlayer = { 
                 id: loggedInPlayerId, 
                 rentals,
-                paymentStatus: 'Unpaid',
-                paymentMethod: 'Unspecified',
+                paymentStatus,
+                paymentMethod,
                 totalFee: totalFee,
                 team: "Unassigned"
             };
@@ -161,7 +162,7 @@ export default function MissionDetailPage() {
             
             toast({
                 title: "Registration Successful!",
-                description: `You are now registered for ${mission.name}.`,
+                description: `You are now registered for ${mission.name}. Payment status: ${paymentStatus}.`,
             });
             // Manually update state to show immediate feedback
             setMissions(prevMissions => prevMissions.map(m => 
@@ -171,9 +172,32 @@ export default function MissionDetailPage() {
             ));
         } catch (error) {
             toast({ variant: "destructive", title: "Registration Failed", description: "This might be due to low stock on a rental item." });
-        } finally {
-            setIsRegistering(false);
         }
+    }
+
+
+    const handleRegister = async () => {
+        if (isPlayerRegistered) return;
+        setIsRegistering(true);
+        await performRegistration('Unspecified', 'Unpaid');
+        setIsRegistering(false);
+    }
+    
+    const handlePayWithYoco = async () => {
+        if (isPlayerRegistered) return;
+        setIsPaying(true);
+
+        if (yocoConfig.mode === 'test') {
+            // Simulate test payment
+            toast({ title: "Connecting to Yoco Test...", description: "Simulating payment flow." });
+            await new Promise(resolve => setTimeout(resolve, 3000));
+            await performRegistration('Card', 'Paid');
+        } else {
+            // Placeholder for live payment logic
+            toast({ title: "Live payments coming soon!", description: "Yoco integration is not yet live." });
+        }
+        
+        setIsPaying(false);
     }
 
 
@@ -351,12 +375,12 @@ export default function MissionDetailPage() {
                                 </Button>
                             ) : (
                                 <div className="space-y-2">
-                                    <Button className="w-full" onClick={handleRegister} disabled={isRegistering}>
+                                    <Button className="w-full" onClick={handleRegister} disabled={isRegistering || isPaying}>
                                         {isRegistering ? <Loader2 className="animate-spin" /> : <UserPlus />}
-                                        {isRegistering ? 'Registering...' : 'Confirm Registration & Pay on Arrival'}
+                                        {isRegistering ? 'Registering...' : 'Confirm & Pay on Arrival'}
                                     </Button>
-                                    <Button variant="secondary" className="w-full">
-                                        <CreditCard />
+                                    <Button variant="secondary" className="w-full" onClick={handlePayWithYoco} disabled={isPaying || isRegistering}>
+                                        {isPaying ? <Loader2 className="animate-spin" /> : <CreditCard />}
                                         Pay Now with Yoco
                                     </Button>
                                 </div>
