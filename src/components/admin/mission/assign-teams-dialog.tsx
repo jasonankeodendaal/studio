@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import * as React from "react";
@@ -90,7 +91,7 @@ export function AssignTeamsDialog({ isOpen, onOpenChange, mission, players, onCo
                     <div key={player.id} className="grid grid-cols-6 items-center gap-4 p-2 border rounded-md">
                         <div className="col-span-2 flex items-center gap-2">
                             <Avatar className="h-8 w-8">
-                                <AvatarImage src={player.avatar} alt={player.codename} />
+                                <AvatarImage src={player.avatar} alt={player.codename} data-ai-hint="player avatar"/>
                                 <AvatarFallback>{player.codename.charAt(0)}</AvatarFallback>
                             </Avatar>
                             <span className="font-medium text-sm">{player.codename}</span>
