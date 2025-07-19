@@ -614,15 +614,16 @@ export const deleteSponsor = async (sponsorId: string) => {
 export const addVoucher = async (voucher: Omit<Voucher, 'id' | 'createdAt' | 'isUsed'>, quantity: number = 1): Promise<string[]> => {
     const baseCode = voucher.code.toUpperCase();
     const createdIds: string[] = [];
+    const isRaffle = voucher.price !== undefined;
   
-    if (quantity > 1 || voucher.isBooklet) {
+    if (isRaffle) {
       for (let i = 1; i <= quantity; i++) {
         const newId = `voucher-${Date.now()}-${i}`;
-        const bookletCode = `${baseCode}-${String(i).padStart(3, '0')}`;
-        if (vouchers.some(v => v.code === bookletCode)) {
+        const raffleCode = `${baseCode}-${String(i).padStart(3, '0')}`;
+        if (vouchers.some(v => v.code === raffleCode)) {
           continue; 
         }
-        vouchers.unshift({ ...voucher, id: newId, code: bookletCode, createdAt: new Date().toISOString(), isUsed: false });
+        vouchers.unshift({ ...voucher, id: newId, code: raffleCode, createdAt: new Date().toISOString(), isUsed: false });
         createdIds.push(newId);
       }
     } else {
@@ -676,6 +677,7 @@ export const saveYocoKeys = async (keys: any) => {
     await updateSettings(newSettings);
     return Promise.resolve();
 }
+
 
 
 
