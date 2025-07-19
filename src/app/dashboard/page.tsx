@@ -4,6 +4,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from 'next/navigation';
+import useSWR from 'swr';
 import type { Player, Broadcast, Sponsor, Mission, Rank, MissionLogEvent, Voucher } from "@/lib/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,52 @@ import { PlayerXpHistory } from "@/components/dashboard/player-xp-history";
 import { AmbientAudioPlayer } from "@/components/ambient-audio-player";
 import { cn } from "@/lib/utils";
 import { AnimatedBackground } from "@/components/background/AnimatedBackground";
+
+// --- SWR Fetcher ---
+const fetchDashboardData = async (playerId: string) => {
+    if (!playerId) return null;
+    try {
+        const [
+            playerData, 
+            missionData, 
+            broadcastData, 
+            sponsorData, 
+            rankData, 
+            settingsData,
+            xpLogData,
+            voucherData,
+        ] = await Promise.all([
+            getPlayers(), 
+            getMissions(), 
+            getBroadcasts(), 
+            getSponsors(), 
+            getRanks(), 
+            getSettings(),
+            getMissionLogForPlayer(playerId),
+            getVouchersForPlayer(playerId),
+        ]);
+
+        const loggedInPlayer = playerData.find(p => p.id === playerId);
+        if (!loggedInPlayer) {
+            // Player not found, perhaps deleted. Trigger logout.
+            throw new Error("Player not found");
+        }
+
+        return {
+            player: loggedInPlayer,
+            missions: missionData,
+            broadcasts: broadcastData,
+            sponsors: sponsorData,
+            ranks: rankData,
+            settings: settingsData,
+            xpLog: xpLogData,
+            playerVouchers: voucherData,
+        };
+    } catch (error) {
+        console.error("Failed to fetch dashboard data:", error);
+        throw error;
+    }
+};
 
 
 const PlayerStatsCard = ({ player, ranks, missionsAttendedCount }: { player: Player, ranks: Rank[], missionsAttendedCount: number }) => {
@@ -140,17 +187,6 @@ const LoyaltyRewardsCard = ({ player, settings, vouchers }: { player: Player, se
 
 export default function PlayerDashboardPage() {
     const router = useRouter();
-    const [players, setPlayers] = React.useState<Player[]>([]);
-    const [missions, setMissions] = React.useState<Mission[]>([]);
-    const [broadcasts, setBroadcasts] = React.useState<Broadcast[]>([]);
-    const [sponsors, setSponsors] = React.useState<Sponsor[]>([]);
-    const [ranks, setRanks] = React.useState<Rank[]>([]);
-    const [settings, setSettings] = React.useState<{ [key: string]: any } | null>(null);
-    const [xpLog, setXpLog] = React.useState<MissionLogEvent[]>([]);
-    const [playerVouchers, setPlayerVouchers] = React.useState<Voucher[]>([]);
-    const [isInitialLoad, setIsInitialLoad] = React.useState(true);
-    const [isRefreshing, setIsRefreshing] = React.useState(false);
-    const [lastUpdated, setLastUpdated] = React.useState<Date | null>(null);
     const [loggedInPlayerId, setLoggedInPlayerId] = React.useState<string | null>(null);
 
     React.useEffect(() => {
@@ -162,67 +198,33 @@ export default function PlayerDashboardPage() {
         }
     }, [router]);
     
-    const fetchData = React.useCallback(async (isManualRefresh = false) => {
-        if (!loggedInPlayerId) return;
-
-        if (isManualRefresh) {
-            setIsRefreshing(true);
+    const { data, error, isLoading } = useSWR(
+        loggedInPlayerId ? ['dashboardData', loggedInPlayerId] : null,
+        () => fetchDashboardData(loggedInPlayerId!),
+        { 
+            refreshInterval: 5000, // Poll every 5 seconds
+            revalidateOnFocus: true, // Revalidate when the window gets focus
         }
-
-        try {
-             const [
-                playerData, 
-                missionData, 
-                broadcastData, 
-                sponsorData, 
-                rankData, 
-                settingsData,
-                xpLogData,
-                voucherData,
-            ] = await Promise.all([
-                getPlayers(), 
-                getMissions(), 
-                getBroadcasts(), 
-                getSponsors(), 
-                getRanks(), 
-                getSettings(),
-                getMissionLogForPlayer(loggedInPlayerId),
-                getVouchersForPlayer(loggedInPlayerId),
-            ]);
-
-            setPlayers(playerData);
-            setMissions(missionData);
-            setBroadcasts(broadcastData);
-            setSponsors(sponsorData);
-            setRanks(rankData);
-            setSettings(settingsData);
-            setXpLog(xpLogData);
-            setPlayerVouchers(voucherData);
-            setLastUpdated(new Date());
-
-        } catch (error) {
-            console.error("Failed to fetch dashboard data:", error);
-        } finally {
-            if (isInitialLoad) setIsInitialLoad(false);
-            if (isManualRefresh) setIsRefreshing(false);
-        }
-    }, [loggedInPlayerId, isInitialLoad]);
-
-    React.useEffect(() => {
-        if (loggedInPlayerId) {
-            fetchData(true); // Initial fetch with loader
-            const interval = setInterval(() => fetchData(false), 5000); // Poll every 5 seconds without loader
-            return () => clearInterval(interval); // Cleanup on unmount
-        }
-    }, [loggedInPlayerId, fetchData]);
+    );
 
     const handleLogout = () => {
         sessionStorage.removeItem('loggedInPlayerId');
         sessionStorage.removeItem('isSuperAdmin');
         router.push('/');
     };
-
-    if (isInitialLoad || !settings) {
+    
+    if (error) {
+        // If the fetcher throws an error (e.g., player not found), log out.
+        handleLogout();
+        return (
+             <div className="flex items-center justify-center min-h-screen">
+                <Loader2 className="h-8 w-8 animate-spin" />
+                <p className="ml-4">Session expired. Redirecting to login...</p>
+            </div>
+        );
+    }
+    
+    if (isLoading || !data) {
         return (
              <div className="flex items-center justify-center min-h-screen">
                 <Loader2 className="h-8 w-8 animate-spin" />
@@ -231,18 +233,7 @@ export default function PlayerDashboardPage() {
         );
     }
     
-    const player = players.find(p => p.id === loggedInPlayerId);
-    
-    if (!player) {
-        handleLogout();
-        return (
-             <div className="flex items-center justify-center min-h-screen">
-                <Loader2 className="h-8 w-8 animate-spin" />
-                <p className="ml-4">Redirecting to login...</p>
-            </div>
-        );
-    }
-    
+    const { player, missions, broadcasts, sponsors, ranks, settings, xpLog, playerVouchers } = data;
     const missionsAttended = missions.filter(m => m.registeredPlayers?.some(rp => rp.id === player.id));
     const { dashboardVisibility } = settings;
 
@@ -260,14 +251,6 @@ export default function PlayerDashboardPage() {
                         </Button>
                          <h1 className="font-headline text-3xl md:text-4xl text-white">Player Ops Center</h1>
                     </div>
-                     <div className="flex items-center gap-2">
-                        <Button variant="ghost" size="sm" onClick={() => fetchData(true)} disabled={isRefreshing}>
-                           <RefreshCw className={cn("h-4 w-4", isRefreshing && "animate-spin")} />
-                        </Button>
-                        <div className="text-xs text-muted-foreground hidden sm:block">
-                           {lastUpdated && <>Last updated: {lastUpdated.toLocaleTimeString()}</>}
-                        </div>
-                     </div>
                 </header>
 
                 <div className="mb-8">
