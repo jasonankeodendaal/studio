@@ -293,7 +293,7 @@ export const players: Player[] = [
         rank: 'Recruit', 
         xp: 120, 
         missionsCompleted: ['op-003'], 
-        avatar: 'https://iili.io/FVlD35x.png', 
+        avatar: 'https://placehold.co/100x100.png', 
         status: 'active', 
         location: 'Mokopane, Limpopo', 
         bio: 'I love airsoft so much – it’s fun!', 
@@ -310,11 +310,11 @@ export const players: Player[] = [
         rank: 'Corporal', 
         xp: 1850, 
         missionsCompleted: ['op-003'], 
-        avatar: 'https://iili.io/FVlD2v4.png', 
+        avatar: 'https://placehold.co/100x100.png', 
         status: 'active', 
         location: 'Polokwane, Limpopo', 
         bio: "Airsoft isn't just a game, it's a mindset. Stealth. Precision. Strike like a bat in the dark.", 
-        pin: '9876' 
+        pin: '1723' 
     },
 ];
 
