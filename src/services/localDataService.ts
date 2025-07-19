@@ -214,8 +214,8 @@ export const getVouchersForPlayer = async (playerId: string): Promise<Voucher[]>
 
 export const uploadImage = async (file: File, path: string): Promise<string> => {
     console.log(`Simulating upload for ${file.name} to ${path}`);
-    // Create a temporary local URL for the uploaded file to preview it
-    return URL.createObjectURL(file);
+    // Return a persistent placeholder URL instead of a temporary blob URL
+    return Promise.resolve('https://placehold.co/100x100.png');
 };
 
 export const addMission = async (mission: Omit<Mission, 'id'>): Promise<string> => {
