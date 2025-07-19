@@ -2,7 +2,6 @@
 
 'use server';
 
-import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import type { Broadcast, Mission, Player, Rank, RequiredGearItem, RegisteredPlayer, InventoryItem, RentalRecord, GeneratedAsset, Supplier, Team, Sponsor, Voucher } from "@/lib/types";
 import { MissionType, Theme } from "@/components/admin/manage-mission-types";
 import type { LocationType } from "@/app/admin/admin-client-page";
@@ -221,7 +220,15 @@ export const getVouchersForPlayer = async (playerId: string): Promise<Voucher[]>
 };
 
 export const uploadImage = async (file: File, path: string): Promise<string> => {
-    return `https://placehold.co/600x400.png?text=${encodeURIComponent(file.name)}`;
+    // In a real app, this would upload to a service like Firebase Storage
+    // For this prototype, we'll convert the file to a Data URI.
+    // This allows the image to be displayed immediately and persists across reloads.
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = (error) => reject(error);
+        reader.readAsDataURL(file);
+    });
 };
 
 
@@ -639,3 +646,6 @@ export const validateVoucher = async (code: string, playerId?: string): Promise<
 
     return { isValid: true, voucher: voucher };
 };
+
+
+    
