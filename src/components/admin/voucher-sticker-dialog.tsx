@@ -30,7 +30,7 @@ const VoucherSticker = React.forwardRef<HTMLDivElement, { voucher: Voucher, sett
     return (
       <div
         ref={ref}
-        className="w-[450px] font-sans rounded-xl shadow-lg bg-gradient-to-br from-gray-900 to-gray-800 text-white flex overflow-hidden"
+        className="w-[450px] font-sans rounded-xl shadow-lg bg-gradient-to-br from-gray-900 to-gray-800 text-white flex"
       >
         {/* Left Side */}
         <div className="flex flex-col justify-between p-6 flex-grow">
@@ -46,22 +46,22 @@ const VoucherSticker = React.forwardRef<HTMLDivElement, { voucher: Voucher, sett
             </p>
             <p className="text-gray-400 text-sm mt-1">Your next mission registration</p>
           </div>
-          <div className="text-left">
+          <div className="text-left mt-4">
             <p className="text-xs text-gray-500">Use Code:</p>
             {isExpired ? (
-                 <p className="font-mono text-2xl font-bold tracking-widest text-destructive-foreground bg-destructive rounded-md px-3 py-1 inline-block">
+                 <div className="font-mono text-2xl font-bold tracking-widest text-destructive-foreground bg-destructive rounded-md px-4 py-1 inline-block">
                     EXPIRED
-                </p>
+                </div>
             ) : (
-                 <p className="font-mono text-2xl font-bold tracking-widest bg-gray-700/50 rounded-md px-3 py-1 inline-block border border-gray-600">
+                 <div className="font-mono text-2xl font-bold tracking-widest bg-gray-700/50 rounded-md px-4 py-1 inline-block border border-gray-600">
                     {voucher.code}
-                </p>
+                </div>
             )}
           </div>
         </div>
 
         {/* Right Side / Stub */}
-        <div className="relative bg-gray-950/50 w-28 flex-shrink-0 flex flex-col justify-between items-center text-center p-4">
+        <div className="relative bg-gray-950/50 w-32 flex-shrink-0 flex flex-col justify-between items-center text-center p-4">
             <div 
                 className="absolute top-0 bottom-0 -left-px w-px bg-repeat-y"
                 style={{
@@ -72,10 +72,9 @@ const VoucherSticker = React.forwardRef<HTMLDivElement, { voucher: Voucher, sett
             {settings.logoUrl && (
                 <Image src={settings.logoUrl} alt="Logo" width={48} height={48} className="rounded-full opacity-30" />
             )}
-            <div className="text-xs text-gray-400 [writing-mode:vertical-rl] transform rotate-180 tracking-widest uppercase space-y-2">
-               <span>{useType}</span>
-               <span className="text-gray-600">•</span>
-               <span>{expiryDate}</span>
+            <div className="text-xs text-gray-400 tracking-wider uppercase space-y-1">
+               <p className="font-bold">{useType}</p>
+               <p className="text-gray-500">{expiryDate}</p>
             </div>
         </div>
       </div>
