@@ -56,7 +56,14 @@ let settings: { [key: string]: any } = {
             finance: true,
             players: true,
             ranks: true,
-            config: true,
+            config: {
+                types: true,
+                themes: true,
+                locations: true,
+                gear: true,
+                suppliers: true,
+                vouchers: true,
+            },
             marketing: true,
             settings: true,
             analytics: {
@@ -109,6 +116,10 @@ let vouchers: Voucher[] = [
         isUsed: false,
     }
 ];
+
+// Yoco keys storage - in a real app this would be in a secure database
+let yocoKeys: any = {};
+
 
 // --- Helper Functions ---
 const getNextRankHelper = (currentRankName: string): Rank | null => {
@@ -210,9 +221,7 @@ export const getVouchersForPlayer = async (playerId: string): Promise<Voucher[]>
     return Promise.resolve(vouchers.filter(v => v.playerId === playerId && !v.isUsed));
 };
 
-export const uploadImage = async (file: File, path: string): Promise<string> => {
-    // In this mock environment, we convert the file to a Data URI.
-    // This string can be stored and displayed directly.
+export const uploadImage = async (file: File): Promise<string> => {
     return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result as string);
@@ -636,3 +645,12 @@ export const validateVoucher = async (code: string, playerId?: string): Promise<
 
     return { isValid: true, voucher: voucher };
 };
+
+export const getYocoKeys = async (): Promise<any> => {
+    return Promise.resolve(yocoKeys);
+}
+
+export const saveYocoKeys = async (keys: any) => {
+    yocoKeys = { ...yocoKeys, ...keys };
+    return Promise.resolve();
+}

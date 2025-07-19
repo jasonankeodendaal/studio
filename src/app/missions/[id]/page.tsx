@@ -7,7 +7,7 @@ import Image from "next/image";
 import { useParams, useRouter } from 'next/navigation';
 import type { Mission, Player, RegisteredPlayer, Voucher } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, ArrowLeft, Calendar, MapPin, User, Tag, Shield, Gem, MinusCircle, UserPlus, CheckCircle, Axe, Calculator, Ticket } from "lucide-react";
+import { Loader2, ArrowLeft, Calendar, MapPin, User, Tag, Shield, Gem, MinusCircle, UserPlus, CheckCircle, Axe, Calculator, Ticket, CreditCard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -289,8 +289,8 @@ export default function MissionDetailPage() {
 
                     <Card>
                         <CardHeader>
-                             <CardTitle>Register & Gear Up</CardTitle>
-                             <CardDescription>Select optional rentals and confirm your registration.</CardDescription>
+                             <CardTitle>Register & Pay</CardTitle>
+                             <CardDescription>Select rentals and complete your registration.</CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-4">
                              {hasRentals && !isPlayerRegistered && (
@@ -350,10 +350,16 @@ export default function MissionDetailPage() {
                                     You are Registered
                                 </Button>
                             ) : (
-                                <Button className="w-full" onClick={handleRegister} disabled={isRegistering}>
-                                    {isRegistering ? <Loader2 className="animate-spin" /> : <UserPlus />}
-                                    {isRegistering ? 'Registering...' : 'Confirm Registration'}
-                                </Button>
+                                <div className="space-y-2">
+                                    <Button className="w-full" onClick={handleRegister} disabled={isRegistering}>
+                                        {isRegistering ? <Loader2 className="animate-spin" /> : <UserPlus />}
+                                        {isRegistering ? 'Registering...' : 'Confirm Registration & Pay on Arrival'}
+                                    </Button>
+                                    <Button variant="secondary" className="w-full" onClick={() => toast({ title: "Coming Soon!", description: "Online payments will be available soon."})}>
+                                        <CreditCard />
+                                        Pay Now with Yoco
+                                    </Button>
+                                </div>
                             )}
                         </CardContent>
                     </Card>
@@ -362,5 +368,3 @@ export default function MissionDetailPage() {
         </div>
     )
 }
-
-    
