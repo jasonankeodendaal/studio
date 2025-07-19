@@ -611,29 +611,30 @@ export const deleteSponsor = async (sponsorId: string) => {
     return Promise.resolve();
 };
 
-export const addVoucher = async (voucher: Omit<Voucher, 'id'>, quantity: number = 1): Promise<string> => {
+export const addVoucher = async (voucher: Omit<Voucher, 'id' | 'createdAt' | 'isUsed'>, quantity: number = 1): Promise<string[]> => {
     const baseCode = voucher.code.toUpperCase();
-    
+    const createdIds: string[] = [];
+
     if (quantity === 1) {
         if (vouchers.some(v => v.code === baseCode)) {
-            return Promise.reject(new Error(`Voucher code "${baseCode}" already exists.`));
+            throw new Error(`Voucher code "${baseCode}" already exists.`);
         }
         const newId = `voucher-${Date.now()}`;
         vouchers.unshift({ ...voucher, id: newId, code: baseCode, createdAt: new Date().toISOString(), isUsed: false });
-        return Promise.resolve(newId);
+        createdIds.push(newId);
     } else {
-        // Booklet mode
         for (let i = 1; i <= quantity; i++) {
             const newId = `voucher-${Date.now()}-${i}`;
             const bookletCode = `${baseCode}-${String(i).padStart(3, '0')}`;
             if (vouchers.some(v => v.code === bookletCode)) {
                 // This shouldn't happen if prefixes are unique, but it's a good safeguard.
-                return Promise.reject(new Error(`Voucher code "${bookletCode}" already exists.`));
+                throw new Error(`Voucher code "${bookletCode}" already exists.`);
             }
             vouchers.unshift({ ...voucher, id: newId, code: bookletCode, createdAt: new Date().toISOString(), isUsed: false });
+            createdIds.push(newId);
         }
-        return Promise.resolve("OK"); // Indicate success for multiple vouchers
     }
+    return Promise.resolve(createdIds);
 };
 
 export const deleteVoucher = async (voucherId: string) => {
@@ -676,5 +677,6 @@ export const saveYocoKeys = async (keys: any) => {
     await updateSettings(newSettings);
     return Promise.resolve();
 }
+
 
 
