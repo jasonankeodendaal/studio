@@ -6,7 +6,7 @@ import * as React from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { PlusCircle, Trash2, Ticket, Loader2, Calendar as CalendarIcon, Infinity, Share2, Search, Printer } from "lucide-react";
+import { PlusCircle, Trash2, Ticket, Loader2, Calendar as CalendarIcon, Infinity, Share2, Search, Printer, View } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import type { Player, Voucher } from "@/lib/types";
@@ -20,6 +20,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Switch } from "../ui/switch";
 import { getSettings, getPlayers, redeemVoucher } from "@/services/localDataService";
 import { VoucherStickerDialog } from "./voucher-sticker-dialog";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "../ui/accordion";
 import { VoucherBookletDialog } from "./voucher-booklet-dialog";
 
 
@@ -43,11 +44,12 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
   const [isStickerDialogOpen, setIsStickerDialogOpen] = React.useState(false);
   const [logoDataUri, setLogoDataUri] = React.useState<string | null>(null);
   const [isRaffleMode, setIsRaffleMode] = React.useState(false);
-  const [raffleQuantity, setRaffleQuantity] = React.useState<number>(1);
   const [allVouchers, setAllVouchers] = React.useState(vouchers);
   const [redeemCode, setRedeemCode] = React.useState("");
   const [isRedeeming, setIsRedeeming] = React.useState(false);
   const [newRafflePrice, setNewRafflePrice] = React.useState<number | "">("");
+  const [selectedBooklet, setSelectedBooklet] = React.useState<Voucher[] | null>(null);
+  const [isBookletDialogOpen, setIsBookletDialogOpen] = React.useState(false);
   const { toast } = useToast();
 
   React.useEffect(() => {
@@ -93,7 +95,6 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
     setIsSubmitting(true);
     
     try {
-        const quantity = isRaffleMode ? raffleQuantity : 1;
         await onAdd({
             code: newCode.trim().toUpperCase(),
             discountType: isRaffleMode ? 'fixed' : newDiscountType,
@@ -102,7 +103,7 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
             expiresAt: newExpiresAt ? newExpiresAt.toISOString() : undefined,
             isSingleUse: isRaffleMode ? true : isSingleUse,
             playerId: isRaffleMode ? undefined : assignedPlayerId,
-        }, quantity);
+        });
 
         // Reset form
         setNewCode("");
@@ -113,7 +114,6 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
         setIsSingleUse(true);
         setAssignedPlayerId(undefined);
         setIsRaffleMode(false);
-        setRaffleQuantity(1);
 
     } catch(e) {
         // error toast is handled by the parent
@@ -146,23 +146,40 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
     setIsStickerDialogOpen(true);
   };
   
-  const { standardVouchers, raffleTickets } = React.useMemo(() => {
-    const standards: Voucher[] = [];
-    const raffles: Voucher[] = [];
+  const handlePrintBooklet = (booklet: Voucher[]) => {
+      setSelectedBooklet(booklet);
+      setIsBookletDialogOpen(true);
+  };
+  
+  const groupedVouchers = React.useMemo(() => {
+    const groups: Record<string, Voucher[]> = {};
+    const singles: Voucher[] = [];
 
     allVouchers.forEach(v => {
-      if (!v) return;
-      if (v.price !== undefined && v.price > 0) {
-          raffles.push(v);
+      if (!v || !v.code) return; // Guard against null/undefined vouchers or codes
+      
+      const isBookletVoucher = v.code.includes('-') && !isNaN(Number(v.code.split('-').pop()));
+      
+      if (isBookletVoucher) {
+        const prefix = v.code.substring(0, v.code.lastIndexOf('-'));
+        if (!groups[prefix]) {
+          groups[prefix] = [];
+        }
+        groups[prefix].push(v);
       } else {
-          standards.push(v);
+        singles.push(v);
       }
     });
 
-    return {
-      standardVouchers: standards.sort((a,b) => (b.createdAt || '').localeCompare(a.createdAt || '')),
-      raffleTickets: raffles.sort((a,b) => (b.createdAt || '').localeCompare(a.createdAt || ''))
-    };
+    // Sort booklets by their prefix
+    Object.values(groups).forEach(booklet => booklet.sort((a,b) => a.code.localeCompare(b.code)));
+    const sortedBookletEntries = Object.entries(groups).sort((a,b) => a[0].localeCompare(b[0]));
+    
+    // Sort singles by creation date
+    singles.sort((a,b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+
+    return { singles, booklets: sortedBookletEntries };
+
   }, [allVouchers]);
 
   return (
@@ -193,29 +210,17 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="new-voucher-code">{isRaffleMode ? 'Code Prefix' : 'Voucher Code'}</Label>
+                <Label htmlFor="new-voucher-code">{isRaffleMode ? 'Code Prefix (e.g., RAFFLE-2024)' : 'Voucher Code'}</Label>
                 <Input
                     id="new-voucher-code"
-                    placeholder={isRaffleMode ? "e.g., RAFFLE-2024" : "e.g., NEWPLAYER10"}
+                    placeholder={isRaffleMode ? "RAFFLE-2024" : "e.g., NEWPLAYER10"}
                     value={newCode}
                     onChange={(e) => setNewCode(e.target.value)}
                     disabled={isSubmitting}
                 />
               </div>
-              {isRaffleMode ? (
-                 <div>
-                    <Label htmlFor="raffle-quantity">Quantity (1-100)</Label>
-                    <Input
-                        id="raffle-quantity"
-                        type="number"
-                        min="1"
-                        max="100"
-                        value={raffleQuantity}
-                        onChange={(e) => setRaffleQuantity(Math.max(1, Math.min(100, Number(e.target.value))))}
-                        disabled={isSubmitting}
-                    />
-                </div>
-              ) : (
+              
+              {!isRaffleMode && (
                 <div>
                     <Label htmlFor="new-voucher-expires">Expiry Date (Optional)</Label>
                     <Popover>
@@ -313,7 +318,7 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
            )}
            <Button onClick={handleAddVoucher} className="w-full" disabled={isSubmitting}>
                 {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <PlusCircle />}
-                {isSubmitting ? "Creating..." : isRaffleMode ? `Create ${raffleQuantity} Tickets` : "Create Voucher"}
+                {isSubmitting ? "Creating..." : isRaffleMode ? `Create Ticket` : "Create Voucher"}
             </Button>
         </div>
         
@@ -338,14 +343,13 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
 
         <Separator className="my-6" />
 
-        {/* List of Vouchers */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {/* Column 1: Standard Vouchers */}
+            {/* Individual Vouchers Column */}
             <div className="space-y-3">
-                <h3 className="font-bold text-lg">Standard Vouchers ({standardVouchers.length})</h3>
-                <div className="space-y-2 max-h-96 overflow-y-auto pr-2">
-                    {standardVouchers.length > 0 ? (
-                        standardVouchers.map((voucher) => (
+                <h3 className="font-bold text-lg">Individual Vouchers ({groupedVouchers.singles.length})</h3>
+                 <div className="space-y-2 max-h-96 overflow-y-auto pr-2">
+                    {groupedVouchers.singles.length > 0 ? (
+                        groupedVouchers.singles.map((voucher) => (
                              <div key={voucher.id} className="flex items-center justify-between gap-4 p-2 rounded-md bg-muted/50">
                                 <div className="flex items-center gap-2">
                                    <Ticket className="h-4 w-4 text-muted-foreground" />
@@ -389,51 +393,70 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
                     )}
                 </div>
             </div>
-
-             {/* Column 2: Raffle Tickets */}
+            
+            {/* Voucher Booklets Column */}
             <div className="space-y-3">
-                 <h3 className="font-bold text-lg">Raffle Tickets ({raffleTickets.length})</h3>
-                  <div className="space-y-2 max-h-96 overflow-y-auto pr-2">
-                    {raffleTickets.length > 0 ? (
-                        raffleTickets.map((voucher) => (
-                             <div key={voucher.id} className="flex items-center justify-between gap-4 p-2 rounded-md bg-muted/50">
-                                <div className="flex items-center gap-2">
-                                   <Ticket className="h-4 w-4 text-muted-foreground" />
-                                    <div>
-                                        <p className={cn("font-semibold font-mono text-primary", voucher.isUsed && "line-through text-muted-foreground")}>{voucher.code}</p>
-                                        <p className="text-xs text-muted-foreground">
-                                            {`Price: R${voucher.price}`}
-                                            {' | '}
-                                            {voucher.isUsed ? 'Redeemed' : 'Not Redeemed'}
-                                        </p>
-                                    </div>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    <Button variant="outline" size="xs" onClick={() => handleShareClick(voucher)}>
-                                        <Share2 className="h-3 w-3 mr-1" /> Share
-                                    </Button>
-                                    <AlertDialog>
-                                        <AlertDialogTrigger asChild>
-                                            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0">
-                                                <Trash2 size={16} />
+                <h3 className="font-bold text-lg">Voucher Booklets ({groupedVouchers.booklets.length})</h3>
+                <div className="space-y-2 max-h-96 overflow-y-auto pr-2">
+                     {groupedVouchers.booklets.length > 0 ? (
+                        <Accordion type="single" collapsible className="w-full">
+                           {groupedVouchers.booklets.map(([prefix, bookletVouchers]) => (
+                               <AccordionItem value={prefix} key={prefix} className="border rounded-md mb-2 bg-muted/30">
+                                   <div className="flex items-center justify-between px-4 py-2">
+                                       <AccordionTrigger className="text-base py-0 hover:no-underline flex-grow text-left">
+                                            {prefix} ({bookletVouchers.length} Vouchers)
+                                       </AccordionTrigger>
+                                       <div className="flex items-center gap-2 pl-4">
+                                            <Button variant="outline" size="xs" onClick={(e) => { e.stopPropagation(); handlePrintBooklet(bookletVouchers); }}>
+                                                <Printer className="h-3 w-3 mr-1" /> Print Booklet
                                             </Button>
-                                        </AlertDialogTrigger>
-                                        <AlertDialogContent>
-                                            <AlertDialogHeader>
-                                                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                                                <AlertDialogDescription>This will permanently delete the ticket <span className="font-bold">{voucher.code}</span>.</AlertDialogDescription>
-                                            </AlertDialogHeader>
-                                            <AlertDialogFooter>
-                                                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                                <AlertDialogAction onClick={() => onDelete(voucher.id)}>Delete</AlertDialogAction>
-                                            </AlertDialogFooter>
-                                        </AlertDialogContent>
-                                    </AlertDialog>
-                                </div>
-                            </div>
-                        ))
+                                       </div>
+                                   </div>
+                                   <AccordionContent className="px-2 pb-2">
+                                        <div className="space-y-1 border-t mt-2 pt-2">
+                                            {bookletVouchers.map(voucher => (
+                                                 <div key={voucher.id} className="flex items-center justify-between gap-4 p-2 rounded-md bg-background/50">
+                                                    <div className="flex items-center gap-2">
+                                                        <Ticket className="h-4 w-4 text-muted-foreground" />
+                                                        <div>
+                                                            <p className={cn("font-semibold font-mono text-sm", voucher.isUsed && "line-through text-muted-foreground")}>{voucher.code}</p>
+                                                            <p className="text-xs text-muted-foreground">
+                                                                Status: {voucher.isUsed ? 'Used' : 'Unused'}
+                                                                {voucher.price && ` | Price: R${voucher.price}`}
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                     <div className="flex items-center gap-2">
+                                                        <Button variant="outline" size="xs" onClick={() => handleShareClick(voucher)}>
+                                                            <Share2 className="h-3 w-3 mr-1" /> Share
+                                                        </Button>
+                                                        <AlertDialog>
+                                                            <AlertDialogTrigger asChild>
+                                                                <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0">
+                                                                    <Trash2 size={16} />
+                                                                </Button>
+                                                            </AlertDialogTrigger>
+                                                            <AlertDialogContent>
+                                                                <AlertDialogHeader>
+                                                                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                                    <AlertDialogDescription>This will permanently delete the voucher <span className="font-bold">{voucher.code}</span>.</AlertDialogDescription>
+                                                                </AlertDialogHeader>
+                                                                <AlertDialogFooter>
+                                                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                                    <AlertDialogAction onClick={() => onDelete(voucher.id)}>Delete</AlertDialogAction>
+                                                                </AlertDialogFooter>
+                                                            </AlertDialogContent>
+                                                        </AlertDialog>
+                                                    </div>
+                                                 </div>
+                                            ))}
+                                        </div>
+                                   </AccordionContent>
+                               </AccordionItem>
+                           ))}
+                        </Accordion>
                     ) : (
-                        <p className="text-sm text-muted-foreground text-center py-4">No raffle tickets created.</p>
+                        <p className="text-sm text-muted-foreground text-center py-4">No voucher booklets created.</p>
                     )}
                 </div>
             </div>
@@ -444,6 +467,14 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
             isOpen={isStickerDialogOpen}
             onOpenChange={setIsStickerDialogOpen}
             voucher={selectedVoucher}
+            settings={{...settings, logoUrl: logoDataUri}}
+        />
+      )}
+       {selectedBooklet && (
+         <VoucherBookletDialog
+            isOpen={isBookletDialogOpen}
+            onOpenChange={setIsBookletDialogOpen}
+            vouchers={selectedBooklet}
             settings={{...settings, logoUrl: logoDataUri}}
         />
       )}

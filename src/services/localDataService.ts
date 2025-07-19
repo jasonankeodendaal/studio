@@ -611,31 +611,31 @@ export const deleteSponsor = async (sponsorId: string) => {
     return Promise.resolve();
 };
 
-export const addVoucher = async (voucher: Omit<Voucher, 'id' | 'createdAt' | 'isUsed'>, quantity: number = 1): Promise<string[]> => {
-    const baseCode = voucher.code.toUpperCase();
-    const createdIds: string[] = [];
-    const isRaffle = voucher.price !== undefined;
+export const addVoucher = async (voucher: Omit<Voucher, 'id' | 'createdAt' | 'isUsed'>): Promise<void> => {
+  const isRaffle = voucher.price !== undefined;
+  let finalCode = voucher.code.toUpperCase();
   
-    if (isRaffle) {
-      for (let i = 1; i <= quantity; i++) {
-        const newId = `voucher-${Date.now()}-${i}`;
-        const raffleCode = `${baseCode}-${String(i).padStart(3, '0')}`;
-        if (vouchers.some(v => v.code === raffleCode)) {
-          continue; 
+  if (isRaffle) {
+    const prefix = finalCode;
+    let maxNum = 0;
+    vouchers.forEach(v => {
+      if (v.code.startsWith(prefix + '-')) {
+        const numPart = parseInt(v.code.substring(prefix.length + 1), 10);
+        if (!isNaN(numPart) && numPart > maxNum) {
+          maxNum = numPart;
         }
-        vouchers.unshift({ ...voucher, id: newId, code: raffleCode, createdAt: new Date().toISOString(), isUsed: false });
-        createdIds.push(newId);
       }
-    } else {
-      if (vouchers.some(v => v.code === baseCode)) {
-        throw new Error(`Voucher code "${baseCode}" already exists.`);
-      }
-      const newId = `voucher-${Date.now()}`;
-      vouchers.unshift({ ...voucher, id: newId, code: baseCode, createdAt: new Date().toISOString(), isUsed: false });
-      createdIds.push(newId);
-    }
-    return Promise.resolve(createdIds);
-  };
+    });
+    finalCode = `${prefix}-${String(maxNum + 1).padStart(3, '0')}`;
+  }
+
+  if (vouchers.some(v => v.code === finalCode)) {
+    throw new Error(`Voucher code "${finalCode}" already exists.`);
+  }
+
+  const newId = `voucher-${Date.now()}`;
+  vouchers.unshift({ ...voucher, id: newId, code: finalCode, createdAt: new Date().toISOString(), isUsed: false });
+};
 
 export const deleteVoucher = async (voucherId: string) => {
     vouchers = vouchers.filter(v => v.id !== voucherId);
@@ -677,10 +677,3 @@ export const saveYocoKeys = async (keys: any) => {
     await updateSettings(newSettings);
     return Promise.resolve();
 }
-
-
-
-
-
-
-
