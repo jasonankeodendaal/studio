@@ -14,24 +14,31 @@ import { getMissions } from "@/services/localDataService";
 import { cn } from "@/lib/utils";
 import { AnimatedBackground } from "@/components/background/AnimatedBackground";
 
-const fetcher = () => getMissions();
+const fetcher = () => getMissions(); // This gets only non-deleted missions
 
 export default function MissionsPage() {
-    const { data: missions, error } = useSWR('missions', fetcher, { refreshInterval: 5000 });
-    const dataLoaded = !!missions && !error;
-
-    const upcomingMissions = React.useMemo(() => missions?.filter(m => m.status === 'Upcoming') || [], [missions]);
+    const { data: missions, error, isLoading } = useSWR('missions', fetcher, { refreshInterval: 5000 });
+    
+    const upcomingMissions = React.useMemo(() => missions?.filter(m => m.status === 'Upcoming' && !m.isDeleted) || [], [missions]);
     const featuredMission = upcomingMissions.length > 0 ? upcomingMissions[0] : null;
     const otherMissions = upcomingMissions.slice(1);
 
 
-    if (!dataLoaded) {
+    if (isLoading) {
         return (
             <div className="flex items-center justify-center min-h-screen bg-background">
                 <Loader2 className="h-8 w-8 animate-spin" />
                 <p className="ml-4">Loading missions...</p>
             </div>
         );
+    }
+    
+    if (error) {
+        return (
+             <div className="flex items-center justify-center min-h-screen bg-background">
+                <p className="ml-4 text-destructive">Failed to load missions.</p>
+            </div>
+        )
     }
 
     return (

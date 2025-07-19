@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import AdminClientPage from "./admin-client-page";
-import { getMissions, getPlayers, getMissionTypes, getMissionThemes, getLocations, getRequiredGearItems, getInventory, getBroadcasts, getGeneratedAssets, getSettings, getRanks, getSuppliers, getSponsors, getVouchers } from "@/services/localDataService";
+import { getMissions, getPlayers, getMissionTypes, getMissionThemes, getLocations, getRequiredGearItems, getInventory, getBroadcasts, getGeneratedAssets, getSettings, getRanks, getSuppliers, getSponsors, getVouchers, getAllMissions } from "@/services/localDataService";
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -28,7 +28,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
         sponsors,
         vouchers,
     ] = await Promise.all([
-        getMissions(),
+        getAllMissions(), // Fetch all missions including deleted ones for the recycle bin
         getPlayers(),
         getMissionTypes(),
         getMissionThemes(),
@@ -44,16 +44,11 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
         getVouchers(),
     ]);
     
-    // Filter out deleted missions from being passed to the client initially.
-    // The Recycle Bin will fetch them separately if needed, though for this app structure,
-    // we'll pass all and filter on the client.
-    const allMissions = missions; // The getMissions() now only returns active missions, so we need to get all of them.
-
     return (
         // Pass the fetched data as props to the client component.
         <AdminClientPage 
             initialTab={tab}
-            missions={allMissions}
+            missions={missions}
             players={players}
             missionTypes={missionTypes}
             missionThemes={missionThemes}

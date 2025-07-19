@@ -156,6 +156,10 @@ export const getMissions = async (): Promise<Mission[]> => {
     return Promise.resolve(activeMissions.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime()));
 };
 
+export const getAllMissions = async (): Promise<Mission[]> => {
+    return Promise.resolve(missions.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime()));
+};
+
 export const getMissionById = async (id: string): Promise<Mission | null> => {
     return Promise.resolve(missions.find(m => m.id === id) || null);
 };

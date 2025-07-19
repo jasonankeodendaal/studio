@@ -40,7 +40,7 @@ const fetchDashboardData = async (playerId: string) => {
             voucherData,
         ] = await Promise.all([
             getPlayers(), 
-            getMissions(), 
+            getMissions(), // This now only gets active missions
             getBroadcasts(), 
             getSponsors(), 
             getRanks(), 
@@ -198,7 +198,7 @@ export default function PlayerDashboardPage() {
         }
     }, [router]);
     
-    const { data, error, isLoading } = useSWR(
+    const { data, error, isLoading, mutate } = useSWR(
         loggedInPlayerId ? ['dashboardData', loggedInPlayerId] : null,
         () => fetchDashboardData(loggedInPlayerId!),
         { 
@@ -234,7 +234,7 @@ export default function PlayerDashboardPage() {
     }
     
     const { player, missions, broadcasts, sponsors, ranks, settings, xpLog, playerVouchers } = data;
-    const missionsAttended = missions.filter(m => m.registeredPlayers?.some(rp => rp.id === player.id));
+    const missionsAttended = missions.filter(m => m.registeredPlayers?.some(rp => rp.id === player.id && m.status === 'Completed'));
     const { dashboardVisibility } = settings;
 
     return (
@@ -251,6 +251,10 @@ export default function PlayerDashboardPage() {
                         </Button>
                          <h1 className="font-headline text-3xl md:text-4xl text-white">Player Ops Center</h1>
                     </div>
+                     <Button variant="outline" size="sm" onClick={() => mutate()} disabled={isLoading}>
+                        <RefreshCw className={cn("mr-2 h-4 w-4", isLoading && "animate-spin")} />
+                        Refresh Data
+                    </Button>
                 </header>
 
                 <div className="mb-8">
