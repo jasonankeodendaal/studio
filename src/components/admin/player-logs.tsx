@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import * as React from "react";
@@ -36,6 +35,17 @@ type PlayerLogsProps = {
 };
 
 const PlayerCard = ({ player }: { player: Player }) => {
+    // This check makes the component resilient to partially-formed objects
+    if (!player || !player.id) {
+        return (
+            <Card className="bg-muted/30 flex flex-col animate-pulse">
+                 <CardHeader className="p-4"><div className="w-1/2 h-5 bg-muted rounded-md"></div></CardHeader>
+                 <CardContent className="p-4 flex-grow space-y-3"><div className="w-full h-8 bg-muted rounded-md"></div></CardContent>
+                 <CardFooter className="p-4 pt-0"><div className="w-full h-10 bg-muted rounded-md"></div></CardFooter>
+            </Card>
+        );
+    }
+    
     return (
         <Card className="bg-muted/30 hover:border-primary/50 transition-colors duration-300 flex flex-col">
             <CardHeader className="p-4 relative">
@@ -49,7 +59,9 @@ const PlayerCard = ({ player }: { player: Player }) => {
                     </Badge>
                 </div>
                 <div className="mt-2">
-                    <CardTitle className="font-headline text-lg text-primary">{player.codename}</CardTitle>
+                    <Link href={`/admin/player/${player.id}`} className="hover:underline">
+                        <CardTitle className="font-headline text-lg text-primary">{player.codename}</CardTitle>
+                    </Link>
                     <CardDescription>{player.fullName}</CardDescription>
                 </div>
             </CardHeader>
