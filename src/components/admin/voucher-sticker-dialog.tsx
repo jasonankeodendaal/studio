@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import * as React from "react";
@@ -22,54 +21,62 @@ type VoucherStickerDialogProps = {
 // This is a self-contained component for rendering the sticker visually
 const VoucherSticker = React.forwardRef<HTMLDivElement, { voucher: Voucher, settings: { [key: string]: any } }>(
   ({ voucher, settings }, ref) => {
-    const discount = voucher.discountType === 'fixed'
-      ? `${settings.currencySymbol || 'R'}${voucher.discountValue}`
-      : `${voucher.discountValue}%`;
-
+    const discountValue = voucher.discountValue;
+    const discountType = voucher.discountType === 'fixed' ? settings.currencySymbol || 'R' : '%';
     const isExpired = voucher.expiresAt && new Date(voucher.expiresAt) < new Date();
-    
-    const footerText = [
-        voucher.isSingleUse ? "VALID FOR SINGLE USE" : "MULTI-USE VOUCHER",
-        voucher.expiresAt ? `EXPIRES: ${new Date(voucher.expiresAt).toLocaleDateString('en-CA')}` : null
-    ].filter(Boolean).join(' • ');
-
+    const expiryDate = voucher.expiresAt ? `Expires: ${new Date(voucher.expiresAt).toLocaleDateString('en-CA')}` : 'No Expiry';
+    const useType = voucher.isSingleUse ? "Single-Use" : "Multi-Use";
 
     return (
       <div
         ref={ref}
-        className="w-[400px] bg-[#2C2F33] text-white font-sans flex flex-col justify-between rounded-xl shadow-lg border-2 border-dashed border-gray-500 pb-4"
+        className="w-[450px] font-sans rounded-xl shadow-lg bg-gradient-to-br from-gray-900 to-gray-800 text-white flex overflow-hidden"
       >
-        <div className="flex justify-between items-start p-4">
-          <div className="flex items-center gap-3">
-            {settings.logoUrl && (
-              <Image src={settings.logoUrl} alt="Logo" width={48} height={48} className="rounded-full bg-white p-1" />
-            )}
-            <div>
-              <p className="font-bold text-lg uppercase tracking-wider">{settings.companyName || 'BOSJOL TACTICAL'}</p>
-              <p className="text-xs text-gray-400">Official Field Voucher</p>
+        {/* Left Side */}
+        <div className="flex flex-col justify-between p-6 flex-grow">
+          <div>
+            <div className="flex items-center gap-3 mb-4">
+              {settings.logoUrl && (
+                <Image src={settings.logoUrl} alt="Logo" width={40} height={40} className="rounded-full bg-white p-0.5" />
+              )}
+              <h3 className="font-bold text-base uppercase tracking-wider text-gray-300">{settings.companyName || 'BOSJOL TACTICAL'}</h3>
             </div>
+            <p className="font-mono text-5xl lg:text-6xl font-black text-primary drop-shadow-[0_2px_2px_rgba(0,0,0,0.5)]">
+              {discountValue}<span className="text-3xl">{discountType}</span> OFF
+            </p>
+            <p className="text-gray-400 text-sm mt-1">Your next mission registration</p>
           </div>
-          <div className="text-right">
-            <p className="text-4xl font-black text-yellow-400" style={{ textShadow: '0 2px 2px rgba(0,0,0,0.5)' }}>{discount}</p>
-            <p className="text-lg font-bold -mt-1">OFF</p>
-          </div>
-        </div>
-
-        <div className="text-center my-4">
-          <p className="text-sm text-gray-300">Use code at checkout:</p>
+          <div className="text-left">
+            <p className="text-xs text-gray-500">Use Code:</p>
             {isExpired ? (
-                 <p className="font-mono text-3xl font-bold bg-destructive/50 border border-destructive rounded-md px-4 py-1 inline-block my-1 text-destructive-foreground">
+                 <p className="font-mono text-2xl font-bold tracking-widest text-destructive-foreground bg-destructive rounded-md px-3 py-1 inline-block">
                     EXPIRED
                 </p>
             ) : (
-                <p className="font-mono text-3xl font-bold bg-gray-900/50 border border-gray-600 rounded-md px-4 py-1 inline-block my-1">
+                 <p className="font-mono text-2xl font-bold tracking-widest bg-gray-700/50 rounded-md px-3 py-1 inline-block border border-gray-600">
                     {voucher.code}
                 </p>
             )}
+          </div>
         </div>
 
-        <div className="text-center text-xs text-gray-400 mt-auto pt-2 px-4">
-            <p>{footerText}</p>
+        {/* Right Side / Stub */}
+        <div className="relative bg-gray-950/50 w-28 flex-shrink-0 flex flex-col justify-between items-center text-center p-4">
+            <div 
+                className="absolute top-0 bottom-0 -left-px w-px bg-repeat-y"
+                style={{
+                    backgroundImage: "radial-gradient(circle at center, transparent 3px, #4a5568 3px)",
+                    backgroundSize: "1px 12px"
+                }}
+            />
+            {settings.logoUrl && (
+                <Image src={settings.logoUrl} alt="Logo" width={48} height={48} className="rounded-full opacity-30" />
+            )}
+            <div className="text-xs text-gray-400 [writing-mode:vertical-rl] transform rotate-180 tracking-widest uppercase space-y-2">
+               <span>{useType}</span>
+               <span className="text-gray-600">•</span>
+               <span>{expiryDate}</span>
+            </div>
         </div>
       </div>
     );
