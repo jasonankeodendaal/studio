@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { RankIcon } from "@/components/rank-icon";
-import { LogOut, Shield, Swords, Hash, Loader2, MapPin, History, Trophy, ArrowRight, BarChart, Rss, Gamepad2, Award, Gavel, Gift, Check, Ticket, X } from "lucide-react";
+import { LogOut, Shield, Swords, Hash, Loader2, MapPin, History, Trophy, ArrowRight, BarChart, Rss, Gamepad2, Award, Gavel, Gift, Check, Ticket, X, RefreshCw } from "lucide-react";
 import { getPlayers, getBroadcasts, getSponsors, getMissions, getRanks, getSettings, getMissionLogForPlayer, getVouchersForPlayer } from "@/services/localDataService";
 import { RecentBroadcasts } from "@/components/dashboard/recent-broadcasts";
 import { SponsorBanner } from "@/components/dashboard/sponsor-banner";
@@ -149,6 +149,7 @@ export default function PlayerDashboardPage() {
     const [xpLog, setXpLog] = React.useState<MissionLogEvent[]>([]);
     const [playerVouchers, setPlayerVouchers] = React.useState<Voucher[]>([]);
     const [dataLoaded, setDataLoaded] = React.useState(false);
+    const [isRefreshing, setIsRefreshing] = React.useState(false);
     const [loggedInPlayerId, setLoggedInPlayerId] = React.useState<string | null>(null);
 
     React.useEffect(() => {
@@ -160,18 +161,12 @@ export default function PlayerDashboardPage() {
         }
     }, [router]);
     
-    React.useEffect(() => {
-        if (loggedInPlayerId) {
-            Promise.all([
-                getPlayers(), 
-                getMissions(), 
-                getBroadcasts(), 
-                getSponsors(), 
-                getRanks(), 
-                getSettings(),
-                getMissionLogForPlayer(loggedInPlayerId),
-                getVouchersForPlayer(loggedInPlayerId),
-            ]).then(([
+    const fetchData = React.useCallback(async () => {
+        if (!loggedInPlayerId) return;
+
+        setIsRefreshing(true);
+        try {
+             const [
                 playerData, 
                 missionData, 
                 broadcastData, 
@@ -180,19 +175,40 @@ export default function PlayerDashboardPage() {
                 settingsData,
                 xpLogData,
                 voucherData,
-            ]) => {
-                setPlayers(playerData);
-                setMissions(missionData);
-                setBroadcasts(broadcastData);
-                setSponsors(sponsorData);
-                setRanks(rankData);
-                setSettings(settingsData);
-                setXpLog(xpLogData);
-                setPlayerVouchers(voucherData);
-                setDataLoaded(true);
-            });
+            ] = await Promise.all([
+                getPlayers(), 
+                getMissions(), 
+                getBroadcasts(), 
+                getSponsors(), 
+                getRanks(), 
+                getSettings(),
+                getMissionLogForPlayer(loggedInPlayerId),
+                getVouchersForPlayer(loggedInPlayerId),
+            ]);
+
+            setPlayers(playerData);
+            setMissions(missionData);
+            setBroadcasts(broadcastData);
+            setSponsors(sponsorData);
+            setRanks(rankData);
+            setSettings(settingsData);
+            setXpLog(xpLogData);
+            setPlayerVouchers(voucherData);
+        } catch (error) {
+            console.error("Failed to fetch dashboard data:", error);
+        } finally {
+            setIsRefreshing(false);
+            setDataLoaded(true);
         }
     }, [loggedInPlayerId]);
+
+    React.useEffect(() => {
+        if (loggedInPlayerId) {
+            fetchData(); // Initial fetch
+            const interval = setInterval(fetchData, 5000); // Poll every 5 seconds
+            return () => clearInterval(interval); // Cleanup on unmount
+        }
+    }, [loggedInPlayerId, fetchData]);
 
     const handleLogout = () => {
         sessionStorage.removeItem('loggedInPlayerId');
@@ -230,13 +246,17 @@ export default function PlayerDashboardPage() {
             <AmbientAudioPlayer />
              
             <div className="relative z-10 p-4 md:p-8">
-                <header className="flex justify-between items-center mb-4">
+                <header className="flex justify-between items-start mb-4">
                     <div>
                         <Button variant="outline" size="sm" onClick={handleLogout} className="mb-2">
                             <LogOut />
                             Logout
                         </Button>
                          <h1 className="font-headline text-3xl md:text-4xl text-white">Player Ops Center</h1>
+                    </div>
+                     <div className="flex items-center text-xs text-muted-foreground">
+                        {isRefreshing && <RefreshCw className="h-4 w-4 animate-spin mr-2"/>}
+                        Last updated: {new Date().toLocaleTimeString()}
                     </div>
                 </header>
 
