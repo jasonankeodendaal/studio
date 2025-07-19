@@ -76,7 +76,7 @@ export function SignUpForm({ isOpen, onOpenChange, onPlayerSubmit }: SignUpFormP
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
     
-    let avatarUrl = `https://placehold.co/100x100/555/fff.png?text=${values.codename.charAt(0)}`;
+    let avatarUrl: string | undefined = undefined;
     
     if (values.avatarFile) {
         try {
@@ -100,7 +100,7 @@ export function SignUpForm({ isOpen, onOpenChange, onPlayerSubmit }: SignUpFormP
         playerCode: `${values.codename.slice(0, 4).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`,
         rank: 'Civilian',
         xp: 0,
-        avatar: avatarUrl,
+        avatar: avatarUrl, // Use the uploaded URL or undefined
         status: 'active',
         missionsCompleted: [],
     };

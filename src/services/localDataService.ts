@@ -395,7 +395,13 @@ export const updatePlayerXP = async (playerId: string, xpChange: number) => {
 
 export const addPlayer = async (player: Omit<Player, 'id'>): Promise<string> => {
     const newId = `player-${Date.now()}`;
-    players.push({ ...player, id: newId, missionsAttended: 0, role: 'player' });
+    players.push({ 
+        ...player, 
+        id: newId, 
+        missionsAttended: 0, 
+        role: 'player', 
+        avatar: player.avatar || 'https://placehold.co/100x100.png' 
+    });
     return Promise.resolve(newId);
 };
 
