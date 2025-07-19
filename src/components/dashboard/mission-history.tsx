@@ -33,7 +33,7 @@ export function MissionHistory({ missions }: { missions: Mission[] }) {
                             <li key={mission.id} className="flex items-center justify-between p-3 rounded-md bg-muted/50 transition-colors hover:bg-muted">
                                 <div>
                                     <p className="font-semibold">{mission.name}</p>
-                                    <p className="text-xs text-muted-foreground">{new Date(mission.date).toLocaleDateString()}</p>
+                                    <p className="text-xs text-muted-foreground">{new Date(mission.date).toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
                                 </div>
                                 <Badge variant={getStatusVariant(mission.status)}>{mission.status}</Badge>
                             </li>

@@ -47,7 +47,7 @@ export function RentalHistory({ missions, player }: { missions: Mission[], playe
                             <li key={index} className="flex items-center justify-between p-3 rounded-md bg-muted/50">
                                 <div>
                                     <p className="font-semibold">{rental.item}</p>
-                                    <p className="text-xs text-muted-foreground">{rental.missionName} - {new Date(rental.date).toLocaleDateString()}</p>
+                                    <p className="text-xs text-muted-foreground">{rental.missionName} - {new Date(rental.date).toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
                                 </div>
                                 <span className="font-mono text-sm">R{rental.price}</span>
                             </li>

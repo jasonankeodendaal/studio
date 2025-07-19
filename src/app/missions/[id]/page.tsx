@@ -261,7 +261,7 @@ export default function MissionDetailPage() {
                         </CardHeader>
                         <CardContent className="space-y-6">
                             <InfoItem icon={MapPin} label="Location" value={mission.location} />
-                            <InfoItem icon={Calendar} label="Date" value={new Date(mission.date).toLocaleDateString('en-ZA', { year: 'numeric', month: 'long', day: 'numeric' })} />
+                            <InfoItem icon={Calendar} label="Date" value={new Date(mission.date).toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' })} />
                             <InfoItem icon={User} label="Event Host" value={mission.commander} />
                             <InfoItem icon={Tag} label="Mission Type" value={mission.missionType} />
                             <InfoItem icon={Shield} label="Mission Theme" value={mission.theme} />
