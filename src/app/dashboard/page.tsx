@@ -82,7 +82,7 @@ const PlayerStatsCard = ({ player, ranks, missionsAttendedCount }: { player: Pla
 
 const LoyaltyRewardsCard = ({ player, settings, vouchers }: { player: Player, settings: { [key: string]: any }, vouchers: Voucher[] }) => {
     const { loyaltyEnabled, loyaltyMissions, loyaltyDiscount } = settings;
-    if (!loyaltyEnabled) return null;
+    if (!loyaltyEnabled || !settings?.dashboardVisibility?.player?.loyalty) return null;
 
     const missionsAttended = player.missionsAttended || 0;
     const progress = (missionsAttended % loyaltyMissions);
@@ -195,6 +195,7 @@ export default function PlayerDashboardPage() {
 
     const handleLogout = () => {
         sessionStorage.removeItem('loggedInPlayerId');
+        sessionStorage.removeItem('isSuperAdmin');
         router.push('/');
     };
 
@@ -220,7 +221,7 @@ export default function PlayerDashboardPage() {
     }
     
     const missionsAttended = missions.filter(m => m.registeredPlayers?.some(rp => rp.id === player.id));
-
+    const { dashboardVisibility } = settings;
 
     return (
         <div className="relative min-h-screen bg-background text-foreground">
@@ -253,41 +254,41 @@ export default function PlayerDashboardPage() {
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
                     {/* Left Column: Player Info */}
                     <div className="lg:col-span-1 space-y-8">
-                        <PlayerStatsCard player={player} ranks={ranks} missionsAttendedCount={missionsAttended.length} />
+                        {dashboardVisibility.player.stats && <PlayerStatsCard player={player} ranks={ranks} missionsAttendedCount={missionsAttended.length} />}
                         <LoyaltyRewardsCard player={player} settings={settings} vouchers={playerVouchers} />
                     </div>
 
                     {/* Right Column: Community & Ranks */}
                     <div className="lg:col-span-2 space-y-8">
-                        <Button asChild size="lg" className="w-full h-20 font-headline text-2xl">
+                        {dashboardVisibility.player.missionHub && <Button asChild size="lg" className="w-full h-20 font-headline text-2xl">
                             <Link href="/missions">
                                 <Swords className="mr-4" />
                                 Mission Hub
                             </Link>
-                        </Button>
+                        </Button>}
                        <Tabs defaultValue="history" className="w-full">
                         <TabsList className="grid w-full grid-cols-3">
-                            <TabsTrigger value="history"><History /> My History</TabsTrigger>
-                            <TabsTrigger value="ranks"><Trophy/> Ranks</TabsTrigger>
-                            <TabsTrigger value="broadcasts"><Rss/> Broadcasts</TabsTrigger>
+                            {dashboardVisibility.player.history && <TabsTrigger value="history"><History /> My History</TabsTrigger>}
+                            {dashboardVisibility.player.ranks && <TabsTrigger value="ranks"><Trophy/> Ranks</TabsTrigger>}
+                            {dashboardVisibility.player.broadcasts && <TabsTrigger value="broadcasts"><Rss/> Broadcasts</TabsTrigger>}
                         </TabsList>
 
-                         <TabsContent value="history" className="mt-4 space-y-6">
+                         {dashboardVisibility.player.history && <TabsContent value="history" className="mt-4 space-y-6">
                             <MissionHistory missions={missionsAttended} />
                             <RentalHistory missions={missionsAttended} player={player} />
                             <PlayerXpHistory xpLog={xpLog} />
-                        </TabsContent>
-                        <TabsContent value="ranks" className="mt-4">
+                        </TabsContent>}
+                        {dashboardVisibility.player.ranks && <TabsContent value="ranks" className="mt-4">
                             <RankPromotions />
-                        </TabsContent>
-                        <TabsContent value="broadcasts" className="mt-4">
+                        </TabsContent>}
+                        {dashboardVisibility.player.broadcasts && <TabsContent value="broadcasts" className="mt-4">
                             <RecentBroadcasts broadcasts={broadcasts} />
-                        </TabsContent>
+                        </TabsContent>}
                        </Tabs>
                     </div>
                 </div>
 
-                {settings.universalRules && (
+                {dashboardVisibility.player.universalRules && settings.universalRules && (
                     <Card className="mt-8 bg-black/30 backdrop-blur-sm border-white/20">
                         <CardHeader>
                             <CardTitle className="font-headline text-destructive flex items-center gap-2">

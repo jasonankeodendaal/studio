@@ -72,6 +72,7 @@ export type Player = {
     pin?: string;
     team?: Team;
     missionsAttended?: number;
+    role?: 'player' | 'admin';
 };
 
 export type Rank = {

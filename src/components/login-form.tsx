@@ -44,8 +44,10 @@ export function LoginForm({ players }: { players: Player[] }) {
 
     // Simulate API call and validation
     setTimeout(() => {
+      sessionStorage.removeItem('isSuperAdmin');
       // Admin Login
       if (values.username.toLowerCase() === 'bosjol' && values.password === 'tactical123') {
+        sessionStorage.setItem('isSuperAdmin', 'true');
         router.push('/admin');
         return;
       }
@@ -56,7 +58,13 @@ export function LoginForm({ players }: { players: Player[] }) {
       if (player && player.pin === values.password) {
         // Save player ID to sessionStorage to simulate a session
         sessionStorage.setItem('loggedInPlayerId', player.id);
-        router.push('/dashboard');
+        
+        if (player.role === 'admin') {
+          router.push('/admin');
+        } else {
+          router.push('/dashboard');
+        }
+
       } else {
         toast({
           variant: "destructive",

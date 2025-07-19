@@ -28,6 +28,7 @@ import {
     deleteRequiredGearItem,
     sendBroadcast,
     addPlayer,
+    updatePlayer,
     addInventoryItem,
     updateInventoryItem,
     deleteInventoryItem,
@@ -48,7 +49,7 @@ import { useToast } from "@/hooks/use-toast";
 import { BroadcastForm } from "@/components/admin/broadcast-form";
 import { ManageRequiredGear } from "@/components/admin/manage-required-gear";
 import type { Mission, Player, RequiredGearItem, InventoryItem, Broadcast, GeneratedAsset, Rank, Supplier, Sponsor, Voucher } from "@/lib/types";
-import { ClipboardList, BarChart, Users, Trophy, Settings, Sparkles, LogOut, Package, Euro, Trash2, MapPin, Shirt, Shield, Flag, Library, ImageIcon, Clapperboard, SlidersHorizontal, Building, Save, Tag, Rss, Banknote, HelpCircle, Truck, Info, Handshake, Plus, X, FileText, Gavel, Ticket, Gift, Share2, Upload } from "lucide-react";
+import { ClipboardList, BarChart, Users, Trophy, Settings, Sparkles, LogOut, Package, Euro, Trash2, MapPin, Shirt, Shield, Flag, Library, ImageIcon, Clapperboard, SlidersHorizontal, Building, Save, Tag, Rss, Banknote, HelpCircle, Truck, Info, Handshake, Plus, X, FileText, Gavel, Ticket, Gift, Share2, Upload, UserCog, Palette } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -70,6 +71,7 @@ import { ManageSponsors } from "@/components/admin/manage-sponsors";
 import { InvoiceGenerator } from "@/components/admin/invoice-generator";
 import { ManageVouchers } from "@/components/admin/manage-vouchers";
 import { Switch } from "@/components/ui/switch";
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import {
   Dialog,
   DialogContent,
@@ -202,10 +204,30 @@ export default function AdminClientPage({
   const [isInvoiceGeneratorOpen, setIsInvoiceGeneratorOpen] = React.useState(false);
   const [isAddRankDialogOpen, setIsAddRankDialogOpen] = React.useState(false);
   const [newRankData, setNewRankData] = React.useState({ name: '', xp: 0, imageFile: null as File | null });
+  const [isSuperAdmin, setIsSuperAdmin] = React.useState(false);
 
+  React.useEffect(() => {
+    // Check if logged in as super admin
+    const superAdminLoggedIn = sessionStorage.getItem('isSuperAdmin') === 'true';
+    setIsSuperAdmin(superAdminLoggedIn);
+  }, []);
 
-  const handleSettingsChange = (key: string, value: any) => {
-    setSettings(prev => ({ ...prev, [key]: value }));
+  const handleSettingsChange = (key: string, value: any, nestedKey?: string, subNestedKey?: string) => {
+    setSettings(prev => {
+        if (nestedKey && subNestedKey) {
+            return {
+                ...prev,
+                [nestedKey]: {
+                    ...prev[nestedKey],
+                    [subNestedKey]: {
+                        ...prev[nestedKey][subNestedKey],
+                        [key]: value
+                    }
+                }
+            }
+        }
+        return { ...prev, [key]: value };
+    });
   };
 
   const handleRankChange = (rankId: string, field: 'name' | 'xp' | 'imageUrl', value: string | number) => {
@@ -295,6 +317,26 @@ export default function AdminClientPage({
         setIsSaving(false);
     }
   }
+
+  const handleSetAdmin = async (playerId: string) => {
+    try {
+      await updatePlayer(playerId, { role: 'admin' });
+      setPlayers(prev => prev.map(p => p.id === playerId ? { ...p, role: 'admin' } : p));
+      toast({ title: "Admin Added", description: "Player has been promoted to admin." });
+    } catch (error) {
+      toast({ variant: "destructive", title: "Failed to promote to admin." });
+    }
+  };
+  
+  const handleRemoveAdmin = async (playerId: string) => {
+    try {
+      await updatePlayer(playerId, { role: 'player' });
+      setPlayers(prev => prev.map(p => p.id === playerId ? { ...p, role: 'player' } : p));
+      toast({ title: "Admin Removed", variant: 'destructive' });
+    } catch (error) {
+      toast({ variant: "destructive", title: "Failed to remove admin." });
+    }
+  };
 
 
   const handleSaveChanges = async () => {
@@ -585,7 +627,10 @@ export default function AdminClientPage({
     const deletedMissionTypes = missionTypes.filter(mt => mt.isDeleted);
     const activeMissionThemes = missionThemes.filter(mt => !mt.isDeleted);
     const deletedMissionThemes = missionThemes.filter(mt => mt.isDeleted);
-
+    
+    const { dashboardVisibility } = settings;
+    const adminPlayers = players.filter(p => p.role === 'admin');
+    const regularPlayers = players.filter(p => p.role !== 'admin');
 
   return (
       <>
@@ -618,17 +663,17 @@ export default function AdminClientPage({
               
               <Tabs defaultValue={initialTab} onValueChange={handleTabChange} className="w-full">
                 <TabsList className="hidden md:grid w-full grid-cols-8">
-                  <TabsTrigger value="missions">Missions</TabsTrigger>
-                  <TabsTrigger value="inventory">Inventory</TabsTrigger>
-                  <TabsTrigger value="finance">Finance</TabsTrigger>
-                  <TabsTrigger value="players">Players</TabsTrigger>
-                  <TabsTrigger value="ranks">Ranks</TabsTrigger>
-                  <TabsTrigger value="config">Config</TabsTrigger>
-                  <TabsTrigger value="marketing">Marketing</TabsTrigger>
-                  <TabsTrigger value="settings">Settings</TabsTrigger>
+                  {dashboardVisibility.admin.missions && <TabsTrigger value="missions">Missions</TabsTrigger>}
+                  {dashboardVisibility.admin.inventory && <TabsTrigger value="inventory">Inventory</TabsTrigger>}
+                  {dashboardVisibility.admin.finance && <TabsTrigger value="finance">Finance</TabsTrigger>}
+                  {dashboardVisibility.admin.players && <TabsTrigger value="players">Players</TabsTrigger>}
+                  {dashboardVisibility.admin.ranks && <TabsTrigger value="ranks">Ranks</TabsTrigger>}
+                  {dashboardVisibility.admin.config && <TabsTrigger value="config">Config</TabsTrigger>}
+                  {dashboardVisibility.admin.marketing && <TabsTrigger value="marketing">Marketing</TabsTrigger>}
+                  {dashboardVisibility.admin.settings && <TabsTrigger value="settings">Settings</TabsTrigger>}
                 </TabsList>
                 
-                <TabsContent value="missions" className="mt-6">
+                {dashboardVisibility.admin.missions && <TabsContent value="missions" className="mt-6">
                   <ManageMissions 
                       missions={missions}
                       missionTypes={activeMissionTypes} 
@@ -639,9 +684,9 @@ export default function AdminClientPage({
                       onMissionAdd={handleAddMission}
                       onMissionDelete={handleDeleteMission}
                   />
-                </TabsContent>
+                </TabsContent>}
 
-                <TabsContent value="inventory" className="mt-6">
+                {dashboardVisibility.admin.inventory && <TabsContent value="inventory" className="mt-6">
                   <InventoryPage
                       inventoryItems={inventory}
                       suppliers={suppliers}
@@ -649,22 +694,22 @@ export default function AdminClientPage({
                       onUpdateItem={handleUpdateInventory}
                       onDeleteItem={handleDeleteInventory}
                   />
-                </TabsContent>
+                </TabsContent>}
 
-                <TabsContent value="finance" className="mt-6">
+                {dashboardVisibility.admin.finance && <TabsContent value="finance" className="mt-6">
                     <FinancialAnalytics missions={missions} players={players} />
-                </TabsContent>
+                </TabsContent>}
                 
-                <TabsContent value="players" className="mt-6">
+                {dashboardVisibility.admin.players && <TabsContent value="players" className="mt-6">
                    <PlayerLogs 
                       players={players}
                       onSuspendPlayer={handleSuspendPlayer}
                       onAddPlayer={handleAddPlayer}
                       onPromotePlayer={handlePromotePlayer}
                   />
-                </TabsContent>
+                </TabsContent>}
 
-                <TabsContent value="ranks" className="mt-6">
+                {dashboardVisibility.admin.ranks && <TabsContent value="ranks" className="mt-6">
                   <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
                       <div className="lg:col-span-3">
                           <RankPromotions />
@@ -673,9 +718,9 @@ export default function AdminClientPage({
                           <PlayerLeaderboard players={players} missions={missions} />
                       </div>
                   </div>
-                </TabsContent>
+                </TabsContent>}
 
-                <TabsContent value="config" className="mt-6">
+                {dashboardVisibility.admin.config && <TabsContent value="config" className="mt-6">
                   <div className="space-y-6">
                       <header>
                           <h2 className="font-headline text-3xl font-bold tracking-wider text-white">Configuration</h2>
@@ -763,9 +808,9 @@ export default function AdminClientPage({
                           />
                       </div>
                    </div>
-                </TabsContent>
+                </TabsContent>}
 
-                 <TabsContent value="marketing" className="mt-6">
+                 {dashboardVisibility.admin.marketing && <TabsContent value="marketing" className="mt-6">
                   <div className="space-y-6">
                       <header>
                           <h2 className="font-headline text-3xl font-bold tracking-wider text-white">AI Marketing Toolkit</h2>
@@ -800,9 +845,9 @@ export default function AdminClientPage({
                         </TabsContent>
                       </Tabs>
                     </div>
-                </TabsContent>
+                </TabsContent>}
 
-                <TabsContent value="settings" className="mt-6">
+                {dashboardVisibility.admin.settings && <TabsContent value="settings" className="mt-6">
                   <div className="space-y-6">
                       <header className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                           <div>
@@ -819,6 +864,58 @@ export default function AdminClientPage({
 
                       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                           <div className="lg:col-span-1 space-y-8">
+                               {isSuperAdmin && (
+                                    <SettingsSection title="Admin Management" description="Promote or demote users to admin status." icon={UserCog}>
+                                        <div className="space-y-4">
+                                            <div>
+                                                <Label>Add New Admin</Label>
+                                                <Select onValueChange={handleSetAdmin}>
+                                                    <SelectTrigger><SelectValue placeholder="Select a player to promote..."/></SelectTrigger>
+                                                    <SelectContent>
+                                                        {regularPlayers.map(p => <SelectItem key={p.id} value={p.id}>{p.codename}</SelectItem>)}
+                                                    </SelectContent>
+                                                </Select>
+                                            </div>
+                                            <div>
+                                                <Label>Current Admins</Label>
+                                                <div className="space-y-2 mt-2">
+                                                    {adminPlayers.map(admin => (
+                                                        <div key={admin.id} className="flex justify-between items-center p-2 bg-muted/50 rounded-md">
+                                                            <span className="font-medium">{admin.codename}</span>
+                                                            <Button variant="destructive" size="xs" onClick={() => handleRemoveAdmin(admin.id)}>Remove</Button>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </SettingsSection>
+                                )}
+
+                              <SettingsSection title="Dashboard Customization" description="Toggle visibility of dashboard sections." icon={Palette}>
+                                <Tabs defaultValue="admin">
+                                    <TabsList className="grid w-full grid-cols-2">
+                                        <TabsTrigger value="admin">Admin</TabsTrigger>
+                                        <TabsTrigger value="player">Player</TabsTrigger>
+                                    </TabsList>
+                                    <TabsContent value="admin" className="space-y-2 mt-4">
+                                        {Object.entries(dashboardVisibility.admin).map(([key, value]) => (
+                                            <div key={key} className="flex items-center justify-between p-2 rounded-md border">
+                                                <Label htmlFor={`vis-admin-${key}`} className="capitalize">{key}</Label>
+                                                <Switch id={`vis-admin-${key}`} checked={value} onCheckedChange={(checked) => handleSettingsChange(key, checked, 'dashboardVisibility', 'admin')} />
+                                            </div>
+                                        ))}
+                                    </TabsContent>
+                                    <TabsContent value="player" className="space-y-2 mt-4">
+                                         {Object.entries(dashboardVisibility.player).map(([key, value]) => (
+                                            <div key={key} className="flex items-center justify-between p-2 rounded-md border">
+                                                <Label htmlFor={`vis-player-${key}`} className="capitalize">{key}</Label>
+                                                <Switch id={`vis-player-${key}`} checked={value} onCheckedChange={(checked) => handleSettingsChange(key, checked, 'dashboardVisibility', 'player')} />
+                                            </div>
+                                        ))}
+                                    </TabsContent>
+                                </Tabs>
+                              </SettingsSection>
+                              
                               <SettingsSection title="Company Details" description="Manage your organization's brand and contact information." icon={Building}>
                                   <div className="space-y-4">
                                       <div>
@@ -1119,11 +1216,11 @@ export default function AdminClientPage({
                           </div>
                       </div>
                   </div>
-                </TabsContent>
+                </TabsContent>}
               </Tabs>
           </main>
            <MobileFooterNav 
-              sections={navSections}
+              sections={navSections.filter(section => dashboardVisibility.admin[section.id as keyof typeof dashboardVisibility.admin])}
               activeSection={initialTab}
           />
         </div>

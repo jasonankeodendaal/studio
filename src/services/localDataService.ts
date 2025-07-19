@@ -51,6 +51,27 @@ let settings: { [key: string]: any } = {
     socialWhatsApp: '#',
     socialTwitter: '#',
     socialArena: '#',
+    dashboardVisibility: {
+        admin: {
+            missions: true,
+            inventory: true,
+            finance: true,
+            players: true,
+            ranks: true,
+            config: true,
+            marketing: true,
+            settings: true,
+        },
+        player: {
+            stats: true,
+            loyalty: true,
+            missionHub: true,
+            history: true,
+            ranks: true,
+            broadcasts: true,
+            universalRules: true,
+        }
+    }
 };
 let ranks: Rank[] = mockRanks.map((rank, index) => ({...rank, id: `rank${index}`}));
 let sponsors: Sponsor[] = mockSponsors.map((s, i) => ({ ...s, id: `sponsor_${i}` }));
@@ -189,7 +210,8 @@ export const getVouchersForPlayer = async (playerId: string): Promise<Voucher[]>
 
 export const uploadImage = async (file: File, path: string): Promise<string> => {
     console.log(`Simulating upload for ${file.name} to ${path}`);
-    return Promise.resolve("https://placehold.co/800x600.png");
+    // Create a temporary local URL for the uploaded file to preview it
+    return URL.createObjectURL(file);
 };
 
 export const addMission = async (mission: Omit<Mission, 'id'>): Promise<string> => {
@@ -373,7 +395,7 @@ export const updatePlayerXP = async (playerId: string, xpChange: number) => {
 
 export const addPlayer = async (player: Omit<Player, 'id'>): Promise<string> => {
     const newId = `player-${Date.now()}`;
-    players.push({ ...player, id: newId, missionsAttended: 0 });
+    players.push({ ...player, id: newId, missionsAttended: 0, role: 'player' });
     return Promise.resolve(newId);
 };
 
@@ -416,8 +438,9 @@ export const sendBroadcast = async (message: string) => {
 };
 
 export async function addLocation(location: Omit<LocationType, 'id'>) {
-    locations.push({ ...location, id: `loc-${Date.now()}` });
-    return Promise.resolve();
+    const newId = `loc-${Date.now()}`;
+    locations.push({ ...location, id: newId });
+    return Promise.resolve(newId);
 };
 
 export const deleteLocation = async (locationId: string) => {
@@ -426,8 +449,9 @@ export const deleteLocation = async (locationId: string) => {
 };
 
 export async function addMissionType(missionType: Omit<MissionType, 'id'>) {
-    missionTypes.push({ ...missionType, id: `mt-${Date.now()}` });
-    return Promise.resolve();
+    const newId = `mt-${Date.now()}`;
+    missionTypes.push({ ...missionType, id: newId });
+    return Promise.resolve(newId);
 };
 
 export const updateMissionType = async (typeId: string, data: Partial<MissionType>) => {
@@ -447,8 +471,9 @@ export const deleteMissionType = async (typeId: string, permanent: boolean = fal
 };
 
 export async function addMissionTheme(missionTheme: Omit<Theme, 'id'>) {
-    missionThemes.push({ ...missionTheme, id: `th-${Date.now()}` });
-    return Promise.resolve();
+    const newId = `th-${Date.now()}`;
+    missionThemes.push({ ...missionTheme, id: newId });
+    return Promise.resolve(newId);
 };
 
 export const updateMissionTheme = async (themeId: string, data: Partial<Theme>) => {
@@ -468,8 +493,9 @@ export const deleteMissionTheme = async (themeId: string, permanent: boolean = f
 };
 
 export async function addRequiredGearItem(item: Omit<RequiredGearItem, 'id'>) {
-    requiredGearItems.push({ ...item, id: `rg-${Date.now()}` });
-    return Promise.resolve();
+    const newId = `rg-${Date.now()}`;
+    requiredGearItems.push({ ...item, id: newId });
+    return Promise.resolve(newId);
 };
 
 export const deleteRequiredGearItem = async (itemId: string) => {
