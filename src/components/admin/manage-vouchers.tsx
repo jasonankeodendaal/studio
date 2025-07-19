@@ -50,6 +50,7 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
   const [allVouchers, setAllVouchers] = React.useState(vouchers);
   const [redeemCode, setRedeemCode] = React.useState("");
   const [isRedeeming, setIsRedeeming] = React.useState(false);
+  const [newRafflePrice, setNewRafflePrice] = React.useState<number | "">("");
   const { toast } = useToast();
 
   React.useEffect(() => {
@@ -91,7 +92,7 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
   const isBulkMode = isBookletMode || isRaffleMode;
 
   const handleAddVoucher = async () => {
-    if (!newCode.trim() || (!isRaffleMode && !newDiscountValue) || isSubmitting) {
+    if ((!newCode.trim() || (!isRaffleMode && !newDiscountValue)) || (isRaffleMode && !newRafflePrice) || isSubmitting) {
         toast({variant: "destructive", title: "Missing fields", description: "Please fill in all required fields."})
         return;
     }
@@ -103,6 +104,7 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
             code: newCode.trim().toUpperCase(),
             discountType: isRaffleMode ? 'fixed' : newDiscountType,
             discountValue: isRaffleMode ? 0 : newDiscountValue as number,
+            price: isRaffleMode ? newRafflePrice as number : undefined,
             expiresAt: newExpiresAt ? newExpiresAt.toISOString() : undefined,
             isSingleUse: isBulkMode ? true : isSingleUse,
             playerId: isBulkMode ? undefined : assignedPlayerId,
@@ -112,6 +114,7 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
         setNewCode("");
         setNewDiscountType('fixed');
         setNewDiscountValue("");
+        setNewRafflePrice("");
         setNewExpiresAt(undefined);
         setIsSingleUse(true);
         setAssignedPlayerId(undefined);
@@ -270,7 +273,19 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
                 </div>
               )}
            </div>
-           {!isRaffleMode && (
+           {isRaffleMode ? (
+             <div>
+                <Label htmlFor="new-raffle-price">Raffle Ticket Price (R)</Label>
+                <Input
+                    id="new-raffle-price"
+                    type="number"
+                    placeholder="e.g., 20"
+                    value={newRafflePrice}
+                    onChange={(e) => setNewRafflePrice(Number(e.target.value))}
+                    disabled={isSubmitting}
+                />
+            </div>
+           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <Label htmlFor="new-voucher-type">Discount Type</Label>
@@ -384,7 +399,7 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
                                 <div>
                                     <p className={cn("font-semibold font-mono text-primary", voucher.isUsed && "line-through text-muted-foreground")}>{voucher.code}</p>
                                     <p className="text-xs text-muted-foreground">
-                                        Discount: {voucher.discountType === 'fixed' ? `R${voucher.discountValue}` : `${voucher.discountValue}%`}
+                                        {voucher.price ? `Price: R${voucher.price}` : `Discount: ${voucher.discountType === 'fixed' ? `R${voucher.discountValue}` : `${voucher.discountValue}%`}`}
                                         {' | '}
                                         Use: {voucher.isSingleUse ? (voucher.isUsed ? 'Used' : 'Single Use') : 'Multiple Use'}
                                         {voucher.playerId && ` | For: ${players.find(p => p.id === voucher.playerId)?.codename || 'Unknown Player'}`}
@@ -443,6 +458,7 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
     </>
   );
 }
+
 
 
 
