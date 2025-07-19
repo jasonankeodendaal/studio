@@ -164,9 +164,10 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
     const singles: Voucher[] = [];
 
     allVouchers.forEach(v => {
+      if (!v) return;
       const match = v.code.match(/^(.*)-(\d{3})$/);
       // A booklet is defined as having a prefix and more than one voucher with that prefix
-      if (match && allVouchers.filter(other => other.code.startsWith(match[1] + '-')).length > 1) {
+      if (match && allVouchers.filter(other => other && other.code.startsWith(match[1] + '-')).length > 1) {
         const prefix = match[1];
         if (!groups[prefix]) groups[prefix] = [];
         groups[prefix].push(v);
@@ -182,11 +183,11 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
     
     // Combine into a single list for rendering
     const renderList: (Voucher | { isHeader: true, prefix: string, vouchers: Voucher[] })[] = [];
-    renderList.push(...singles.sort((a,b) => b.createdAt.localeCompare(a.createdAt)));
+    renderList.push(...singles.sort((a,b) => (b.createdAt || '').localeCompare(a.createdAt || '')));
 
     Object.entries(groups).forEach(([prefix, bookletVouchers]) => {
       renderList.push({ isHeader: true, prefix, vouchers: bookletVouchers });
-      renderList.push(...bookletVouchers);
+      // We don't push the individual vouchers here anymore, they are handled by the header
     });
 
     return renderList;
@@ -476,5 +477,6 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
     </>
   );
 }
+
 
 
