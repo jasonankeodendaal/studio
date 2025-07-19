@@ -45,8 +45,19 @@ export default function PlayerClientPage({ player: initialPlayer, missions }: { 
     const [allPlayers, setAllPlayers] = React.useState<Player[]>([]);
 
     React.useEffect(() => {
+        if (!player) {
+            toast({ variant: "destructive", title: "Error", description: "Player not found." });
+            router.push('/admin?tab=players');
+            return;
+        }
+
         getPlayers().then(setAllPlayers);
-        if (player) {
+        getMissionLogForPlayer(player.id).then(setXpLog);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [player, router, toast]);
+
+    React.useEffect(() => {
+        if (player && allPlayers.length > 0) {
             const storedPlayerId = sessionStorage.getItem('loggedInPlayerId');
             if (storedPlayerId === player.id) {
                 setIsOwnProfile(true);
@@ -55,17 +66,8 @@ export default function PlayerClientPage({ player: initialPlayer, missions }: { 
             if(loggedInPlayer?.role === 'admin' || sessionStorage.getItem('isSuperAdmin') === 'true') {
                 setIsAdmin(true);
             }
-
-            getMissionLogForPlayer(player.id).then(setXpLog);
         }
     }, [player, allPlayers]);
-
-    React.useEffect(() => {
-        if (!player) {
-            toast({ variant: "destructive", title: "Error", description: "Player not found." });
-            router.push('/admin?tab=players');
-        }
-    }, [player, router, toast]);
 
     const handleToggleSuspend = async () => {
         if (!player) return;
@@ -86,7 +88,7 @@ export default function PlayerClientPage({ player: initialPlayer, missions }: { 
      const handleEditPlayer = async (updatedPlayerData: Partial<Omit<Player, 'id' | 'avatar'>>, avatarFile?: File) => {
         if (!player) return;
 
-        let finalPlayerData = { ...updatedPlayerData };
+        let finalPlayerData: Partial<Player> = { ...updatedPlayerData };
 
         if (avatarFile) {
             try {
