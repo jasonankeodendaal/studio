@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import * as React from "react";
@@ -30,34 +31,34 @@ const VoucherSticker = React.forwardRef<HTMLDivElement, { voucher: Voucher, sett
     return (
       <div
         ref={ref}
-        className="w-[550px] font-sans rounded-xl shadow-lg bg-gradient-to-br from-gray-900 to-gray-800 text-white flex"
+        className="w-[550px] font-sans rounded-xl shadow-lg bg-gray-900 text-white flex overflow-hidden"
       >
-        {/* Left Side */}
-        <div className="flex flex-col justify-between p-4 flex-grow">
+        {/* Left Side (Light Blue) */}
+        <div className="flex flex-col justify-between p-4 flex-grow bg-gradient-to-br from-cyan-900 via-blue-900 to-cyan-900">
           <div>
             <div className="flex items-center gap-3 mb-1">
               {settings.logoUrl && (
                 <Image src={settings.logoUrl} alt="Logo" width={32} height={32} className="rounded-full bg-white p-0.5" />
               )}
-              <h3 className="font-bold text-sm uppercase tracking-wider text-gray-300">{settings.companyName || 'BOSJOL TACTICAL'}</h3>
+              <h3 className="font-bold text-sm uppercase tracking-wider text-cyan-200">{settings.companyName || 'BOSJOL TACTICAL'}</h3>
             </div>
-             <p className="text-red-500/70 text-[9px] font-mono tracking-widest ml-[44px] -mt-1 mb-2">
+             <p className="text-red-400/70 text-[9px] font-mono tracking-widest ml-[44px] -mt-1 mb-2">
               {voucher.id}
             </p>
-            <p className="text-red-500 font-mono text-5xl font-black drop-shadow-[0_2px_2px_rgba(0,0,0,0.5)]">
-              {discountValue}<span className="text-3xl">{discountType}</span> OFF
+            <p className="text-white font-mono text-5xl font-black drop-shadow-[0_2px_2px_rgba(0,0,0,0.5)]">
+              {discountValue}<span className="text-3xl text-cyan-300">{discountType}</span> OFF
             </p>
-            <p className="text-gray-400 text-sm mt-1">Your next mission registration</p>
+            <p className="text-cyan-200/80 text-sm mt-1">Your next mission registration</p>
           </div>
           <div className="text-left mt-2">
-            <p className="text-xs text-gray-500">Use Code:</p>
-            <div className="flex justify-center">
+            <p className="text-xs text-cyan-300/80">Use Code:</p>
+             <div className="flex justify-center">
                 {isExpired ? (
-                <div className="font-mono text-2xl font-bold tracking-widest text-destructive-foreground bg-destructive rounded-md px-4 py-1 flex items-center justify-center">
+                <div className="font-mono text-2xl font-bold tracking-widest text-destructive-foreground bg-destructive rounded-md px-4 py-2 flex items-center justify-center">
                     EXPIRED
                 </div>
                 ) : (
-                <div className="flex items-center justify-center font-mono text-2xl font-bold tracking-widest rounded-md px-6 py-2 border border-gray-600">
+                <div className="flex items-center justify-center font-mono text-2xl font-bold tracking-widest rounded-md px-6 py-2 border-2 border-dashed border-cyan-400/50">
                     {voucher.code}
                 </div>
                 )}
@@ -65,8 +66,8 @@ const VoucherSticker = React.forwardRef<HTMLDivElement, { voucher: Voucher, sett
           </div>
         </div>
 
-        {/* Right Side / Stub */}
-        <div className="relative w-[120px] flex-shrink-0 flex flex-col justify-between items-center text-center p-3 bg-black/20">
+        {/* Right Side / Stub (Dark Blue) */}
+        <div className="relative w-[150px] flex-shrink-0 flex flex-col justify-between items-center text-center p-3 bg-gradient-to-br from-blue-950 to-slate-900">
             <div 
                 className="absolute top-0 bottom-0 -left-px w-px bg-repeat-y"
                 style={{
@@ -77,10 +78,14 @@ const VoucherSticker = React.forwardRef<HTMLDivElement, { voucher: Voucher, sett
             {settings.logoUrl && (
                 <Image src={settings.logoUrl} alt="Logo" width={40} height={40} className="rounded-full opacity-30" />
             )}
-             <div className="text-[10px] text-gray-400 tracking-wider space-y-1">
-               <p className="text-red-500/50 text-[8px] font-mono">{voucher.id}</p>
+             <div className="text-center text-blue-200">
+                <p className="font-bold text-lg">{voucher.discountValue}{discountType} OFF</p>
+                <p className="text-xs font-mono tracking-wider">{voucher.code}</p>
+             </div>
+             <div className="text-[10px] text-blue-300/60 tracking-wider space-y-1">
+               <p className="text-red-400/50 text-[8px] font-mono">{voucher.id}</p>
                <p className="font-bold">{useType}</p>
-               <p className="text-gray-500">{expiryDate}</p>
+               <p>{expiryDate}</p>
             </div>
         </div>
       </div>
@@ -151,3 +156,4 @@ export function VoucherStickerDialog({ isOpen, onOpenChange, voucher, settings }
     </Dialog>
   );
 }
+

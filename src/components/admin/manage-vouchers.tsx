@@ -25,7 +25,7 @@ import { VoucherStickerDialog } from "./voucher-sticker-dialog";
 type ManageVouchersProps = {
   vouchers: Voucher[];
   players: Player[];
-  onAdd: (voucher: Omit<Voucher, 'id' | 'createdAt' | 'isUsed'>) => Promise<void>;
+  onAdd: (voucher: Omit<Voucher, 'id' | 'createdAt' | 'isUsed'>, quantity?: number) => Promise<void>;
   onDelete: (voucherId: string) => Promise<void>;
 };
 
@@ -41,6 +41,8 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
   const [selectedVoucher, setSelectedVoucher] = React.useState<Voucher | null>(null);
   const [isStickerDialogOpen, setIsStickerDialogOpen] = React.useState(false);
   const [logoDataUri, setLogoDataUri] = React.useState<string | null>(null);
+  const [isBookletMode, setIsBookletMode] = React.useState(false);
+  const [bookletQuantity, setBookletQuantity] = React.useState<number>(10);
   const { toast } = useToast();
 
   React.useEffect(() => {
@@ -73,14 +75,15 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
     setIsSubmitting(true);
     
     try {
+        const quantity = isBookletMode ? bookletQuantity : 1;
         await onAdd({
             code: newCode.trim().toUpperCase(),
             discountType: newDiscountType,
             discountValue: newDiscountValue,
             expiresAt: newExpiresAt ? newExpiresAt.toISOString() : undefined,
-            isSingleUse,
-            playerId: assignedPlayerId,
-        });
+            isSingleUse: isBookletMode ? true : isSingleUse,
+            playerId: isBookletMode ? undefined : assignedPlayerId,
+        }, quantity);
 
         // Reset form
         setNewCode("");
@@ -89,6 +92,9 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
         setNewExpiresAt(undefined);
         setIsSingleUse(true);
         setAssignedPlayerId(undefined);
+        setIsBookletMode(false);
+        setBookletQuantity(10);
+
     } catch(e) {
         // error toast is handled by the parent
     } finally {
@@ -111,41 +117,71 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
       </CardHeader>
       <CardContent>
         <div className="space-y-4 p-4 border rounded-md">
+           <div className="flex items-center justify-between rounded-lg border p-3">
+                <Label htmlFor="booklet-mode" className="flex flex-col space-y-1">
+                    <span>Booklet Mode</span>
+                    <span className="font-normal leading-snug text-muted-foreground text-xs">
+                        Generate multiple numbered vouchers (e.g., TICKET-001, TICKET-002).
+                    </span>
+                </Label>
+                <Switch
+                    id="booklet-mode"
+                    checked={isBookletMode}
+                    onCheckedChange={setIsBookletMode}
+                    disabled={isSubmitting}
+                />
+            </div>
+
            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="new-voucher-code">Voucher Code</Label>
+                <Label htmlFor="new-voucher-code">{isBookletMode ? 'Code Prefix' : 'Voucher Code'}</Label>
                 <Input
                     id="new-voucher-code"
-                    placeholder="e.g., NEWPLAYER10"
+                    placeholder={isBookletMode ? "e.g., RAFFLE" : "e.g., NEWPLAYER10"}
                     value={newCode}
                     onChange={(e) => setNewCode(e.target.value)}
                     disabled={isSubmitting}
                 />
               </div>
-              <div>
-                <Label htmlFor="new-voucher-expires">Expiry Date (Optional)</Label>
-                <Popover>
-                    <PopoverTrigger asChild>
-                         <Button
-                            id="new-voucher-expires"
-                            variant={"outline"}
-                            className={cn("w-full justify-start text-left font-normal", !newExpiresAt && "text-muted-foreground")}
-                            disabled={isSubmitting}
-                            >
-                            <CalendarIcon className="mr-2 h-4 w-4" />
-                            {newExpiresAt ? format(newExpiresAt, "PPP") : <span>Pick a date</span>}
-                        </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0">
-                        <Calendar
-                            mode="single"
-                            selected={newExpiresAt}
-                            onSelect={setNewExpiresAt}
-                            initialFocus
-                        />
-                    </PopoverContent>
-                </Popover>
-              </div>
+              {isBookletMode ? (
+                 <div>
+                    <Label htmlFor="booklet-quantity">Quantity (1-100)</Label>
+                    <Input
+                        id="booklet-quantity"
+                        type="number"
+                        min="1"
+                        max="100"
+                        value={bookletQuantity}
+                        onChange={(e) => setBookletQuantity(Math.max(1, Math.min(100, Number(e.target.value))))}
+                        disabled={isSubmitting}
+                    />
+                </div>
+              ) : (
+                <div>
+                    <Label htmlFor="new-voucher-expires">Expiry Date (Optional)</Label>
+                    <Popover>
+                        <PopoverTrigger asChild>
+                            <Button
+                                id="new-voucher-expires"
+                                variant={"outline"}
+                                className={cn("w-full justify-start text-left font-normal", !newExpiresAt && "text-muted-foreground")}
+                                disabled={isSubmitting}
+                                >
+                                <CalendarIcon className="mr-2 h-4 w-4" />
+                                {newExpiresAt ? format(newExpiresAt, "PPP") : <span>Pick a date</span>}
+                            </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0">
+                            <Calendar
+                                mode="single"
+                                selected={newExpiresAt}
+                                onSelect={setNewExpiresAt}
+                                initialFocus
+                            />
+                        </PopoverContent>
+                    </Popover>
+                </div>
+              )}
            </div>
            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
@@ -170,37 +206,41 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
                 />
               </div>
            </div>
-            <div>
-                <Label htmlFor="assign-player">Assign to Player (Optional)</Label>
-                <Select value={assignedPlayerId} onValueChange={setAssignedPlayerId}>
-                    <SelectTrigger id="assign-player">
-                        <SelectValue placeholder="Select a player to assign this voucher to..."/>
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="none">No specific player</SelectItem>
-                        {players.map(p => (
-                            <SelectItem key={p.id} value={p.id}>{p.codename}</SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
-            </div>
-           <div className="flex items-center justify-between rounded-lg border p-3">
-                <Label htmlFor="is-single-use" className="flex flex-col space-y-1">
-                    <span>One-Time Use</span>
-                    <span className="font-normal leading-snug text-muted-foreground text-xs">
-                        If enabled, this voucher can only be used once.
-                    </span>
-                </Label>
-                <Switch
-                    id="is-single-use"
-                    checked={isSingleUse}
-                    onCheckedChange={setIsSingleUse}
-                    disabled={isSubmitting}
-                />
-            </div>
+           {!isBookletMode && (
+            <>
+                <div>
+                    <Label htmlFor="assign-player">Assign to Player (Optional)</Label>
+                    <Select value={assignedPlayerId} onValueChange={setAssignedPlayerId}>
+                        <SelectTrigger id="assign-player">
+                            <SelectValue placeholder="Select a player to assign this voucher to..."/>
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="none">No specific player</SelectItem>
+                            {players.map(p => (
+                                <SelectItem key={p.id} value={p.id}>{p.codename}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                </div>
+                <div className="flex items-center justify-between rounded-lg border p-3">
+                        <Label htmlFor="is-single-use" className="flex flex-col space-y-1">
+                            <span>One-Time Use</span>
+                            <span className="font-normal leading-snug text-muted-foreground text-xs">
+                                If enabled, this voucher can only be used once.
+                            </span>
+                        </Label>
+                        <Switch
+                            id="is-single-use"
+                            checked={isSingleUse}
+                            onCheckedChange={setIsSingleUse}
+                            disabled={isSubmitting}
+                        />
+                    </div>
+            </>
+           )}
            <Button onClick={handleAddVoucher} className="w-full" disabled={isSubmitting}>
                 {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <PlusCircle />}
-                {isSubmitting ? "Creating..." : "Create Voucher"}
+                {isSubmitting ? "Creating..." : isBookletMode ? `Create ${bookletQuantity} Vouchers` : "Create Voucher"}
             </Button>
         </div>
         <Separator className="my-4" />
@@ -266,3 +306,4 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
     </>
   );
 }
+
