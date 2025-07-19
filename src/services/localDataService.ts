@@ -56,14 +56,7 @@ let settings: { [key: string]: any } = {
             finance: true,
             players: true,
             ranks: true,
-            config: {
-                types: true,
-                themes: true,
-                locations: true,
-                gear: true,
-                suppliers: true,
-                vouchers: true,
-            },
+            config: true,
             marketing: true,
             settings: true,
             analytics: {
