@@ -1,5 +1,4 @@
 
-
 'use server';
 
 import type { Broadcast, Mission, Player, Rank, RequiredGearItem, RegisteredPlayer, InventoryItem, RentalRecord, GeneratedAsset, Supplier, Team, Sponsor, Voucher } from "@/lib/types";
@@ -8,13 +7,12 @@ import type { LocationType } from "@/app/admin/admin-client-page";
 import type { MissionLogEvent } from "@/components/admin/mission/mission-log";
 import { ranks as mockRanks, missions as mockMissions, players as mockPlayers, inventory as mockInventory, sponsors as mockSponsors, missionLog as mockMissionLog } from "@/lib/mock-data";
 
-
 // This is a mock data store. In a real application, this would be a database.
 let missions: Mission[] = [...mockMissions];
 let players: Player[] = [...mockPlayers];
 let missionTypes: MissionType[] = [
     { id: 'mt1', name: 'VIP Escort', description: 'Protect a high-value target and get them to the extraction point.', rules: ['VIP has one life.', 'If VIP dies, attackers win.'], xpActions: [{action: 'VIP Reaches Exfil', value: 200}, {action: 'VIP Killed', value: 150}]},
-    { id: 'mt2', name: 'Search & Destroy', description: 'Locate and destroy two enemy objectives.', rules: ['Objectives must be armed for 60 seconds.', 'One life per round.'], xpActions: [{action: 'Planted Bomb', value: 50}, {action: 'Defused Bomb', value: 75}]}
+    { id: 'mt2', name: 'Search & Destroy', description: 'Locate and destroy two enemy objectives.', rules: ['One life per round.'], xpActions: [{action: 'Planted Bomb', value: 50}, {action: 'Defused Bomb', value: 75}]}
 ];
 let missionThemes: Theme[] = [
     { id: 'th1', name: 'Jungle Infiltration', description: 'Dense jungle with limited visibility.', rules: ['Melee kills are silent.'], xpActions: [{action: 'Silent Takedown', value: 25}]},
@@ -220,9 +218,8 @@ export const getVouchersForPlayer = async (playerId: string): Promise<Voucher[]>
 };
 
 export const uploadImage = async (file: File, path: string): Promise<string> => {
-    // In a real app, this would upload to a service like Firebase Storage
-    // For this prototype, we'll convert the file to a Data URI.
-    // This allows the image to be displayed immediately and persists across reloads.
+    // In this mock environment, we convert the file to a Data URI.
+    // This string can be stored and displayed directly.
     return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result as string);
@@ -646,6 +643,3 @@ export const validateVoucher = async (code: string, playerId?: string): Promise<
 
     return { isValid: true, voucher: voucher };
 };
-
-
-    
