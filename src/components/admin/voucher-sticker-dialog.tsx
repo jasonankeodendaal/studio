@@ -37,9 +37,9 @@ const VoucherSticker = React.forwardRef<HTMLDivElement, { voucher: Voucher, sett
     return (
       <div
         ref={ref}
-        className="w-[400px] p-4 bg-[#2C2F33] text-white font-sans flex flex-col justify-between rounded-xl shadow-lg border-2 border-dashed border-gray-500 pb-4"
+        className="w-[400px] bg-[#2C2F33] text-white font-sans flex flex-col justify-between rounded-xl shadow-lg border-2 border-dashed border-gray-500 pb-4"
       >
-        <div className="flex justify-between items-start">
+        <div className="flex justify-between items-start p-4">
           <div className="flex items-center gap-3">
             {settings.logoUrl && (
               <Image src={settings.logoUrl} alt="Logo" width={48} height={48} className="rounded-full bg-white p-1" />
@@ -68,7 +68,7 @@ const VoucherSticker = React.forwardRef<HTMLDivElement, { voucher: Voucher, sett
             )}
         </div>
 
-        <div className="text-center text-xs text-gray-400 mt-auto pt-2">
+        <div className="text-center text-xs text-gray-400 mt-auto pt-2 px-4">
             <p>{footerText}</p>
         </div>
       </div>
