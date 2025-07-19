@@ -22,8 +22,11 @@ type VoucherStickerDialogProps = {
 // This is a self-contained component for rendering the sticker visually
 export const VoucherSticker = React.forwardRef<HTMLDivElement, { voucher: Voucher, settings: { [key: string]: any }, className?: string }>(
   ({ voucher, settings, className }, ref) => {
-    const discountValue = voucher.discountValue;
-    const discountType = voucher.discountType === 'fixed' ? settings.currencySymbol || 'R' : '%';
+    const discountValue = voucher.price || voucher.discountValue;
+    const discountType = voucher.price ? (settings.currencySymbol || 'R') : (voucher.discountType === 'fixed' ? settings.currencySymbol || 'R' : '%');
+    const primaryText = voucher.price ? "RAFFLE TICKET" : `${discountValue}${discountType} OFF`;
+    const subText = voucher.price ? `PRICE: R${voucher.price}` : "Your next mission registration";
+
     const isExpired = voucher.expiresAt && new Date(voucher.expiresAt) < new Date();
     const expiryDate = voucher.expiresAt ? `Expires: ${new Date(voucher.expiresAt).toLocaleDateString('en-CA')}` : 'No Expiry';
     const useType = voucher.isSingleUse ? "Single-Use" : "Multi-Use";
@@ -46,15 +49,13 @@ export const VoucherSticker = React.forwardRef<HTMLDivElement, { voucher: Vouche
               {voucher.id}
             </p>
             <p className="text-white font-mono text-5xl font-black drop-shadow-[0_2px_2px_rgba(0,0,0,0.5)]">
-              {discountValue}<span className="text-3xl text-cyan-300">{discountType}</span> OFF
+              {primaryText}
             </p>
-            <p className="text-cyan-200/80 text-sm mt-1">Your next mission registration</p>
+            <p className="text-cyan-200/80 text-sm mt-1">{subText}</p>
           </div>
           <div className="text-left mt-2 flex justify-center">
-            <div>
-              <p className="text-xs text-cyan-300/80">Use Code:</p>
-              <div className="flex justify-center">
-                  {isExpired ? (
+            <div className="flex items-center justify-center">
+                 {isExpired ? (
                   <div className="font-mono text-2xl font-bold tracking-widest text-destructive-foreground bg-destructive rounded-md px-4 py-2 flex items-center justify-center">
                       EXPIRED
                   </div>
@@ -63,7 +64,6 @@ export const VoucherSticker = React.forwardRef<HTMLDivElement, { voucher: Vouche
                       {voucher.code}
                   </div>
                   )}
-              </div>
             </div>
           </div>
         </div>
@@ -81,7 +81,7 @@ export const VoucherSticker = React.forwardRef<HTMLDivElement, { voucher: Vouche
                 <Image src={settings.logoUrl} alt="Logo" width={40} height={40} className="rounded-full opacity-30" />
             )}
              <div className="text-center text-blue-200">
-                <p className="font-bold text-lg">{voucher.discountValue}{discountType} OFF</p>
+                <p className="font-bold text-lg">{primaryText}</p>
                 <p className="text-xs font-mono tracking-wider">{voucher.code}</p>
              </div>
              <div className="text-[10px] text-blue-300/60 tracking-wider space-y-1">
@@ -158,5 +158,6 @@ export function VoucherStickerDialog({ isOpen, onOpenChange, voucher, settings }
     </Dialog>
   );
 }
+
 
 

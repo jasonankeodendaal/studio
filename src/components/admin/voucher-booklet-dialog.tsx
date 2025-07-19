@@ -58,9 +58,15 @@ export function VoucherBookletDialog({ isOpen, onOpenChange, vouchers, settings 
     const canvasHeight = canvas.height;
     
     const ratio = canvasWidth / canvasHeight;
-    const pdfWidth = pageWidth;
-    const pdfHeight = pdfWidth / ratio;
+    let pdfWidth = pageWidth;
+    let pdfHeight = pdfWidth / ratio;
     
+    // If the content is taller than it is wide, but should be landscape on A4
+    if (pdfHeight > pageHeight) {
+        pdfHeight = pageHeight;
+        pdfWidth = pdfHeight * ratio;
+    }
+
     let heightLeft = pdfHeight;
     let position = 0;
     
@@ -68,7 +74,7 @@ export function VoucherBookletDialog({ isOpen, onOpenChange, vouchers, settings 
     heightLeft -= pageHeight;
     
     while (heightLeft > 0) {
-        position = heightLeft - pdfHeight;
+        position = -pageHeight * (Math.abs(heightLeft / pdfHeight));
         pdf.addPage();
         pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, pdfHeight);
         heightLeft -= pageHeight;
@@ -108,7 +114,7 @@ export function VoucherBookletDialog({ isOpen, onOpenChange, vouchers, settings 
         <div ref={printContainerRef} style={{ position: 'absolute', left: '-9999px', width: '210mm', visibility: 'hidden' }}>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0mm', padding: '5mm' }}>
                 {vouchers.map(v => (
-                    <div key={`print-${v.id}`} style={{ padding: '2mm' }}>
+                    <div key={`print-${v.id}`} style={{ padding: '2mm', boxSizing: 'border-box' }}>
                        <VoucherSticker voucher={v} settings={settings} />
                     </div>
                 ))}
