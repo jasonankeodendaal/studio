@@ -2,6 +2,7 @@
 
 'use server';
 
+import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import type { Broadcast, Mission, Player, Rank, RequiredGearItem, RegisteredPlayer, InventoryItem, RentalRecord, GeneratedAsset, Supplier, Team, Sponsor, Voucher } from "@/lib/types";
 import { MissionType, Theme } from "@/components/admin/manage-mission-types";
 import type { LocationType } from "@/app/admin/admin-client-page";
@@ -219,25 +220,8 @@ export const getVouchersForPlayer = async (playerId: string): Promise<Voucher[]>
     return Promise.resolve(vouchers.filter(v => v.playerId === playerId && !v.isUsed));
 };
 
-// This function converts the uploaded file into a base64 Data URI.
-// This allows the image to be stored as a string and displayed directly,
-// simulating a persistent URL from a real file storage service.
-const fileToDataUri = (file: File): Promise<string> => {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      resolve(reader.result as string);
-    };
-    reader.onerror = (error) => {
-      reject(error);
-    };
-    reader.readAsDataURL(file);
-  });
-};
-
 export const uploadImage = async (file: File, path: string): Promise<string> => {
-    console.log(`Simulating upload for ${file.name} to ${path}`);
-    return fileToDataUri(file);
+    return `https://placehold.co/600x400.png?text=${encodeURIComponent(file.name)}`;
 };
 
 
