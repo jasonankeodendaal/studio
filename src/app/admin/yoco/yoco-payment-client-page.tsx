@@ -9,12 +9,11 @@ import { z } from "zod";
 import { ArrowLeft, CreditCard, Eye, EyeOff, Loader2, Save, Settings, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { saveYocoKeys } from "@/services/localDataService";
-import { AdminBackground } from "@/components/background/AdminBackground";
 
 const yocoKeysSchema = z.object({
     public_key_test: z.string().min(1, "Test Public Key is required."),
@@ -78,7 +77,6 @@ export default function YocoPaymentClientPage({ initialKeys }: { initialKeys: Pa
 
     return (
         <div className="relative flex min-h-screen flex-col bg-black text-foreground">
-            <AdminBackground />
             <main className="relative z-10 p-4 md:p-8">
                  <Button variant="outline" size="sm" onClick={() => router.push('/admin?tab=finance')} className="mb-6">
                     <ArrowLeft />

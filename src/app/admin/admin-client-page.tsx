@@ -66,7 +66,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { ManageSuppliers } from "@/components/admin/manage-suppliers";
 import { PlayerLeaderboard } from "@/components/admin/analytics/player-leaderboard";
 import { FinancialAnalytics } from "@/components/admin/analytics/financial-analytics";
-import { AdminBackground } from "@/components/background/AdminBackground";
 import { ManageSponsors } from "@/components/admin/manage-sponsors";
 import { InvoiceGenerator } from "@/components/admin/invoice-generator";
 import { ManageVouchers } from "@/components/admin/manage-vouchers";
@@ -651,8 +650,7 @@ export default function AdminClientPage({
   return (
       <>
         <div className="relative flex min-h-screen flex-col bg-black text-foreground">
-          <AdminBackground />
-
+          
           <main className="relative z-10 p-4 md:p-8 space-y-8 mb-16 md:mb-0" id="main-content">
               <header className="flex items-center justify-between">
                 <div>
@@ -1291,5 +1289,3 @@ export default function AdminClientPage({
         </Dialog>
       </>
   );
-
-    

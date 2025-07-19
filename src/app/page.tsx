@@ -5,7 +5,6 @@ import * as React from 'react';
 import Image from 'next/image';
 import { LoginForm } from '@/components/login-form';
 import { UserPlus } from 'lucide-react';
-import { AnimatedBackground } from '@/components/background/AnimatedBackground';
 import { SignUpForm } from '@/components/signup-form';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
@@ -35,7 +34,15 @@ export default function Home() {
   return (
     <>
       <main className="relative flex min-h-screen items-center justify-center bg-black p-4">
-        <AnimatedBackground />
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="absolute inset-0 w-full h-full object-cover -z-10 opacity-20"
+          src="https://stream.media.jmp-view.com/645161/oog3qvNxCnoJU3s1CR3Y.mp4"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/80 to-background" />
         <div className="relative z-20 w-full max-w-md overflow-hidden rounded-lg border border-primary/20 shadow-2xl">
           <div className="bg-card/50 p-8 md:p-12 backdrop-blur-sm">
             <div className="flex items-center gap-4 mb-6">
