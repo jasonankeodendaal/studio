@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import * as React from "react";
@@ -263,7 +264,7 @@ export function InvoiceGenerator({ isOpen, onOpenChange, settings }: { isOpen: b
                             <TableRow>
                                 <TableHead className="w-[50%]">Description</TableHead>
                                 <TableHead>QTY</TableHead>
-                                <TableHead>Price</TableHead>
+                                <TableHead>Price (R)</TableHead>
                                 <TableHead>Disc %</TableHead>
                                 <TableHead></TableHead>
                             </TableRow>

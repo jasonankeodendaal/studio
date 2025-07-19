@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -122,7 +123,7 @@ export function RegisteredPlayers({ players, mission, onAssignXpClick, onRegiste
                                         {player.rentals.map(r => <RentalIcon key={r.itemId} name={r.name} />)}
                                     </div>
                                 </TableCell>
-                                 <TableCell className="font-mono">R{player.totalFee}</TableCell>
+                                 <TableCell className="font-mono">R{player.totalFee.toFixed(2)}</TableCell>
                                  <TableCell>
                                     <Badge variant={getPaymentStatusVariant(player.paymentStatus)}>
                                        {player.paymentStatus} ({player.paymentMethod})

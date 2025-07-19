@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import * as React from "react";
@@ -370,7 +371,7 @@ export function AddMissionForm({
                     name="gameFee"
                     render={({ field }) => (
                     <FormItem>
-                        <FormLabel>Game Fee ({defaultSettings.currencySymbol || 'R'})</FormLabel>
+                        <FormLabel>Game Fee (R)</FormLabel>
                         <FormControl>
                         <Input type="number" placeholder="250" {...field} disabled={isLoading} />
                         </FormControl>
@@ -493,7 +494,7 @@ export function AddMissionForm({
                                     name={`availableRentals.${selectedFieldIndex}.price`}
                                     render={({ field }) => (
                                         <FormItem className="mt-2">
-                                            <FormLabel className="text-xs">Mission Rental Price ({defaultSettings.currencySymbol || 'R'})</FormLabel>
+                                            <FormLabel className="text-xs">Mission Rental Price (R)</FormLabel>
                                             <FormControl>
                                                 <div className="relative">
                                                      <DollarSign className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -546,5 +547,3 @@ export function AddMissionForm({
     </Dialog>
   );
 }
-
-    
