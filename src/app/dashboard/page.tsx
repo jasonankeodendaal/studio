@@ -82,7 +82,7 @@ const PlayerStatsCard = ({ player, ranks, missionsAttendedCount }: { player: Pla
 }
 
 const LoyaltyRewardsCard = ({ player, settings, vouchers }: { player: Player, settings: { [key: string]: any }, vouchers: Voucher[] }) => {
-    const { loyaltyEnabled, loyaltyMissions, loyaltyDiscount } = settings;
+    const { loyaltyEnabled, loyaltyMissions, loyaltyDiscount } = settings.loyaltyProgram || {};
     if (!loyaltyEnabled || !settings?.dashboardVisibility?.player?.loyalty) return null;
 
     const missionsAttended = player.missionsAttended || 0;

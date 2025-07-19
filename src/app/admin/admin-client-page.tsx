@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import * as React from "react";
@@ -81,6 +80,7 @@ import {
   DialogClose,
 } from "@/components/ui/dialog";
 import Link from "next/link";
+import { AnimatedBackground } from "../background/AnimatedBackground";
 
 const RandIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg
@@ -619,9 +619,10 @@ export default function AdminClientPage({
     
     const handleAddVoucher = async (voucherData: Omit<Voucher, 'id'>) => {
         try {
-            const newId = await addVoucher(voucherData);
-            setVouchers(prev => [{...voucherData, id: newId}, ...prev]);
-            toast({title: "Voucher Created", description: `Code: ${voucherData.code}`})
+            await addVoucher(voucherData);
+            // Refresh vouchers from source to reflect bulk creation
+            getVouchers().then(setVouchers);
+            toast({title: "Voucher(s) Created", description: `Successfully created voucher(s).`})
         } catch (error: any) {
             toast({variant: "destructive", title: "Failed to create voucher.", description: error.message})
         }
@@ -643,14 +644,14 @@ export default function AdminClientPage({
     const activeMissionThemes = missionThemes.filter(mt => !mt.isDeleted);
     const deletedMissionThemes = missionThemes.filter(mt => mt.isDeleted);
     
-    const { dashboardVisibility } = settings;
+    const { dashboardVisibility, welcomeVoucher, loyaltyProgram } = settings;
     const adminPlayers = players.filter(p => p.role === 'admin');
     const regularPlayers = players.filter(p => p.role !== 'admin');
 
   return (
       <>
-        <div className="relative flex min-h-screen flex-col bg-black text-foreground">
-          
+        <div className="relative flex min-h-screen flex-col" id="admin">
+          <AnimatedBackground />
           <main className="relative z-10 p-4 md:p-8 space-y-8 mb-16 md:mb-0" id="main-content">
               <header className="flex items-center justify-between">
                 <div>
@@ -1018,17 +1019,49 @@ export default function AdminClientPage({
                                           </Label>
                                           <Switch
                                             id="loyaltyEnabled"
-                                            checked={settings.loyaltyEnabled || false}
-                                            onCheckedChange={(checked) => handleSettingsChange('loyaltyEnabled', checked)}
+                                            checked={loyaltyProgram?.enabled || false}
+                                            onCheckedChange={(checked) => handleSettingsChange('enabled', checked, 'loyaltyProgram')}
                                           />
                                       </div>
                                       <div>
                                           <Label htmlFor="loyaltyMissions">Missions to Attend for Reward</Label>
-                                          <Input id="loyaltyMissions" type="number" value={settings.loyaltyMissions || 5} onChange={(e) => handleSettingsChange('loyaltyMissions', Number(e.target.value))} />
+                                          <Input id="loyaltyMissions" type="number" value={loyaltyProgram?.missions || 5} onChange={(e) => handleSettingsChange('missions', Number(e.target.value), 'loyaltyProgram')} />
                                       </div>
                                       <div>
                                           <Label htmlFor="loyaltyDiscount">Reward Discount (%)</Label>
-                                          <Input id="loyaltyDiscount" type="number" value={settings.loyaltyDiscount || 30} onChange={(e) => handleSettingsChange('loyaltyDiscount', Number(e.target.value))} />
+                                          <Input id="loyaltyDiscount" type="number" value={loyaltyProgram?.discount || 30} onChange={(e) => handleSettingsChange('discount', Number(e.target.value), 'loyaltyProgram')} />
+                                      </div>
+                                  </div>
+                              </SettingsSection>
+
+                               <SettingsSection title="New Player Welcome Voucher" description="Automatically give a voucher to new players upon sign-up." icon={Ticket}>
+                                  <div className="space-y-4">
+                                      <div className="flex items-center justify-between rounded-lg border p-3">
+                                          <Label htmlFor="welcomeVoucherEnabled" className="flex flex-col space-y-1">
+                                            <span>Enable Welcome Voucher</span>
+                                            <span className="font-normal leading-snug text-muted-foreground text-xs">
+                                                Turn the automated welcome voucher on or off.
+                                            </span>
+                                          </Label>
+                                          <Switch
+                                            id="welcomeVoucherEnabled"
+                                            checked={welcomeVoucher?.enabled || false}
+                                            onCheckedChange={(checked) => handleSettingsChange('enabled', checked, 'welcomeVoucher')}
+                                          />
+                                      </div>
+                                      <div>
+                                          <Label htmlFor="welcomeDiscountType">Discount Type</Label>
+                                          <Select value={welcomeVoucher?.discountType || 'percentage'} onValueChange={(value) => handleSettingsChange('discountType', value, 'welcomeVoucher')}>
+                                              <SelectTrigger><SelectValue/></SelectTrigger>
+                                              <SelectContent>
+                                                  <SelectItem value="percentage">Percentage (%)</SelectItem>
+                                                  <SelectItem value="fixed">Fixed Amount (R)</SelectItem>
+                                              </SelectContent>
+                                          </Select>
+                                      </div>
+                                      <div>
+                                          <Label htmlFor="welcomeDiscountValue">Discount Value</Label>
+                                          <Input id="welcomeDiscountValue" type="number" value={welcomeVoucher?.discountValue || 15} onChange={(e) => handleSettingsChange('discountValue', Number(e.target.value), 'welcomeVoucher')} />
                                       </div>
                                   </div>
                               </SettingsSection>

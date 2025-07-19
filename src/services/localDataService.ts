@@ -40,9 +40,16 @@ let settings: { [key: string]: any } = {
     defaultGameFee: 250,
     defaultDeathPenalty: 10,
     universalRules: "1. Call your hits.\n2. Do not remove eye protection in designated game zones.\n3. Respect the minimum engagement distance.",
-    loyaltyEnabled: true,
-    loyaltyMissions: 5,
-    loyaltyDiscount: 30,
+    loyaltyProgram: {
+        enabled: true,
+        missions: 5,
+        discount: 30,
+    },
+    welcomeVoucher: {
+        enabled: true,
+        discountType: "percentage",
+        discountValue: 15,
+    },
     socialFacebook: '#',
     socialInstagram: '#',
     socialTikTok: '#',
@@ -368,12 +375,12 @@ export const finalizeScores = async (missionId: string) => {
         const playerIndex = players.findIndex(pl => pl.id === p.id);
         if (playerIndex > -1) {
             players[playerIndex].missionsAttended = (players[playerIndex].missionsAttended || 0) + 1;
-            if(settings.loyaltyEnabled && (players[playerIndex].missionsAttended || 0) % settings.loyaltyMissions === 0) {
+            if(settings.loyaltyProgram?.enabled && (players[playerIndex].missionsAttended || 0) % settings.loyaltyProgram.missions === 0) {
                  const voucherCode = `${players[playerIndex].codename.toUpperCase()}-LOYALTY${players[playerIndex].missionsAttended}`;
                  addVoucher({
                     code: voucherCode,
                     discountType: 'percentage',
-                    discountValue: settings.loyaltyDiscount,
+                    discountValue: settings.loyaltyProgram.discount,
                     isSingleUse: true,
                     isUsed: false,
                     playerId: players[playerIndex].id,
@@ -396,13 +403,26 @@ export const updatePlayerXP = async (playerId: string, xpChange: number) => {
 
 export const addPlayer = async (player: Omit<Player, 'id'>): Promise<string> => {
     const newId = `player-${Date.now()}`;
-    players.push({ 
+    const newPlayer = { 
         ...player, 
         id: newId, 
         missionsAttended: 0, 
-        role: 'player', 
+        role: 'player' as const, 
         avatar: player.avatar || 'https://placehold.co/100x100.png' 
-    });
+    };
+    players.push(newPlayer);
+
+    // Check if welcome voucher is enabled
+    if (settings.welcomeVoucher?.enabled) {
+        await addVoucher({
+            code: `WELCOME-${newPlayer.codename.toUpperCase()}`,
+            discountType: settings.welcomeVoucher.discountType,
+            discountValue: settings.welcomeVoucher.discountValue,
+            isSingleUse: true,
+            playerId: newId,
+        });
+    }
+
     return Promise.resolve(newId);
 };
 
@@ -612,22 +632,7 @@ export const deleteSponsor = async (sponsorId: string) => {
 };
 
 export const addVoucher = async (voucher: Omit<Voucher, 'id' | 'createdAt' | 'isUsed'>): Promise<void> => {
-  const isRaffle = voucher.price !== undefined;
   let finalCode = voucher.code.toUpperCase();
-  
-  if (isRaffle) {
-    const prefix = finalCode;
-    let maxNum = 0;
-    vouchers.forEach(v => {
-      if (v.code.startsWith(prefix + '-')) {
-        const numPart = parseInt(v.code.substring(prefix.length + 1), 10);
-        if (!isNaN(numPart) && numPart > maxNum) {
-          maxNum = numPart;
-        }
-      }
-    });
-    finalCode = `${prefix}-${String(maxNum + 1).padStart(3, '0')}`;
-  }
 
   if (vouchers.some(v => v.code === finalCode)) {
     throw new Error(`Voucher code "${finalCode}" already exists.`);
