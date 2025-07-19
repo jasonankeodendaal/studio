@@ -53,7 +53,6 @@ export default function PlayerClientPage({ player: initialPlayer, missions }: { 
 
         getPlayers().then(setAllPlayers);
         getMissionLogForPlayer(player.id).then(setXpLog);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [player, router, toast]);
 
     React.useEffect(() => {
@@ -90,23 +89,18 @@ export default function PlayerClientPage({ player: initialPlayer, missions }: { 
 
         let finalPlayerData: Partial<Player> = { ...updatedPlayerData };
 
-        if (avatarFile) {
-            try {
+        try {
+            if (avatarFile) {
                 const avatarUrl = await uploadImage(avatarFile, `avatars/${player.id}-${Date.now()}`);
                 finalPlayerData.avatar = avatarUrl;
-            } catch (error) {
-                toast({ variant: "destructive", title: "Image Upload Failed", description: "Could not update profile picture." });
-                return; // Stop if image upload fails
             }
-        }
 
-        try {
             await updatePlayer(player.id, finalPlayerData);
             setPlayer(prev => prev ? { ...prev, ...finalPlayerData } : null);
             toast({ title: "Player Updated", description: "Your details have been saved." });
             setIsEditDialogOpen(false);
         } catch (error) {
-            toast({ variant: "destructive", title: "Error", description: "Failed to update player." });
+            toast({ variant: "destructive", title: "Image Upload Failed", description: "Could not update profile picture." });
         }
     };
     
