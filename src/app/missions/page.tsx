@@ -4,6 +4,7 @@
 import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
+import useSWR from 'swr';
 import type { Mission } from "@/lib/types";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -13,18 +14,13 @@ import { getMissions } from "@/services/localDataService";
 import { cn } from "@/lib/utils";
 import { AnimatedBackground } from "@/components/background/AnimatedBackground";
 
+const fetcher = () => getMissions();
+
 export default function MissionsPage() {
-    const [missions, setMissions] = React.useState<Mission[]>([]);
-    const [dataLoaded, setDataLoaded] = React.useState(false);
+    const { data: missions, error } = useSWR('missions', fetcher, { refreshInterval: 5000 });
+    const dataLoaded = !!missions && !error;
 
-    React.useEffect(() => {
-        getMissions().then(data => {
-            setMissions(data);
-            setDataLoaded(true);
-        });
-    }, []);
-
-    const upcomingMissions = React.useMemo(() => missions.filter(m => m.status === 'Upcoming'), [missions]);
+    const upcomingMissions = React.useMemo(() => missions?.filter(m => m.status === 'Upcoming') || [], [missions]);
     const featuredMission = upcomingMissions.length > 0 ? upcomingMissions[0] : null;
     const otherMissions = upcomingMissions.slice(1);
 

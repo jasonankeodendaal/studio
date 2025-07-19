@@ -5,6 +5,7 @@
 import * as React from "react";
 import Image from "next/image";
 import { useParams, useRouter } from 'next/navigation';
+import useSWR from 'swr';
 import type { Mission, Player, RegisteredPlayer, Voucher } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, ArrowLeft, Calendar, MapPin, User, Tag, Shield, Gem, MinusCircle, UserPlus, CheckCircle, Axe, Calculator, Ticket, CreditCard } from "lucide-react";
@@ -12,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { getMissions, getPlayers, registerPlayer as registerPlayerService, validateVoucher, getYocoKeys } from "@/services/localDataService";
+import { getMissionById, getPlayers, registerPlayer as registerPlayerService, validateVoucher, getYocoKeys } from "@/services/localDataService";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -38,16 +39,21 @@ const RentalItem = ({ name, price }: { name: string, price: number }) => {
     )
 };
 
+const fetcher = async ([missionId, loggedInPlayerId]: [string, string]) => {
+  if (!missionId || !loggedInPlayerId) return null;
+  const [missionData, playersData, yocoData] = await Promise.all([
+    getMissionById(missionId),
+    getPlayers(),
+    getYocoKeys()
+  ]);
+  return { mission: missionData, players: playersData, yocoConfig: yocoData };
+};
 
 export default function MissionDetailPage() {
     const params = useParams();
     const router = useRouter();
     const missionId = params.id as string;
     const { toast } = useToast();
-
-    const [missions, setMissions] = React.useState<Mission[]>([]);
-    const [players, setPlayers] = React.useState<Player[]>([]);
-    const [dataLoaded, setDataLoaded] = React.useState(false);
     const [loggedInPlayerId, setLoggedInPlayerId] = React.useState<string | null>(null);
     const [selectedRentals, setSelectedRentals] = React.useState<Set<string>>(new Set());
     const [isRegistering, setIsRegistering] = React.useState(false);
@@ -55,10 +61,33 @@ export default function MissionDetailPage() {
     const [voucherCode, setVoucherCode] = React.useState("");
     const [appliedVoucher, setAppliedVoucher] = React.useState<Voucher | null>(null);
     const [voucherError, setVoucherError] = React.useState<string | null>(null);
-    const [yocoConfig, setYocoConfig] = React.useState<{ mode?: 'test' | 'live' }>({});
     
-    const mission = React.useMemo(() => missions.find(m => m.id === missionId), [missions, missionId]);
+    React.useEffect(() => {
+        const storedPlayerId = sessionStorage.getItem('loggedInPlayerId');
+        if (storedPlayerId) {
+            setLoggedInPlayerId(storedPlayerId);
+        } else {
+            router.push('/');
+        }
+    }, [router]);
+
+    const { data, error, mutate } = useSWR(
+        missionId && loggedInPlayerId ? [missionId, loggedInPlayerId] : null,
+        fetcher,
+        { refreshInterval: 5000 }
+    );
     
+    const mission = data?.mission;
+    const players = data?.players || [];
+    const yocoConfig = data?.yocoConfig || {};
+
+    React.useEffect(() => {
+        if (data && !mission) {
+            toast({ variant: "destructive", title: "Mission not found" });
+            router.push('/missions');
+        }
+    }, [mission, data, router, toast]);
+
     const baseFee = React.useMemo(() => {
         if (!mission) return 0;
         let fee = mission.gameFee;
@@ -75,8 +104,7 @@ export default function MissionDetailPage() {
             return Math.min(appliedVoucher.discountValue, baseFee);
         }
         if (appliedVoucher.discountType === 'percentage') {
-             // For loyalty vouchers, only discount the game fee
-            if (appliedVoucher.code.includes('-LOYALTY')) {
+             if (appliedVoucher.code.includes('-LOYALTY')) {
                 return (mission?.gameFee || 0) * (appliedVoucher.discountValue / 100);
             }
             return baseFee * (appliedVoucher.discountValue / 100);
@@ -85,35 +113,6 @@ export default function MissionDetailPage() {
     }, [appliedVoucher, baseFee, mission?.gameFee]);
 
     const totalFee = React.useMemo(() => baseFee - discountAmount, [baseFee, discountAmount]);
-
-
-    React.useEffect(() => {
-        const storedPlayerId = sessionStorage.getItem('loggedInPlayerId');
-        if (storedPlayerId) {
-            setLoggedInPlayerId(storedPlayerId);
-        } else {
-            router.push('/');
-        }
-    }, [router]);
-    
-    React.useEffect(() => {
-        if (loggedInPlayerId) {
-            Promise.all([getMissions(), getPlayers(), getYocoKeys()]).then(([missionData, playerData, yocoData]) => {
-                setMissions(missionData);
-                setPlayers(playerData);
-                setYocoConfig(yocoData);
-                setDataLoaded(true);
-            });
-        }
-    }, [loggedInPlayerId]);
-
-
-    React.useEffect(() => {
-        if (dataLoaded && !mission) {
-            toast({ variant: "destructive", title: "Mission not found" });
-            router.push('/missions');
-        }
-    }, [mission, dataLoaded, router, toast]);
 
     const handleRentalToggle = (itemId: string) => {
         setSelectedRentals(prev => {
@@ -164,14 +163,9 @@ export default function MissionDetailPage() {
                 title: "Registration Successful!",
                 description: `You are now registered for ${mission.name}. Payment status: ${paymentStatus}.`,
             });
-            // Manually update state to show immediate feedback
-            setMissions(prevMissions => prevMissions.map(m => 
-                m.id === missionId 
-                ? { ...m, registeredPlayers: [...m.registeredPlayers, newRegistration] }
-                : m
-            ));
-        } catch (error) {
-            toast({ variant: "destructive", title: "Registration Failed", description: "This might be due to low stock on a rental item." });
+            mutate(); // Re-fetch data to update the UI
+        } catch (error: any) {
+            toast({ variant: "destructive", title: "Registration Failed", description: error.message || "This might be due to low stock on a rental item." });
         }
     }
 
@@ -188,12 +182,10 @@ export default function MissionDetailPage() {
         setIsPaying(true);
 
         if (yocoConfig.mode === 'test') {
-            // Simulate test payment
             toast({ title: "Connecting to Yoco Test...", description: "Simulating payment flow." });
             await new Promise(resolve => setTimeout(resolve, 3000));
             await performRegistration('Card', 'Paid');
         } else {
-            // Placeholder for live payment logic
             toast({ title: "Live payments coming soon!", description: "Yoco integration is not yet live." });
         }
         
@@ -201,7 +193,7 @@ export default function MissionDetailPage() {
     }
 
 
-    if (!dataLoaded || !mission || !loggedInPlayerId) {
+    if (!data || !mission || !loggedInPlayerId) {
         return (
             <div className="flex items-center justify-center min-h-screen">
                 <Loader2 className="h-8 w-8 animate-spin" />
@@ -340,7 +332,7 @@ export default function MissionDetailPage() {
                                             onChange={(e) => setVoucherCode(e.target.value.toUpperCase())}
                                             disabled={!!appliedVoucher}
                                         />
-                                        <Button onClick={handleApplyVoucher} disabled={!voucherCode || !!appliedVoucher}>Apply</Button>
+                                        <Button type="button" onClick={handleApplyVoucher} disabled={!voucherCode || !!appliedVoucher}>Apply</Button>
                                     </div>
                                     {voucherError && <p className="text-sm text-destructive">{voucherError}</p>}
                                     {appliedVoucher && (
