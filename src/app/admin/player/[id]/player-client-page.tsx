@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import * as React from "react";
@@ -88,23 +87,32 @@ export default function PlayerClientPage({ player: initialPlayer, missions }: { 
         if (!player) return;
 
         try {
-            let avatarUrl: string | undefined = undefined;
+            let finalAvatarUrl: string | undefined = player.avatar;
+
+            // 1. Isolate Image Upload: Check if a new file is provided.
             if (avatarFile) {
-                avatarUrl = await uploadImage(avatarFile, `avatars/${player.id}-${Date.now()}`);
+                // 2. Upload and Get URL: Upload the image and get the resulting URL.
+                toast({ title: "Uploading image..." });
+                finalAvatarUrl = await uploadImage(avatarFile, `avatars/${player.id}-${Date.now()}`);
             }
 
+            // 3. Update Player Data: Construct the final player data object.
             const finalPlayerData: Partial<Player> = { 
                 ...updatedPlayerData,
-                ...(avatarUrl && { avatar: avatarUrl }),
+                avatar: finalAvatarUrl,
             };
             
+            // 4. Submit Update: Call the service to update the player in the database.
             await updatePlayer(player.id, finalPlayerData);
 
+            // Update local state to reflect changes immediately.
             setPlayer(prev => prev ? { ...prev, ...finalPlayerData } : null);
             toast({ title: "Player Updated", description: "Your details have been saved." });
             setIsEditDialogOpen(false);
+            
         } catch (error) {
-            toast({ variant: "destructive", title: "Image Upload Failed", description: "Could not update profile picture." });
+            console.error("Failed to edit player:", error);
+            toast({ variant: "destructive", title: "Update Failed", description: "Could not save player details." });
         }
     };
     
