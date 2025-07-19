@@ -12,7 +12,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { uploadImage } from "@/services/localDataService";
+import { fileToDataUri } from "@/lib/utils";
 
 export type XPAction = {
   action: string;
@@ -95,7 +95,7 @@ export function ManageMissionTypes({
       setIsUploading(true);
       toast({ title: "Uploading image...", description: "Please wait while the image is being uploaded." });
       try {
-        const imageUrl = await uploadImage(file, `mission-type-images/${file.name}-${Date.now()}`);
+        const imageUrl = await fileToDataUri(file);
         setNewTypeImageUrl(imageUrl);
         toast({ title: "Image Uploaded!", description: "You can now add the mission type." });
       } catch (error) {
@@ -302,3 +302,5 @@ export function ManageMissionTypes({
     </>
   );
 }
+
+    

@@ -221,13 +221,16 @@ export const getVouchersForPlayer = async (playerId: string): Promise<Voucher[]>
     return Promise.resolve(vouchers.filter(v => v.playerId === playerId && !v.isUsed));
 };
 
-export const uploadImage = async (file: File): Promise<string> => {
-    return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result as string);
-        reader.onerror = (error) => reject(error);
-        reader.readAsDataURL(file);
-    });
+// This function is now only a placeholder for where a real backend upload would happen.
+// The data URI conversion is now handled client-side.
+export const uploadImage = async (file: File, path: string): Promise<string> => {
+    // In a real app, this would upload the file to Firebase Storage and return the URL.
+    // For this mock service, we'll continue to use a Data URI, but the conversion
+    // must happen on the client before calling this service.
+    // Since we moved the logic to the client, we'll just return a placeholder.
+    // The client will actually pass the data URI in the `playerData` or `missionData` objects.
+    console.log(`Mock uploading ${file.name} to ${path}`);
+    return Promise.resolve("https://placehold.co/600x400.png");
 };
 
 
@@ -657,3 +660,5 @@ export const saveYocoKeys = async (keys: any) => {
     await updateSettings(newSettings);
     return Promise.resolve();
 }
+
+    

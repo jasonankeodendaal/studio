@@ -11,7 +11,7 @@ import { PlusCircle, Trash2, Link as LinkIcon, Loader2, Edit, X } from "lucide-r
 import type { Supplier } from "@/lib/types";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { uploadImage } from "@/services/localDataService";
+import { fileToDataUri } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import {
   Dialog,
@@ -59,7 +59,7 @@ const AddEditSupplierForm = ({
 
         try {
             if (logoFile) {
-                finalLogoUrl = await uploadImage(logoFile, `suppliers/${name.replace(/\s+/g, '-')}-${Date.now()}`);
+                finalLogoUrl = await fileToDataUri(logoFile);
             }
             
             await onSave({
@@ -242,3 +242,5 @@ export function ManageSuppliers({ suppliers, onAdd, onUpdate, onDelete }: Manage
     </>
   );
 }
+
+    

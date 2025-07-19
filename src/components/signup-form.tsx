@@ -28,7 +28,7 @@ import { Input } from "@/components/ui/input";
 import { Loader2 } from "lucide-react";
 import type { Player } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
-import { uploadImage } from "@/services/localDataService";
+import { fileToDataUri } from "@/lib/utils";
 import { Textarea } from "./ui/textarea";
 
 const formSchema = z.object({
@@ -80,7 +80,7 @@ export function SignUpForm({ isOpen, onOpenChange, onPlayerSubmit }: SignUpFormP
     
     if (values.avatarFile) {
         try {
-            avatarUrl = await uploadImage(values.avatarFile, `avatars/${values.codename.replace(/\s+/g, '-')}-${Date.now()}`);
+            avatarUrl = await fileToDataUri(values.avatarFile);
         } catch (error) {
             toast({
                 variant: "destructive",
@@ -274,3 +274,5 @@ export function SignUpForm({ isOpen, onOpenChange, onPlayerSubmit }: SignUpFormP
     </Dialog>
   );
 }
+
+    

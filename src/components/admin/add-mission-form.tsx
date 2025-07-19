@@ -42,7 +42,8 @@ import type { Mission, RequiredGearItem, InventoryItem } from "@/lib/types";
 import { Textarea } from "@/components/ui/textarea";
 import type { MissionType, Theme } from "./manage-mission-types";
 import { useToast } from "@/hooks/use-toast";
-import { uploadImage, getSettings } from "@/services/localDataService";
+import { getSettings } from "@/services/localDataService";
+import { fileToDataUri } from "@/lib/utils";
 import type { LocationType } from "@/app/admin/admin-client-page";
 import { Switch } from "@/components/ui/switch";
 
@@ -184,7 +185,7 @@ export function AddMissionForm({
     
     if (values.imageFile) {
         try {
-            imageUrl = await uploadImage(values.imageFile, `missions/${values.name.replace(/\s+/g, '-')}-${Date.now()}`);
+            imageUrl = await fileToDataUri(values.imageFile);
         } catch (error) {
             toast({
                 variant: "destructive",
@@ -545,3 +546,5 @@ export function AddMissionForm({
     </Dialog>
   );
 }
+
+    

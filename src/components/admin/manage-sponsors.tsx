@@ -10,7 +10,7 @@ import { PlusCircle, Trash2, Loader2 } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
-import { uploadImage } from "@/services/localDataService";
+import { fileToDataUri } from "@/lib/utils";
 import type { Sponsor } from "@/lib/types";
 import { Textarea } from "../ui/textarea";
 
@@ -47,7 +47,7 @@ export function ManageSponsors({ sponsors, onAdd, onDelete }: ManageSponsorsProp
 
     setIsSubmitting(true);
     try {
-      const logoUrl = await uploadImage(newSponsorLogoFile, `sponsors/${newSponsorName.replace(/\s+/g, '-')}-${Date.now()}`);
+      const logoUrl = await fileToDataUri(newSponsorLogoFile);
       
       const newSponsor: Omit<Sponsor, 'id'> = {
         name: newSponsorName.trim(),
@@ -128,3 +128,5 @@ export function ManageSponsors({ sponsors, onAdd, onDelete }: ManageSponsorsProp
     </div>
   );
 }
+
+    

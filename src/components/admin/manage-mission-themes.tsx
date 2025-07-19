@@ -13,7 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import type { Theme, XPAction } from "./manage-mission-types";
 import { useToast } from "@/hooks/use-toast";
-import { uploadImage } from "@/services/localDataService";
+import { fileToDataUri } from "@/lib/utils";
 
 type ManageMissionThemesProps = {
   missionThemes: Theme[];
@@ -71,7 +71,7 @@ export function ManageMissionThemes({
       setIsUploading(true);
       toast({ title: "Uploading image...", description: "Please wait while the image is being uploaded." });
       try {
-        const imageUrl = await uploadImage(file, `mission-theme-images/${file.name}-${Date.now()}`);
+        const imageUrl = await fileToDataUri(file);
         setNewThemeImageUrl(imageUrl);
         toast({ title: "Image Uploaded!", description: "You can now add the mission theme." });
       } catch (error) {
@@ -282,3 +282,5 @@ export function ManageMissionThemes({
     </>
   );
 }
+
+    

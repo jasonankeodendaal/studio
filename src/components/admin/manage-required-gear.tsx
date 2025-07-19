@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import type { RequiredGearItem } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
-import { uploadImage } from "@/services/localDataService";
+import { fileToDataUri } from "@/lib/utils";
 
 type ManageRequiredGearProps = {
   gearItems: RequiredGearItem[];
@@ -32,7 +32,7 @@ export function ManageRequiredGear({ gearItems, onAdd, onDelete }: ManageRequire
       setIsUploading(true);
       toast({ title: "Uploading image...", description: "Please wait while the image is being uploaded." });
       try {
-        const imageUrl = await uploadImage(file, `gear-images/${file.name}-${Date.now()}`);
+        const imageUrl = await fileToDataUri(file);
         setNewItemImageUrl(imageUrl);
         toast({ title: "Image Uploaded!", description: "You can now add the gear item." });
       } catch (error) {
@@ -135,3 +135,5 @@ export function ManageRequiredGear({ gearItems, onAdd, onDelete }: ManageRequire
     </>
   );
 }
+
+    

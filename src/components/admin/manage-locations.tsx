@@ -10,7 +10,7 @@ import { PlusCircle, Trash2, MapPin, Link as LinkIcon, Loader2 } from "lucide-re
 import type { LocationType } from "@/app/admin/admin-client-page";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { uploadImage } from "@/services/localDataService";
+import { fileToDataUri } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 
 type ManageLocationsProps = {
@@ -42,7 +42,7 @@ export function ManageLocations({ locations, onAdd, onDelete }: ManageLocationsP
 
       try {
         if (newLocationImageFile) {
-            imageUrl = await uploadImage(newLocationImageFile, `locations/${newLocationName.replace(/\s+/g, '-')}-${Date.now()}`);
+            imageUrl = await fileToDataUri(newLocationImageFile);
         }
 
         const newLocation: Omit<LocationType, 'id'> = {
@@ -176,3 +176,5 @@ export function ManageLocations({ locations, onAdd, onDelete }: ManageLocationsP
     </>
   );
 }
+
+    

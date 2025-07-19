@@ -13,7 +13,8 @@ import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import type { Player, Mission, MissionLogEvent } from "@/lib/types";
 import { ranks } from "@/lib/mock-data";
-import { suspendPlayer, updatePlayer, resetPlayerPin, getPlayers, getMissionLogForPlayer, uploadImage } from "@/services/localDataService";
+import { suspendPlayer, updatePlayer, resetPlayerPin, getPlayers, getMissionLogForPlayer } from "@/services/localDataService";
+import { fileToDataUri } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { EditPlayerForm } from "@/components/admin/edit-player-form";
 import { ResetPinDialog } from "@/components/admin/reset-pin-dialog";
@@ -93,7 +94,7 @@ export default function PlayerClientPage({ player: initialPlayer, missions }: { 
             if (avatarFile) {
                 // 2. Upload and Get URL: Upload the image and get the resulting URL.
                 toast({ title: "Uploading image..." });
-                finalAvatarUrl = await uploadImage(avatarFile, `avatars/${player.id}-${Date.now()}`);
+                finalAvatarUrl = await fileToDataUri(avatarFile);
             }
 
             // 3. Update Player Data: Construct the final player data object.
@@ -257,3 +258,5 @@ export default function PlayerClientPage({ player: initialPlayer, missions }: { 
         </>
     );
 }
+
+    

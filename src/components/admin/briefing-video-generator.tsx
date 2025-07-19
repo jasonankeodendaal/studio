@@ -12,17 +12,9 @@ import { Button } from "@/components/ui/button";
 import { Loader2, Clapperboard, Film, Upload } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import type { MissionType } from "./manage-mission-types";
-import { addGeneratedAsset, uploadImage } from "@/services/localDataService";
+import { addGeneratedAsset } from "@/services/localDataService";
+import { fileToDataUri } from "@/lib/utils";
 import { Input } from "../ui/input";
-
-const fileToDataUri = (file: File): Promise<string> => {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result as string);
-      reader.onerror = (error) => reject(error);
-      reader.readAsDataURL(file);
-    });
-};
 
 const formSchema = z.object({
   missionTypeId: z.string().min(1, "Please select a mission type to associate with the video."),
@@ -58,7 +50,7 @@ export function BriefingVideoGenerator({ missionTypes, onAssetGenerated }: { mis
     toast({ title: "Uploading video...", description: "This may take a moment depending on the file size." });
 
     try {
-      const videoUrl = await uploadImage(values.videoFile, `briefing-videos/${values.videoFile.name}-${Date.now()}`);
+      const videoUrl = await fileToDataUri(values.videoFile);
       
       const selectedMissionType = missionTypes.find(mt => mt.id === values.missionTypeId);
 
@@ -162,3 +154,5 @@ export function BriefingVideoGenerator({ missionTypes, onAssetGenerated }: { mis
     </Card>
   );
 }
+
+    
