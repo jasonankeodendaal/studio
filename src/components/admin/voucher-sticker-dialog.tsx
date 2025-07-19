@@ -20,8 +20,8 @@ type VoucherStickerDialogProps = {
 };
 
 // This is a self-contained component for rendering the sticker visually
-const VoucherSticker = React.forwardRef<HTMLDivElement, { voucher: Voucher, settings: { [key: string]: any } }>(
-  ({ voucher, settings }, ref) => {
+export const VoucherSticker = React.forwardRef<HTMLDivElement, { voucher: Voucher, settings: { [key: string]: any }, className?: string }>(
+  ({ voucher, settings, className }, ref) => {
     const discountValue = voucher.discountValue;
     const discountType = voucher.discountType === 'fixed' ? settings.currencySymbol || 'R' : '%';
     const isExpired = voucher.expiresAt && new Date(voucher.expiresAt) < new Date();
@@ -33,7 +33,7 @@ const VoucherSticker = React.forwardRef<HTMLDivElement, { voucher: Voucher, sett
         ref={ref}
         className="w-[550px] font-sans rounded-xl shadow-lg bg-gray-900 text-white flex overflow-hidden"
       >
-        {/* Left Side (Light Blue) */}
+        {/* Left Side (Main) */}
         <div className="flex flex-col justify-between p-4 flex-grow bg-gradient-to-br from-cyan-900 via-blue-900 to-cyan-900">
           <div>
             <div className="flex items-center gap-3 mb-1">
@@ -50,18 +50,20 @@ const VoucherSticker = React.forwardRef<HTMLDivElement, { voucher: Voucher, sett
             </p>
             <p className="text-cyan-200/80 text-sm mt-1">Your next mission registration</p>
           </div>
-          <div className="text-left mt-2">
-            <p className="text-xs text-cyan-300/80">Use Code:</p>
-             <div className="flex justify-center">
-                {isExpired ? (
-                <div className="font-mono text-2xl font-bold tracking-widest text-destructive-foreground bg-destructive rounded-md px-4 py-2 flex items-center justify-center">
-                    EXPIRED
-                </div>
-                ) : (
-                <div className="flex items-center justify-center font-mono text-2xl font-bold tracking-widest rounded-md px-6 py-2 border-2 border-dashed border-cyan-400/50">
-                    {voucher.code}
-                </div>
-                )}
+          <div className="text-left mt-2 flex justify-center">
+            <div>
+              <p className="text-xs text-cyan-300/80">Use Code:</p>
+              <div className="flex justify-center">
+                  {isExpired ? (
+                  <div className="font-mono text-2xl font-bold tracking-widest text-destructive-foreground bg-destructive rounded-md px-4 py-2 flex items-center justify-center">
+                      EXPIRED
+                  </div>
+                  ) : (
+                  <div className="flex items-center justify-center font-mono text-2xl font-bold tracking-widest rounded-md px-6 py-2 border-2 border-dashed border-cyan-400/50">
+                      {voucher.code}
+                  </div>
+                  )}
+              </div>
             </div>
           </div>
         </div>
@@ -156,4 +158,5 @@ export function VoucherStickerDialog({ isOpen, onOpenChange, voucher, settings }
     </Dialog>
   );
 }
+
 

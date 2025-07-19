@@ -652,6 +652,19 @@ export const validateVoucher = async (code: string, playerId?: string): Promise<
     return { isValid: true, voucher: voucher };
 };
 
+export const redeemVoucher = async (code: string): Promise<{ success: boolean; voucher?: Voucher; error?: string }> => {
+    const voucherIndex = vouchers.findIndex(v => v.code === code.toUpperCase());
+
+    if (voucherIndex === -1) return { success: false, error: "Voucher not found." };
+    
+    const voucher = vouchers[voucherIndex];
+    if (voucher.isUsed) return { success: false, error: "This voucher has already been used." };
+    if (voucher.expiresAt && new Date(voucher.expiresAt) < new Date()) return { success: false, error: "This voucher has expired." };
+
+    vouchers[voucherIndex].isUsed = true;
+    return { success: true, voucher: vouchers[voucherIndex] };
+};
+
 export const getYocoKeys = async (): Promise<any> => {
     const storedSettings = await getSettings();
     return Promise.resolve(storedSettings.yoco || {});
@@ -663,4 +676,5 @@ export const saveYocoKeys = async (keys: any) => {
     await updateSettings(newSettings);
     return Promise.resolve();
 }
+
 

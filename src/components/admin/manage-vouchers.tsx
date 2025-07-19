@@ -6,7 +6,7 @@ import * as React from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { PlusCircle, Trash2, Ticket, Loader2, Calendar as CalendarIcon, Infinity, Share2 } from "lucide-react";
+import { PlusCircle, Trash2, Ticket, Loader2, Calendar as CalendarIcon, Infinity, Share2, Search, Printer } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import type { Player, Voucher } from "@/lib/types";
@@ -18,8 +18,9 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Switch } from "../ui/switch";
-import { getSettings, getPlayers } from "@/services/localDataService";
+import { getSettings, getPlayers, redeemVoucher } from "@/services/localDataService";
 import { VoucherStickerDialog } from "./voucher-sticker-dialog";
+import { VoucherBookletDialog } from "./voucher-booklet-dialog";
 
 
 type ManageVouchersProps = {
@@ -39,12 +40,21 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [settings, setSettings] = React.useState<{[key:string]:any}>({});
   const [selectedVoucher, setSelectedVoucher] = React.useState<Voucher | null>(null);
+  const [selectedBooklet, setSelectedBooklet] = React.useState<Voucher[] | null>(null);
   const [isStickerDialogOpen, setIsStickerDialogOpen] = React.useState(false);
+  const [isBookletDialogOpen, setIsBookletDialogOpen] = React.useState(false);
   const [logoDataUri, setLogoDataUri] = React.useState<string | null>(null);
   const [isBookletMode, setIsBookletMode] = React.useState(false);
   const [isRaffleMode, setIsRaffleMode] = React.useState(false);
   const [bookletQuantity, setBookletQuantity] = React.useState<number>(10);
+  const [allVouchers, setAllVouchers] = React.useState(vouchers);
+  const [redeemCode, setRedeemCode] = React.useState("");
+  const [isRedeeming, setIsRedeeming] = React.useState(false);
   const { toast } = useToast();
+
+  React.useEffect(() => {
+    setAllVouchers(vouchers);
+  }, [vouchers]);
 
   React.useEffect(() => {
     getSettings().then(async (s) => {
@@ -116,20 +126,67 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
     }
   };
 
-  const handleShareClick = (voucher: Voucher) => {
-    setSelectedVoucher(voucher);
-    setIsStickerDialogOpen(true);
+  const handleRedeemVoucher = async () => {
+    if (!redeemCode.trim()) return;
+    setIsRedeeming(true);
+    try {
+      const result = await redeemVoucher(redeemCode);
+      if (result.success && result.voucher) {
+        toast({ title: "Voucher Redeemed!", description: `Code ${result.voucher.code} has been marked as used.` });
+        setAllVouchers(prev => prev.map(v => v.id === result.voucher!.id ? { ...v, isUsed: true } : v));
+        setRedeemCode("");
+      } else {
+        toast({ variant: "destructive", title: "Redemption Failed", description: result.error });
+      }
+    } catch (error) {
+      toast({ variant: "destructive", title: "Error", description: "Could not redeem voucher." });
+    } finally {
+      setIsRedeeming(false);
+    }
   };
+
+  const handleShareClick = (voucher: Voucher) => {
+    const codePrefix = voucher.code.split('-').slice(0, -1).join('-');
+    const isBookletVoucher = /-\d{3}$/.test(voucher.code) && allVouchers.some(v => v.code.startsWith(codePrefix) && v.id !== voucher.id);
+
+    if (isBookletVoucher) {
+      const bookletVouchers = allVouchers.filter(v => v.code.startsWith(codePrefix)).sort((a,b) => a.code.localeCompare(b.code));
+      setSelectedBooklet(bookletVouchers);
+      setIsBookletDialogOpen(true);
+    } else {
+      setSelectedVoucher(voucher);
+      setIsStickerDialogOpen(true);
+    }
+  };
+
+  const groupedVouchers = React.useMemo(() => {
+    const groups: { [key: string]: Voucher[] } = {};
+    const singles: Voucher[] = [];
+
+    allVouchers.forEach(v => {
+      const match = v.code.match(/^(.*)-(\d{3})$/);
+      if (match) {
+        const prefix = match[1];
+        if (!groups[prefix]) groups[prefix] = [];
+        groups[prefix].push(v);
+      } else {
+        singles.push(v);
+      }
+    });
+
+    return { groups, singles };
+  }, [allVouchers]);
   
   return (
     <>
       <CardHeader>
         <CardTitle className="font-headline text-destructive">Vouchers & Promotions</CardTitle>
         <CardDescription>
-          Create discount codes for your players. Does not apply to loyalty rewards.
+          Create and manage discount codes, printable booklets, and raffle tickets.
         </CardDescription>
       </CardHeader>
       <CardContent>
+        {/* Creation Form */}
         <div className="space-y-4 p-4 border rounded-md">
            <div className="grid grid-cols-2 gap-4">
                <div className="flex items-center justify-between rounded-lg border p-3">
@@ -275,17 +332,57 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
                 {isSubmitting ? "Creating..." : isBulkMode ? `Create ${bookletQuantity} Vouchers` : "Create Voucher"}
             </Button>
         </div>
-        <Separator className="my-4" />
+        
+        <Separator className="my-6" />
+
+        {/* Redemption Form */}
+        <div className="space-y-4 p-4 border rounded-md">
+           <h3 className="font-semibold text-primary">Manual Voucher Redemption</h3>
+           <div className="flex gap-2">
+            <Input 
+                placeholder="Enter full voucher code to redeem..."
+                value={redeemCode}
+                onChange={(e) => setRedeemCode(e.target.value.toUpperCase())}
+                disabled={isRedeeming}
+            />
+            <Button onClick={handleRedeemVoucher} disabled={isRedeeming || !redeemCode}>
+                {isRedeeming ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Ticket />}
+                Redeem
+            </Button>
+           </div>
+        </div>
+
+        <Separator className="my-6" />
+
+        {/* List of Vouchers */}
         <div className="space-y-3">
-            <h3 className="font-bold text-lg">Active Vouchers</h3>
-            {vouchers.length > 0 ? (
+            <h3 className="font-bold text-lg">Active Vouchers & Booklets</h3>
+            {allVouchers.length > 0 ? (
                  <div className="space-y-2">
-                    {vouchers.map((voucher) => (
+                    {Object.entries(groupedVouchers.groups).map(([prefix, bookletVouchers]) => (
+                        <div key={prefix} className="flex items-center justify-between gap-4 p-2 rounded-md bg-muted/50">
+                            <div className="flex items-center gap-2">
+                                <Ticket className="h-4 w-4 text-muted-foreground" />
+                                <div>
+                                    <p className="font-semibold font-mono text-primary">{prefix}</p>
+                                    <p className="text-xs text-muted-foreground">
+                                        Booklet of {bookletVouchers.length} vouchers
+                                    </p>
+                                </div>
+                            </div>
+                             <div className="flex items-center gap-2">
+                                <Button variant="outline" size="xs" onClick={() => handleShareClick(bookletVouchers[0])}>
+                                    <Printer className="h-3 w-3 mr-1" /> View/Print Booklet
+                                </Button>
+                            </div>
+                        </div>
+                    ))}
+                    {groupedVouchers.singles.map((voucher) => (
                         <div key={voucher.id} className="flex items-center justify-between gap-4 p-2 rounded-md bg-muted/50">
                             <div className="flex items-center gap-2">
                                 <Ticket className="h-4 w-4 text-muted-foreground" />
                                 <div>
-                                    <p className="font-semibold font-mono text-primary">{voucher.code}</p>
+                                    <p className={cn("font-semibold font-mono text-primary", voucher.isUsed && "line-through text-muted-foreground")}>{voucher.code}</p>
                                     <p className="text-xs text-muted-foreground">
                                         Discount: {voucher.discountType === 'fixed' ? `R${voucher.discountValue}` : `${voucher.discountValue}%`}
                                         {' | '}
@@ -335,8 +432,17 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
             settings={{...settings, logoUrl: logoDataUri}}
         />
       )}
+      {selectedBooklet && (
+        <VoucherBookletDialog
+            isOpen={isBookletDialogOpen}
+            onOpenChange={setIsBookletDialogOpen}
+            vouchers={selectedBooklet}
+            settings={{...settings, logoUrl: logoDataUri}}
+        />
+      )}
     </>
   );
 }
+
 
 
