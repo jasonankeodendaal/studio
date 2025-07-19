@@ -145,11 +145,12 @@ export default function PlayerDashboardPage() {
     const [broadcasts, setBroadcasts] = React.useState<Broadcast[]>([]);
     const [sponsors, setSponsors] = React.useState<Sponsor[]>([]);
     const [ranks, setRanks] = React.useState<Rank[]>([]);
-    const [settings, setSettings] = React.useState<{ [key: string]: any }>({});
+    const [settings, setSettings] = React.useState<{ [key: string]: any } | null>(null);
     const [xpLog, setXpLog] = React.useState<MissionLogEvent[]>([]);
     const [playerVouchers, setPlayerVouchers] = React.useState<Voucher[]>([]);
-    const [dataLoaded, setDataLoaded] = React.useState(false);
+    const [isInitialLoad, setIsInitialLoad] = React.useState(true);
     const [isRefreshing, setIsRefreshing] = React.useState(false);
+    const [lastUpdated, setLastUpdated] = React.useState<Date | null>(null);
     const [loggedInPlayerId, setLoggedInPlayerId] = React.useState<string | null>(null);
 
     React.useEffect(() => {
@@ -161,10 +162,13 @@ export default function PlayerDashboardPage() {
         }
     }, [router]);
     
-    const fetchData = React.useCallback(async () => {
+    const fetchData = React.useCallback(async (isManualRefresh = false) => {
         if (!loggedInPlayerId) return;
 
-        setIsRefreshing(true);
+        if (isManualRefresh) {
+            setIsRefreshing(true);
+        }
+
         try {
              const [
                 playerData, 
@@ -194,18 +198,20 @@ export default function PlayerDashboardPage() {
             setSettings(settingsData);
             setXpLog(xpLogData);
             setPlayerVouchers(voucherData);
+            setLastUpdated(new Date());
+
         } catch (error) {
             console.error("Failed to fetch dashboard data:", error);
         } finally {
-            setIsRefreshing(false);
-            setDataLoaded(true);
+            if (isInitialLoad) setIsInitialLoad(false);
+            if (isManualRefresh) setIsRefreshing(false);
         }
-    }, [loggedInPlayerId]);
+    }, [loggedInPlayerId, isInitialLoad]);
 
     React.useEffect(() => {
         if (loggedInPlayerId) {
-            fetchData(); // Initial fetch
-            const interval = setInterval(fetchData, 5000); // Poll every 5 seconds
+            fetchData(true); // Initial fetch with loader
+            const interval = setInterval(() => fetchData(false), 5000); // Poll every 5 seconds without loader
             return () => clearInterval(interval); // Cleanup on unmount
         }
     }, [loggedInPlayerId, fetchData]);
@@ -216,7 +222,7 @@ export default function PlayerDashboardPage() {
         router.push('/');
     };
 
-    if (!dataLoaded || !loggedInPlayerId) {
+    if (isInitialLoad || !settings) {
         return (
              <div className="flex items-center justify-center min-h-screen">
                 <Loader2 className="h-8 w-8 animate-spin" />
@@ -254,10 +260,14 @@ export default function PlayerDashboardPage() {
                         </Button>
                          <h1 className="font-headline text-3xl md:text-4xl text-white">Player Ops Center</h1>
                     </div>
-                     <div className="flex items-center text-xs text-muted-foreground">
-                        {isRefreshing && <RefreshCw className="h-4 w-4 animate-spin mr-2"/>}
-                        Last updated: {new Date().toLocaleTimeString()}
-                    </div>
+                     <div className="flex items-center gap-2">
+                        <Button variant="ghost" size="sm" onClick={() => fetchData(true)} disabled={isRefreshing}>
+                           <RefreshCw className={cn("h-4 w-4", isRefreshing && "animate-spin")} />
+                        </Button>
+                        <div className="text-xs text-muted-foreground hidden sm:block">
+                           {lastUpdated && <>Last updated: {lastUpdated.toLocaleTimeString()}</>}
+                        </div>
+                     </div>
                 </header>
 
                 <div className="mb-8">
@@ -268,7 +278,7 @@ export default function PlayerDashboardPage() {
                     {/* Left Column: Player Info */}
                     <div className="lg:col-span-1 space-y-8">
                         {dashboardVisibility.player.stats && <PlayerStatsCard player={player} ranks={ranks} missionsAttendedCount={missionsAttended.length} />}
-                        <LoyaltyRewardsCard player={player} settings={settings} vouchers={playerVouchers} />
+                        {settings.loyaltyProgram && <LoyaltyRewardsCard player={player} settings={settings} vouchers={playerVouchers} />}
                     </div>
 
                     {/* Right Column: Community & Ranks */}
