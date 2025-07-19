@@ -35,12 +35,15 @@ const VoucherSticker = React.forwardRef<HTMLDivElement, { voucher: Voucher, sett
         {/* Left Side */}
         <div className="flex flex-col justify-between p-6 flex-grow w-[330px]">
           <div>
-            <div className="flex items-center gap-3 mb-4">
+            <div className="flex items-center gap-3 mb-1">
               {settings.logoUrl && (
                 <Image src={settings.logoUrl} alt="Logo" width={40} height={40} className="rounded-full bg-white p-0.5" />
               )}
               <h3 className="font-bold text-base uppercase tracking-wider text-gray-300">{settings.companyName || 'BOSJOL TACTICAL'}</h3>
             </div>
+            <p className="text-red-500/70 text-[10px] font-mono tracking-widest ml-[52px] -mt-1 mb-4">
+              {voucher.id}
+            </p>
             <p className="font-mono text-5xl lg:text-6xl font-black text-primary drop-shadow-[0_2px_2px_rgba(0,0,0,0.5)]">
               {discountValue}<span className="text-3xl">{discountType}</span> OFF
             </p>
@@ -48,7 +51,7 @@ const VoucherSticker = React.forwardRef<HTMLDivElement, { voucher: Voucher, sett
           </div>
           <div className="text-left mt-4">
             <p className="text-xs text-gray-500">Use Code:</p>
-             <div className="flex justify-center">
+            <div className="flex justify-center">
                 {isExpired ? (
                 <div className="font-mono text-2xl font-bold tracking-widest text-destructive-foreground bg-destructive rounded-md px-4 py-1 flex items-center justify-center">
                     EXPIRED
@@ -75,6 +78,7 @@ const VoucherSticker = React.forwardRef<HTMLDivElement, { voucher: Voucher, sett
                 <Image src={settings.logoUrl} alt="Logo" width={48} height={48} className="rounded-full opacity-30" />
             )}
             <div className="text-xs text-gray-400 tracking-wider space-y-1">
+               <p className="text-red-500/50 text-[9px] font-mono">{voucher.id}</p>
                <p className="font-bold">{useType}</p>
                <p className="text-gray-500">{expiryDate}</p>
             </div>
