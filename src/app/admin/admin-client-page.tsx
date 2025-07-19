@@ -80,7 +80,7 @@ import {
   DialogClose,
 } from "@/components/ui/dialog";
 import Link from "next/link";
-import { AnimatedBackground } from "../background/AnimatedBackground";
+import { AnimatedBackground } from "@/components/background/AnimatedBackground";
 
 const RandIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg
@@ -617,12 +617,11 @@ export default function AdminClientPage({
         toast({ title: "Sponsor Removed", variant: "destructive" });
     };
     
-    const handleAddVoucher = async (voucherData: Omit<Voucher, 'id'>) => {
+    const handleAddVoucher = async (voucherData: Omit<Voucher, 'id' | 'createdAt' | 'isUsed'>) => {
         try {
             await addVoucher(voucherData);
-            // Refresh vouchers from source to reflect bulk creation
-            getVouchers().then(setVouchers);
-            toast({title: "Voucher(s) Created", description: `Successfully created voucher(s).`})
+            setVouchers(prev => [{...voucherData, id: `v${Date.now()}`, createdAt: new Date().toISOString(), isUsed: false}, ...prev]);
+            toast({title: "Voucher Created", description: `Successfully created voucher.`})
         } catch (error: any) {
             toast({variant: "destructive", title: "Failed to create voucher.", description: error.message})
         }
@@ -1339,3 +1338,4 @@ export default function AdminClientPage({
   );
 
     
+
