@@ -36,7 +36,6 @@ import {
     updateSettings as updateSettingsService,
     addRank as addRankService,
     updateRank as updateRankService,
-    uploadImage,
     addSupplier,
     updateSupplier,
     deleteSupplier,
@@ -45,6 +44,7 @@ import {
     addVoucher,
     deleteVoucher,
 } from "@/services/localDataService";
+import { fileToDataUri } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { BroadcastForm } from "@/components/admin/broadcast-form";
 import { ManageRequiredGear } from "@/components/admin/manage-required-gear";
@@ -253,7 +253,7 @@ export default function AdminClientPage({
         setIsSaving(true);
         toast({ title: `Uploading image for rank...` });
         try {
-            const imageUrl = await uploadImage(file, `ranks/${rankId}-${Date.now()}`);
+            const imageUrl = await fileToDataUri(file);
             handleRankChange(rankId, 'imageUrl', imageUrl);
             toast({ title: "Image uploaded!", description: "Save changes to apply." });
         } catch (error) {
@@ -296,7 +296,7 @@ export default function AdminClientPage({
         try {
             let imageUrl: string | undefined = undefined;
             if (newRankData.imageFile) {
-                imageUrl = await uploadImage(newRankData.imageFile, `ranks/${newRankData.name}-${Date.now()}`);
+                imageUrl = await fileToDataUri(newRankData.imageFile);
             }
 
             const newRank: Omit<Rank, 'id'> = {
@@ -323,7 +323,7 @@ export default function AdminClientPage({
     setIsSaving(true);
     toast({ title: "Uploading Logo..." });
     try {
-        const imageUrl = await uploadImage(file, `branding/logo-${Date.now()}`);
+        const imageUrl = await fileToDataUri(file);
         handleSettingsChange('logoUrl', imageUrl);
         toast({ title: "Logo Uploaded!", description: "Save changes to apply." });
     } catch (error) {
@@ -1303,3 +1303,7 @@ export default function AdminClientPage({
         </Dialog>
       </>
   );
+
+    
+
+    
