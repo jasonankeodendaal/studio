@@ -58,7 +58,14 @@ let settings: { [key: string]: any } = {
             finance: true,
             players: true,
             ranks: true,
-            config: true,
+            config: {
+                types: true,
+                themes: true,
+                locations: true,
+                gear: true,
+                suppliers: true,
+                vouchers: true,
+            },
             marketing: true,
             settings: true,
             analytics: {
@@ -212,11 +219,27 @@ export const getVouchersForPlayer = async (playerId: string): Promise<Voucher[]>
     return Promise.resolve(vouchers.filter(v => v.playerId === playerId && !v.isUsed));
 };
 
+// This function converts the uploaded file into a base64 Data URI.
+// This allows the image to be stored as a string and displayed directly,
+// simulating a persistent URL from a real file storage service.
+const fileToDataUri = (file: File): Promise<string> => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      resolve(reader.result as string);
+    };
+    reader.onerror = (error) => {
+      reject(error);
+    };
+    reader.readAsDataURL(file);
+  });
+};
+
 export const uploadImage = async (file: File, path: string): Promise<string> => {
     console.log(`Simulating upload for ${file.name} to ${path}`);
-    // Return a persistent placeholder URL instead of a temporary blob URL
-    return Promise.resolve('https://placehold.co/100x100.png');
+    return fileToDataUri(file);
 };
+
 
 export const addMission = async (mission: Omit<Mission, 'id'>): Promise<string> => {
     const newId = `op-${Date.now()}`;
