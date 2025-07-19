@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import * as React from "react";
@@ -108,6 +109,7 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
             expiresAt: newExpiresAt ? newExpiresAt.toISOString() : undefined,
             isSingleUse: isBulkMode ? true : isSingleUse,
             playerId: isBulkMode ? undefined : assignedPlayerId,
+            isBooklet: isBulkMode,
         }, quantity);
 
         // Reset form
@@ -161,31 +163,36 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
   const { singleVouchers, bookletGroups } = React.useMemo(() => {
     const groups: { [key: string]: Voucher[] } = {};
     const singles: Voucher[] = [];
-
+  
     allVouchers.forEach(v => {
       if (!v) return;
-      // Match codes like 'PREFIX-001'
-      const match = v.code.match(/^(.*)-(\d{3})$/);
-      // A booklet is defined as having a prefix and more than one voucher with that prefix
-      if (match && allVouchers.filter(other => other && other.code.startsWith(match[1] + '-')).length > 1) {
-        const prefix = match[1];
-        if (!groups[prefix]) groups[prefix] = [];
+  
+      // Regex to find a prefix before a final dash and number sequence
+      const bookletMatch = v.code.match(/^(.*)-(\d+)$/);
+  
+      if (v.isBooklet && bookletMatch) {
+        const prefix = bookletMatch[1];
+        if (!groups[prefix]) {
+          groups[prefix] = [];
+        }
         groups[prefix].push(v);
       } else {
         singles.push(v);
       }
     });
-
-    // Sort booklets by their prefix
+  
     const sortedBooklets = Object.entries(groups).sort(([a], [b]) => a.localeCompare(b));
-    // Sort vouchers within each booklet
     sortedBooklets.forEach(([, bookletVouchers]) => {
-      bookletVouchers.sort((a,b) => a.code.localeCompare(b.code));
+      bookletVouchers.sort((a, b) => {
+        const numA = parseInt(a.code.split('-').pop() || '0');
+        const numB = parseInt(b.code.split('-').pop() || '0');
+        return numA - numB;
+      });
     });
-
+  
     return {
-        singleVouchers: singles.sort((a,b) => (b.createdAt || '').localeCompare(a.createdAt || '')),
-        bookletGroups: sortedBooklets,
+      singleVouchers: singles.sort((a,b) => (b.createdAt || '').localeCompare(a.createdAt || '')),
+      bookletGroups: sortedBooklets,
     }
   }, [allVouchers]);
   

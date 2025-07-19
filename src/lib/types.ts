@@ -177,4 +177,6 @@ export type Voucher = {
     isSingleUse: boolean;
     isUsed: boolean;
     playerId?: string; // If this voucher is for a specific player
+    price?: number; // For purchasable items like raffle tickets
+    isBooklet?: boolean; // To identify vouchers created in bulk
 };
