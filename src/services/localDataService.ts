@@ -647,10 +647,13 @@ export const validateVoucher = async (code: string, playerId?: string): Promise<
 };
 
 export const getYocoKeys = async (): Promise<any> => {
-    return Promise.resolve(yocoKeys);
+    const storedSettings = await getSettings();
+    return Promise.resolve(storedSettings.yoco || {});
 }
 
 export const saveYocoKeys = async (keys: any) => {
-    yocoKeys = { ...yocoKeys, ...keys };
+    const storedSettings = await getSettings();
+    const newSettings = { ...storedSettings, yoco: keys };
+    await updateSettings(newSettings);
     return Promise.resolve();
 }

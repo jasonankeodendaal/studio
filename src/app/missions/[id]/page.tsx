@@ -355,7 +355,7 @@ export default function MissionDetailPage() {
                                         {isRegistering ? <Loader2 className="animate-spin" /> : <UserPlus />}
                                         {isRegistering ? 'Registering...' : 'Confirm Registration & Pay on Arrival'}
                                     </Button>
-                                    <Button variant="secondary" className="w-full" onClick={() => toast({ title: "Coming Soon!", description: "Online payments will be available soon."})}>
+                                    <Button variant="secondary" className="w-full">
                                         <CreditCard />
                                         Pay Now with Yoco
                                     </Button>

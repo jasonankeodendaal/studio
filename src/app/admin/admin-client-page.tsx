@@ -711,6 +711,20 @@ export default function AdminClientPage({
                 </TabsContent>}
 
                 {dashboardVisibility.admin.finance && <TabsContent value="finance" className="mt-6">
+                   <Card className="bg-card/50 backdrop-blur-sm border-primary/20">
+                      <CardHeader>
+                          <CardTitle className="font-headline text-destructive">Payment Gateway</CardTitle>
+                          <CardDescription>Configure your Yoco payment keys to enable online payments.</CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                          <Button asChild>
+                              <Link href="/admin/yoco">
+                                  <CreditCard className="mr-2"/>
+                                  Setup Yoco Payments
+                              </Link>
+                          </Button>
+                      </CardContent>
+                  </Card>
                    {dashboardVisibility.admin.analytics.financial && <FinancialAnalytics missions={missions} players={players} />}
                 </TabsContent>}
                 

@@ -3,7 +3,7 @@
 
 import * as React from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { DollarSign, Users, CreditCard } from 'lucide-react';
+import { DollarSign, Users } from 'lucide-react';
 import {
   ChartContainer,
   ChartTooltip,
@@ -13,8 +13,6 @@ import { Bar, BarChart as RechartsBarChart, XAxis, YAxis, Tooltip, Legend, Respo
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { Mission, Player } from '@/lib/types';
-import { Button } from '@/components/ui/button';
-import Link from 'next/link';
 
 const kpiCardClasses = "bg-card/50 backdrop-blur-sm border-primary/20";
 
@@ -163,21 +161,6 @@ export function FinancialAnalytics({ missions, players }: { missions: Mission[],
                 </Card>
             </div>
             
-            <Card className={kpiCardClasses}>
-                <CardHeader>
-                    <CardTitle className="font-headline text-destructive">Payment Gateway</CardTitle>
-                    <CardDescription>Configure your Yoco payment keys to enable online payments.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <Button asChild>
-                        <Link href="/admin/yoco">
-                            <CreditCard className="mr-2"/>
-                            Setup Yoco Payments
-                        </Link>
-                    </Button>
-                </CardContent>
-            </Card>
-
             <Card className={kpiCardClasses}>
                 <CardHeader>
                     <CardTitle className="font-headline text-destructive">Financial Summary</CardTitle>
