@@ -24,7 +24,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { useToast } from "@/hooks/use-toast";
-import type { LocationType } from "@/app/admin/page";
+import type { LocationType } from "@/app/admin/admin-client-page";
 
 
 const getStatusVariant = (status: Mission['status']) => {
@@ -83,13 +83,12 @@ const MissionCard = ({ mission, onDelete }: { mission: Mission; onDelete: (id: s
                         <AlertDialogHeader>
                             <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
                             <AlertDialogDescription>
-                                This action cannot be undone. This will permanently delete the mission
-                                and all associated log data.
+                                This will move the mission to the recycle bin. You can restore it or delete it permanently from there.
                             </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
                             <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction onClick={() => onDelete(mission.id)}>Delete</AlertDialogAction>
+                            <AlertDialogAction onClick={() => onDelete(mission.id)}>Move to Bin</AlertDialogAction>
                         </AlertDialogFooter>
                     </AlertDialogContent>
                 </AlertDialog>
@@ -107,7 +106,7 @@ type ManageMissionsProps = {
   requiredGearItems: RequiredGearItem[];
   inventory: InventoryItem[];
   onMissionAdd: (mission: Omit<Mission, 'id'>) => Promise<void>;
-  onMissionDelete: (missionId: string) => Promise<void>;
+  onMissionDelete: (missionId: string, permanent?: boolean) => Promise<void>;
 };
 
 export function ManageMissions({ missions, missionTypes, missionThemes, locations, requiredGearItems, inventory, onMissionAdd, onMissionDelete }: ManageMissionsProps) {
@@ -118,8 +117,8 @@ export function ManageMissions({ missions, missionTypes, missionThemes, location
     try {
         await onMissionDelete(missionId);
         toast({
-            title: "Mission Deleted",
-            description: "The mission has been successfully removed.",
+            title: "Mission Moved to Recycle Bin",
+            description: "The mission can be restored or permanently deleted from the Config tab.",
             variant: "destructive"
         })
     } catch (error) {

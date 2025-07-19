@@ -1,5 +1,4 @@
 
-
 'use server';
 
 import type { Broadcast, Mission, Player, Rank, RequiredGearItem, RegisteredPlayer, InventoryItem, RentalRecord, GeneratedAsset, Supplier, Team, Sponsor, Voucher } from "@/lib/types";
@@ -153,7 +152,8 @@ const checkAndPromotePlayer = async (player: Player): Promise<Player> => {
 // --- Service Functions ---
 
 export const getMissions = async (): Promise<Mission[]> => {
-    return Promise.resolve(missions.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime()));
+    const activeMissions = missions.filter(m => !m.isDeleted);
+    return Promise.resolve(activeMissions.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime()));
 };
 
 export const getMissionById = async (id: string): Promise<Mission | null> => {
@@ -241,8 +241,15 @@ export const updateMission = async (missionId: string, missionData: Partial<Omit
     return Promise.resolve();
 };
 
-export const deleteMission = async (missionId: string) => {
-    missions = missions.filter(m => m.id !== missionId);
+export const deleteMission = async (missionId: string, permanent: boolean = false) => {
+    if (permanent) {
+        missions = missions.filter(m => m.id !== missionId);
+    } else {
+        const index = missions.findIndex(m => m.id === missionId);
+        if (index > -1) {
+            missions[index].isDeleted = true;
+        }
+    }
     missionLog = missionLog.filter(l => l.missionId !== missionId);
     return Promise.resolve();
 };
@@ -255,6 +262,9 @@ export const updateMissionStatus = async (missionId: string, status: "Upcoming" 
     const missionIndex = missions.findIndex(m => m.id === missionId);
     if (missionIndex > -1) {
         missions[missionIndex].status = status;
+        if(status === 'Upcoming') {
+            missions[missionIndex].isDeleted = false;
+        }
     }
     return Promise.resolve();
 };

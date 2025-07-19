@@ -17,17 +17,21 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Mission } from "@/lib/types";
 
 type RecycleBinProps = {
     deletedMissionTypes: MissionType[];
     deletedMissionThemes: Theme[];
+    deletedMissions: Mission[];
     onRestoreType: (id: string) => void;
     onDeleteType: (id: string, permanent: boolean) => void;
     onRestoreTheme: (id: string) => void;
     onDeleteTheme: (id: string, permanent: boolean) => void;
+    onRestoreMission: (id: string) => void;
+    onDeleteMission: (id: string, permanent: boolean) => void;
 };
 
-const DeletedItem = ({ item, onRestore, onDelete }: { item: MissionType | Theme, onRestore: (id: string) => void, onDelete: (id: string, permanent: boolean) => void }) => {
+const DeletedItem = ({ item, onRestore, onDelete }: { item: MissionType | Theme | Mission, onRestore: (id: string) => void, onDelete: (id: string, permanent: boolean) => void }) => {
     return (
         <div className="flex items-center justify-between p-2 rounded-md bg-muted/50">
             <span className="font-medium text-sm">{item.name}</span>
@@ -64,12 +68,15 @@ const DeletedItem = ({ item, onRestore, onDelete }: { item: MissionType | Theme,
 export function RecycleBin({ 
     deletedMissionTypes, 
     deletedMissionThemes,
+    deletedMissions,
     onRestoreType,
     onDeleteType,
     onRestoreTheme,
-    onDeleteTheme
+    onDeleteTheme,
+    onRestoreMission,
+    onDeleteMission
 }: RecycleBinProps) {
-    const hasDeletedItems = deletedMissionTypes.length > 0 || deletedMissionThemes.length > 0;
+    const hasDeletedItems = deletedMissionTypes.length > 0 || deletedMissionThemes.length > 0 || deletedMissions.length > 0;
 
     return (
         <Card className="bg-black/50 backdrop-blur-sm border-white/20">
@@ -86,7 +93,19 @@ export function RecycleBin({
                 {!hasDeletedItems ? (
                     <p className="text-center text-muted-foreground py-8">The recycle bin is empty.</p>
                 ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div>
+                            <h3 className="font-semibold mb-2">Deleted Missions ({deletedMissions.length})</h3>
+                            {deletedMissions.length > 0 ? (
+                                <div className="space-y-2 p-2 border rounded-md">
+                                    {deletedMissions.map(item => (
+                                        <DeletedItem key={item.id} item={item} onRestore={onRestoreMission} onDelete={onDeleteMission} />
+                                    ))}
+                                </div>
+                            ) : (
+                                <p className="text-sm text-muted-foreground p-4 text-center border rounded-md border-dashed">None</p>
+                            )}
+                        </div>
                         <div>
                             <h3 className="font-semibold mb-2">Deleted Mission Types ({deletedMissionTypes.length})</h3>
                             {deletedMissionTypes.length > 0 ? (

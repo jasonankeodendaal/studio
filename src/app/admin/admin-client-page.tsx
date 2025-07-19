@@ -42,6 +42,7 @@ import {
     deleteSponsor,
     addVoucher,
     deleteVoucher,
+    updateMissionStatus,
 } from "@/services/localDataService";
 import { fileToDataUri } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -388,13 +389,27 @@ export default function AdminClientPage({
     }
   };
   
-  const handleDeleteMission = async (missionId: string) => {
+  const handleDeleteMission = async (missionId: string, permanent: boolean = false) => {
     try {
-      await deleteMission(missionId);
-      setMissions(prev => prev.filter(m => m.id !== missionId));
-      toast({ title: "Mission Deleted", variant: "destructive" });
+      await deleteMission(missionId, permanent);
+      if (permanent) {
+        setMissions(prev => prev.filter(m => m.id !== missionId || m.isDeleted));
+      } else {
+        setMissions(prev => prev.map(m => m.id === missionId ? { ...m, isDeleted: true } : m));
+      }
+      toast({ title: `Mission ${permanent ? 'Permanently Deleted' : 'Moved to Recycle Bin'}`, variant: "destructive" });
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to delete mission." });
+    }
+  };
+  
+  const handleRestoreMission = async (missionId: string) => {
+    try {
+        await updateMissionStatus(missionId, 'Upcoming', false);
+        setMissions(prev => prev.map(m => m.id === missionId ? { ...m, isDeleted: false, status: 'Upcoming' } : m));
+        toast({ title: "Mission Restored" });
+    } catch (error) {
+      toast({ variant: "destructive", title: "Failed to restore mission." });
     }
   };
   
@@ -620,6 +635,7 @@ export default function AdminClientPage({
     const handleAddVoucher = async (voucherData: Omit<Voucher, 'id' | 'createdAt' | 'isUsed'>) => {
         try {
             await addVoucher(voucherData);
+            // This is a simplified update. A full robust solution might need to re-fetch.
             setVouchers(prev => [{...voucherData, id: `v${Date.now()}`, createdAt: new Date().toISOString(), isUsed: false}, ...prev]);
             toast({title: "Voucher Created", description: `Successfully created voucher.`})
         } catch (error: any) {
@@ -638,6 +654,8 @@ export default function AdminClientPage({
         setGeneratedAssets(assets);
     };
 
+    const activeMissions = missions.filter(m => !m.isDeleted);
+    const deletedMissions = missions.filter(m => m.isDeleted);
     const activeMissionTypes = missionTypes.filter(mt => !mt.isDeleted);
     const deletedMissionTypes = missionTypes.filter(mt => mt.isDeleted);
     const activeMissionThemes = missionThemes.filter(mt => !mt.isDeleted);
@@ -689,7 +707,7 @@ export default function AdminClientPage({
                 
                 {dashboardVisibility.admin.missions && <TabsContent value="missions" className="mt-6">
                   <ManageMissions 
-                      missions={missions}
+                      missions={activeMissions}
                       missionTypes={activeMissionTypes} 
                       missionThemes={activeMissionThemes}
                       locations={locations}
@@ -828,8 +846,11 @@ export default function AdminClientPage({
                       </Tabs>
                       <div className="mt-8">
                           <RecycleBin 
+                              deletedMissions={deletedMissions}
                               deletedMissionTypes={deletedMissionTypes}
                               deletedMissionThemes={deletedMissionThemes}
+                              onRestoreMission={handleRestoreMission}
+                              onDeleteMission={handleDeleteMission}
                               onRestoreType={handleRestoreMissionType}
                               onDeleteType={handleDeleteMissionType}
                               onRestoreTheme={handleRestoreMissionTheme}

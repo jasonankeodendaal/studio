@@ -1,5 +1,4 @@
 
-
 import type { LucideIcon } from "lucide-react";
 import type { FunctionComponent, SVGProps } from "react";
 import type { MissionLogEvent as MissionLogEventType } from "@/components/admin/mission/mission-log";
@@ -40,6 +39,7 @@ export type Mission = {
   commander: string;
   status: 'Upcoming' | 'Active' | 'Completed';
   registeredPlayers: RegisteredPlayer[];
+  isDeleted?: boolean;
 };
 
 export type EmblemShape = 'rookie' | 'veteran' | 'elite' | 'pro' | 'master' | 'grandMaster' | 'legendary' | 'mythic' | 'apex' | 'stellar';
