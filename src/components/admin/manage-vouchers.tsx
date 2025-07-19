@@ -42,6 +42,7 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
   const [isStickerDialogOpen, setIsStickerDialogOpen] = React.useState(false);
   const [logoDataUri, setLogoDataUri] = React.useState<string | null>(null);
   const [isBookletMode, setIsBookletMode] = React.useState(false);
+  const [isRaffleMode, setIsRaffleMode] = React.useState(false);
   const [bookletQuantity, setBookletQuantity] = React.useState<number>(10);
   const { toast } = useToast();
 
@@ -67,22 +68,34 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
     });
   }, []);
 
+  const handleBookletModeChange = (checked: boolean) => {
+    setIsBookletMode(checked);
+    if(checked) setIsRaffleMode(false);
+  };
+  
+  const handleRaffleModeChange = (checked: boolean) => {
+    setIsRaffleMode(checked);
+    if(checked) setIsBookletMode(false);
+  };
+
+  const isBulkMode = isBookletMode || isRaffleMode;
+
   const handleAddVoucher = async () => {
-    if (!newCode.trim() || !newDiscountValue || isSubmitting) {
+    if (!newCode.trim() || (!isRaffleMode && !newDiscountValue) || isSubmitting) {
         toast({variant: "destructive", title: "Missing fields", description: "Please fill in all required fields."})
         return;
     }
     setIsSubmitting(true);
     
     try {
-        const quantity = isBookletMode ? bookletQuantity : 1;
+        const quantity = isBulkMode ? bookletQuantity : 1;
         await onAdd({
             code: newCode.trim().toUpperCase(),
-            discountType: newDiscountType,
-            discountValue: newDiscountValue,
+            discountType: isRaffleMode ? 'fixed' : newDiscountType,
+            discountValue: isRaffleMode ? 0 : newDiscountValue as number,
             expiresAt: newExpiresAt ? newExpiresAt.toISOString() : undefined,
-            isSingleUse: isBookletMode ? true : isSingleUse,
-            playerId: isBookletMode ? undefined : assignedPlayerId,
+            isSingleUse: isBulkMode ? true : isSingleUse,
+            playerId: isBulkMode ? undefined : assignedPlayerId,
         }, quantity);
 
         // Reset form
@@ -93,6 +106,7 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
         setIsSingleUse(true);
         setAssignedPlayerId(undefined);
         setIsBookletMode(false);
+        setIsRaffleMode(false);
         setBookletQuantity(10);
 
     } catch(e) {
@@ -117,33 +131,49 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
       </CardHeader>
       <CardContent>
         <div className="space-y-4 p-4 border rounded-md">
-           <div className="flex items-center justify-between rounded-lg border p-3">
-                <Label htmlFor="booklet-mode" className="flex flex-col space-y-1">
-                    <span>Booklet Mode</span>
-                    <span className="font-normal leading-snug text-muted-foreground text-xs">
-                        Generate multiple numbered vouchers (e.g., TICKET-001, TICKET-002).
-                    </span>
-                </Label>
-                <Switch
-                    id="booklet-mode"
-                    checked={isBookletMode}
-                    onCheckedChange={setIsBookletMode}
-                    disabled={isSubmitting}
-                />
-            </div>
+           <div className="grid grid-cols-2 gap-4">
+               <div className="flex items-center justify-between rounded-lg border p-3">
+                    <Label htmlFor="booklet-mode" className="flex flex-col space-y-1">
+                        <span>Booklet Mode</span>
+                        <span className="font-normal leading-snug text-muted-foreground text-xs">
+                            Generate numbered vouchers.
+                        </span>
+                    </Label>
+                    <Switch
+                        id="booklet-mode"
+                        checked={isBookletMode}
+                        onCheckedChange={handleBookletModeChange}
+                        disabled={isSubmitting}
+                    />
+                </div>
+                <div className="flex items-center justify-between rounded-lg border p-3">
+                    <Label htmlFor="raffle-mode" className="flex flex-col space-y-1">
+                        <span>Raffle Ticket Mode</span>
+                        <span className="font-normal leading-snug text-muted-foreground text-xs">
+                            Generate numbered tickets.
+                        </span>
+                    </Label>
+                    <Switch
+                        id="raffle-mode"
+                        checked={isRaffleMode}
+                        onCheckedChange={handleRaffleModeChange}
+                        disabled={isSubmitting}
+                    />
+                </div>
+           </div>
 
            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="new-voucher-code">{isBookletMode ? 'Code Prefix' : 'Voucher Code'}</Label>
+                <Label htmlFor="new-voucher-code">{isBulkMode ? 'Code Prefix' : 'Voucher Code'}</Label>
                 <Input
                     id="new-voucher-code"
-                    placeholder={isBookletMode ? "e.g., RAFFLE" : "e.g., NEWPLAYER10"}
+                    placeholder={isBulkMode ? "e.g., RAFFLE" : "e.g., NEWPLAYER10"}
                     value={newCode}
                     onChange={(e) => setNewCode(e.target.value)}
                     disabled={isSubmitting}
                 />
               </div>
-              {isBookletMode ? (
+              {isBulkMode ? (
                  <div>
                     <Label htmlFor="booklet-quantity">Quantity (1-100)</Label>
                     <Input
@@ -183,30 +213,32 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
                 </div>
               )}
            </div>
-           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="new-voucher-type">Discount Type</Label>
-                 <Select value={newDiscountType} onValueChange={(v: 'fixed' | 'percentage') => setNewDiscountType(v)} disabled={isSubmitting}>
-                    <SelectTrigger id="new-voucher-type"><SelectValue/></SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="fixed">Fixed Amount (R)</SelectItem>
-                        <SelectItem value="percentage">Percentage (%)</SelectItem>
-                    </SelectContent>
-                </Select>
-              </div>
-               <div>
-                <Label htmlFor="new-voucher-value">Discount Value</Label>
-                <Input
-                    id="new-voucher-value"
-                    type="number"
-                    placeholder={newDiscountType === 'fixed' ? "e.g., 50" : "e.g., 10"}
-                    value={newDiscountValue}
-                    onChange={(e) => setNewDiscountValue(Number(e.target.value))}
-                    disabled={isSubmitting}
-                />
-              </div>
-           </div>
-           {!isBookletMode && (
+           {!isRaffleMode && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <Label htmlFor="new-voucher-type">Discount Type</Label>
+                    <Select value={newDiscountType} onValueChange={(v: 'fixed' | 'percentage') => setNewDiscountType(v)} disabled={isSubmitting}>
+                        <SelectTrigger id="new-voucher-type"><SelectValue/></SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="fixed">Fixed Amount (R)</SelectItem>
+                            <SelectItem value="percentage">Percentage (%)</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+                <div>
+                    <Label htmlFor="new-voucher-value">Discount Value</Label>
+                    <Input
+                        id="new-voucher-value"
+                        type="number"
+                        placeholder={newDiscountType === 'fixed' ? "e.g., 50" : "e.g., 10"}
+                        value={newDiscountValue}
+                        onChange={(e) => setNewDiscountValue(Number(e.target.value))}
+                        disabled={isSubmitting}
+                    />
+                </div>
+            </div>
+           )}
+           {!isBulkMode && (
             <>
                 <div>
                     <Label htmlFor="assign-player">Assign to Player (Optional)</Label>
@@ -240,7 +272,7 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
            )}
            <Button onClick={handleAddVoucher} className="w-full" disabled={isSubmitting}>
                 {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <PlusCircle />}
-                {isSubmitting ? "Creating..." : isBookletMode ? `Create ${bookletQuantity} Vouchers` : "Create Voucher"}
+                {isSubmitting ? "Creating..." : isBulkMode ? `Create ${bookletQuantity} Vouchers` : "Create Voucher"}
             </Button>
         </div>
         <Separator className="my-4" />
@@ -306,4 +338,5 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
     </>
   );
 }
+
 
