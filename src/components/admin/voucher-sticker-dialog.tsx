@@ -26,6 +26,8 @@ const VoucherSticker = React.forwardRef<HTMLDivElement, { voucher: Voucher, sett
       ? `${settings.currencySymbol || 'R'}${voucher.discountValue}`
       : `${voucher.discountValue}%`;
 
+    const isExpired = voucher.expiresAt && new Date(voucher.expiresAt) < new Date();
+
     return (
       <div
         ref={ref}
@@ -49,9 +51,15 @@ const VoucherSticker = React.forwardRef<HTMLDivElement, { voucher: Voucher, sett
 
         <div className="text-center my-4">
           <p className="text-sm text-gray-300">Use code at checkout:</p>
-          <p className="font-mono text-3xl font-bold bg-gray-900/50 border border-gray-600 rounded-md px-4 py-1 inline-block my-1">
-            {voucher.code}
-          </p>
+            {isExpired ? (
+                 <p className="font-mono text-3xl font-bold bg-destructive/50 border border-destructive rounded-md px-4 py-1 inline-block my-1 text-destructive-foreground">
+                    EXPIRED
+                </p>
+            ) : (
+                <p className="font-mono text-3xl font-bold bg-gray-900/50 border border-gray-600 rounded-md px-4 py-1 inline-block my-1">
+                    {voucher.code}
+                </p>
+            )}
         </div>
 
         <div className="flex justify-between items-end text-xs text-gray-400">
