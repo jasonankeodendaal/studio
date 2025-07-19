@@ -22,6 +22,7 @@ import { RentalHistory } from "@/components/dashboard/rental-history";
 import { PlayerXpHistory } from "@/components/dashboard/player-xp-history";
 import { AmbientAudioPlayer } from "@/components/ambient-audio-player";
 import { cn } from "@/lib/utils";
+import { AnimatedBackground } from "@/components/background/AnimatedBackground";
 
 
 const PlayerStatsCard = ({ player, ranks, missionsAttendedCount }: { player: Player, ranks: Rank[], missionsAttendedCount: number }) => {
@@ -34,7 +35,7 @@ const PlayerStatsCard = ({ player, ranks, missionsAttendedCount }: { player: Pla
     const progressPercentage = xpForNextRank > 0 ? (xpGainedInCurrentRank / xpForNextRank) * 100 : 100;
 
     return (
-        <Card className="bg-black/30 backdrop-blur-sm border-white/20 h-full">
+        <Card className="bg-card/30 backdrop-blur-sm border-white/20 h-full">
             <CardHeader className="flex flex-col items-center text-center">
                  <div className="relative mb-4">
                     <Avatar className="h-24 w-24 border-4 border-primary">
@@ -92,7 +93,7 @@ const LoyaltyRewardsCard = ({ player, settings, vouchers }: { player: Player, se
     );
 
     return (
-        <Card className="bg-black/30 backdrop-blur-sm border-white/20">
+        <Card className="bg-card/30 backdrop-blur-sm border-white/20">
             <CardHeader>
                 <CardTitle className="font-headline text-destructive flex items-center gap-2">
                     <Gift /> Loyalty Rewards
@@ -224,18 +225,10 @@ export default function PlayerDashboardPage() {
     const { dashboardVisibility } = settings;
 
     return (
-        <div className="relative min-h-screen bg-background text-foreground">
+        <div className="relative min-h-screen text-foreground">
+            <AnimatedBackground />
             <AmbientAudioPlayer />
-             <video
-                autoPlay
-                loop
-                muted
-                playsInline
-                className="absolute inset-0 w-full h-full object-cover -z-10 opacity-20"
-                src="https://stream.media.jmp-view.com/645161/oog3qvNxCnoJU3s1CR3Y.mp4"
-            />
-            <div className="absolute inset-0 bg-gradient-to-b from-black/80 to-background" />
-
+             
             <div className="relative z-10 p-4 md:p-8">
                 <header className="flex justify-between items-center mb-4">
                     <div>
@@ -289,7 +282,7 @@ export default function PlayerDashboardPage() {
                 </div>
 
                 {dashboardVisibility.player.universalRules && settings.universalRules && (
-                    <Card className="mt-8 bg-black/30 backdrop-blur-sm border-white/20">
+                    <Card className="mt-8 bg-card/30 backdrop-blur-sm border-white/20">
                         <CardHeader>
                             <CardTitle className="font-headline text-destructive flex items-center gap-2">
                                 <Gavel />

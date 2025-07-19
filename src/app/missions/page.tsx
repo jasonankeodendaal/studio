@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Calendar, MapPin, ArrowRight, Home, Loader2, Users } from "lucide-react";
 import { getMissions } from "@/services/localDataService";
 import { cn } from "@/lib/utils";
+import { AnimatedBackground } from "@/components/background/AnimatedBackground";
 
 export default function MissionsPage() {
     const [missions, setMissions] = React.useState<Mission[]>([]);
@@ -39,12 +40,7 @@ export default function MissionsPage() {
 
     return (
         <div className="relative min-h-screen bg-background text-foreground p-4 md:p-8">
-            <div 
-                className="absolute inset-0 bg-cover bg-center bg-no-repeat bg-fixed opacity-10"
-                style={{ backgroundImage: "url('https://iili.io/FVlDXn9.png')" }}
-                data-ai-hint="camo background"
-            />
-             <div className="absolute inset-0 bg-gradient-to-b from-black/50 to-background" />
+            <AnimatedBackground />
 
             <div className="relative z-10">
                  <header className="flex justify-between items-center mb-8">

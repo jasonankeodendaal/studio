@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import * as React from "react";
@@ -81,6 +80,7 @@ import {
   DialogClose,
 } from "@/components/ui/dialog";
 import Link from "next/link";
+import { AnimatedBackground } from "../background/AnimatedBackground";
 
 const RandIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg
@@ -617,11 +617,12 @@ export default function AdminClientPage({
         toast({ title: "Sponsor Removed", variant: "destructive" });
     };
     
-    const handleAddVoucher = async (voucherData: Omit<Voucher, 'id'>) => {
+    const handleAddVoucher = async (voucherData: Omit<Voucher, 'id'>, quantity: number = 1) => {
         try {
-            const newId = await addVoucher(voucherData);
-            setVouchers(prev => [{...voucherData, id: newId}, ...prev]);
-            toast({title: "Voucher Created", description: `Code: ${voucherData.code}`})
+            await addVoucher(voucherData, quantity);
+            // Refresh vouchers from source to reflect bulk creation
+            getVouchers().then(setVouchers);
+            toast({title: "Voucher(s) Created", description: `Successfully created ${quantity} voucher(s).`})
         } catch (error: any) {
             toast({variant: "destructive", title: "Failed to create voucher.", description: error.message})
         }
@@ -649,8 +650,8 @@ export default function AdminClientPage({
 
   return (
       <>
-        <div className="relative flex min-h-screen flex-col bg-black text-foreground">
-          
+        <div className="relative flex min-h-screen flex-col" id="admin">
+          <AnimatedBackground />
           <main className="relative z-10 p-4 md:p-8 space-y-8 mb-16 md:mb-0" id="main-content">
               <header className="flex items-center justify-between">
                 <div>
@@ -820,6 +821,7 @@ export default function AdminClientPage({
                            <TabsContent value="vouchers" className="mt-4">
                               <ManageVouchers
                                   vouchers={vouchers}
+                                  players={players}
                                   onAdd={handleAddVoucher}
                                   onDelete={handleDeleteVoucher}
                               />
