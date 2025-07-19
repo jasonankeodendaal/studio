@@ -33,7 +33,7 @@ const VoucherSticker = React.forwardRef<HTMLDivElement, { voucher: Voucher, sett
         className="w-[450px] font-sans rounded-xl shadow-lg bg-gradient-to-br from-gray-900 to-gray-800 text-white flex"
       >
         {/* Left Side */}
-        <div className="flex flex-col justify-between p-6 pb-4 flex-grow">
+        <div className="flex flex-col justify-between p-6 flex-grow w-[330px]">
           <div>
             <div className="flex items-center gap-3 mb-4">
               {settings.logoUrl && (
@@ -49,7 +49,7 @@ const VoucherSticker = React.forwardRef<HTMLDivElement, { voucher: Voucher, sett
           <div className="text-left mt-4">
             <p className="text-xs text-gray-500">Use Code:</p>
             {isExpired ? (
-              <div className="font-mono text-2xl font-bold tracking-widest text-destructive-foreground bg-destructive rounded-md px-4 py-1 inline-flex items-center justify-center">
+              <div className="font-mono text-2xl font-bold tracking-widest text-destructive-foreground bg-destructive rounded-md px-4 py-1 flex items-center justify-center">
                 EXPIRED
               </div>
             ) : (
@@ -61,7 +61,7 @@ const VoucherSticker = React.forwardRef<HTMLDivElement, { voucher: Voucher, sett
         </div>
 
         {/* Right Side / Stub */}
-        <div className="relative bg-gray-950/50 w-32 flex-shrink-0 flex flex-col justify-between items-center p-4">
+        <div className="relative bg-gray-950/50 w-[120px] flex-shrink-0 flex flex-col justify-between items-center p-4">
             <div 
                 className="absolute top-0 bottom-0 -left-px w-px bg-repeat-y"
                 style={{
