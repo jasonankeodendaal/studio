@@ -169,7 +169,7 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
 
       if (v.isBooklet) {
         const bookletMatch = v.code.match(/^(.*)-(\d+)$/);
-        const prefix = bookletMatch ? bookletMatch[1] : v.code; // Fallback for single-letter codes etc.
+        const prefix = bookletMatch ? bookletMatch[1] : v.code;
         if (!groups[prefix]) {
           groups[prefix] = [];
         }
@@ -441,17 +441,17 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
                     {bookletGroups.length > 0 ? (
                         bookletGroups.map(([prefix, bookletVouchers]) => (
                             <AccordionItem value={prefix} key={prefix} className="border rounded-md bg-muted/30">
-                                <AccordionTrigger className="px-4 py-2 hover:no-underline">
-                                    <div className="flex items-center justify-between w-full">
+                                <div className="flex items-center justify-between px-4 py-2 hover:no-underline">
+                                    <AccordionTrigger className="w-full">
                                         <div>
-                                            <p className="font-semibold font-mono text-primary">{prefix}</p>
+                                            <p className="font-semibold font-mono text-primary text-left">{prefix}</p>
                                             <p className="text-xs text-muted-foreground text-left">{bookletVouchers.length} Vouchers</p>
                                         </div>
-                                         <Button variant="outline" size="xs" onClick={(e) => { e.stopPropagation(); handleBookletClick(bookletVouchers)}}>
-                                            <Printer className="h-3 w-3 mr-1" /> Print Booklet
-                                        </Button>
-                                    </div>
-                                </AccordionTrigger>
+                                    </AccordionTrigger>
+                                    <Button variant="outline" size="xs" onClick={() => handleBookletClick(bookletVouchers)}>
+                                        <Printer className="h-3 w-3 mr-1" /> Print Booklet
+                                    </Button>
+                                </div>
                                 <AccordionContent className="px-2 pb-2">
                                     <div className="max-h-80 overflow-y-auto space-y-1 pr-2">
                                         {bookletVouchers.map(voucher => (
