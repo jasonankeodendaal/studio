@@ -49,7 +49,7 @@ import { useToast } from "@/hooks/use-toast";
 import { BroadcastForm } from "@/components/admin/broadcast-form";
 import { ManageRequiredGear } from "@/components/admin/manage-required-gear";
 import type { Mission, Player, RequiredGearItem, InventoryItem, Broadcast, GeneratedAsset, Rank, Supplier, Sponsor, Voucher } from "@/lib/types";
-import { ClipboardList, BarChart, Users, Trophy, Settings, Sparkles, LogOut, Package, Euro, Trash2, MapPin, Shirt, Shield, Flag, Library, ImageIcon, Clapperboard, SlidersHorizontal, Building, Save, Tag, Rss, Banknote, HelpCircle, Truck, Info, Handshake, Plus, X, FileText, Gavel, Ticket, Gift, Share2, Upload, UserCog, Palette, Eye } from "lucide-react";
+import { ClipboardList, BarChart, Users, Trophy, Settings, Sparkles, LogOut, Package, Euro, Trash2, MapPin, Shirt, Shield, Flag, Library, ImageIcon, Clapperboard, SlidersHorizontal, Building, Save, Tag, Rss, Banknote, HelpCircle, Truck, Info, Handshake, Plus, X, FileText, Gavel, Ticket, Gift, Share2, Upload, UserCog, Palette, Eye, CreditCard } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -81,6 +81,7 @@ import {
   DialogFooter,
   DialogClose,
 } from "@/components/ui/dialog";
+import Link from "next/link";
 
 const RandIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg
@@ -1164,6 +1165,14 @@ export default function AdminClientPage({
                                     Open Document Generator
                                 </Button>
                               </SettingsSection>
+                               <SettingsSection title="Yoco Payment Gateway" description="Configure your Yoco API keys to enable online payments." icon={CreditCard}>
+                                <Button asChild className="w-full">
+                                    <Link href="/admin/yoco">
+                                        <CreditCard className="mr-2" />
+                                        Configure Yoco Keys
+                                    </Link>
+                                </Button>
+                              </SettingsSection>
                               <SettingsSection title="Sponsorships" description="Manage your organization's sponsors and partners." icon={Handshake}>
                                   <ManageSponsors
                                       sponsors={sponsors}
@@ -1282,3 +1291,5 @@ export default function AdminClientPage({
         </Dialog>
       </>
   );
+
+    
