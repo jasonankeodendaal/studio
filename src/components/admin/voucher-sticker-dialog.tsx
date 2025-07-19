@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import * as React from "react";
@@ -76,8 +77,8 @@ export function VoucherStickerDialog({ isOpen, onOpenChange, voucher, settings }
 
     try {
       const canvas = await html2canvas(stickerRef.current, {
-        allowTaint: true, // Necessary for external images
-        useCORS: true,    // Instructs html2canvas to use CORS proxying
+        allowTaint: true,
+        useCORS: true,
         backgroundColor: null,
         scale: 3, 
       });
