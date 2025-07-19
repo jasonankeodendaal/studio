@@ -93,7 +93,7 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
   const isBulkMode = isBookletMode || isRaffleMode;
 
   const handleAddVoucher = async () => {
-    if ((!newCode.trim() || (!isRaffleMode && !newDiscountValue)) || (isRaffleMode && !newRafflePrice) || isSubmitting) {
+    if ((isBulkMode && !newCode.trim()) || (!isBulkMode && !newCode.trim()) || (!isRaffleMode && !newDiscountValue) || (isRaffleMode && !newRafflePrice) || isSubmitting) {
         toast({variant: "destructive", title: "Missing fields", description: "Please fill in all required fields."})
         return;
     }
@@ -163,15 +163,13 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
   const { singleVouchers, bookletGroups } = React.useMemo(() => {
     const groups: { [key: string]: Voucher[] } = {};
     const singles: Voucher[] = [];
-  
+
     allVouchers.forEach(v => {
       if (!v) return;
-  
-      // Regex to find a prefix before a final dash and number sequence
-      const bookletMatch = v.code.match(/^(.*)-(\d+)$/);
-  
-      if (v.isBooklet && bookletMatch) {
-        const prefix = bookletMatch[1];
+
+      if (v.isBooklet) {
+        const bookletMatch = v.code.match(/^(.*)-(\d+)$/);
+        const prefix = bookletMatch ? bookletMatch[1] : v.code; // Fallback for single-letter codes etc.
         if (!groups[prefix]) {
           groups[prefix] = [];
         }
@@ -180,22 +178,21 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
         singles.push(v);
       }
     });
-  
-    const sortedBooklets = Object.entries(groups).sort(([a], [b]) => a.localeCompare(b));
-    sortedBooklets.forEach(([, bookletVouchers]) => {
+
+    Object.values(groups).forEach(bookletVouchers => {
       bookletVouchers.sort((a, b) => {
         const numA = parseInt(a.code.split('-').pop() || '0');
         const numB = parseInt(b.code.split('-').pop() || '0');
         return numA - numB;
       });
     });
-  
+
     return {
-      singleVouchers: singles.sort((a,b) => (b.createdAt || '').localeCompare(a.createdAt || '')),
-      bookletGroups: sortedBooklets,
+      singleVouchers: singles.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || '')),
+      bookletGroups: Object.entries(groups).sort(([prefixA], [prefixB]) => prefixA.localeCompare(prefixB)),
     }
   }, [allVouchers]);
-  
+
   return (
     <>
       <CardHeader>
@@ -494,7 +491,6 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
                 </Accordion>
             </div>
         </div>
-
       </CardContent>
        {selectedVoucher && (
          <VoucherStickerDialog
@@ -515,3 +511,4 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
     </>
   );
 }
+
