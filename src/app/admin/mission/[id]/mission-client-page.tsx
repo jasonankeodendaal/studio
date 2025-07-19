@@ -192,10 +192,10 @@ export default function MissionClientPage({
         }
     };
 
-    const handleRegisterPlayer = async (registration: RegisteredPlayer) => {
+    const handleRegisterPlayer = async (registration: RegisteredPlayer, voucherCode?: string) => {
         if (!mission) return;
         try {
-            await registerPlayer(mission.id, registration);
+            await registerPlayer(mission.id, registration, voucherCode);
             toast({ title: "Player Registered" });
             router.refresh();
         } catch (error) {

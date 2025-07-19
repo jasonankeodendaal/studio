@@ -25,11 +25,15 @@ import {
 } from "@/components/ui/form";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
-import type { Player, Mission } from "@/lib/types";
+import type { Player, Mission, Voucher } from "@/lib/types";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { RegisteredPlayer } from "@/lib/types";
-import { Calculator } from "lucide-react";
+import { Calculator, Ticket } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
+import { Input } from "@/components/ui/input";
+import { validateVoucher } from "@/services/localDataService";
+import { useToast } from "@/hooks/use-toast";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 const formSchema = z.object({
   playerId: z.string().min(1, "You must select a player."),
@@ -43,7 +47,7 @@ type RegisterPlayerDialogProps = {
   onOpenChange: (isOpen: boolean) => void;
   mission: Mission;
   availablePlayers: Player[];
-  onRegister: (registration: RegisteredPlayer) => void;
+  onRegister: (registration: RegisteredPlayer, voucherCode?: string) => void;
 };
 
 export function RegisterPlayerDialog({ 
@@ -53,6 +57,7 @@ export function RegisterPlayerDialog({
   availablePlayers,
   onRegister 
 }: RegisterPlayerDialogProps) {
+  const { toast } = useToast();
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -63,10 +68,14 @@ export function RegisterPlayerDialog({
     },
   });
 
-  const [totalFee, setTotalFee] = React.useState(mission.gameFee);
-  const watchedRentals = form.watch("rentals");
+  const [voucherCode, setVoucherCode] = React.useState("");
+  const [appliedVoucher, setAppliedVoucher] = React.useState<Voucher | null>(null);
+  const [voucherError, setVoucherError] = React.useState<string | null>(null);
 
-  React.useEffect(() => {
+  const watchedRentals = form.watch("rentals");
+  const selectedPlayerId = form.watch("playerId");
+
+  const baseFee = React.useMemo(() => {
     let currentTotal = mission.gameFee;
     watchedRentals.forEach(itemId => {
         const rentalInfo = mission.availableRentals.find(r => r.itemId === itemId);
@@ -74,8 +83,25 @@ export function RegisterPlayerDialog({
             currentTotal += rentalInfo.price;
         }
     });
-    setTotalFee(currentTotal);
+    return currentTotal;
   }, [watchedRentals, mission]);
+
+  const discountAmount = React.useMemo(() => {
+    if (!appliedVoucher || baseFee === 0) return 0;
+    if (appliedVoucher.discountType === 'fixed') {
+      return Math.min(appliedVoucher.discountValue, baseFee);
+    }
+    if (appliedVoucher.discountType === 'percentage') {
+      if (appliedVoucher.code.includes('-LOYALTY')) {
+        return (mission?.gameFee || 0) * (appliedVoucher.discountValue / 100);
+      }
+      return baseFee * (appliedVoucher.discountValue / 100);
+    }
+    return 0;
+  }, [appliedVoucher, baseFee, mission?.gameFee]);
+
+  const totalFee = React.useMemo(() => baseFee - discountAmount, [baseFee, discountAmount]);
+
 
   React.useEffect(() => {
     if (isOpen) {
@@ -85,9 +111,26 @@ export function RegisterPlayerDialog({
         paymentStatus: false,
         paymentMethod: 'Cash',
       });
-      setTotalFee(mission.gameFee);
+      setVoucherCode("");
+      setAppliedVoucher(null);
+      setVoucherError(null);
     }
-  }, [isOpen, form, mission.gameFee]);
+  }, [isOpen, form]);
+
+  const handleApplyVoucher = async () => {
+    if (!voucherCode.trim()) return;
+    setVoucherError(null);
+    setAppliedVoucher(null);
+
+    const result = await validateVoucher(voucherCode.trim(), selectedPlayerId);
+    if (result.isValid && result.voucher) {
+        setAppliedVoucher(result.voucher);
+        toast({ title: "Voucher Applied!" });
+    } else {
+        setVoucherError(result.error || "Invalid voucher code.");
+    }
+  };
+
 
   const RentalItem = ({ name, itemId, price }: { name: string; itemId: string; price: number }) => {
     return (
@@ -137,7 +180,7 @@ export function RegisterPlayerDialog({
       totalFee: totalFee,
       team: 'Unassigned',
     };
-    onRegister(registrationData);
+    onRegister(registrationData, appliedVoucher?.code);
     onOpenChange(false);
   }
   
@@ -188,6 +231,31 @@ export function RegisterPlayerDialog({
             </div>
             
             <Separator />
+            
+             <div className="space-y-2 pt-2">
+                <Label htmlFor="voucher-code" className="font-semibold">Redeem Voucher</Label>
+                <div className="flex gap-2">
+                    <Input
+                        id="voucher-code"
+                        placeholder="Enter code"
+                        value={voucherCode}
+                        onChange={(e) => setVoucherCode(e.target.value.toUpperCase())}
+                        disabled={!!appliedVoucher}
+                    />
+                    <Button type="button" onClick={handleApplyVoucher} disabled={!voucherCode || !!appliedVoucher}>Apply</Button>
+                </div>
+                {voucherError && <p className="text-sm text-destructive">{voucherError}</p>}
+                {appliedVoucher && (
+                        <Alert variant="default" className="bg-primary/10 border-primary/30">
+                        <Ticket className="h-4 w-4" />
+                        <AlertTitle>Voucher Applied!</AlertTitle>
+                        <AlertDescription>
+                            Code <span className="font-bold">{appliedVoucher.code}</span> applied.
+                        </AlertDescription>
+                    </Alert>
+                )}
+            </div>
+
 
              <div className="space-y-4">
                 <div className="flex justify-between items-center bg-muted p-3 rounded-md">
@@ -195,8 +263,13 @@ export function RegisterPlayerDialog({
                         <Calculator className="h-4 w-4" />
                         Total Fee:
                     </div>
-                    <div className="text-xl font-headline text-primary">R{totalFee}</div>
+                    <div className="text-xl font-headline text-primary">R{totalFee.toFixed(2)}</div>
                 </div>
+                 {discountAmount > 0 && (
+                    <p className="text-xs text-muted-foreground text-right -mt-2">
+                        (Base: R{baseFee.toFixed(2)}, Discount: -R{discountAmount.toFixed(2)})
+                    </p>
+                )}
                  <FormField
                     control={form.control}
                     name="paymentStatus"
