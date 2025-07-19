@@ -4,6 +4,7 @@
 import * as React from "react";
 import Image from "next/image";
 import { useRouter } from 'next/navigation';
+import useSWR from 'swr';
 import { ArrowLeft, Award, Ban, BarChart, Calendar, Edit, Gem, Hash, KeyRound, Loader2, Mail, Phone, Shield, User, UserCheck, Swords, History, Shirt, MapPin, LogOut, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,9 +12,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
-import type { Player, Mission, MissionLogEvent } from "@/lib/types";
-import { ranks } from "@/lib/mock-data";
-import { suspendPlayer, updatePlayer, resetPlayerPin, getPlayers, getMissionLogForPlayer } from "@/services/localDataService";
+import type { Player, Mission, MissionLogEvent, Rank } from "@/lib/types";
+import { suspendPlayer, updatePlayer, resetPlayerPin, getPlayers, getMissionLogForPlayer, getMissions, getRanks } from "@/services/localDataService";
 import { fileToDataUri } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { EditPlayerForm } from "@/components/admin/edit-player-form";
@@ -32,28 +32,46 @@ const InfoItem = ({ icon: Icon, label, value }: { icon: React.ElementType, label
     </div>
 );
 
+const fetcher = async (playerId: string) => {
+    if (!playerId) return null;
+    const [playerData, allPlayersData, missionsData, ranksData, xpLogData] = await Promise.all([
+        getPlayers().then(players => players.find(p => p.id === playerId)),
+        getPlayers(),
+        getMissions(),
+        getRanks(),
+        getMissionLogForPlayer(playerId)
+    ]);
+    return { player: playerData, allPlayers: allPlayersData, missions: missionsData, ranks: ranksData, xpLog: xpLogData };
+};
 
-export default function PlayerClientPage({ player: initialPlayer, missions }: { player: Player | null, missions: Mission[] }) {
+
+export default function PlayerClientPage({ initialPlayer }: { initialPlayer: Player | null }) {
     const router = useRouter();
     const { toast } = useToast();
-    const [player, setPlayer] = React.useState(initialPlayer);
-    const [xpLog, setXpLog] = React.useState<MissionLogEvent[]>([]);
+    
+    const { data, error } = useSWR(initialPlayer?.id, fetcher, { 
+        refreshInterval: 5000,
+        fallbackData: { player: initialPlayer, allPlayers: [], missions: [], ranks: [], xpLog: [] }
+    });
+    
+    const player = data?.player;
+    const allPlayers = data?.allPlayers || [];
+    const missions = data?.missions || [];
+    const ranks = data?.ranks || [];
+    const xpLog = data?.xpLog || [];
+
     const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
     const [isPinDialogOpen, setIsPinDialogOpen] = React.useState(false);
     const [isOwnProfile, setIsOwnProfile] = React.useState(false);
     const [isAdmin, setIsAdmin] = React.useState(false);
-    const [allPlayers, setAllPlayers] = React.useState<Player[]>([]);
 
     React.useEffect(() => {
-        if (!player) {
+        if (error || (data && !data.player)) {
             toast({ variant: "destructive", title: "Error", description: "Player not found." });
             router.push('/admin?tab=players');
             return;
         }
-
-        getPlayers().then(setAllPlayers);
-        getMissionLogForPlayer(player.id).then(setXpLog);
-    }, [player, router, toast]);
+    }, [data, error, router, toast]);
 
     React.useEffect(() => {
         if (player && allPlayers.length > 0) {
@@ -67,16 +85,22 @@ export default function PlayerClientPage({ player: initialPlayer, missions }: { 
             }
         }
     }, [player, allPlayers]);
+    
+    if (!player) {
+        return (
+            <div className="flex items-center justify-center min-h-screen">
+                <Loader2 className="h-8 w-8 animate-spin" />
+                <p className="ml-4">Loading player data...</p>
+            </div>
+        );
+    }
 
     const handleToggleSuspend = async () => {
-        if (!player) return;
         try {
             await suspendPlayer(player.id);
-            const newStatus = player.status === 'active' ? 'suspended' : 'active';
-            setPlayer(prev => prev ? { ...prev, status: newStatus } : null);
             toast({ 
                 title: `Player ${player.status === 'active' ? 'Suspended' : 'Reactivated'}`, 
-                description: `${player.codename} is now ${newStatus}.`,
+                description: `${player.codename} is now ${player.status === 'active' ? 'suspended' : 'active'}.`,
                 variant: player.status === 'active' ? "destructive" : "default"
             });
         } catch (error) {
@@ -85,29 +109,20 @@ export default function PlayerClientPage({ player: initialPlayer, missions }: { 
     };
 
      const handleEditPlayer = async (updatedPlayerData: Partial<Omit<Player, 'id' | 'avatar'>>, avatarFile?: File) => {
-        if (!player) return;
-
         try {
             let finalAvatarUrl: string | undefined = player.avatar;
 
-            // 1. Isolate Image Upload: Check if a new file is provided.
             if (avatarFile) {
-                // 2. Upload and Get URL: Upload the image and get the resulting URL.
                 toast({ title: "Uploading image..." });
                 finalAvatarUrl = await fileToDataUri(avatarFile);
             }
 
-            // 3. Update Player Data: Construct the final player data object.
             const finalPlayerData: Partial<Player> = { 
                 ...updatedPlayerData,
                 avatar: finalAvatarUrl,
             };
             
-            // 4. Submit Update: Call the service to update the player in the database.
             await updatePlayer(player.id, finalPlayerData);
-
-            // Update local state to reflect changes immediately.
-            setPlayer(prev => prev ? { ...prev, ...finalPlayerData } : null);
             toast({ title: "Player Updated", description: "Your details have been saved." });
             setIsEditDialogOpen(false);
             
@@ -118,10 +133,8 @@ export default function PlayerClientPage({ player: initialPlayer, missions }: { 
     };
     
     const handleResetPin = async (newPin: string) => {
-        if (!player) return;
         try {
             await resetPlayerPin(player.id, newPin);
-            setPlayer(prev => prev ? { ...prev, pin: newPin } : null);
             toast({ title: "PIN Reset Successful", description: `${player.codename}'s PIN has been updated.` });
             setIsPinDialogOpen(false);
         } catch (error) {
@@ -129,15 +142,6 @@ export default function PlayerClientPage({ player: initialPlayer, missions }: { 
         }
     };
 
-    if (!player) {
-        return (
-            <div className="flex items-center justify-center min-h-screen">
-                <Loader2 className="h-8 w-8 animate-spin" />
-                <p className="ml-4">Loading player data...</p>
-            </div>
-        );
-    }
-    
     const currentRank = ranks.find(r => r.name === player.rank);
     const nextRankIndex = ranks.findIndex(r => r.name === player.rank) + 1;
     const nextRank = nextRankIndex < ranks.length ? ranks[nextRankIndex] : null;
@@ -258,5 +262,3 @@ export default function PlayerClientPage({ player: initialPlayer, missions }: { 
         </>
     );
 }
-
-    

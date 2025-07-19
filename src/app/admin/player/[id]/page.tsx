@@ -1,11 +1,11 @@
 
 import PlayerClientPage from './player-client-page';
-import { getPlayerById, getMissions } from '@/services/localDataService';
+import { getPlayerById } from '@/services/localDataService';
 
 export default async function PlayerManagementPage({ params: { id } }: { params: { id: string } }) {
-    // This page is now dual-purpose: admin view and player's own profile view.
+    // Fetch initial player data on the server for faster first load.
+    // The client component will take over and re-fetch for live updates.
     const player = await getPlayerById(id);
-    const missions = await getMissions();
     
-    return <PlayerClientPage player={player} missions={missions} />;
+    return <PlayerClientPage initialPlayer={player} />;
 }
