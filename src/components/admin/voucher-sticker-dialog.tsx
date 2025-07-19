@@ -48,16 +48,16 @@ const VoucherSticker = React.forwardRef<HTMLDivElement, { voucher: Voucher, sett
           </div>
           <div className="text-left mt-4">
             <p className="text-xs text-gray-500">Use Code:</p>
-            <div className="text-center"> 
-              {isExpired ? (
-                <div className="font-mono text-2xl font-bold tracking-widest text-destructive-foreground bg-destructive rounded-md px-4 py-1 inline-block">
-                  EXPIRED
+             <div className="flex justify-center">
+                {isExpired ? (
+                <div className="font-mono text-2xl font-bold tracking-widest text-destructive-foreground bg-destructive rounded-md px-4 py-1 flex items-center justify-center">
+                    EXPIRED
                 </div>
-              ) : (
+                ) : (
                 <div className="font-mono text-2xl font-bold tracking-widest bg-gray-700/50 rounded-md px-4 py-1 inline-block border border-gray-600">
-                  {voucher.code}
+                    {voucher.code}
                 </div>
-              )}
+                )}
             </div>
           </div>
         </div>
