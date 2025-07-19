@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { PlusCircle, Trash2, Ticket, Loader2, Calendar as CalendarIcon, Infinity, Share2 } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import type { Voucher } from "@/lib/types";
+import type { Player, Voucher } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { format } from "date-fns";
@@ -18,22 +18,24 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Switch } from "../ui/switch";
-import { getSettings } from "@/services/localDataService";
+import { getSettings, getPlayers } from "@/services/localDataService";
 import { VoucherStickerDialog } from "./voucher-sticker-dialog";
 
 
 type ManageVouchersProps = {
   vouchers: Voucher[];
+  players: Player[];
   onAdd: (voucher: Omit<Voucher, 'id' | 'createdAt' | 'isUsed'>) => Promise<void>;
   onDelete: (voucherId: string) => Promise<void>;
 };
 
-export function ManageVouchers({ vouchers, onAdd, onDelete }: ManageVouchersProps) {
+export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVouchersProps) {
   const [newCode, setNewCode] = React.useState("");
   const [newDiscountType, setNewDiscountType] = React.useState<'fixed' | 'percentage'>('fixed');
   const [newDiscountValue, setNewDiscountValue] = React.useState<number | "">("");
   const [newExpiresAt, setNewExpiresAt] = React.useState<Date | undefined>();
   const [isSingleUse, setIsSingleUse] = React.useState<boolean>(true);
+  const [assignedPlayerId, setAssignedPlayerId] = React.useState<string | undefined>();
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [settings, setSettings] = React.useState<{[key:string]:any}>({});
   const [selectedVoucher, setSelectedVoucher] = React.useState<Voucher | null>(null);
@@ -77,6 +79,7 @@ export function ManageVouchers({ vouchers, onAdd, onDelete }: ManageVouchersProp
             discountValue: newDiscountValue,
             expiresAt: newExpiresAt ? newExpiresAt.toISOString() : undefined,
             isSingleUse,
+            playerId: assignedPlayerId,
         });
 
         // Reset form
@@ -85,6 +88,7 @@ export function ManageVouchers({ vouchers, onAdd, onDelete }: ManageVouchersProp
         setNewDiscountValue("");
         setNewExpiresAt(undefined);
         setIsSingleUse(true);
+        setAssignedPlayerId(undefined);
     } catch(e) {
         // error toast is handled by the parent
     } finally {
@@ -166,6 +170,20 @@ export function ManageVouchers({ vouchers, onAdd, onDelete }: ManageVouchersProp
                 />
               </div>
            </div>
+            <div>
+                <Label htmlFor="assign-player">Assign to Player (Optional)</Label>
+                <Select value={assignedPlayerId} onValueChange={setAssignedPlayerId}>
+                    <SelectTrigger id="assign-player">
+                        <SelectValue placeholder="Select a player to assign this voucher to..."/>
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="none">No specific player</SelectItem>
+                        {players.map(p => (
+                            <SelectItem key={p.id} value={p.id}>{p.codename}</SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+            </div>
            <div className="flex items-center justify-between rounded-lg border p-3">
                 <Label htmlFor="is-single-use" className="flex flex-col space-y-1">
                     <span>One-Time Use</span>
@@ -200,6 +218,7 @@ export function ManageVouchers({ vouchers, onAdd, onDelete }: ManageVouchersProp
                                         Discount: {voucher.discountType === 'fixed' ? `R${voucher.discountValue}` : `${voucher.discountValue}%`}
                                         {' | '}
                                         Use: {voucher.isSingleUse ? (voucher.isUsed ? 'Used' : 'Single Use') : 'Multiple Use'}
+                                        {voucher.playerId && ` | For: ${players.find(p => p.id === voucher.playerId)?.codename || 'Unknown Player'}`}
                                         {voucher.expiresAt && ` | Expires: ${format(new Date(voucher.expiresAt), 'PPP')}`}
                                     </p>
                                 </div>

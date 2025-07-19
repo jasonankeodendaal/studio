@@ -820,6 +820,7 @@ export default function AdminClientPage({
                            <TabsContent value="vouchers" className="mt-4">
                               <ManageVouchers
                                   vouchers={vouchers}
+                                  players={players}
                                   onAdd={handleAddVoucher}
                                   onDelete={handleDeleteVoucher}
                               />
@@ -1303,7 +1304,5 @@ export default function AdminClientPage({
         </Dialog>
       </>
   );
-
-    
 
     
