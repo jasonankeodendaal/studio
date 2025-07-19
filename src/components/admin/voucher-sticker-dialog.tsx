@@ -48,20 +48,22 @@ const VoucherSticker = React.forwardRef<HTMLDivElement, { voucher: Voucher, sett
           </div>
           <div className="text-left mt-4">
             <p className="text-xs text-gray-500">Use Code:</p>
-            {isExpired ? (
-              <div className="font-mono text-2xl font-bold tracking-widest text-destructive-foreground bg-destructive rounded-md px-4 py-1 flex items-center justify-center">
-                EXPIRED
-              </div>
-            ) : (
-              <div className="font-mono text-2xl font-bold tracking-widest bg-gray-700/50 rounded-md px-4 py-1 inline-block border border-gray-600">
-                {voucher.code}
-              </div>
-            )}
+            <div className="text-center"> 
+              {isExpired ? (
+                <div className="font-mono text-2xl font-bold tracking-widest text-destructive-foreground bg-destructive rounded-md px-4 py-1 inline-block">
+                  EXPIRED
+                </div>
+              ) : (
+                <div className="font-mono text-2xl font-bold tracking-widest bg-gray-700/50 rounded-md px-4 py-1 inline-block border border-gray-600">
+                  {voucher.code}
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
         {/* Right Side / Stub */}
-        <div className="relative bg-gray-950/50 w-[120px] flex-shrink-0 flex flex-col justify-between items-center p-4">
+        <div className="relative bg-gray-950/50 w-[120px] flex-shrink-0 flex flex-col justify-between items-center text-center p-4">
             <div 
                 className="absolute top-0 bottom-0 -left-px w-px bg-repeat-y"
                 style={{
@@ -72,7 +74,7 @@ const VoucherSticker = React.forwardRef<HTMLDivElement, { voucher: Voucher, sett
             {settings.logoUrl && (
                 <Image src={settings.logoUrl} alt="Logo" width={48} height={48} className="rounded-full opacity-30" />
             )}
-            <div className="text-xs text-gray-400 tracking-wider text-center space-y-1">
+            <div className="text-xs text-gray-400 tracking-wider space-y-1">
                <p className="font-bold">{useType}</p>
                <p className="text-gray-500">{expiryDate}</p>
             </div>
