@@ -87,15 +87,19 @@ export default function PlayerClientPage({ player: initialPlayer, missions }: { 
      const handleEditPlayer = async (updatedPlayerData: Partial<Omit<Player, 'id' | 'avatar'>>, avatarFile?: File) => {
         if (!player) return;
 
-        let finalPlayerData: Partial<Player> = { ...updatedPlayerData };
-
         try {
+            let avatarUrl: string | undefined = undefined;
             if (avatarFile) {
-                const avatarUrl = await uploadImage(avatarFile, `avatars/${player.id}-${Date.now()}`);
-                finalPlayerData.avatar = avatarUrl;
+                avatarUrl = await uploadImage(avatarFile, `avatars/${player.id}-${Date.now()}`);
             }
 
+            const finalPlayerData: Partial<Player> = { 
+                ...updatedPlayerData,
+                ...(avatarUrl && { avatar: avatarUrl }),
+            };
+            
             await updatePlayer(player.id, finalPlayerData);
+
             setPlayer(prev => prev ? { ...prev, ...finalPlayerData } : null);
             toast({ title: "Player Updated", description: "Your details have been saved." });
             setIsEditDialogOpen(false);
