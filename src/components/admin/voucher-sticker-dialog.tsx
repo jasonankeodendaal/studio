@@ -29,7 +29,7 @@ const VoucherSticker = React.forwardRef<HTMLDivElement, { voucher: Voucher, sett
     return (
       <div
         ref={ref}
-        className="w-[400px] h-[225px] p-4 bg-[#2C2F33] text-white font-sans flex flex-col justify-between rounded-xl shadow-lg border-2 border-dashed border-gray-500"
+        className="w-[400px] p-4 bg-[#2C2F33] text-white font-sans flex flex-col justify-between rounded-xl shadow-lg border-2 border-dashed border-gray-500 pb-4"
       >
         <div className="flex justify-between items-start">
           <div className="flex items-center gap-3">
@@ -47,7 +47,7 @@ const VoucherSticker = React.forwardRef<HTMLDivElement, { voucher: Voucher, sett
           </div>
         </div>
 
-        <div className="text-center">
+        <div className="text-center my-4">
           <p className="text-sm text-gray-300">Use code at checkout:</p>
           <p className="font-mono text-3xl font-bold bg-gray-900/50 border border-gray-600 rounded-md px-4 py-1 inline-block my-1">
             {voucher.code}
