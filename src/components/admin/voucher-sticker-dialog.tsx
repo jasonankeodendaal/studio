@@ -27,6 +27,12 @@ const VoucherSticker = React.forwardRef<HTMLDivElement, { voucher: Voucher, sett
       : `${voucher.discountValue}%`;
 
     const isExpired = voucher.expiresAt && new Date(voucher.expiresAt) < new Date();
+    
+    const footerText = [
+        voucher.isSingleUse ? "VALID FOR SINGLE USE" : "MULTI-USE VOUCHER",
+        voucher.expiresAt ? `EXPIRES: ${new Date(voucher.expiresAt).toLocaleDateString('en-CA')}` : null
+    ].filter(Boolean).join(' • ');
+
 
     return (
       <div
@@ -62,11 +68,8 @@ const VoucherSticker = React.forwardRef<HTMLDivElement, { voucher: Voucher, sett
             )}
         </div>
 
-        <div className="flex justify-between items-end text-xs text-gray-400">
-          <p>{voucher.isSingleUse ? "VALID FOR SINGLE USE" : "MULTI-USE VOUCHER"}</p>
-          {voucher.expiresAt && (
-            <p>Expires: {new Date(voucher.expiresAt).toLocaleDateString('en-CA')}</p>
-          )}
+        <div className="text-center text-xs text-gray-400 mt-auto pt-2">
+            <p>{footerText}</p>
         </div>
       </div>
     );
