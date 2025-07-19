@@ -61,6 +61,10 @@ let settings: { [key: string]: any } = {
             config: true,
             marketing: true,
             settings: true,
+            analytics: {
+                financial: true,
+                playerLeaderboard: true,
+            }
         },
         player: {
             stats: true,

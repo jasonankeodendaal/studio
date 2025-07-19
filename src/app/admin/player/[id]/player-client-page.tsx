@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import * as React from "react";
@@ -40,6 +41,7 @@ export default function PlayerClientPage({ player: initialPlayer, missions }: { 
     const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
     const [isPinDialogOpen, setIsPinDialogOpen] = React.useState(false);
     const [isOwnProfile, setIsOwnProfile] = React.useState(false);
+    const [isAdmin, setIsAdmin] = React.useState(false);
     const [allPlayers, setAllPlayers] = React.useState<Player[]>([]);
 
     React.useEffect(() => {
@@ -49,9 +51,14 @@ export default function PlayerClientPage({ player: initialPlayer, missions }: { 
             if (storedPlayerId === player.id) {
                 setIsOwnProfile(true);
             }
+            const loggedInPlayer = allPlayers.find(p => p.id === storedPlayerId);
+            if(loggedInPlayer?.role === 'admin' || sessionStorage.getItem('isSuperAdmin') === 'true') {
+                setIsAdmin(true);
+            }
+
             getMissionLogForPlayer(player.id).then(setXpLog);
         }
-    }, [player]);
+    }, [player, allPlayers]);
 
     React.useEffect(() => {
         if (!player) {
@@ -229,6 +236,7 @@ export default function PlayerClientPage({ player: initialPlayer, missions }: { 
                 player={player}
                 onPlayerSubmit={handleEditPlayer}
                 isOwnProfile={isOwnProfile}
+                canEditAvatar={isAdmin}
             />
             {!isOwnProfile && (
                  <ResetPinDialog

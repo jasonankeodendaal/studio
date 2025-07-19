@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import * as React from "react";
@@ -46,9 +47,10 @@ type EditPlayerFormProps = {
   player: Player;
   onPlayerSubmit: (playerData: Partial<Omit<Player, 'id' | 'avatar'>>, avatarFile?: File) => Promise<void>;
   isOwnProfile: boolean;
+  canEditAvatar: boolean;
 };
 
-export function EditPlayerForm({ isOpen, onOpenChange, player, onPlayerSubmit, isOwnProfile }: EditPlayerFormProps) {
+export function EditPlayerForm({ isOpen, onOpenChange, player, onPlayerSubmit, isOwnProfile, canEditAvatar }: EditPlayerFormProps) {
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const { toast } = useToast();
 
@@ -203,7 +205,7 @@ export function EditPlayerForm({ isOpen, onOpenChange, player, onPlayerSubmit, i
                     </FormItem>
                 )}
             />
-             {isOwnProfile && (
+             {(isOwnProfile || canEditAvatar) && (
                 <FormField
                     control={form.control}
                     name="avatarFile"

@@ -49,7 +49,7 @@ import { useToast } from "@/hooks/use-toast";
 import { BroadcastForm } from "@/components/admin/broadcast-form";
 import { ManageRequiredGear } from "@/components/admin/manage-required-gear";
 import type { Mission, Player, RequiredGearItem, InventoryItem, Broadcast, GeneratedAsset, Rank, Supplier, Sponsor, Voucher } from "@/lib/types";
-import { ClipboardList, BarChart, Users, Trophy, Settings, Sparkles, LogOut, Package, Euro, Trash2, MapPin, Shirt, Shield, Flag, Library, ImageIcon, Clapperboard, SlidersHorizontal, Building, Save, Tag, Rss, Banknote, HelpCircle, Truck, Info, Handshake, Plus, X, FileText, Gavel, Ticket, Gift, Share2, Upload, UserCog, Palette } from "lucide-react";
+import { ClipboardList, BarChart, Users, Trophy, Settings, Sparkles, LogOut, Package, Euro, Trash2, MapPin, Shirt, Shield, Flag, Library, ImageIcon, Clapperboard, SlidersHorizontal, Building, Save, Tag, Rss, Banknote, HelpCircle, Truck, Info, Handshake, Plus, X, FileText, Gavel, Ticket, Gift, Share2, Upload, UserCog, Palette, Eye } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -212,8 +212,23 @@ export default function AdminClientPage({
     setIsSuperAdmin(superAdminLoggedIn);
   }, []);
 
-  const handleSettingsChange = (key: string, value: any, nestedKey?: string, subNestedKey?: string) => {
+  const handleSettingsChange = (key: string, value: any, nestedKey?: string, subNestedKey?: string, thirdNestedKey?: string) => {
     setSettings(prev => {
+        if (nestedKey && subNestedKey && thirdNestedKey) {
+             return {
+                ...prev,
+                [nestedKey]: {
+                    ...prev[nestedKey],
+                    [subNestedKey]: {
+                        ...prev[nestedKey][subNestedKey],
+                         [thirdNestedKey]: {
+                            ...prev[nestedKey][subNestedKey][thirdNestedKey],
+                            [key]: value
+                        }
+                    }
+                }
+            }
+        }
         if (nestedKey && subNestedKey) {
             return {
                 ...prev,
@@ -697,7 +712,7 @@ export default function AdminClientPage({
                 </TabsContent>}
 
                 {dashboardVisibility.admin.finance && <TabsContent value="finance" className="mt-6">
-                    <FinancialAnalytics missions={missions} players={players} />
+                   {dashboardVisibility.admin.analytics.financial && <FinancialAnalytics missions={missions} players={players} />}
                 </TabsContent>}
                 
                 {dashboardVisibility.admin.players && <TabsContent value="players" className="mt-6">
@@ -715,7 +730,7 @@ export default function AdminClientPage({
                           <RankPromotions />
                       </div>
                       <div className="lg:col-span-2">
-                          <PlayerLeaderboard players={players} missions={missions} />
+                          {dashboardVisibility.admin.analytics.playerLeaderboard && <PlayerLeaderboard players={players} missions={missions} />}
                       </div>
                   </div>
                 </TabsContent>}
@@ -891,24 +906,32 @@ export default function AdminClientPage({
                                     </SettingsSection>
                                 )}
 
-                              <SettingsSection title="Dashboard Customization" description="Toggle visibility of dashboard sections." icon={Palette}>
+                              <SettingsSection title="Dashboard Customization" description="Toggle visibility of dashboard sections." icon={Eye}>
                                 <Tabs defaultValue="admin">
                                     <TabsList className="grid w-full grid-cols-2">
                                         <TabsTrigger value="admin">Admin</TabsTrigger>
                                         <TabsTrigger value="player">Player</TabsTrigger>
                                     </TabsList>
                                     <TabsContent value="admin" className="space-y-2 mt-4">
-                                        {Object.entries(dashboardVisibility.admin).map(([key, value]) => (
+                                        <h4 className="font-bold text-sm text-muted-foreground">Main Tabs</h4>
+                                        {Object.entries(dashboardVisibility.admin).filter(([k,v]) => typeof v === 'boolean').map(([key, value]) => (
                                             <div key={key} className="flex items-center justify-between p-2 rounded-md border">
                                                 <Label htmlFor={`vis-admin-${key}`} className="capitalize">{key}</Label>
-                                                <Switch id={`vis-admin-${key}`} checked={value} onCheckedChange={(checked) => handleSettingsChange(key, checked, 'dashboardVisibility', 'admin')} />
+                                                <Switch id={`vis-admin-${key}`} checked={value as boolean} onCheckedChange={(checked) => handleSettingsChange(key, checked, 'dashboardVisibility', 'admin')} />
+                                            </div>
+                                        ))}
+                                        <h4 className="font-bold text-sm text-muted-foreground pt-2">Analytics Components</h4>
+                                        {Object.entries(dashboardVisibility.admin.analytics).map(([key, value]) => (
+                                            <div key={key} className="flex items-center justify-between p-2 rounded-md border">
+                                                <Label htmlFor={`vis-admin-analytics-${key}`} className="capitalize">{key === 'financial' ? 'Financial Analytics' : 'Player Leaderboard'}</Label>
+                                                <Switch id={`vis-admin-analytics-${key}`} checked={value as boolean} onCheckedChange={(checked) => handleSettingsChange(key, checked, 'dashboardVisibility', 'admin', 'analytics')} />
                                             </div>
                                         ))}
                                     </TabsContent>
                                     <TabsContent value="player" className="space-y-2 mt-4">
                                          {Object.entries(dashboardVisibility.player).map(([key, value]) => (
                                             <div key={key} className="flex items-center justify-between p-2 rounded-md border">
-                                                <Label htmlFor={`vis-player-${key}`} className="capitalize">{key}</Label>
+                                                <Label htmlFor={`vis-player-${key}`} className="capitalize">{key.replace(/([A-Z])/g, ' $1')}</Label>
                                                 <Switch id={`vis-player-${key}`} checked={value} onCheckedChange={(checked) => handleSettingsChange(key, checked, 'dashboardVisibility', 'player')} />
                                             </div>
                                         ))}
