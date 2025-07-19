@@ -30,26 +30,26 @@ const VoucherSticker = React.forwardRef<HTMLDivElement, { voucher: Voucher, sett
     return (
       <div
         ref={ref}
-        className="w-[450px] font-sans rounded-xl shadow-lg bg-gradient-to-br from-gray-900 to-gray-800 text-white flex"
+        className="w-[550px] font-sans rounded-xl shadow-lg bg-gradient-to-br from-gray-900 to-gray-800 text-white flex"
       >
         {/* Left Side */}
-        <div className="flex flex-col justify-between p-6 flex-grow w-[330px]">
+        <div className="flex flex-col justify-between p-4 flex-grow">
           <div>
             <div className="flex items-center gap-3 mb-1">
               {settings.logoUrl && (
-                <Image src={settings.logoUrl} alt="Logo" width={40} height={40} className="rounded-full bg-white p-0.5" />
+                <Image src={settings.logoUrl} alt="Logo" width={32} height={32} className="rounded-full bg-white p-0.5" />
               )}
-              <h3 className="font-bold text-base uppercase tracking-wider text-gray-300">{settings.companyName || 'BOSJOL TACTICAL'}</h3>
+              <h3 className="font-bold text-sm uppercase tracking-wider text-gray-300">{settings.companyName || 'BOSJOL TACTICAL'}</h3>
             </div>
-             <p className="text-red-500/70 text-[10px] font-mono tracking-widest ml-[52px] -mt-1 mb-4">
+             <p className="text-red-500/70 text-[9px] font-mono tracking-widest ml-[44px] -mt-1 mb-2">
               {voucher.id}
             </p>
-            <p className="text-red-500 font-mono text-5xl lg:text-6xl font-black drop-shadow-[0_2px_2px_rgba(0,0,0,0.5)]">
+            <p className="text-red-500 font-mono text-5xl font-black drop-shadow-[0_2px_2px_rgba(0,0,0,0.5)]">
               {discountValue}<span className="text-3xl">{discountType}</span> OFF
             </p>
             <p className="text-gray-400 text-sm mt-1">Your next mission registration</p>
           </div>
-          <div className="text-left mt-4">
+          <div className="text-left mt-2">
             <p className="text-xs text-gray-500">Use Code:</p>
             <div className="flex justify-center">
                 {isExpired ? (
@@ -57,7 +57,7 @@ const VoucherSticker = React.forwardRef<HTMLDivElement, { voucher: Voucher, sett
                     EXPIRED
                 </div>
                 ) : (
-                <div className="font-mono text-2xl font-bold tracking-widest rounded-md px-6 py-2 flex items-center justify-center border border-gray-600">
+                <div className="flex items-center justify-center font-mono text-2xl font-bold tracking-widest rounded-md px-6 py-2 border border-gray-600">
                     {voucher.code}
                 </div>
                 )}
@@ -66,7 +66,7 @@ const VoucherSticker = React.forwardRef<HTMLDivElement, { voucher: Voucher, sett
         </div>
 
         {/* Right Side / Stub */}
-        <div className="relative bg-gray-950/50 w-[120px] flex-shrink-0 flex flex-col justify-between items-center text-center p-4">
+        <div className="relative w-[120px] flex-shrink-0 flex flex-col justify-between items-center text-center p-3 bg-black/20">
             <div 
                 className="absolute top-0 bottom-0 -left-px w-px bg-repeat-y"
                 style={{
@@ -75,10 +75,10 @@ const VoucherSticker = React.forwardRef<HTMLDivElement, { voucher: Voucher, sett
                 }}
             />
             {settings.logoUrl && (
-                <Image src={settings.logoUrl} alt="Logo" width={48} height={48} className="rounded-full opacity-30" />
+                <Image src={settings.logoUrl} alt="Logo" width={40} height={40} className="rounded-full opacity-30" />
             )}
-             <div className="text-xs text-gray-400 tracking-wider space-y-1">
-               <p className="text-red-500/50 text-[9px] font-mono">{voucher.id}</p>
+             <div className="text-[10px] text-gray-400 tracking-wider space-y-1">
+               <p className="text-red-500/50 text-[8px] font-mono">{voucher.id}</p>
                <p className="font-bold">{useType}</p>
                <p className="text-gray-500">{expiryDate}</p>
             </div>
