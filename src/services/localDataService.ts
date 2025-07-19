@@ -620,8 +620,6 @@ export const addVoucher = async (voucher: Omit<Voucher, 'id' | 'createdAt' | 'is
         const newId = `voucher-${Date.now()}-${i}`;
         const bookletCode = `${baseCode}-${String(i).padStart(3, '0')}`;
         if (vouchers.some(v => v.code === bookletCode)) {
-          // In a real app, you might want to handle this more gracefully
-          // For now, we'll just skip duplicates which can happen with fast execution
           continue; 
         }
         vouchers.unshift({ ...voucher, id: newId, code: bookletCode, createdAt: new Date().toISOString(), isUsed: false });
@@ -678,6 +676,7 @@ export const saveYocoKeys = async (keys: any) => {
     await updateSettings(newSettings);
     return Promise.resolve();
 }
+
 
 
 
