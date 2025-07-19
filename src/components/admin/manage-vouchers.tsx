@@ -149,18 +149,15 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
   };
 
   const handleShareClick = (voucher: Voucher) => {
-    const codePrefix = voucher.code.split('-').slice(0, -1).join('-');
-    const isBookletVoucher = /-\d{3}$/.test(voucher.code) && allVouchers.some(v => v.code.startsWith(codePrefix) && v.id !== voucher.id);
-
-    if (isBookletVoucher) {
-      const bookletVouchers = allVouchers.filter(v => v.code.startsWith(codePrefix)).sort((a,b) => a.code.localeCompare(b.code));
+    setSelectedVoucher(voucher);
+    setIsStickerDialogOpen(true);
+  };
+  
+  const handleBookletClick = (bookletVouchers: Voucher[]) => {
       setSelectedBooklet(bookletVouchers);
       setIsBookletDialogOpen(true);
-    } else {
-      setSelectedVoucher(voucher);
-      setIsStickerDialogOpen(true);
-    }
   };
+
 
   const groupedVouchers = React.useMemo(() => {
     const groups: { [key: string]: Voucher[] } = {};
@@ -168,7 +165,7 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
 
     allVouchers.forEach(v => {
       const match = v.code.match(/^(.*)-(\d{3})$/);
-      if (match) {
+      if (match && allVouchers.filter(other => other.code.startsWith(match[1])).length > 1) {
         const prefix = match[1];
         if (!groups[prefix]) groups[prefix] = [];
         groups[prefix].push(v);
@@ -176,6 +173,11 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
         singles.push(v);
       }
     });
+    
+    // Sort vouchers within each group by code
+    for(const prefix in groups) {
+        groups[prefix].sort((a,b) => a.code.localeCompare(b.code));
+    }
 
     return { groups, singles };
   }, [allVouchers]);
@@ -373,25 +375,37 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
         <div className="space-y-3">
             <h3 className="font-bold text-lg">Active Vouchers & Booklets</h3>
             {allVouchers.length > 0 ? (
-                 <div className="space-y-2">
+                 <div className="space-y-4">
+                    {/* Render Booklets */}
                     {Object.entries(groupedVouchers.groups).map(([prefix, bookletVouchers]) => (
-                        <div key={prefix} className="flex items-center justify-between gap-4 p-2 rounded-md bg-muted/50">
-                            <div className="flex items-center gap-2">
-                                <Ticket className="h-4 w-4 text-muted-foreground" />
-                                <div>
-                                    <p className="font-semibold font-mono text-primary">{prefix}</p>
-                                    <p className="text-xs text-muted-foreground">
-                                        Booklet of {bookletVouchers.length} vouchers
-                                    </p>
+                         <div key={prefix} className="p-2 border rounded-md">
+                            <div className="flex items-center justify-between gap-4 p-2 rounded-md bg-muted/30">
+                                <div className="flex items-center gap-2">
+                                    <Ticket className="h-4 w-4 text-muted-foreground" />
+                                    <div>
+                                        <p className="font-semibold font-mono text-primary">{prefix}</p>
+                                        <p className="text-xs text-muted-foreground">
+                                            Booklet of {bookletVouchers.length} vouchers
+                                        </p>
+                                    </div>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <Button variant="outline" size="xs" onClick={() => handleBookletClick(bookletVouchers)}>
+                                        <Printer className="h-3 w-3 mr-1" /> View/Print Booklet
+                                    </Button>
                                 </div>
                             </div>
-                             <div className="flex items-center gap-2">
-                                <Button variant="outline" size="xs" onClick={() => handleShareClick(bookletVouchers[0])}>
-                                    <Printer className="h-3 w-3 mr-1" /> View/Print Booklet
-                                </Button>
+                            <div className="pl-6 pt-2 space-y-1">
+                                {bookletVouchers.map(voucher => (
+                                     <div key={voucher.id} className="flex items-center justify-between text-sm">
+                                         <p className={cn("font-mono", voucher.isUsed && "line-through text-muted-foreground")}>{voucher.code}</p>
+                                         <span className={cn("text-xs", voucher.isUsed ? 'text-destructive' : 'text-primary')}>{voucher.isUsed ? 'Used' : 'Available'}</span>
+                                     </div>
+                                ))}
                             </div>
-                        </div>
+                         </div>
                     ))}
+                    {/* Render Singles */}
                     {groupedVouchers.singles.map((voucher) => (
                         <div key={voucher.id} className="flex items-center justify-between gap-4 p-2 rounded-md bg-muted/50">
                             <div className="flex items-center gap-2">
@@ -458,8 +472,4 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
     </>
   );
 }
-
-
-
-
 
