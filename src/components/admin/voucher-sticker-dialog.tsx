@@ -29,7 +29,7 @@ const VoucherSticker = React.forwardRef<HTMLDivElement, { voucher: Voucher, sett
     return (
       <div
         ref={ref}
-        className="w-[400px] h-[225px] p-4 bg-[#2C2F33] text-white font-sans flex flex-col justify-between rounded-xl shadow-lg border-2 border-dashed border-gray-500 overflow-hidden"
+        className="w-[400px] h-[225px] p-4 bg-[#2C2F33] text-white font-sans flex flex-col justify-between rounded-xl shadow-lg border-2 border-dashed border-gray-500"
       >
         <div className="flex justify-between items-start">
           <div className="flex items-center gap-3">
