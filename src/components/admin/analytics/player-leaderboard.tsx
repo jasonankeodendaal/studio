@@ -172,7 +172,7 @@ export function PlayerLeaderboard({ players, missions }: { players: Player[], mi
                                     <TableCell>
                                         <div className="flex items-center gap-2">
                                             <Avatar className="h-8 w-8">
-                                                <AvatarImage src={p.avatar} />
+                                                <AvatarImage src={p.avatar} alt={p.codename} data-ai-hint="player avatar" />
                                                 <AvatarFallback>{p.codename?.charAt(0) ?? '?'}</AvatarFallback>
                                             </Avatar>
                                             <div>
@@ -212,5 +212,3 @@ export function PlayerLeaderboard({ players, missions }: { players: Player[], mi
         </div>
     );
 }
-
-    
