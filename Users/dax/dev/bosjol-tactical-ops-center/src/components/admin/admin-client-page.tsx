@@ -972,7 +972,7 @@ export default function AdminClientPage({
                                          {Object.entries(safeDashboardVisibility.player || {}).map(([key, value]) => (
                                             <div key={key} className="flex items-center justify-between p-2 rounded-md border">
                                                 <Label htmlFor={`vis-player-${key}`} className="capitalize">{key.replace(/([A-Z])/g, ' $1')}</Label>
-                                                <Switch id={`vis-player-${key}`} checked={value} onCheckedChange={(checked) => handleSettingsChange(key, checked, 'dashboardVisibility', 'player')} />
+                                                <Switch id={`vis-player-${key}`} checked={value as boolean} onCheckedChange={(checked) => handleSettingsChange(key, checked, 'dashboardVisibility', 'player')} />
                                             </div>
                                         ))}
                                     </TabsContent>

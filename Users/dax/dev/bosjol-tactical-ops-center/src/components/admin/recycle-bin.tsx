@@ -99,7 +99,7 @@ export function RecycleBin({
                             {deletedMissions.length > 0 ? (
                                 <div className="space-y-2 p-2 border rounded-md">
                                     {deletedMissions.map(item => (
-                                        <DeletedItem key={item.id} item={item} onRestore={() => onRestoreMission(item.id!)} onDelete={() => onDeleteMission(item.id!, true)} />
+                                        <DeletedItem key={item.id} item={item} onRestore={onRestoreMission} onDelete={onDeleteMission} />
                                     ))}
                                 </div>
                             ) : (
@@ -111,7 +111,7 @@ export function RecycleBin({
                             {deletedMissionTypes.length > 0 ? (
                                 <div className="space-y-2 p-2 border rounded-md">
                                     {deletedMissionTypes.map(item => (
-                                        <DeletedItem key={item.id} item={item} onRestore={() => onRestoreType(item.id!)} onDelete={() => onDeleteType(item.id!, true)} />
+                                        <DeletedItem key={item.id} item={item} onRestore={onRestoreType} onDelete={onDeleteType} />
                                     ))}
                                 </div>
                             ) : (
@@ -123,7 +123,7 @@ export function RecycleBin({
                             {deletedMissionThemes.length > 0 ? (
                                 <div className="space-y-2 p-2 border rounded-md">
                                     {deletedMissionThemes.map(item => (
-                                         <DeletedItem key={item.id} item={item} onRestore={() => onRestoreTheme(item.id!)} onDelete={() => onDeleteTheme(item.id!, true)} />
+                                         <DeletedItem key={item.id} item={item} onRestore={onRestoreTheme} onDelete={onDeleteTheme} />
                                     ))}
                                 </div>
                             ) : (

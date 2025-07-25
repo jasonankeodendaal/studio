@@ -192,7 +192,7 @@ export function ManageSuppliers({ suppliers, onAdd, onUpdate, onDelete }: Manage
                                     <CardTitle className="text-lg">{supplier.name}</CardTitle>
                                     <CardDescription>{supplier.location}</CardDescription>
                                      {supplier.websiteUrl && (
-                                        <a href={supplier.websiteUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-primary hover:underline flex items-center gap-1 mt-1">
+                                        <a href={supplier.websiteUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-primary hover:underline flex items-center gap-1">
                                             <LinkIcon size={14} /> Visit Website
                                         </a>
                                     )}
