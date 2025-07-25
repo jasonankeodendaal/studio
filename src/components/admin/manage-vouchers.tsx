@@ -48,6 +48,7 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
   const [redeemCode, setRedeemCode] = React.useState("");
   const [isRedeeming, setIsRedeeming] = React.useState(false);
   const [newRafflePrice, setNewRafflePrice] = React.useState<number | "">("");
+  const [raffleQuantity, setRaffleQuantity] = React.useState<number>(10);
   const [selectedBooklet, setSelectedBooklet] = React.useState<Voucher[] | null>(null);
   const [isBookletDialogOpen, setIsBookletDialogOpen] = React.useState(false);
   const { toast } = useToast();
@@ -85,6 +86,7 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
     setNewDiscountType('fixed');
     setNewDiscountValue("");
     setNewRafflePrice("");
+    setRaffleQuantity(10);
   };
 
   const handleAddVoucher = async () => {
@@ -95,6 +97,7 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
     setIsSubmitting(true);
     
     try {
+        const quantity = isRaffleMode ? raffleQuantity : 1;
         await onAdd({
             code: newCode.trim().toUpperCase(),
             discountType: isRaffleMode ? 'fixed' : newDiscountType,
@@ -103,7 +106,7 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
             expiresAt: newExpiresAt ? newExpiresAt.toISOString() : undefined,
             isSingleUse: isRaffleMode ? true : isSingleUse,
             playerId: isRaffleMode ? undefined : assignedPlayerId,
-        });
+        }, quantity);
 
         // Reset form
         setNewCode("");
@@ -114,6 +117,7 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
         setIsSingleUse(true);
         setAssignedPlayerId(undefined);
         setIsRaffleMode(false);
+        setRaffleQuantity(10);
 
     } catch(e) {
         // error toast is handled by the parent
@@ -248,16 +252,28 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
               )}
            </div>
            {isRaffleMode ? (
-             <div>
-                <Label htmlFor="new-raffle-price">Raffle Ticket Price (R)</Label>
-                <Input
-                    id="new-raffle-price"
-                    type="number"
-                    placeholder="e.g., 20"
-                    value={newRafflePrice}
-                    onChange={(e) => setNewRafflePrice(Number(e.target.value))}
-                    disabled={isSubmitting}
-                />
+             <div className="grid grid-cols-2 gap-4">
+                <div>
+                    <Label htmlFor="new-raffle-price">Raffle Ticket Price (R)</Label>
+                    <Input
+                        id="new-raffle-price"
+                        type="number"
+                        placeholder="e.g., 20"
+                        value={newRafflePrice}
+                        onChange={(e) => setNewRafflePrice(Number(e.target.value))}
+                        disabled={isSubmitting}
+                    />
+                </div>
+                 <div>
+                    <Label htmlFor="raffle-quantity">Quantity to Generate</Label>
+                    <Input
+                        id="raffle-quantity"
+                        type="number"
+                        value={raffleQuantity}
+                        onChange={(e) => setRaffleQuantity(Number(e.target.value))}
+                        disabled={isSubmitting}
+                    />
+                </div>
             </div>
            ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -318,7 +334,7 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
            )}
            <Button onClick={handleAddVoucher} className="w-full" disabled={isSubmitting}>
                 {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <PlusCircle />}
-                {isSubmitting ? "Creating..." : isRaffleMode ? `Create Ticket` : "Create Voucher"}
+                {isSubmitting ? "Creating..." : isRaffleMode ? `Create ${raffleQuantity} Tickets` : "Create Voucher"}
             </Button>
         </div>
         

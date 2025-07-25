@@ -254,7 +254,8 @@ export const deleteMission = async (missionId: string, permanent: boolean = fals
             missions[index].isDeleted = true;
         }
     }
-    missionLog = missionLog.filter(l => l.missionId !== missionId);
+    // Note: This does not clear mission logs for the deleted mission.
+    // In a real DB, you might use cascading deletes or a cleanup script.
     return Promise.resolve();
 };
 
@@ -278,7 +279,7 @@ export const reconcileMissionInventory = async (missionId: string, reconciliatio
         const itemIndex = inventory.findIndex(i => i.id === itemId);
         if (itemIndex > -1) {
             const item = inventory[itemIndex];
-            const totalRentedOutForThisItem = item.quantity_total - item.quantity_available - item.quantity_damaged;
+            const totalRentedOutForThisItem = recon.returned + recon.damaged + recon.lost;
             
             item.quantity_checked_out = Math.max(0, item.quantity_checked_out - totalRentedOutForThisItem);
             item.quantity_damaged += recon.damaged;
@@ -398,7 +399,7 @@ export const finalizeScores = async (missionId: string) => {
                     isSingleUse: true,
                     isUsed: false,
                     playerId: players[playerIndex].id,
-                 })
+                 }, 1)
             }
         }
     }
@@ -434,7 +435,7 @@ export const addPlayer = async (player: Omit<Player, 'id'>): Promise<string> => 
             discountValue: settings.welcomeVoucher.discountValue,
             isSingleUse: true,
             playerId: newId,
-        });
+        }, 1);
     }
 
     return Promise.resolve(newId);
@@ -645,15 +646,21 @@ export const deleteSponsor = async (sponsorId: string) => {
     return Promise.resolve();
 };
 
-export const addVoucher = async (voucher: Omit<Voucher, 'id' | 'createdAt' | 'isUsed'>): Promise<void> => {
-  let finalCode = voucher.code.toUpperCase();
-
-  if (vouchers.some(v => v.code === finalCode)) {
-    throw new Error(`Voucher code "${finalCode}" already exists.`);
-  }
-
-  const newId = `voucher-${Date.now()}`;
-  vouchers.unshift({ ...voucher, id: newId, code: finalCode, createdAt: new Date().toISOString(), isUsed: false });
+export const addVoucher = async (voucher: Omit<Voucher, 'id' | 'createdAt' | 'isUsed'>, quantity: number = 1): Promise<void> => {
+    if (quantity > 1) {
+        for (let i = 1; i <= quantity; i++) {
+            const code = `${voucher.code.toUpperCase()}-${String(i).padStart(3, '0')}`;
+            const newId = `voucher-${Date.now()}-${i}`;
+            vouchers.unshift({ ...voucher, id: newId, code, createdAt: new Date().toISOString(), isUsed: false });
+        }
+    } else {
+        const finalCode = voucher.code.toUpperCase();
+        if (vouchers.some(v => v.code === finalCode)) {
+            throw new Error(`Voucher code "${finalCode}" already exists.`);
+        }
+        const newId = `voucher-${Date.now()}`;
+        vouchers.unshift({ ...voucher, id: newId, code: finalCode, createdAt: new Date().toISOString(), isUsed: false });
+    }
 };
 
 export const deleteVoucher = async (voucherId: string) => {
