@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { RankIcon } from "@/components/rank-icon";
 import { LogOut, Shield, Swords, Hash, Loader2, MapPin, History, Trophy, ArrowRight, BarChart, Rss, Gamepad2, Award, Gavel, Gift, Check, Ticket, X, RefreshCw } from "lucide-react";
-import { getPlayers, getBroadcasts, getSponsors, getMissions, getRanks, getSettings, getMissionLogForPlayer, getVouchersForPlayer } from "@/services/localDataService";
+import { getAllMissions, getPlayers, getBroadcasts, getSponsors, getRanks, getSettings, getMissionLogForPlayer, getVouchersForPlayer } from "@/services/localDataService";
 import { RecentBroadcasts } from "@/components/dashboard/recent-broadcasts";
 import { SponsorBanner } from "@/components/dashboard/sponsor-banner";
 import { RankPromotions } from "@/components/admin/rank-promotions";
@@ -40,7 +40,7 @@ const fetchDashboardData = async (playerId: string) => {
             voucherData,
         ] = await Promise.all([
             getPlayers(), 
-            getMissions(), // This now only gets active missions
+            getAllMissions(), // Use getAllMissions to include completed missions for accurate history
             getBroadcasts(), 
             getSponsors(), 
             getRanks(), 
