@@ -355,13 +355,13 @@ export const finalizeScores = async (missionId: string) => {
         }
     }
 
-    for (const p of mission.registeredPlayers) {
-        const playerIndex = db.players.findIndex(pl => pl.id === p.id);
+    for (const registeredPlayer of mission.registeredPlayers) {
+        const playerIndex = db.players.findIndex(p => p.id === registeredPlayer.id);
         if (playerIndex > -1) {
             const player = db.players[playerIndex];
-            // Ensure missionsAttended is a number before incrementing
             player.missionsAttended = (player.missionsAttended || 0) + 1;
-            if(db.settings.loyaltyProgram?.enabled && (player.missionsAttended || 0) % db.settings.loyaltyProgram.missions === 0) {
+            
+            if(db.settings.loyaltyProgram?.enabled && player.missionsAttended % db.settings.loyaltyProgram.missions === 0) {
                  const voucherCode = `${player.codename.toUpperCase()}-LOYALTY${player.missionsAttended}`;
                  await addVoucher({
                     code: voucherCode,
