@@ -18,7 +18,7 @@ import { fileToDataUri } from "@/lib/utils";
 type ManageMissionThemesProps = {
   missionThemes: Theme[];
   onAdd: (theme: Omit<Theme, 'id'>) => Promise<void>;
-  onDelete: (themeId: string) => Promise<void>;
+  onDelete: (themeId: string, permanent?: boolean) => Promise<void>;
 };
 
 export function ManageMissionThemes({
@@ -239,7 +239,7 @@ export function ManageMissionThemes({
                                             <ImageIcon className="h-5 w-5" />
                                         </a>
                                     )}
-                                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0" onClick={() => onDelete(theme.id!)}>
+                                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0" onClick={() => onDelete(theme.id!, false)}>
                                         <Trash2 size={16} />
                                     </Button>
                                 </div>
@@ -282,5 +282,3 @@ export function ManageMissionThemes({
     </>
   );
 }
-
-    
