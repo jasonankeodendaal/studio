@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import '@/components/background/background.css';
 import { Toaster } from "@/components/ui/toaster";
 import { Footer } from '@/components/footer';
 import Script from 'next/script';

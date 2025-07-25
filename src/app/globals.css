@@ -5,7 +5,7 @@
 
 @layer base {
   :root {
-    --background: 240 10% 3.9%;
+    --background: 0 0% 0%;
     --foreground: 0 0% 98%;
     --card: 240 10% 3.9%;
     --card-foreground: 0 0% 98%;
@@ -28,7 +28,7 @@
   }
  
   .dark {
-    --background: 240 10% 3.9%;
+    --background: 0 0% 0%;
     --foreground: 0 0% 98%;
     --card: 240 10% 3.9%;
     --card-foreground: 0 0% 98%;
@@ -68,104 +68,6 @@
   .no-scrollbar {
     -ms-overflow-style: none; /* IE and Edge */
     scrollbar-width: none; /* Firefox */
-  }
-
-  .fog-layer {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    background-repeat: no-repeat;
-  }
-
-  .fog-layer-1 {
-    background-image: 
-      radial-gradient(ellipse at 20% 80%, hsla(0,0%,100%,.2) 0%, transparent 50%),
-      radial-gradient(ellipse at 80% 90%, hsla(0,0%,100%,.15) 0%, transparent 40%);
-    background-size: 150% 150%, 120% 120%;
-    background-position: -50% -50%, 50% -50%;
-  }
-
-  .fog-layer-2 {
-    background-image: 
-      radial-gradient(ellipse at 10% 10%, hsla(0,0%,100%,.1) 0%, transparent 30%),
-      radial-gradient(ellipse at 70% 30%, hsla(0,0%,100%,.12) 0%, transparent 40%);
-    background-size: 130% 130%, 110% 110%;
-    background-position: 0% 0%, 100% 0%;
-  }
-
-  @keyframes animate-fog-1 {
-    0% { transform: translateX(0); opacity: 1; }
-    50% { transform: translateX(10%); opacity: 0.8; }
-    100% { transform: translateX(0); opacity: 1; }
-  }
-  
-  @keyframes animate-fog-2 {
-    0% { transform: translateX(0); opacity: 1; }
-    50% { transform: translateX(-15%); opacity: 0.7; }
-    100% { transform: translateX(0); opacity: 1; }
-  }
-
-  .animate-fog-1 {
-    animation: animate-fog-1 30s linear infinite alternate;
-  }
-
-  .animate-fog-2 {
-    animation: animate-fog-2 25s linear infinite alternate;
-  }
-
-  @keyframes move-lasers {
-    0% { transform: translate(0, 0); }
-    100% { transform: translate(200px, 200px); }
-  }
-  .animate-move-lasers {
-    animation: move-lasers 80s linear infinite alternate;
-  }
-
-  @keyframes bg-pan-zoom {
-    0% { transform: scale(1) translate(0, 0); }
-    50% { transform: scale(1.1) translate(-5%, 5%); }
-    100% { transform: scale(1) translate(0, 0); }
-  }
-
-  .animate-bg-pan-zoom {
-    animation: bg-pan-zoom 20s ease-in-out infinite;
-  }
-
-  @keyframes marquee-left {
-    from {
-      transform: translateX(0);
-    }
-    to {
-      transform: translateX(-100%);
-    }
-  }
-
-  .animate-marquee-left {
-    animation: marquee-left 60s linear infinite;
-  }
-
-  @keyframes marquee-right {
-    from {
-      transform: translateX(-100%);
-    }
-    to {
-      transform: translateX(0);
-    }
-  }
-
-  .animate-marquee-right {
-    animation: marquee-right 60s linear infinite;
-  }
-
-  @keyframes fadeInWord {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
   }
 
   /* Custom Scrollbar for Webkit browsers (Chrome, Safari) */

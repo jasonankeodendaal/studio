@@ -12,7 +12,6 @@ import { Badge } from "@/components/ui/badge";
 import { Calendar, MapPin, ArrowRight, Home, Loader2, Users } from "lucide-react";
 import { getMissions } from "@/services/localDataService";
 import { cn } from "@/lib/utils";
-import { AnimatedBackground } from "@/components/background/AnimatedBackground";
 
 const fetcher = () => getMissions(); // This gets only non-deleted missions
 
@@ -42,8 +41,7 @@ export default function MissionsPage() {
     }
 
     return (
-        <div className="relative min-h-screen bg-background text-foreground p-4 md:p-8">
-            <AnimatedBackground />
+        <div className="relative min-h-screen bg-black text-foreground p-4 md:p-8">
 
             <div className="relative z-10">
                  <header className="flex justify-between items-center mb-8">

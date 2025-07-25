@@ -11,7 +11,6 @@ import { Separator } from '@/components/ui/separator';
 import { addPlayer, getPlayers } from '@/services/localDataService';
 import { useToast } from '@/hooks/use-toast';
 import type { Player } from '@/lib/types';
-import { AnimatedBackground } from '@/components/background/AnimatedBackground';
 
 
 export default function Home() {
@@ -35,7 +34,6 @@ export default function Home() {
   return (
     <>
       <main className="relative flex min-h-screen items-center justify-center bg-black p-4">
-        <AnimatedBackground />
         <div className="relative z-20 w-full max-w-md overflow-hidden rounded-lg border border-primary/20 shadow-2xl">
           <div className="bg-card/50 p-8 md:p-12 backdrop-blur-sm">
             <div className="flex items-center gap-4 mb-6">

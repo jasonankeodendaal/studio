@@ -82,7 +82,6 @@ import {
   DialogClose,
 } from "@/components/ui/dialog";
 import Link from "next/link";
-import { AnimatedBackground } from "@/components/background/AnimatedBackground";
 
 const RandIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg
@@ -674,8 +673,7 @@ export default function AdminClientPage({
 
   return (
       <>
-        <div className="relative flex min-h-screen flex-col" id="admin">
-          <AnimatedBackground />
+        <div className="relative flex min-h-screen flex-col bg-black" id="admin">
           <main className="relative z-10 p-4 md:p-8 space-y-8 mb-16 md:mb-0" id="main-content">
               <header className="flex items-center justify-between">
                 <div>
@@ -1366,5 +1364,6 @@ export default function AdminClientPage({
   );
 
     
+
 
 

@@ -23,7 +23,6 @@ import { RentalHistory } from "@/components/dashboard/rental-history";
 import { PlayerXpHistory } from "@/components/dashboard/player-xp-history";
 import { AmbientAudioPlayer } from "@/components/ambient-audio-player";
 import { cn } from "@/lib/utils";
-import { AnimatedBackground } from "@/components/background/AnimatedBackground";
 
 // --- SWR Fetcher ---
 const fetchDashboardData = async (playerId: string) => {
@@ -238,8 +237,7 @@ export default function PlayerDashboardPage() {
     const { dashboardVisibility } = settings;
 
     return (
-        <div className="relative min-h-screen text-foreground">
-            <AnimatedBackground />
+        <div className="relative min-h-screen text-foreground bg-black">
             <AmbientAudioPlayer />
              
             <div className="relative z-10 p-4 md:p-8">
