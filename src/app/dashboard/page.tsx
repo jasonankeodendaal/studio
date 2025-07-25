@@ -129,11 +129,11 @@ const PlayerStatsCard = ({ player, ranks, missionsAttendedCount }: { player: Pla
 }
 
 const LoyaltyRewardsCard = ({ player, settings, vouchers }: { player: Player, settings: { [key: string]: any }, vouchers: Voucher[] }) => {
-    const { loyaltyEnabled, loyaltyMissions, loyaltyDiscount } = settings.loyaltyProgram || {};
-    if (!loyaltyEnabled || !settings?.dashboardVisibility?.player?.loyalty) return null;
+    const { enabled, missions, discount } = settings.loyaltyProgram || {};
+    if (!enabled || !settings?.dashboardVisibility?.player?.loyalty) return null;
 
     const missionsAttended = player.missionsAttended || 0;
-    const progress = (missionsAttended % loyaltyMissions);
+    const progress = (missionsAttended % missions);
 
     const playerLoyaltyVouchers = vouchers.filter(v => 
         v.playerId === player.id && v.code.includes('-LOYALTY')
@@ -149,12 +149,12 @@ const LoyaltyRewardsCard = ({ player, settings, vouchers }: { player: Player, se
             </CardHeader>
             <CardContent className="space-y-4">
                 <div className="text-center bg-muted/50 p-4 rounded-md">
-                    <p className="text-sm text-muted-foreground">Attend {loyaltyMissions} missions to get</p>
-                    <p className="text-2xl font-bold text-primary my-1">{loyaltyDiscount}% OFF</p>
+                    <p className="text-sm text-muted-foreground">Attend {missions} missions to get</p>
+                    <p className="text-2xl font-bold text-primary my-1">{discount}% OFF</p>
                     <p className="text-xs text-muted-foreground">your next game fee!</p>
                 </div>
                 <div className="flex justify-center items-center gap-2">
-                    {Array.from({ length: loyaltyMissions }).map((_, i) => (
+                    {Array.from({ length: missions }).map((_, i) => (
                         <div key={i} className={cn(
                             "w-10 h-10 flex items-center justify-center rounded-md border text-lg font-bold",
                             i < progress ? "bg-primary border-primary text-primary-foreground" : "bg-muted border-border"
