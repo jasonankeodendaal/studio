@@ -359,6 +359,7 @@ export const finalizeScores = async (missionId: string) => {
         const playerIndex = db.players.findIndex(pl => pl.id === p.id);
         if (playerIndex > -1) {
             const player = db.players[playerIndex];
+            // Ensure missionsAttended is a number before incrementing
             player.missionsAttended = (player.missionsAttended || 0) + 1;
             if(db.settings.loyaltyProgram?.enabled && (player.missionsAttended || 0) % db.settings.loyaltyProgram.missions === 0) {
                  const voucherCode = `${player.codename.toUpperCase()}-LOYALTY${player.missionsAttended}`;
