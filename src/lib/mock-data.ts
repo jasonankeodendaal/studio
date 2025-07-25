@@ -283,6 +283,25 @@ export const tiers = [
 
 export const players: Player[] = [
     { 
+        id: 'superadmin_bosjol', 
+        codename: 'Bosjol', 
+        fullName: 'Super Admin', 
+        email: 'admin@bosjol.com', 
+        phone: 'N/A', 
+        age: 99, 
+        playerCode: 'ROOT-001', 
+        rank: 'The Warden', 
+        xp: 999999,
+        missionsCompleted: [],
+        avatar: 'https://iili.io/FXMqacX.png', 
+        status: 'active', 
+        location: 'Command Center', 
+        bio: 'System Administrator.', 
+        pin: 'tactical123',
+        role: 'admin',
+        missionsAttended: 999,
+    },
+    { 
         id: 'alpha123', 
         codename: 'gingerbrat', 
         fullName: 'Anke Odendaal', 
@@ -297,7 +316,8 @@ export const players: Player[] = [
         status: 'active', 
         location: 'Mokopane, Limpopo', 
         bio: 'I love airsoft so much – it’s fun!', 
-        pin: '1234' 
+        pin: '1234',
+        missionsAttended: 1,
     },
     { 
         id: 'bravo456', 
@@ -314,7 +334,8 @@ export const players: Player[] = [
         status: 'active', 
         location: 'Polokwane, Limpopo', 
         bio: "Airsoft isn't just a game, it's a mindset. Stealth. Precision. Strike like a bat in the dark.", 
-        pin: '1723' 
+        pin: '1723',
+        missionsAttended: 1,
     },
 ];
 

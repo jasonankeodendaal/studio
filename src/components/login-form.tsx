@@ -46,18 +46,17 @@ export function LoginForm({ players }: { players: Player[] }) {
     setTimeout(() => {
       sessionStorage.removeItem('isSuperAdmin');
       // Admin Login
-      if (values.username.toLowerCase() === 'bosjol' && values.password === 'tactical123') {
-        sessionStorage.setItem('isSuperAdmin', 'true');
-        router.push('/admin');
-        return;
-      }
-
-      // Player Login
       const player = players.find(p => p && p.codename && p.codename.toLowerCase() === values.username.toLowerCase());
 
       if (player && player.pin === values.password) {
+        
         // Save player ID to sessionStorage to simulate a session
         sessionStorage.setItem('loggedInPlayerId', player.id);
+        
+        // Special check for the super admin
+        if(player.id === 'superadmin_bosjol') {
+          sessionStorage.setItem('isSuperAdmin', 'true');
+        }
         
         if (player.role === 'admin') {
           router.push('/admin');
