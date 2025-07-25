@@ -74,15 +74,18 @@ export default function PlayerClientPage({ initialPlayer }: { initialPlayer: Pla
     }, [data, error, router, toast]);
 
     React.useEffect(() => {
-        if (player && allPlayers.length > 0) {
+        if (player) {
             const storedPlayerId = sessionStorage.getItem('loggedInPlayerId');
-            if (storedPlayerId === player.id) {
-                setIsOwnProfile(true);
-            }
+            const isSuperAdmin = sessionStorage.getItem('isSuperAdmin') === 'true';
+
+            // Determine if the current user is an admin or super admin
             const loggedInPlayer = allPlayers.find(p => p.id === storedPlayerId);
-            if(loggedInPlayer?.role === 'admin' || sessionStorage.getItem('isSuperAdmin') === 'true') {
-                setIsAdmin(true);
-            }
+            const hasAdminRights = isSuperAdmin || loggedInPlayer?.role === 'admin';
+            setIsAdmin(hasAdminRights);
+
+            // Determine if the user is viewing their own profile
+            const viewingOwnProfile = storedPlayerId === player.id;
+            setIsOwnProfile(viewingOwnProfile);
         }
     }, [player, allPlayers]);
     
@@ -179,12 +182,12 @@ export default function PlayerClientPage({ initialPlayer }: { initialPlayer: Pla
                         <Button variant="outline" onClick={() => setIsEditDialogOpen(true)}>
                             <Edit /> <span className="sm:ml-2">Edit Profile</span>
                         </Button>
-                        {!isOwnProfile && (
+                        {isAdmin && !isOwnProfile && (
                              <Button variant="secondary" onClick={() => setIsPinDialogOpen(true)}>
                                 <KeyRound /> <span className="sm:ml-2">Reset PIN</span>
                             </Button>
                         )}
-                        {!isOwnProfile && (
+                        {isAdmin && !isOwnProfile && (
                              <Button variant="destructive" onClick={handleToggleSuspend}>
                                 {player.status === 'active' ? <Ban/> : <UserCheck />}
                                 <span className="sm:ml-2">{player.status === 'active' ? 'Suspend' : 'Reactivate'}</span>
@@ -206,7 +209,7 @@ export default function PlayerClientPage({ initialPlayer }: { initialPlayer: Pla
                             <CardContent className="grid grid-cols-2 gap-6">
                                <InfoItem icon={Shield} label="Rank" value={player.rank} />
                                <InfoItem icon={Award} label="Total XP" value={player.xp?.toLocaleString() ?? '0'} />
-                               <InfoItem icon={Swords} label="Missions Attended" value={missionsAttended.length} />
+                               <InfoItem icon={Swords} label="Missions Attended" value={player.missionsAttended || 0} />
                                <InfoItem icon={Hash} label="Player Code" value={player.playerCode} />
                             </CardContent>
                             <CardContent>
@@ -251,7 +254,7 @@ export default function PlayerClientPage({ initialPlayer }: { initialPlayer: Pla
                 isOwnProfile={isOwnProfile}
                 canEditAvatar={isAdmin}
             />
-            {!isOwnProfile && (
+            {isAdmin && !isOwnProfile && (
                  <ResetPinDialog
                     isOpen={isPinDialogOpen}
                     onOpenChange={setIsPinDialogOpen}
