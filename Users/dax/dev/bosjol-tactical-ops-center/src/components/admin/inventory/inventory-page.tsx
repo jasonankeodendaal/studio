@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import * as React from "react";
@@ -64,9 +65,15 @@ const InventoryCard = ({ item, onEdit, onDelete }: { item: InventoryItem, onEdit
                     <span className="font-mono">R{item.costPrice}</span>
                  </div>
                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Rental Price:</span>
-                    <span className="font-mono">R{item.rentalPrice}</span>
+                    <span className="text-muted-foreground">Sale Price:</span>
+                    <span className="font-mono">R{item.salePrice || 0}</span>
                  </div>
+                 {item.rental && (
+                    <div className="flex justify-between">
+                        <span className="text-muted-foreground">Rental Price:</span>
+                        <span className="font-mono">R{item.rentalPrice || 0}</span>
+                    </div>
+                 )}
                  {item.supplierName && (
                     <div className="flex justify-between items-center text-xs pt-2 border-t mt-2">
                         <span className="text-muted-foreground flex items-center gap-1"><Truck className="h-3 w-3" /> Supplier:</span>
@@ -107,8 +114,8 @@ export function InventoryPage({ inventoryItems, suppliers, onAddItem: onAddItemP
   const [filter, setFilter] = React.useState("");
   const { toast } = useToast();
 
-  const handleAddItem = async (newItem: Omit<InventoryItem, 'id'>) => {
-      await onAddItemProp(newItem);
+  const handleAddItem = async (newItem: Partial<Omit<InventoryItem, 'id'>>) => {
+      await onAddItemProp(newItem as Omit<InventoryItem, 'id'>);
       setIsAddDialogOpen(false);
   };
 
@@ -117,7 +124,7 @@ export function InventoryPage({ inventoryItems, suppliers, onAddItem: onAddItemP
     setIsEditDialogOpen(true);
   };
   
-  const handleUpdate = async (updatedItemData: Omit<InventoryItem, 'id'>) => {
+  const handleUpdate = async (updatedItemData: Partial<Omit<InventoryItem, 'id'>>) => {
     if (selectedItem) {
         await onUpdateItemProp(selectedItem.id, updatedItemData);
     }

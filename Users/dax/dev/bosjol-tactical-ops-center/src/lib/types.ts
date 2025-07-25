@@ -1,4 +1,5 @@
 
+
 import type { LucideIcon } from "lucide-react";
 import type { FunctionComponent, SVGProps } from "react";
 import type { MissionLogEvent as MissionLogEventType } from "@/components/admin/mission/mission-log";
@@ -124,7 +125,8 @@ export type InventoryItem = {
     quantity_total: number;
     rental: boolean;
     costPrice: number; // Cost to acquire the item
-    rentalPrice: number; // Price to rent the item per event
+    rentalPrice?: number; // Default price to rent the item per event
+    salePrice?: number; // Price to sell the item
     condition: ItemCondition;
     notes?: string;
     serial_number?: string;
