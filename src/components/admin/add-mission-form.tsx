@@ -80,7 +80,7 @@ type AddMissionFormProps = {
   locations: LocationType[];
   requiredGearItems: RequiredGearItem[];
   inventory: InventoryItem[];
-  onMissionSubmit: (mission: Omit<Mission, 'id'>) => Promise<void>;
+  onMissionSubmit: (mission: Partial<Omit<Mission, 'id'>>) => Promise<void>;
   mission?: Mission;
 };
 
@@ -182,7 +182,7 @@ export function AddMissionForm({
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
     
-    let imageUrl = isEditMode && mission ? mission.imageUrl : 'https://placehold.co/800x600.png';
+    let imageUrl: string | undefined = isEditMode && mission ? mission.imageUrl : undefined;
     
     if (values.imageFile) {
         try {
@@ -198,7 +198,7 @@ export function AddMissionForm({
         }
     }
     
-    const missionData: Omit<Mission, 'id'> = {
+    const missionData: Partial<Omit<Mission, 'id'>> = {
       ...values,
       date: format(values.date, "yyyy-MM-dd"), // format date to string
       imageUrl,
@@ -219,6 +219,7 @@ export function AddMissionForm({
     }
   }
   const isLoading = isSubmitting;
+  const watchedValues = form.watch();
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -536,7 +537,7 @@ export function AddMissionForm({
               <DialogClose asChild>
                 <Button type="button" variant="secondary" disabled={isLoading}>Cancel</Button>
               </DialogClose>
-              <Button type="submit" disabled={isLoading}>
+              <Button type="submit" disabled={isLoading || (isEditMode ? false : !watchedValues.name || !watchedValues.details)}>
                 {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {isSubmitting ? (isEditMode ? 'Saving...' : 'Creating...') : (isEditMode ? 'Save Changes' : 'Create Event')}
               </Button>
