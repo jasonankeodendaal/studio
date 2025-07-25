@@ -1,5 +1,4 @@
 
-
 import type { InventoryItem } from './types';
 
 export const inventory: Omit<InventoryItem, 'id'>[] = [
@@ -47,8 +46,8 @@ export const inventory: Omit<InventoryItem, 'id'>[] = [
         quantity_damaged: 0,
         rental: false, // This is sold, not rented
         costPrice: 80,
-        salePrice: 150, // Acting as selling price here
-        rentalPrice: 0,
+        salePrice: 150, // Correctly use salePrice for items that are sold
+        rentalPrice: 0, // Not for rent
         condition: "New",
         status: "Available",
         notes: "Reorder when stock hits 10 bags.",
