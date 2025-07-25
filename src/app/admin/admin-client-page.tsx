@@ -663,11 +663,14 @@ export default function AdminClientPage({
     const activeMissionThemes = missionThemes.filter(mt => !mt.isDeleted);
     const deletedMissionThemes = missionThemes.filter(mt => mt.isDeleted);
     
-    const { dashboardVisibility, welcomeVoucher, loyaltyProgram } = settings;
+    const { welcomeVoucher, loyaltyProgram } = settings;
+    // Failsafe for settings structure
+    const safeDashboardVisibility = settings.dashboardVisibility || {
+        admin: { analytics: {} },
+        player: {},
+    };
     const adminPlayers = players.filter(p => p.role === 'admin');
     const regularPlayers = players.filter(p => p.role !== 'admin');
-
-    const safeDashboardVisibility = dashboardVisibility || { admin: {}, player: {} };
 
   return (
       <>
@@ -1363,4 +1366,5 @@ export default function AdminClientPage({
   );
 
     
+
 

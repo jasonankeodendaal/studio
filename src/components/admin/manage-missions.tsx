@@ -115,7 +115,7 @@ export function ManageMissions({ missions, missionTypes, missionThemes, location
   
   const handleDelete = async (missionId: string) => {
     try {
-        await onMissionDelete(missionId);
+        await onMissionDelete(missionId, false); // Explicitly call soft delete
         toast({
             title: "Mission Moved to Recycle Bin",
             description: "The mission can be restored or permanently deleted from the Config tab.",
