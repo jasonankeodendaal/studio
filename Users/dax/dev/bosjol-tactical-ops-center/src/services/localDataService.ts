@@ -222,7 +222,7 @@ export const cloneMissionService = async (missionData: Omit<Mission, 'id'>): Pro
     return addMission(missionData);
 };
 
-export const updateMissionStatus = async (missionId: string, status: "Upcoming" | "Active" | "Completed", reconcile: boolean) => {
+export const updateMissionStatus = async (missionId: string, status: Mission['status']) => {
     const missionIndex = db.missions.findIndex(m => m.id === missionId);
     if (missionIndex > -1) {
         db.missions[missionIndex].status = status;

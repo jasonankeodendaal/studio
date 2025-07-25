@@ -4,7 +4,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import type { Mission } from "@/lib/mock-data";
+import type { Mission } from "@/lib/types";
 import { Play, Square, CheckCircle, MoreVertical, Pencil, Copy, Trash2, RotateCw, Skull, ClipboardCheck } from "lucide-react";
 import {
   DropdownMenu,
@@ -41,9 +41,12 @@ export function MissionHeader({ mission, onStatusChange, onEdit, onClone, onDele
     switch (status) {
       case 'Active': return 'default';
       case 'Completed': return 'destructive';
+      case 'Scoring': return 'secondary';
       default: return 'secondary';
     }
   };
+
+  const isEditable = mission.status === 'Upcoming';
 
   return (
     <header className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
@@ -70,7 +73,7 @@ export function MissionHeader({ mission, onStatusChange, onEdit, onClone, onDele
             </Button>
           </>
         )}
-         {mission.status === 'Completed' && (
+         {mission.status === 'Scoring' && (
           <>
             <Button onClick={onFinalizeScores} variant="default">
               <ClipboardCheck /> Finalize Scores
@@ -80,6 +83,12 @@ export function MissionHeader({ mission, onStatusChange, onEdit, onClone, onDele
             </Button>
           </>
         )}
+        {mission.status === 'Completed' && (
+             <div className="flex items-center gap-2 text-primary p-2 rounded-md bg-primary/10 border border-primary/20">
+                <CheckCircle />
+                <span className="font-semibold">Mission Completed & Scored</span>
+             </div>
+        )}
         <AlertDialog>
           <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -88,7 +97,7 @@ export function MissionHeader({ mission, onStatusChange, onEdit, onClone, onDele
                   </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent>
-                  <DropdownMenuItem onSelect={onEdit}>
+                  <DropdownMenuItem onSelect={onEdit} disabled={!isEditable}>
                     <Pencil className="mr-2 h-4 w-4" />
                     <span>Edit Mission</span>
                   </DropdownMenuItem>
