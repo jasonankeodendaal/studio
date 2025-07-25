@@ -270,4 +270,3 @@ export default function PlayerClientPage({ initialPlayer }: { initialPlayer: Pla
         </>
     );
 }
-
