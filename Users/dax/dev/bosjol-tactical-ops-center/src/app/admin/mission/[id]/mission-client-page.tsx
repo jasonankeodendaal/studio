@@ -30,7 +30,7 @@ import {
     togglePlayerPaymentStatus,
     reconcileMissionInventory,
     updateTeamAssignments,
-    getRequiredGearItems
+    getRequiredGearItems as fetchRequiredGearItems,
 } from "@/services/localDataService";
 import { MissionLog } from "@/components/admin/mission/mission-log";
 import { ReconcileInventoryDialog } from "@/components/admin/mission/reconcile-inventory-dialog";
@@ -45,6 +45,7 @@ export default function MissionClientPage({
     locations,
     missionLog,
     inventory,
+    requiredGearItems: initialRequiredGearItems,
  }: { 
     mission: Mission | null;
     players: Player[];
@@ -53,6 +54,7 @@ export default function MissionClientPage({
     locations: LocationType[];
     missionLog: MissionLogEventType[];
     inventory: InventoryItem[];
+    requiredGearItems: RequiredGearItem[];
 }) {
     const router = useRouter();
     const { toast } = useToast();
@@ -64,14 +66,13 @@ export default function MissionClientPage({
     const [isDeathDialogOpen, setIsDeathDialogOpen] = React.useState(false);
     const [isReconcileDialogOpen, setIsReconcileDialogOpen] = React.useState(false);
     const [isAssignTeamsDialogOpen, setIsAssignTeamsDialogOpen] = React.useState(false);
-    const [requiredGearItems, setRequiredGearItems] = React.useState<RequiredGearItem[]>([]);
+    const [requiredGearItems, setRequiredGearItems] = React.useState<RequiredGearItem[]>(initialRequiredGearItems);
 
     React.useEffect(() => {
         if (!mission) {
             toast({ variant: "destructive", title: "Error", description: "Mission not found." });
             router.push('/admin');
         }
-        getRequiredGearItems().then(setRequiredGearItems);
     }, [mission, router, toast]);
 
 
