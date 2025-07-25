@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import * as React from "react";
@@ -35,7 +34,7 @@ type PlayerLogsProps = {
   onPromotePlayer: (playerId:string, newRank:string) => void;
 };
 
-const PlayerCard = ({ player, onSuspend }: { player: Player, onSuspend: (id: string) => void }) => {
+const PlayerCard = ({ player }: { player: Player }) => {
     // This check makes the component resilient to partially-formed objects
     if (!player || !player.id) {
         return (
@@ -164,7 +163,7 @@ export function PlayerLogs({ players, onSuspendPlayer, onAddPlayer, onPromotePla
           </div>
            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
               {filteredAndSortedPlayers.map((player) => (
-                <PlayerCard key={player.id} player={player} onSuspend={onSuspendPlayer} />
+                <PlayerCard key={player.id} player={player} />
               ))}
           </div>
             {filteredAndSortedPlayers.length === 0 && (

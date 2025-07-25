@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import * as React from "react";
@@ -43,6 +42,7 @@ import {
     deleteSponsor,
     addVoucher,
     deleteVoucher,
+    updateMissionStatus,
     getVouchers,
 } from "@/services/localDataService";
 import { fileToDataUri } from "@/lib/utils";
@@ -405,7 +405,7 @@ export default function AdminClientPage({
   
   const handleRestoreMission = async (missionId: string) => {
     try {
-        await updateMission(missionId, { isDeleted: false, status: 'Upcoming' });
+        await updateMissionStatus(missionId, 'Upcoming', false);
         setMissions(prev => prev.map(m => m.id === missionId ? { ...m, isDeleted: false, status: 'Upcoming' } : m));
         toast({ title: "Mission Restored" });
     } catch (error) {
@@ -1362,9 +1362,3 @@ export default function AdminClientPage({
         </Dialog>
       </>
   );
-
-    
-
-
-
-
