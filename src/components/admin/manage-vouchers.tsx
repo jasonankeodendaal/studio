@@ -497,3 +497,4 @@ export function ManageVouchers({ vouchers, players, onAdd, onDelete }: ManageVou
     </>
   );
 }
+

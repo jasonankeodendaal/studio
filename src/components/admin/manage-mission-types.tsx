@@ -42,7 +42,7 @@ export type Theme = {
 type ManageMissionTypesProps = {
   missionTypes: MissionType[];
   onAdd: (type: Omit<MissionType, 'id'>) => Promise<void>;
-  onDelete: (typeId: string) => Promise<void>;
+  onDelete: (typeId: string, permanent?: boolean) => Promise<void>;
 };
 
 export function ManageMissionTypes({
@@ -259,7 +259,7 @@ export function ManageMissionTypes({
                                         <ImageIcon className="h-5 w-5" />
                                     </a>
                                 )}
-                                <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0" onClick={() => onDelete(type.id!)}>
+                                <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0" onClick={() => onDelete(type.id!, false)}>
                                     <Trash2 size={16} />
                                 </Button>
                               </div>
