@@ -100,7 +100,7 @@ export function AddMissionForm({
   const { toast } = useToast();
   const isEditMode = !!mission;
 
-  const rentalInventory = React.useMemo(() => inventory.filter(item => item.rental && item.rentalPrice > 0), [inventory]);
+  const rentalInventory = React.useMemo(() => inventory.filter(item => item.rental && (item.rentalPrice ?? 0) > 0), [inventory]);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -477,7 +477,7 @@ export function AddMissionForm({
                                         checked={isSelected}
                                         onCheckedChange={(checked) => {
                                             if (checked) {
-                                                append({ itemId: item.id, name: item.name, price: item.rentalPrice });
+                                                append({ itemId: item.id, name: item.name, price: item.rentalPrice ?? 0 });
                                             } else {
                                                 const indexToRemove = fields.findIndex(f => f.itemId === item.id);
                                                 if(indexToRemove > -1) remove(indexToRemove);
@@ -517,13 +517,14 @@ export function AddMissionForm({
              <FormField
                 control={form.control}
                 name="imageFile"
-                render={({ field }) => (
+                render={({ field: { value, onChange, ...fieldProps } }) => (
                   <FormItem>
                     <FormLabel>Display Image</FormLabel>
                      <FormControl>
                         <Input 
+                            {...fieldProps}
                             type="file" 
-                            onChange={(e) => field.onChange(e.target.files?.[0])}
+                            onChange={(e) => onChange(e.target.files?.[0])}
                             accept="image/png, image/jpeg, image/gif"
                             disabled={isLoading}
                         />
