@@ -31,6 +31,7 @@ import type { RegisteredPlayer } from "@/lib/types";
 import { Calculator, Ticket } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { validateVoucher } from "@/services/localDataService";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
