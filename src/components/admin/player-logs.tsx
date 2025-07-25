@@ -34,7 +34,7 @@ type PlayerLogsProps = {
   onPromotePlayer: (playerId:string, newRank:string) => void;
 };
 
-const PlayerCard = ({ player }: { player: Player }) => {
+const PlayerCard = ({ player, onSuspend }: { player: Player, onSuspend: (id: string) => void }) => {
     // This check makes the component resilient to partially-formed objects
     if (!player || !player.id) {
         return (
@@ -94,18 +94,6 @@ export function PlayerLogs({ players, onSuspendPlayer, onAddPlayer, onPromotePla
   const [rankFilter, setRankFilter] = React.useState("All");
   const [statusFilter, setStatusFilter] = React.useState<"All" | "active" | "suspended">("All");
   const [sortOrder, setSortOrder] = React.useState<"newest" | "oldest">("newest");
-
-  const handleSuspend = async (playerId: string) => {
-    try {
-        await onSuspendPlayer(playerId);
-    } catch(error) {
-        toast({
-        title: "Error Suspending Player",
-        description: "Could not suspend the player. Please try again.",
-        variant: "destructive"
-        });
-    }
-  }
 
   const getNextRank = (currentRankName: string): Rank | null => {
     const currentRankIndex = ranks.findIndex(r => r.name === currentRankName);
@@ -175,7 +163,7 @@ export function PlayerLogs({ players, onSuspendPlayer, onAddPlayer, onPromotePla
           </div>
            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
               {filteredAndSortedPlayers.map((player) => (
-                <PlayerCard key={player.id} player={player} />
+                <PlayerCard key={player.id} player={player} onSuspend={onSuspendPlayer} />
               ))}
           </div>
             {filteredAndSortedPlayers.length === 0 && (
