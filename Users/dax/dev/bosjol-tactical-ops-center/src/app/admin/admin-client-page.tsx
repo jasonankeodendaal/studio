@@ -4,7 +4,7 @@
 import * as React from "react";
 import Image from "next/image";
 import { useRouter } from 'next/navigation';
-import useSWR, { mutate } from 'swr';
+import useSWR from 'swr';
 import { ManageMissions } from "@/components/admin/manage-missions";
 import { RankPromotions } from "@/components/admin/rank-promotions";
 import { ManageMissionTypes, MissionType, Theme } from "@/components/admin/manage-mission-types";
@@ -53,7 +53,7 @@ import { useToast } from "@/hooks/use-toast";
 import { BroadcastForm } from "@/components/admin/broadcast-form";
 import { ManageRequiredGear } from "@/components/admin/manage-required-gear";
 import type { Mission, Player, RequiredGearItem, InventoryItem, Broadcast, GeneratedAsset, Rank, Supplier, Sponsor, Voucher } from "@/lib/types";
-import { ClipboardList, Users, Trophy, Settings, Sparkles, LogOut, Package, Trash2, MapPin, Shirt, Shield, Flag, Library, ImageIcon, Clapperboard, SlidersHorizontal, Building, Save, Rss, Banknote, HelpCircle, Info, Handshake, Plus, X, FileText, Gavel, Ticket, Gift, Share2, UserCog, Eye, CreditCard, Loader2, Gamepad2 } from "lucide-react";
+import { ClipboardList, Users, Trophy, Settings, Sparkles, LogOut, Package, Trash2, MapPin, Shirt, Shield, Flag, Library, ImageIcon, Clapperboard, SlidersHorizontal, Building, Save, Rss, Banknote, HelpCircle, Info, Handshake, Plus, X, FileText, Gavel, Ticket, Gift, Share2, UserCog, Eye, CreditCard, Loader2 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -383,7 +383,7 @@ export default function AdminClientPage({
   const handleAddMission = async (newMissionData: Omit<Mission, 'id'>) => {
     try {
       await addMission(newMissionData);
-      mutate('missions'); // Revalidate SWR
+      mutateMissions(); // Revalidate SWR
       toast({ title: "Mission Created!", description: `Operation ${newMissionData.name} has been created.` });
     } catch (error) {
       toast({ variant: "destructive", title: "Operation Failed", description: `An error occurred while creating the mission.` });
@@ -1081,7 +1081,7 @@ export default function AdminClientPage({
                                     <Input id="socialArena" placeholder="Bosjol Arena URL" value={settings.socialArena || ''} onChange={(e) => handleSettingsChange('socialArena', e.target.value)} />
                                 </div>
                             </SettingsSection>
-                             <SettingsSection title="Game Systems" description="Set core rules and rank progression." icon={Gamepad2}>
+                             <SettingsSection title="Game Systems" description="Set core rules and rank progression." icon={Gavel}>
                                  <Label htmlFor="universalRules">Universal Rules</Label>
                                  <Textarea
                                       id="universalRules"
@@ -1157,8 +1157,3 @@ export default function AdminClientPage({
       </>
   );
 
-    
-
-
-
-    

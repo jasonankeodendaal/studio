@@ -63,14 +63,16 @@ const InventoryCard = ({ item, onEdit, onDelete }: { item: InventoryItem, onEdit
                     <span className="text-muted-foreground">Cost Price:</span>
                     <span className="font-mono">R{item.costPrice}</span>
                  </div>
-                 <div className="flex justify-between">
-                    <span className="text-muted-foreground">Sale Price:</span>
-                    <span className="font-mono">R{item.salePrice || 0}</span>
-                 </div>
                  {item.rental && (
-                    <div className="flex justify-between">
+                     <div className="flex justify-between">
                         <span className="text-muted-foreground">Rental Price:</span>
                         <span className="font-mono">R{item.rentalPrice || 0}</span>
+                    </div>
+                 )}
+                 {item.salePrice && item.salePrice > 0 && (
+                    <div className="flex justify-between">
+                        <span className="text-muted-foreground">Sale Price:</span>
+                        <span className="font-mono">R{item.salePrice}</span>
                     </div>
                  )}
                  {item.supplierName && (
@@ -188,3 +190,4 @@ export function InventoryPage({ inventoryItems, suppliers, onAddItem: onAddItemP
     </>
   );
 }
+

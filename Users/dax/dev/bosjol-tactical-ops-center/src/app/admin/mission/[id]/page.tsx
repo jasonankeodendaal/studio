@@ -36,3 +36,4 @@ export default async function MissionControlPage({ params: { id } }: { params: {
         />
     );
 }
+
