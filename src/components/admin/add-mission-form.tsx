@@ -80,7 +80,7 @@ type AddMissionFormProps = {
   locations: LocationType[];
   requiredGearItems: RequiredGearItem[];
   inventory: InventoryItem[];
-  onMissionSubmit: (mission: Partial<Omit<Mission, 'id'>>) => Promise<void>;
+  onMissionSubmit: (mission: Omit<Mission, 'id'>) => Promise<void>;
   mission?: Mission;
 };
 

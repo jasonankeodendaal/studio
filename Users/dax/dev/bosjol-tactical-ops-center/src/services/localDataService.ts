@@ -1,5 +1,4 @@
 
-
 'use server';
 
 import { loadFromLocalStorage, saveToLocalStorage } from "@/lib/storage";
@@ -196,7 +195,7 @@ export const addMission = async (mission: Omit<Mission, 'id'>): Promise<string> 
     return Promise.resolve(newId);
 };
 
-export const updateMission = async (missionId: string, missionData: Omit<Mission, 'id'>) => {
+export const updateMission = async (missionId: string, missionData: Partial<Omit<Mission, 'id'>>) => {
     const missionIndex = db.missions.findIndex(m => m.id === missionId);
     if (missionIndex > -1) {
         db.missions[missionIndex] = { ...db.missions[missionIndex], ...missionData };
