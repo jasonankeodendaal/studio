@@ -253,6 +253,15 @@ export default function AdminClientPage({
                 }
             }
         }
+         if (nestedKey) {
+            return {
+                ...prev,
+                [nestedKey]: {
+                    ...(prev?.[nestedKey] || {}),
+                    [key]: value
+                }
+            }
+        }
         return { ...prev, [key]: value };
     });
   };
@@ -1053,17 +1062,17 @@ export default function AdminClientPage({
                                           </Label>
                                           <Switch
                                             id="loyaltyEnabled"
-                                            checked={loyaltyProgram?.enabled || false}
+                                            checked={settings.loyaltyProgram?.enabled || false}
                                             onCheckedChange={(checked) => handleSettingsChange('enabled', checked, 'loyaltyProgram')}
                                           />
                                       </div>
                                       <div>
                                           <Label htmlFor="loyaltyMissions">Missions to Attend for Reward</Label>
-                                          <Input id="loyaltyMissions" type="number" value={loyaltyProgram?.missions || 5} onChange={(e) => handleSettingsChange('missions', Number(e.target.value), 'loyaltyProgram')} />
+                                          <Input id="loyaltyMissions" type="number" value={settings.loyaltyProgram?.missions || 5} onChange={(e) => handleSettingsChange('missions', Number(e.target.value), 'loyaltyProgram')} />
                                       </div>
                                       <div>
                                           <Label htmlFor="loyaltyDiscount">Reward Discount (%)</Label>
-                                          <Input id="loyaltyDiscount" type="number" value={loyaltyProgram?.discount || 30} onChange={(e) => handleSettingsChange('discount', Number(e.target.value), 'loyaltyProgram')} />
+                                          <Input id="loyaltyDiscount" type="number" value={settings.loyaltyProgram?.discount || 30} onChange={(e) => handleSettingsChange('discount', Number(e.target.value), 'loyaltyProgram')} />
                                       </div>
                                   </div>
                               </SettingsSection>
@@ -1079,13 +1088,13 @@ export default function AdminClientPage({
                                           </Label>
                                           <Switch
                                             id="welcomeVoucherEnabled"
-                                            checked={welcomeVoucher?.enabled || false}
+                                            checked={settings.welcomeVoucher?.enabled || false}
                                             onCheckedChange={(checked) => handleSettingsChange('enabled', checked, 'welcomeVoucher')}
                                           />
                                       </div>
                                       <div>
                                           <Label htmlFor="welcomeDiscountType">Discount Type</Label>
-                                          <Select value={welcomeVoucher?.discountType || 'percentage'} onValueChange={(value) => handleSettingsChange('discountType', value, 'welcomeVoucher')}>
+                                          <Select value={settings.welcomeVoucher?.discountType || 'percentage'} onValueChange={(value) => handleSettingsChange('discountType', value, 'welcomeVoucher')}>
                                               <SelectTrigger><SelectValue/></SelectTrigger>
                                               <SelectContent>
                                                   <SelectItem value="percentage">Percentage (%)</SelectItem>
@@ -1095,7 +1104,7 @@ export default function AdminClientPage({
                                       </div>
                                       <div>
                                           <Label htmlFor="welcomeDiscountValue">Discount Value</Label>
-                                          <Input id="welcomeDiscountValue" type="number" value={welcomeVoucher?.discountValue || 15} onChange={(e) => handleSettingsChange('discountValue', Number(e.target.value), 'welcomeVoucher')} />
+                                          <Input id="welcomeDiscountValue" type="number" value={settings.welcomeVoucher?.discountValue || 15} onChange={(e) => handleSettingsChange('discountValue', Number(e.target.value), 'welcomeVoucher')} />
                                       </div>
                                   </div>
                               </SettingsSection>
@@ -1373,3 +1382,4 @@ export default function AdminClientPage({
   );
 
     
+
