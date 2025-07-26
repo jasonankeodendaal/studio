@@ -33,19 +33,6 @@ const nextConfig: NextConfig = {
       }
     ],
   },
-   // Add this watchOptions configuration
-  webpack: (config, { isServer }) => {
-    if (!isServer) {
-        config.watchOptions = {
-            ...config.watchOptions,
-            ignored: [
-                ...((config.watchOptions.ignored as string[]) || []),
-                '**/src/services/**',
-            ],
-        };
-    }
-    return config;
-  },
 };
 
 export default nextConfig;
