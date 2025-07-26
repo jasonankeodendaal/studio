@@ -46,6 +46,7 @@ import {
     updateMissionStatus,
     getVouchers,
     getPlayers,
+    getAllMissions,
 } from "@/services/localDataService";
 import { fileToDataUri } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -191,8 +192,12 @@ export default function AdminClientPage({
     fallbackData: initialPlayers,
     refreshInterval: 5000,
   });
+  
+  const { data: missions } = useSWR('missions', getAllMissions, {
+    fallbackData: initialMissions,
+    refreshInterval: 5000,
+  });
 
-  const [missions, setMissions] = React.useState(initialMissions);
   const [missionTypes, setMissionTypes] = React.useState(initialMissionTypes);
   const [missionThemes, setMissionThemes] = React.useState(initialMissionThemes);
   const [locations, setLocations] = React.useState(initialLocations);
@@ -386,10 +391,9 @@ export default function AdminClientPage({
   
   const handleAddMission = async (newMissionData: Omit<Mission, 'id'>) => {
     try {
-      const newMissionId = await addMission(newMissionData);
-      const newMission = { ...newMissionData, id: newMissionId };
-      setMissions(prev => [newMission, ...prev]);
-      toast({ title: "Mission Created!", description: `Operation ${newMission.name} has been created.` });
+      await addMission(newMissionData);
+      mutate('missions'); // Revalidate SWR
+      toast({ title: "Mission Created!", description: `Operation ${newMissionData.name} has been created.` });
     } catch (error) {
       toast({ variant: "destructive", title: "Operation Failed", description: `An error occurred while creating the mission.` });
     }
@@ -398,11 +402,7 @@ export default function AdminClientPage({
   const handleDeleteMission = async (missionId: string, permanent: boolean = false) => {
     try {
       await deleteMission(missionId, permanent);
-      if (permanent) {
-        setMissions(prev => prev.filter(m => m.id !== missionId));
-      } else {
-        setMissions(prev => prev.map(m => m.id === missionId ? { ...m, isDeleted: true } : m));
-      }
+      mutate('missions'); // Revalidate SWR
       toast({ title: `Mission ${permanent ? 'Permanently Deleted' : 'Moved to Recycle Bin'}`, variant: "destructive" });
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to delete mission." });
@@ -412,7 +412,7 @@ export default function AdminClientPage({
   const handleRestoreMission = async (missionId: string) => {
     try {
         await updateMissionStatus(missionId, 'Upcoming');
-        setMissions(prev => prev.map(m => m.id === missionId ? { ...m, isDeleted: false, status: 'Upcoming' } : m));
+        mutate('missions'); // Revalidate SWR
         toast({ title: "Mission Restored" });
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to restore mission." });
@@ -657,6 +657,10 @@ export default function AdminClientPage({
         const assets = await getGeneratedAssets();
         setGeneratedAssets(assets);
     };
+
+    if (!missions) {
+      return <div className="flex items-center justify-center min-h-screen"><Loader2 className="h-8 w-8 animate-spin" /></div>;
+    }
 
     const activeMissions = missions.filter(m => !m.isDeleted);
     const deletedMissions = missions.filter(m => m.isDeleted);
