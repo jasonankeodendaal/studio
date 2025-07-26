@@ -33,7 +33,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { CalendarIcon, Loader2, DollarSign } from "lucide-react";
+import { CalendarIcon, Loader2 } from "lucide-react";
 import { format } from "date-fns";
 import { Calendar } from "@/components/ui/calendar";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -46,6 +46,34 @@ import { getSettings } from "@/services/localDataService";
 import { fileToDataUri } from "@/lib/utils";
 import type { LocationType } from "@/app/admin/admin-client-page";
 import { Switch } from "@/components/ui/switch";
+
+const RandIcon = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    viewBox="0 0 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    {...props}
+  >
+    <text
+      x="50%"
+      y="50%"
+      dominantBaseline="middle"
+      textAnchor="middle"
+      fontSize="14"
+      fontWeight="bold"
+      fill="currentColor"
+    >
+      R
+    </text>
+  </svg>
+);
+
 
 const rentalItemSchema = z.object({
     itemId: z.string(),
@@ -497,7 +525,7 @@ export function AddMissionForm({
                                             <FormLabel className="text-xs">Mission Rental Price (R)</FormLabel>
                                             <FormControl>
                                                 <div className="relative">
-                                                     <DollarSign className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                                     <RandIcon className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                                     <Input type="number" {...field} className="pl-8" />
                                                 </div>
                                             </FormControl>
