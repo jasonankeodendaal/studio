@@ -227,7 +227,7 @@ export default function MissionClientPage({
         }
     };
 
-    const handleEditMission = async (updatedMissionData: Partial<Omit<Mission, 'id'>>) => {
+    const handleEditMission = async (updatedMissionData: Omit<Mission, 'id'>) => {
         if (!mission) return;
          try {
             await updateMission(mission.id, updatedMissionData);

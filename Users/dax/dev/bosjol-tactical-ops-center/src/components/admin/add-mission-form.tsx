@@ -80,7 +80,7 @@ type AddMissionFormProps = {
   locations: LocationType[];
   requiredGearItems: RequiredGearItem[];
   inventory: InventoryItem[];
-  onMissionSubmit: (mission: Partial<Omit<Mission, 'id'>>) => Promise<void>;
+  onMissionSubmit: (mission: Omit<Mission, 'id'>) => Promise<void>;
   mission?: Mission;
 };
 
@@ -198,7 +198,7 @@ export function AddMissionForm({
         }
     }
     
-    const missionData: Partial<Omit<Mission, 'id'>> = {
+    const missionData: Omit<Mission, 'id'> = {
       ...values,
       date: format(values.date, "yyyy-MM-dd"), // format date to string
       imageUrl,
@@ -550,4 +550,3 @@ export function AddMissionForm({
   );
 }
 
-    
