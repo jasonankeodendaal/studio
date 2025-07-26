@@ -43,7 +43,7 @@ export default function MissionClientPage({
     locations,
     missionLog,
     inventory,
-    requiredGearItems: initialRequiredGearItems,
+    requiredGearItems,
  }: { 
     mission: Mission | null;
     players: Player[];
@@ -64,7 +64,6 @@ export default function MissionClientPage({
     const [isDeathDialogOpen, setIsDeathDialogOpen] = React.useState(false);
     const [isReconcileDialogOpen, setIsReconcileDialogOpen] = React.useState(false);
     const [isAssignTeamsDialogOpen, setIsAssignTeamsDialogOpen] = React.useState(false);
-    const [requiredGearItems, setRequiredGearItems] = React.useState<RequiredGearItem[]>(initialRequiredGearItems);
 
     React.useEffect(() => {
         if (!mission) {
