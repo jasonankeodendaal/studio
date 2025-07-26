@@ -147,6 +147,7 @@ export type GeneratedAsset = {
     url: string;
     prompt?: string;
     timestamp: string;
+    missionId?: string; // Add missionId to associate assets
 };
 
 export type Supplier = {
@@ -181,3 +182,4 @@ export type Voucher = {
     playerId?: string; // If this voucher is for a specific player
     price?: number; // For purchasable items like raffle tickets
 };
+
