@@ -88,7 +88,7 @@ export default function MissionClientPage({
     };
 
 
-    const handleMissionStatusChange = async (newStatus: "Upcoming" | "Active" | "Completed") => {
+    const handleMissionStatusChange = async (newStatus: "Upcoming" | "Active" | "Scoring" | "Completed") => {
         if (!mission) return;
         if (newStatus === "Active") {
             setIsAssignTeamsDialogOpen(true);
