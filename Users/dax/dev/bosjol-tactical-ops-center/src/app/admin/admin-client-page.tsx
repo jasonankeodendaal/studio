@@ -411,7 +411,7 @@ export default function AdminClientPage({
   const handleDeleteMission = async (missionId: string, permanent: boolean = false) => {
     try {
       await deleteMission(missionId, permanent);
-      mutate('missions'); // Revalidate SWR
+      mutateMissions(); // Revalidate SWR
       toast({ title: `Mission ${permanent ? 'Permanently Deleted' : 'Moved to Recycle Bin'}`, variant: "destructive" });
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to delete mission." });
@@ -421,7 +421,7 @@ export default function AdminClientPage({
   const handleRestoreMission = async (missionId: string) => {
     try {
         await updateMissionStatus(missionId, 'Upcoming');
-        mutate('missions'); // Revalidate SWR
+        mutateMissions(); // Revalidate SWR
         toast({ title: "Mission Restored" });
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to restore mission." });

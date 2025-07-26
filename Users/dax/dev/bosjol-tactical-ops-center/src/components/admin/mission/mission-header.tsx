@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import { Badge } from "@/components/ui/badge";
@@ -28,7 +27,7 @@ import {
 
 type MissionHeaderProps = {
   mission: Mission;
-  onStatusChange: (status: "Upcoming" | "Active" | "Completed") => void;
+  onStatusChange: (status: "Upcoming" | "Active" | "Scoring" | "Completed") => void;
   onEdit: () => void;
   onClone: () => void;
   onDelete: () => void;
@@ -78,16 +77,12 @@ export function MissionHeader({ mission, onStatusChange, onEdit, onClone, onDele
             <Button onClick={onFinalizeScores} variant="default">
               <ClipboardCheck /> Finalize Scores
             </Button>
-            <Button onClick={() => onStatusChange('Upcoming')} variant="outline">
-              <RotateCw /> Restart Mission
-            </Button>
           </>
         )}
         {mission.status === 'Completed' && (
-             <div className="flex items-center gap-2 text-primary p-2 rounded-md bg-primary/10 border border-primary/20">
-                <CheckCircle />
-                <span className="font-semibold">Mission Completed & Scored</span>
-             </div>
+             <Button onClick={() => onStatusChange('Upcoming')} variant="outline">
+              <RotateCw /> Re-Open Mission
+            </Button>
         )}
         <AlertDialog>
           <DropdownMenu>

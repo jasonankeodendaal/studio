@@ -4,6 +4,7 @@
 import * as React from "react";
 import Image from "next/image";
 import { useRouter } from 'next/navigation';
+import useSWR from 'swr';
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MissionHeader } from "@/components/admin/mission/mission-header";
@@ -29,21 +30,53 @@ import {
     togglePlayerPaymentStatus,
     reconcileMissionInventory,
     updateTeamAssignments,
+    getMissionById,
+    getPlayers,
+    getMissionTypes,
+    getMissionThemes,
+    getLocations,
+    getMissionLog,
+    getInventory,
+    getRequiredGearItems
 } from "@/services/localDataService";
 import { MissionLog } from "@/components/admin/mission/mission-log";
 import { ReconcileInventoryDialog } from "@/components/admin/mission/reconcile-inventory-dialog";
 import { AssignTeamsDialog } from "@/components/admin/mission/assign-teams-dialog";
 
+const fetcher = async (id: string) => {
+    if (!id) return null;
+    const [
+      mission,
+      players,
+      missionTypes,
+      missionThemes,
+      locations,
+      missionLog,
+      inventory,
+      requiredGearItems
+    ] = await Promise.all([
+      getMissionById(id),
+      getPlayers(),
+      getMissionTypes(),
+      getMissionThemes(),
+      getLocations(),
+      getMissionLog(id),
+      getInventory(),
+      getRequiredGearItems()
+    ]);
+    return { mission, players, missionTypes, missionThemes, locations, missionLog, inventory, requiredGearItems };
+};
+
 
 export default function MissionClientPage({ 
-    mission,
-    players,
-    missionTypes,
-    missionThemes,
-    locations,
-    missionLog,
-    inventory,
-    requiredGearItems,
+    mission: initialMission,
+    players: initialPlayers,
+    missionTypes: initialMissionTypes,
+    missionThemes: initialMissionThemes,
+    locations: initialLocations,
+    missionLog: initialMissionLog,
+    inventory: initialInventory,
+    requiredGearItems: initialRequiredGearItems,
  }: { 
     mission: Mission | null;
     players: Player[];
@@ -57,6 +90,31 @@ export default function MissionClientPage({
     const router = useRouter();
     const { toast } = useToast();
     
+    const { data, error, mutate } = useSWR(initialMission?.id, fetcher, { 
+        fallbackData: { 
+            mission: initialMission, 
+            players: initialPlayers,
+            missionTypes: initialMissionTypes,
+            missionThemes: initialMissionThemes,
+            locations: initialLocations,
+            missionLog: initialMissionLog,
+            inventory: initialInventory,
+            requiredGearItems: initialRequiredGearItems
+        },
+        revalidateOnFocus: true,
+    });
+    
+    const { mission, players, missionTypes, missionThemes, locations, missionLog, inventory, requiredGearItems } = data || {
+        mission: initialMission, 
+        players: initialPlayers,
+        missionTypes: initialMissionTypes,
+        missionThemes: initialMissionThemes,
+        locations: initialLocations,
+        missionLog: initialMissionLog,
+        inventory: initialInventory,
+        requiredGearItems: initialRequiredGearItems
+    };
+
     const [selectedPlayer, setSelectedPlayer] = React.useState<Player | null>(null);
     const [isXpDialogOpen, setIsXpDialogOpen] = React.useState(false);
     const [isRegisterDialogOpen, setIsRegisterDialogOpen] = React.useState(false);
@@ -65,12 +123,16 @@ export default function MissionClientPage({
     const [isReconcileDialogOpen, setIsReconcileDialogOpen] = React.useState(false);
     const [isAssignTeamsDialogOpen, setIsAssignTeamsDialogOpen] = React.useState(false);
 
+
     React.useEffect(() => {
-        if (!mission) {
+        if (!mission && !error) {
+           return; // Still loading or SWR hasn't kicked in
+        }
+        if (error || !mission) {
             toast({ variant: "destructive", title: "Error", description: "Mission not found." });
             router.push('/admin');
         }
-    }, [mission, router, toast]);
+    }, [mission, error, router, toast]);
 
 
     const handleStartMission = async (assignments: { [playerId: string]: Team }) => {
@@ -80,7 +142,7 @@ export default function MissionClientPage({
             await updateMissionStatus(mission.id, 'Active');
             toast({ title: "Mission Started!", description: `${mission.name} is now Active.` });
             setIsAssignTeamsDialogOpen(false);
-            router.refresh();
+            mutate();
         } catch (error) {
             toast({ variant: "destructive", title: "Error", description: "Failed to start mission." });
         }
@@ -100,7 +162,7 @@ export default function MissionClientPage({
             try {
                 await updateMissionStatus(mission.id, newStatus);
                 toast({ title: "Status Updated", description: `Mission is now ${newStatus}.` });
-                router.refresh(); // Refresh server component data
+                mutate();
             } catch (error) {
                 toast({ variant: "destructive", title: "Error", description: "Failed to update mission status." });
             }
@@ -114,7 +176,7 @@ export default function MissionClientPage({
             await updateMissionStatus(mission.id, 'Scoring');
             toast({ title: "Mission Ended & Inventory Updated!", description: `Mission is now in Scoring phase. Finalize scores to complete.` });
             setIsReconcileDialogOpen(false);
-            router.refresh(); // Refresh server component data
+            mutate();
         } catch (error) {
             console.error(error);
             toast({ variant: "destructive", title: "Error", description: "Failed to reconcile inventory or end mission." });
@@ -152,7 +214,7 @@ export default function MissionClientPage({
             }
 
             toast({ title: "XP Assigned!", description: `${xpToAdd > 0 ? '+' : ''}${xpToAdd} XP has been awarded to ${player.codename}.` });
-            router.refresh();
+            mutate();
         } catch (error) {
             toast({ variant: "destructive", title: "Error", description: "Failed to assign XP." });
         }
@@ -176,7 +238,7 @@ export default function MissionClientPage({
             };
             await addMissionLogEvent(newLogEvent);
             toast({ title: "Elimination Logged", description: `${player.codename} was eliminated. Penalty will be applied upon mission completion.` });
-            router.refresh();
+            mutate();
         } catch (error) {
             toast({ variant: "destructive", title: "Error", description: "Failed to log elimination." });
         }
@@ -188,7 +250,7 @@ export default function MissionClientPage({
             await finalizeScoresService(mission.id);
             await updateMissionStatus(mission.id, 'Completed');
             toast({ title: "Scores Finalized!", description: "Mission is now Complete. All penalties have been applied." });
-            router.refresh();
+            mutate();
         } catch (error) {
              toast({ variant: "destructive", title: "Error", description: "Failed to finalize scores." });
         }
@@ -199,7 +261,7 @@ export default function MissionClientPage({
         try {
             await registerPlayer(mission.id, registration, voucherCode);
             toast({ title: "Player Registered" });
-            router.refresh();
+            mutate();
         } catch (error) {
             toast({ variant: "destructive", title: "Error", description: "Failed to register player." });
         }
@@ -210,7 +272,7 @@ export default function MissionClientPage({
         try {
             await removePlayer(mission.id, playerId);
             toast({ title: "Player Removed", variant: "destructive" });
-            router.refresh();
+            mutate();
         } catch (error) {
             toast({ variant: "destructive", title: "Error", description: "Failed to remove player." });
         }
@@ -221,7 +283,7 @@ export default function MissionClientPage({
         try {
             await togglePlayerPaymentStatus(mission.id, playerId);
             toast({ title: "Payment Status Updated" });
-            router.refresh();
+            mutate();
         } catch (error) {
             toast({ variant: "destructive", title: "Error", description: "Failed to update payment status." });
         }
@@ -233,7 +295,7 @@ export default function MissionClientPage({
             await updateMission(mission.id, updatedMissionData);
             toast({ title: "Mission Updated", description: "The mission details have been saved." });
             setIsEditDialogOpen(false);
-            router.refresh();
+            mutate();
         } catch (error)
         {
             toast({ variant: "destructive", title: "Error", description: "Failed to update mission." });

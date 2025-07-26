@@ -225,6 +225,7 @@ export const updateMissionStatus = async (missionId: string, status: Mission['st
     const missionIndex = db.missions.findIndex(m => m.id === missionId);
     if (missionIndex > -1) {
         db.missions[missionIndex].status = status;
+        // If re-opening a mission, un-delete it
         if(status === 'Upcoming') {
             db.missions[missionIndex].isDeleted = false;
         }
