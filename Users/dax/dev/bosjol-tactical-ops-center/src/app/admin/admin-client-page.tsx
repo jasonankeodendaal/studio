@@ -193,7 +193,7 @@ export default function AdminClientPage({
     refreshInterval: 5000,
   });
   
-  const { data: missions } = useSWR('missions', getAllMissions, {
+  const { data: missions, mutate: mutateMissions } = useSWR('missions', getAllMissions, {
     fallbackData: initialMissions,
     refreshInterval: 5000,
   });
@@ -667,7 +667,7 @@ export default function AdminClientPage({
         setGeneratedAssets(assets);
     };
 
-    if (!missions) {
+    if (!missions || !players) {
       return <div className="flex items-center justify-center min-h-screen"><Loader2 className="h-8 w-8 animate-spin" /></div>;
     }
 
@@ -1380,7 +1380,3 @@ export default function AdminClientPage({
         </Dialog>
       </>
   );
-
-    
-
-
