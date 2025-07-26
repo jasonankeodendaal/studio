@@ -406,7 +406,7 @@ export function AddMissionForm({
                     </FormDescription>
                   </div>
                   <div className="grid grid-cols-2 gap-x-8 gap-y-2 p-4 border rounded-md">
-                    {requiredGearItems.map((item) => (
+                    {(requiredGearItems || []).map((item) => (
                       <FormField
                         key={item.id}
                         control={form.control}

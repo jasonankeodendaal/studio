@@ -3,14 +3,25 @@ import MissionClientPage from './mission-client-page';
 import { getMissionById, getPlayers, getMissionTypes, getMissionThemes, getLocations, getMissionLog, getInventory, getRequiredGearItems } from '@/services/localDataService';
 
 export default async function MissionControlPage({ params: { id } }: { params: { id: string } }) {
-    const mission = await getMissionById(id);
-    const players = await getPlayers();
-    const missionTypes = await getMissionTypes();
-    const missionThemes = await getMissionThemes();
-    const locations = await getLocations();
-    const missionLog = await getMissionLog(id);
-    const inventory = await getInventory();
-    const requiredGearItems = await getRequiredGearItems();
+    const [
+      mission,
+      players,
+      missionTypes,
+      missionThemes,
+      locations,
+      missionLog,
+      inventory,
+      requiredGearItems
+    ] = await Promise.all([
+      getMissionById(id),
+      getPlayers(),
+      getMissionTypes(),
+      getMissionThemes(),
+      getLocations(),
+      getMissionLog(id),
+      getInventory(),
+      getRequiredGearItems()
+    ]);
 
     return (
         <MissionClientPage 
@@ -25,5 +36,3 @@ export default async function MissionControlPage({ params: { id } }: { params: {
         />
     );
 }
-
-    

@@ -1,5 +1,4 @@
 
-
 'use server';
 
 import { loadFromLocalStorage, saveToLocalStorage } from "@/lib/storage";
@@ -222,7 +221,7 @@ export const cloneMissionService = async (missionData: Omit<Mission, 'id'>): Pro
     return addMission(missionData);
 };
 
-export const updateMissionStatus = async (missionId: string, status: "Upcoming" | "Active" | "Completed", reconcile: boolean) => {
+export const updateMissionStatus = async (missionId: string, status: Mission['status']) => {
     const missionIndex = db.missions.findIndex(m => m.id === missionId);
     if (missionIndex > -1) {
         db.missions[missionIndex].status = status;
@@ -368,7 +367,6 @@ export const finalizeScores = async (missionId: string) => {
                     discountType: 'percentage',
                     discountValue: db.settings.loyaltyProgram.discount,
                     isSingleUse: true,
-                    isUsed: false,
                     playerId: player.id,
                  }, 1)
             }
@@ -645,11 +643,12 @@ export const deleteSponsor = async (sponsorId: string) => {
 };
 
 export const addVoucher = async (voucher: Omit<Voucher, 'id' | 'createdAt' | 'isUsed'>, quantity: number = 1): Promise<void> => {
+    const newVouchers: Voucher[] = [];
     if (quantity > 1) {
         for (let i = 1; i <= quantity; i++) {
             const code = `${voucher.code.toUpperCase()}-${String(i).padStart(3, '0')}`;
             const newId = `voucher-${Date.now()}-${i}`;
-            db.vouchers.unshift({ ...voucher, id: newId, code, createdAt: new Date().toISOString(), isUsed: false });
+            newVouchers.push({ ...voucher, id: newId, code, createdAt: new Date().toISOString(), isUsed: false });
         }
     } else {
         const finalCode = voucher.code.toUpperCase();
@@ -657,9 +656,12 @@ export const addVoucher = async (voucher: Omit<Voucher, 'id' | 'createdAt' | 'is
             throw new Error(`Voucher code "${finalCode}" already exists.`);
         }
         const newId = `voucher-${Date.now()}`;
-        db.vouchers.unshift({ ...voucher, id: newId, code: finalCode, createdAt: new Date().toISOString(), isUsed: false });
+        newVouchers.push({ ...voucher, id: newId, code: finalCode, createdAt: new Date().toISOString(), isUsed: false });
     }
+
+    db.vouchers.unshift(...newVouchers);
     saveToLocalStorage('vouchers', db.vouchers);
+    return Promise.resolve();
 };
 
 export const deleteVoucher = async (voucherId: string) => {

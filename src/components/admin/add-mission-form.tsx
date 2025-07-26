@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import * as React from "react";
@@ -65,7 +64,7 @@ const formSchema = z.object({
     message: "You must select at least one required gear item.",
   }),
   details: z.string().min(1, "Mission details are required."),
-  status: z.enum(["Upcoming", "Active", "Completed"]),
+  status: z.enum(["Upcoming", "Active", "Scoring", "Completed"]),
   gameFee: z.coerce.number().min(0, "Game fee must be a positive number."),
   deathPenalty: z.coerce.number().min(0, "Death penalty must be a positive number.").default(10),
   availableRentals: z.array(rentalItemSchema).default([]),
@@ -100,7 +99,7 @@ export function AddMissionForm({
   const { toast } = useToast();
   const isEditMode = !!mission;
 
-  const rentalInventory = React.useMemo(() => inventory.filter(item => item.rental && item.rentalPrice > 0), [inventory]);
+  const rentalInventory = React.useMemo(() => inventory.filter(item => item.rental && (item.rentalPrice ?? 0) > 0), [inventory]);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -198,7 +197,7 @@ export function AddMissionForm({
         }
     }
     
-    const missionData: Partial<Omit<Mission, 'id'>> = {
+    const missionData: Omit<Mission, 'id'> = {
       ...values,
       date: format(values.date, "yyyy-MM-dd"), // format date to string
       imageUrl,
@@ -477,7 +476,7 @@ export function AddMissionForm({
                                         checked={isSelected}
                                         onCheckedChange={(checked) => {
                                             if (checked) {
-                                                append({ itemId: item.id, name: item.name, price: item.rentalPrice });
+                                                append({ itemId: item.id, name: item.name, price: item.rentalPrice ?? 0 });
                                             } else {
                                                 const indexToRemove = fields.findIndex(f => f.itemId === item.id);
                                                 if(indexToRemove > -1) remove(indexToRemove);
@@ -517,13 +516,14 @@ export function AddMissionForm({
              <FormField
                 control={form.control}
                 name="imageFile"
-                render={({ field }) => (
+                render={({ field: { value, onChange, ...fieldProps } }) => (
                   <FormItem>
                     <FormLabel>Display Image</FormLabel>
                      <FormControl>
                         <Input 
+                            {...fieldProps}
                             type="file" 
-                            onChange={(e) => field.onChange(e.target.files?.[0])}
+                            onChange={(e) => onChange(e.target.files?.[0])}
                             accept="image/png, image/jpeg, image/gif"
                             disabled={isLoading}
                         />
