@@ -226,31 +226,19 @@ export default function AdminClientPage({
 
   const handleSettingsChange = (key: string, value: any, nestedKey?: string, subNestedKey?: string, thirdNestedKey?: string) => {
     setSettings(prev => {
-        const newSettings = { ...prev };
+        const newSettings = JSON.parse(JSON.stringify(prev)); // Deep copy
         if (nestedKey && subNestedKey && thirdNestedKey) {
-            newSettings[nestedKey] = {
-                ...(newSettings[nestedKey] || {}),
-                [subNestedKey]: {
-                    ...(newSettings[nestedKey]?.[subNestedKey] || {}),
-                    [thirdNestedKey]: {
-                        ...(newSettings[nestedKey]?.[subNestedKey]?.[thirdNestedKey] || {}),
-                        [key]: value
-                    }
-                }
-            };
+            if (!newSettings[nestedKey]) newSettings[nestedKey] = {};
+            if (!newSettings[nestedKey][subNestedKey]) newSettings[nestedKey][subNestedKey] = {};
+            if (!newSettings[nestedKey][subNestedKey][thirdNestedKey]) newSettings[nestedKey][subNestedKey][thirdNestedKey] = {};
+            newSettings[nestedKey][subNestedKey][thirdNestedKey][key] = value;
         } else if (nestedKey && subNestedKey) {
-            newSettings[nestedKey] = {
-                ...(newSettings[nestedKey] || {}),
-                [subNestedKey]: {
-                    ...(newSettings[nestedKey]?.[subNestedKey] || {}),
-                    [key]: value
-                }
-            };
+            if (!newSettings[nestedKey]) newSettings[nestedKey] = {};
+            if (!newSettings[nestedKey][subNestedKey]) newSettings[nestedKey][subNestedKey] = {};
+            newSettings[nestedKey][subNestedKey][key] = value;
         } else if (nestedKey) {
-            newSettings[nestedKey] = {
-                ...(newSettings[nestedKey] || {}),
-                [key]: value
-            };
+            if (!newSettings[nestedKey]) newSettings[nestedKey] = {};
+            newSettings[nestedKey][key] = value;
         } else {
             newSettings[key] = value;
         }
