@@ -226,43 +226,35 @@ export default function AdminClientPage({
 
   const handleSettingsChange = (key: string, value: any, nestedKey?: string, subNestedKey?: string, thirdNestedKey?: string) => {
     setSettings(prev => {
+        const newSettings = { ...prev };
         if (nestedKey && subNestedKey && thirdNestedKey) {
-             return {
-                ...prev,
-                [nestedKey]: {
-                    ...(prev?.[nestedKey] || {}),
-                    [subNestedKey]: {
-                        ...(prev?.[nestedKey]?.[subNestedKey] || {}),
-                         [thirdNestedKey]: {
-                            ...(prev?.[nestedKey]?.[subNestedKey]?.[thirdNestedKey] || {}),
-                            [key]: value
-                        }
-                    }
-                }
-            }
-        }
-        if (nestedKey && subNestedKey) {
-            return {
-                ...prev,
-                [nestedKey]: {
-                    ...(prev?.[nestedKey] || {}),
-                    [subNestedKey]: {
-                        ...(prev?.[nestedKey]?.[subNestedKey] || {}),
+            newSettings[nestedKey] = {
+                ...(newSettings[nestedKey] || {}),
+                [subNestedKey]: {
+                    ...(newSettings[nestedKey]?.[subNestedKey] || {}),
+                    [thirdNestedKey]: {
+                        ...(newSettings[nestedKey]?.[subNestedKey]?.[thirdNestedKey] || {}),
                         [key]: value
                     }
                 }
-            }
-        }
-         if (nestedKey) {
-            return {
-                ...prev,
-                [nestedKey]: {
-                    ...(prev?.[nestedKey] || {}),
+            };
+        } else if (nestedKey && subNestedKey) {
+            newSettings[nestedKey] = {
+                ...(newSettings[nestedKey] || {}),
+                [subNestedKey]: {
+                    ...(newSettings[nestedKey]?.[subNestedKey] || {}),
                     [key]: value
                 }
-            }
+            };
+        } else if (nestedKey) {
+            newSettings[nestedKey] = {
+                ...(newSettings[nestedKey] || {}),
+                [key]: value
+            };
+        } else {
+            newSettings[key] = value;
         }
-        return { ...prev, [key]: value };
+        return newSettings;
     });
   };
 
@@ -1380,3 +1372,5 @@ export default function AdminClientPage({
         </Dialog>
       </>
   );
+
+    
