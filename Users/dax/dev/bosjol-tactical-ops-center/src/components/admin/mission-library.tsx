@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { fileToDataUri } from "@/lib/utils";
 import type { Mission } from "@/lib/types";
-import { Loader2, Upload, Trash2, Folder, ImageIcon } from "lucide-react";
+import { Loader2, Upload, Trash2, Folder, ImageIcon, Library } from "lucide-react";
 import { addGeneratedAsset, getGeneratedAssets } from "@/services/localDataService";
 
 type MissionLibraryProps = {
@@ -158,3 +158,5 @@ export function MissionLibrary({ missions }: MissionLibraryProps) {
         </Card>
     );
 }
+
+    
