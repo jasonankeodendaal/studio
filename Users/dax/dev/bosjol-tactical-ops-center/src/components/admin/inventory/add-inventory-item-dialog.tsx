@@ -45,7 +45,7 @@ const formSchema = z.object({
   condition: z.enum(ItemConditions, { required_error: "A condition is required." }),
   quantity_total: z.coerce.number().int().min(0, "Total quantity must be a positive number."),
   rental: z.boolean().default(false),
-  costPrice: z.coerce.number().min(0, "Cost price must be a positive number."),
+  costPrice: z.coerce.number().min(0, "Cost price must be a positive number.").optional(),
   rentalPrice: z.coerce.number().min(0, "Rental price must be a positive number.").optional(),
   salePrice: z.coerce.number().min(0, "Sale price must be a positive number.").optional(),
   notes: z.string().optional(),

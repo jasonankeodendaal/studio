@@ -576,7 +576,3 @@ export function AddMissionForm({
     </Dialog>
   );
 }
-
-
-
-    

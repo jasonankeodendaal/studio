@@ -295,4 +295,3 @@ export function FinancialAnalytics({ missions, players }: { missions: Mission[],
         </div>
     );
 }
-

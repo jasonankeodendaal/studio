@@ -1157,6 +1157,3 @@ export default function AdminClientPage({
         </Dialog>
       </>
   );
-
-    
-
