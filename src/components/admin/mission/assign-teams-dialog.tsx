@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import * as React from "react";
@@ -88,8 +87,8 @@ export function AssignTeamsDialog({ isOpen, onOpenChange, mission, players, onCo
         <ScrollArea className="h-96 pr-4">
             <div className="space-y-2">
                 {players.map(player => (
-                    <div key={player.id} className="grid grid-cols-6 items-center gap-4 p-2 border rounded-md">
-                        <div className="col-span-2 flex items-center gap-2">
+                    <div key={player.id} className="flex flex-col sm:flex-row items-start sm:items-center gap-x-4 gap-y-2 p-2 border rounded-md">
+                        <div className="flex items-center gap-2 flex-shrink-0">
                             <Avatar className="h-8 w-8">
                                 <AvatarImage src={player.avatar} alt={player.codename} data-ai-hint="player avatar"/>
                                 <AvatarFallback>{player.codename.charAt(0)}</AvatarFallback>
@@ -99,21 +98,21 @@ export function AssignTeamsDialog({ isOpen, onOpenChange, mission, players, onCo
                         <RadioGroup 
                             value={assignments[player.id]} 
                             onValueChange={(value: Team) => handleAssignmentChange(player.id, value)}
-                            className="col-span-4 grid grid-cols-5 gap-2"
+                            className="flex-grow grid grid-cols-3 sm:grid-cols-5 gap-1"
                         >
-                            <Label className={cn("flex items-center justify-center p-2 rounded-md border cursor-pointer text-xs", assignments[player.id] === 'Unassigned' && 'bg-secondary ring-2 ring-ring')}>
+                            <Label className={cn("flex items-center justify-center p-1 rounded-md border cursor-pointer text-xs h-8", assignments[player.id] === 'Unassigned' && 'bg-secondary ring-2 ring-ring')}>
                                 <RadioGroupItem value="Unassigned" className="sr-only" /> Unassigned
                             </Label>
-                            <Label className={cn("flex items-center justify-center p-2 rounded-md border cursor-pointer text-xs", assignments[player.id] === 'Alpha' && 'bg-primary/80 ring-2 ring-primary')}>
+                            <Label className={cn("flex items-center justify-center p-1 rounded-md border cursor-pointer text-xs h-8", assignments[player.id] === 'Alpha' && 'bg-primary/80 ring-2 ring-primary')}>
                                 <RadioGroupItem value="Alpha" className="sr-only" /> Alpha
                             </Label>
-                             <Label className={cn("flex items-center justify-center p-2 rounded-md border cursor-pointer text-xs", assignments[player.id] === 'Bravo' && 'bg-destructive/80 ring-2 ring-destructive')}>
+                             <Label className={cn("flex items-center justify-center p-1 rounded-md border cursor-pointer text-xs h-8", assignments[player.id] === 'Bravo' && 'bg-destructive/80 ring-2 ring-destructive')}>
                                 <RadioGroupItem value="Bravo" className="sr-only" /> Bravo
                             </Label>
-                             <Label className={cn("flex items-center justify-center p-2 rounded-md border cursor-pointer text-xs", assignments[player.id] === 'Floater' && 'bg-muted-foreground/80 ring-2 ring-muted-foreground')}>
+                             <Label className={cn("flex items-center justify-center p-1 rounded-md border cursor-pointer text-xs h-8", assignments[player.id] === 'Floater' && 'bg-muted-foreground/80 ring-2 ring-muted-foreground')}>
                                 <RadioGroupItem value="Floater" className="sr-only" /> Floater
                             </Label>
-                             <Label className={cn("flex items-center justify-center p-2 rounded-md border cursor-pointer text-xs", assignments[player.id] === 'Sit Out' && 'bg-muted/80 ring-2 ring-muted')}>
+                             <Label className={cn("flex items-center justify-center p-1 rounded-md border cursor-pointer text-xs h-8", assignments[player.id] === 'Sit Out' && 'bg-muted/80 ring-2 ring-muted')}>
                                 <RadioGroupItem value="Sit Out" className="sr-only" /> Sit Out
                             </Label>
                         </RadioGroup>

@@ -4,6 +4,7 @@
 import * as React from "react";
 import Image from "next/image";
 import { useRouter } from 'next/navigation';
+import useSWR from 'swr';
 import { ManageMissions } from "@/components/admin/manage-missions";
 import { RankPromotions } from "@/components/admin/rank-promotions";
 import { ManageMissionTypes, MissionType, Theme } from "@/components/admin/manage-mission-types";
@@ -44,13 +45,15 @@ import {
     deleteVoucher,
     updateMissionStatus,
     getVouchers,
+    getPlayers,
+    getAllMissions,
 } from "@/services/localDataService";
 import { fileToDataUri } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { BroadcastForm } from "@/components/admin/broadcast-form";
 import { ManageRequiredGear } from "@/components/admin/manage-required-gear";
 import type { Mission, Player, RequiredGearItem, InventoryItem, Broadcast, GeneratedAsset, Rank, Supplier, Sponsor, Voucher } from "@/lib/types";
-import { ClipboardList, BarChart, Users, Trophy, Settings, Sparkles, LogOut, Package, Euro, Trash2, MapPin, Shirt, Shield, Flag, Library, ImageIcon, Clapperboard, SlidersHorizontal, Building, Save, Tag, Rss, Banknote, HelpCircle, Truck, Info, Handshake, Plus, X, FileText, Gavel, Ticket, Gift, Share2, Upload, UserCog, Palette, Eye, CreditCard } from "lucide-react";
+import { ClipboardList, Users, Trophy, Settings, Sparkles, LogOut, Package, Trash2, MapPin, Shirt, Shield, Flag, Library, ImageIcon, Clapperboard, SlidersHorizontal, Building, Save, Rss, Banknote, HelpCircle, Info, Handshake, Plus, X, FileText, Gavel, Ticket, Gift, Share2, UserCog, Eye, CreditCard, Loader2 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -72,6 +75,7 @@ import { InvoiceGenerator } from "@/components/admin/invoice-generator";
 import { ManageVouchers } from "@/components/admin/manage-vouchers";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
+import { MissionLibrary } from "@/components/admin/mission-library";
 import {
   Dialog,
   DialogContent,
@@ -160,6 +164,7 @@ const navSections = [
     { id: 'players', title: 'Players', icon: Users },
     { id: 'ranks', title: 'Ranks', icon: Trophy },
     { id: 'config', title: 'Config', icon: Settings },
+    { id: 'library', title: 'Library', icon: Library },
     { id: 'marketing', title: 'Marketing', icon: Sparkles },
     { id: 'settings', title: 'Settings', icon: SlidersHorizontal },
 ];
@@ -185,8 +190,16 @@ export default function AdminClientPage({
   const router = useRouter();
   const { toast } = useToast();
 
-  const [missions, setMissions] = React.useState(initialMissions);
-  const [players, setPlayers] = React.useState(initialPlayers);
+  const { data: players, error: playersError, mutate: mutatePlayers } = useSWR('players', getPlayers, {
+    fallbackData: initialPlayers,
+    refreshInterval: 5000,
+  });
+  
+  const { data: missions, mutate: mutateMissions } = useSWR('missions', getAllMissions, {
+    fallbackData: initialMissions,
+    refreshInterval: 5000,
+  });
+
   const [missionTypes, setMissionTypes] = React.useState(initialMissionTypes);
   const [missionThemes, setMissionThemes] = React.useState(initialMissionThemes);
   const [locations, setLocations] = React.useState(initialLocations);
@@ -215,34 +228,25 @@ export default function AdminClientPage({
 
   const handleSettingsChange = (key: string, value: any, nestedKey?: string, subNestedKey?: string, thirdNestedKey?: string) => {
     setSettings(prev => {
+        const newSettings = JSON.parse(JSON.stringify(prev)); // Deep copy to prevent mutation issues
+
         if (nestedKey && subNestedKey && thirdNestedKey) {
-             return {
-                ...prev,
-                [nestedKey]: {
-                    ...prev[nestedKey],
-                    [subNestedKey]: {
-                        ...prev[nestedKey][subNestedKey],
-                         [thirdNestedKey]: {
-                            ...prev[nestedKey][subNestedKey][thirdNestedKey],
-                            [key]: value
-                        }
-                    }
-                }
-            }
+            newSettings[nestedKey] = newSettings[nestedKey] || {};
+            newSettings[nestedKey][subNestedKey] = newSettings[nestedKey][subNestedKey] || {};
+            newSettings[nestedKey][subNestedKey][thirdNestedKey] = newSettings[nestedKey][subNestedKey][thirdNestedKey] || {};
+            newSettings[nestedKey][subNestedKey][thirdNestedKey][key] = value;
+        } else if (nestedKey && subNestedKey) {
+            newSettings[nestedKey] = newSettings[nestedKey] || {};
+            newSettings[nestedKey][subNestedKey] = newSettings[nestedKey][subNestedKey] || {};
+            newSettings[nestedKey][subNestedKey][key] = value;
+        } else if (nestedKey) {
+            newSettings[nestedKey] = newSettings[nestedKey] || {};
+            newSettings[nestedKey][key] = value;
+        } else {
+            newSettings[key] = value;
         }
-        if (nestedKey && subNestedKey) {
-            return {
-                ...prev,
-                [nestedKey]: {
-                    ...prev[nestedKey],
-                    [subNestedKey]: {
-                        ...prev[nestedKey][subNestedKey],
-                        [key]: value
-                    }
-                }
-            }
-        }
-        return { ...prev, [key]: value };
+        
+        return newSettings;
     });
   };
 
@@ -337,7 +341,7 @@ export default function AdminClientPage({
   const handleSetAdmin = async (playerId: string) => {
     try {
       await updatePlayer(playerId, { role: 'admin' });
-      setPlayers(prev => prev.map(p => p.id === playerId ? { ...p, role: 'admin' } : p));
+      mutatePlayers(); // Revalidate SWR
       toast({ title: "Admin Added", description: "Player has been promoted to admin." });
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to promote to admin." });
@@ -347,7 +351,7 @@ export default function AdminClientPage({
   const handleRemoveAdmin = async (playerId: string) => {
     try {
       await updatePlayer(playerId, { role: 'player' });
-      setPlayers(prev => prev.map(p => p.id === playerId ? { ...p, role: 'player' } : p));
+      mutatePlayers(); // Revalidate SWR
       toast({ title: "Admin Removed", variant: 'destructive' });
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to remove admin." });
@@ -380,10 +384,9 @@ export default function AdminClientPage({
   
   const handleAddMission = async (newMissionData: Omit<Mission, 'id'>) => {
     try {
-      const newMissionId = await addMission(newMissionData);
-      const newMission = { ...newMissionData, id: newMissionId };
-      setMissions(prev => [newMission, ...prev]);
-      toast({ title: "Mission Created!", description: `Operation ${newMission.name} has been created.` });
+      await addMission(newMissionData);
+      mutateMissions(); // Revalidate SWR
+      toast({ title: "Mission Created!", description: `Operation ${newMissionData.name} has been created.` });
     } catch (error) {
       toast({ variant: "destructive", title: "Operation Failed", description: `An error occurred while creating the mission.` });
     }
@@ -392,11 +395,7 @@ export default function AdminClientPage({
   const handleDeleteMission = async (missionId: string, permanent: boolean = false) => {
     try {
       await deleteMission(missionId, permanent);
-      if (permanent) {
-        setMissions(prev => prev.filter(m => m.id !== missionId));
-      } else {
-        setMissions(prev => prev.map(m => m.id === missionId ? { ...m, isDeleted: true } : m));
-      }
+      mutateMissions(); // Revalidate SWR
       toast({ title: `Mission ${permanent ? 'Permanently Deleted' : 'Moved to Recycle Bin'}`, variant: "destructive" });
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to delete mission." });
@@ -405,8 +404,8 @@ export default function AdminClientPage({
   
   const handleRestoreMission = async (missionId: string) => {
     try {
-        await updateMissionStatus(missionId, 'Upcoming', false);
-        setMissions(prev => prev.map(m => m.id === missionId ? { ...m, isDeleted: false, status: 'Upcoming' } : m));
+        await updateMissionStatus(missionId, 'Upcoming');
+        mutateMissions(); // Revalidate SWR
         toast({ title: "Mission Restored" });
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to restore mission." });
@@ -416,7 +415,7 @@ export default function AdminClientPage({
   const handlePromotePlayer = async (playerId: string, newRank: string) => {
      try {
       await promotePlayer(playerId, newRank);
-      setPlayers(prev => prev.map(p => p.id === playerId ? { ...p, rank: newRank } : p));
+      mutatePlayers(); // Revalidate SWR
       const player = players.find(p => p.id === playerId);
       toast({ title: "Player Promoted!", description: `${player?.codename} promoted to ${newRank}.` });
     } catch (error) {
@@ -425,13 +424,12 @@ export default function AdminClientPage({
   };
   
   const handleSuspendPlayer = async (playerId: string) => {
-    const player = players.find(p => p.id === playerId);
-    if (!player) return;
     try {
       await suspendPlayer(playerId);
-      const newStatus = player.status === 'active' ? 'suspended' : 'active';
-      setPlayers(prev => prev.map(p => p.id === playerId ? { ...p, status: newStatus } : p));
-      toast({ title: `Player ${newStatus === 'active' ? 'Reactivated' : 'Suspended'}`, description: `${player.codename} is now ${newStatus}.`, variant: newStatus === 'active' ? 'default' : 'destructive'});
+      const player = players.find(p => p.id === playerId);
+      const newStatus = player?.status === 'active' ? 'suspended' : 'active';
+      mutatePlayers(); // Revalidate SWR
+      toast({ title: `Player ${newStatus === 'active' ? 'Reactivated' : 'Suspended'}`, description: `${player?.codename} is now ${newStatus}.`, variant: newStatus === 'active' ? 'default' : 'destructive'});
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to suspend player." });
     }
@@ -439,10 +437,9 @@ export default function AdminClientPage({
 
   const handleAddPlayer = async (newPlayerData: Omit<Player, 'id'>) => {
     try {
-        const newPlayerId = await addPlayer(newPlayerData);
-        const newPlayer = { ...newPlayerData, id: newPlayerId };
-        setPlayers(prev => [newPlayer, ...prev]);
-        toast({ title: "Player Created!", description: `${newPlayer.codename} has been added to the roster.` });
+        await addPlayer(newPlayerData);
+        mutatePlayers(); // Revalidate SWR
+        toast({ title: "Player Created!", description: `${newPlayerData.codename} has been added to the roster.` });
     } catch (error) {
         toast({ variant: "destructive", title: "Failed to create player." });
     }
@@ -573,9 +570,8 @@ export default function AdminClientPage({
   
     const handleAddInventory = async (itemData: Omit<InventoryItem, 'id'>) => {
         try {
-            const newItemId = await addInventoryItem(itemData);
-            const newItem = { ...itemData, id: newItemId };
-            setInventory(prev => [newItem, ...prev]);
+            await addInventoryItem(itemData);
+            setInventory(prev => [{ ...itemData, id: `inv-${Date.now()}` }, ...prev]);
             toast({ title: "Item Added", description: `${itemData.name} has been added to the inventory.` });
         } catch (error) {
             toast({ variant: "destructive", title: "Failed to add item." });
@@ -655,21 +651,24 @@ export default function AdminClientPage({
         setGeneratedAssets(assets);
     };
 
+    if (!missions || !players) {
+      return <div className="flex items-center justify-center min-h-screen"><Loader2 className="h-8 w-8 animate-spin" /></div>;
+    }
+
     const activeMissions = missions.filter(m => !m.isDeleted);
     const deletedMissions = missions.filter(m => m.isDeleted);
     const activeMissionTypes = missionTypes.filter(mt => !mt.isDeleted);
-    const deletedMissionTypes = missionTypes.filter(mt => mt.isDeleted);
+    const deletedMissionTypes = missionTypes.filter(m => m.isDeleted);
     const activeMissionThemes = missionThemes.filter(mt => !mt.isDeleted);
     const deletedMissionThemes = missionThemes.filter(mt => mt.isDeleted);
     
-    const { welcomeVoucher, loyaltyProgram } = settings;
     // Failsafe for settings structure
     const safeDashboardVisibility = settings.dashboardVisibility || {
         admin: { analytics: {} },
         player: {},
     };
-    const adminPlayers = players.filter(p => p.role === 'admin');
-    const regularPlayers = players.filter(p => p.role !== 'admin');
+    const adminPlayers = players?.filter(p => p.role === 'admin') || [];
+    const regularPlayers = players?.filter(p => p.role !== 'admin') || [];
 
   return (
       <>
@@ -699,13 +698,14 @@ export default function AdminClientPage({
               </header>
               
               <Tabs defaultValue={initialTab} onValueChange={handleTabChange} className="w-full">
-                <TabsList className="hidden md:grid w-full grid-cols-8">
+                <TabsList className="hidden md:grid w-full grid-cols-9">
                   {safeDashboardVisibility.admin?.missions && <TabsTrigger value="missions">Missions</TabsTrigger>}
                   {safeDashboardVisibility.admin?.inventory && <TabsTrigger value="inventory">Inventory</TabsTrigger>}
                   {safeDashboardVisibility.admin?.finance && <TabsTrigger value="finance">Finance</TabsTrigger>}
                   {safeDashboardVisibility.admin?.players && <TabsTrigger value="players">Players</TabsTrigger>}
                   {safeDashboardVisibility.admin?.ranks && <TabsTrigger value="ranks">Ranks</TabsTrigger>}
                   {safeDashboardVisibility.admin?.config && <TabsTrigger value="config">Config</TabsTrigger>}
+                  {safeDashboardVisibility.admin?.library && <TabsTrigger value="library">Library</TabsTrigger>}
                   {safeDashboardVisibility.admin?.marketing && <TabsTrigger value="marketing">Marketing</TabsTrigger>}
                   {safeDashboardVisibility.admin?.settings && <TabsTrigger value="settings">Settings</TabsTrigger>}
                 </TabsList>
@@ -748,16 +748,18 @@ export default function AdminClientPage({
                           </Button>
                       </CardContent>
                   </Card>
-                   {safeDashboardVisibility.admin?.analytics?.financial && <FinancialAnalytics missions={missions} players={players} />}
+                   {safeDashboardVisibility.admin?.analytics?.financial && <FinancialAnalytics missions={missions} players={players || []} />}
                 </TabsContent>}
                 
                 {safeDashboardVisibility.admin?.players && <TabsContent value="players" className="mt-6">
+                  {playersError ? <div className="text-destructive">Failed to load player data.</div> :
+                   !players ? <Loader2 className="animate-spin" /> : 
                    <PlayerLogs 
                       players={players}
                       onSuspendPlayer={handleSuspendPlayer}
                       onAddPlayer={handleAddPlayer}
                       onPromotePlayer={handlePromotePlayer}
-                  />
+                  />}
                 </TabsContent>}
 
                 {safeDashboardVisibility.admin?.ranks && <TabsContent value="ranks" className="mt-6">
@@ -766,7 +768,7 @@ export default function AdminClientPage({
                           <RankPromotions />
                       </div>
                       <div className="lg:col-span-2">
-                          {safeDashboardVisibility.admin?.analytics?.playerLeaderboard && <PlayerLeaderboard players={players} missions={missions} />}
+                          {safeDashboardVisibility.admin?.analytics?.playerLeaderboard && <PlayerLeaderboard players={players || []} missions={missions} />}
                       </div>
                   </div>
                 </TabsContent>}
@@ -843,7 +845,7 @@ export default function AdminClientPage({
                            <TabsContent value="vouchers" className="mt-4">
                               <ManageVouchers
                                   vouchers={vouchers}
-                                  players={players}
+                                  players={players || []}
                                   onAdd={handleAddVoucher}
                                   onDelete={handleDeleteVoucher}
                               />
@@ -865,6 +867,10 @@ export default function AdminClientPage({
                    </div>
                 </TabsContent>}
 
+                {safeDashboardVisibility.admin?.library && <TabsContent value="library" className="mt-6">
+                    <MissionLibrary missions={activeMissions} />
+                </TabsContent>}
+                 
                  {safeDashboardVisibility.admin?.marketing && <TabsContent value="marketing" className="mt-6">
                   <div className="space-y-6">
                       <header>
@@ -917,36 +923,34 @@ export default function AdminClientPage({
                           </Button>
                       </header>
 
-                      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                          <div className="lg:col-span-1 space-y-8">
-                               {isSuperAdmin && (
-                                    <SettingsSection title="Admin Management" description="Promote or demote users to admin status." icon={UserCog}>
-                                        <div className="space-y-4">
-                                            <div>
-                                                <Label>Add New Admin</Label>
-                                                <Select onValueChange={handleSetAdmin}>
-                                                    <SelectTrigger><SelectValue placeholder="Select a player to promote..."/></SelectTrigger>
-                                                    <SelectContent>
-                                                        {regularPlayers.map(p => <SelectItem key={p.id} value={p.id}>{p.codename}</SelectItem>)}
-                                                    </SelectContent>
-                                                </Select>
-                                            </div>
-                                            <div>
-                                                <Label>Current Admins</Label>
-                                                <div className="space-y-2 mt-2">
-                                                    {adminPlayers.map(admin => (
-                                                        <div key={admin.id} className="flex justify-between items-center p-2 bg-muted/50 rounded-md">
-                                                            <span className="font-medium">{admin.codename}</span>
-                                                            <Button variant="destructive" size="xs" onClick={() => handleRemoveAdmin(admin.id)}>Remove</Button>
-                                                        </div>
-                                                    ))}
-                                                </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+                        <div className="space-y-8">
+                            <SettingsSection title="System & Access" description="Control who sees what and manage admins." icon={Eye}>
+                                {isSuperAdmin && (
+                                    <div className="space-y-4 mb-6 p-4 border-t">
+                                        <h4 className="font-semibold text-foreground">Admin Management</h4>
+                                        <div>
+                                            <Label>Add New Admin</Label>
+                                            <Select onValueChange={handleSetAdmin}>
+                                                <SelectTrigger><SelectValue placeholder="Select a player to promote..."/></SelectTrigger>
+                                                <SelectContent>
+                                                    {regularPlayers.map(p => <SelectItem key={p.id} value={p.id}>{p.codename}</SelectItem>)}
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                        <div>
+                                            <Label>Current Admins</Label>
+                                            <div className="space-y-2 mt-2">
+                                                {adminPlayers.map(admin => (
+                                                    <div key={admin.id} className="flex justify-between items-center p-2 bg-muted/50 rounded-md">
+                                                        <span className="font-medium">{admin.codename}</span>
+                                                        <Button variant="destructive" size="xs" onClick={() => handleRemoveAdmin(admin.id)}>Remove</Button>
+                                                    </div>
+                                                ))}
                                             </div>
                                         </div>
-                                    </SettingsSection>
+                                    </div>
                                 )}
-
-                              <SettingsSection title="Dashboard Customization" description="Toggle visibility of dashboard sections." icon={Eye}>
                                 <Tabs defaultValue="admin">
                                     <TabsList className="grid w-full grid-cols-2">
                                         <TabsTrigger value="admin">Admin</TabsTrigger>
@@ -954,17 +958,17 @@ export default function AdminClientPage({
                                     </TabsList>
                                     <TabsContent value="admin" className="space-y-2 mt-4">
                                         <h4 className="font-bold text-sm text-muted-foreground">Main Tabs</h4>
-                                        {Object.entries(safeDashboardVisibility.admin).filter(([k,v]) => typeof v === 'boolean').map(([key, value]) => (
+                                        {Object.entries(safeDashboardVisibility.admin).filter(([k,v]) => typeof v === 'boolean' || typeof v === 'undefined').map(([key, value]) => (
                                             <div key={key} className="flex items-center justify-between p-2 rounded-md border">
                                                 <Label htmlFor={`vis-admin-${key}`} className="capitalize">{key}</Label>
-                                                <Switch id={`vis-admin-${key}`} checked={value as boolean} onCheckedChange={(checked) => handleSettingsChange(key, checked, 'dashboardVisibility', 'admin')} />
+                                                <Switch id={`vis-admin-${key}`} checked={!!value} onCheckedChange={(checked) => handleSettingsChange(key, checked, 'dashboardVisibility', 'admin')} />
                                             </div>
                                         ))}
                                         <h4 className="font-bold text-sm text-muted-foreground pt-2">Analytics Components</h4>
                                         {Object.entries(safeDashboardVisibility.admin.analytics || {}).map(([key, value]) => (
                                             <div key={key} className="flex items-center justify-between p-2 rounded-md border">
                                                 <Label htmlFor={`vis-admin-analytics-${key}`} className="capitalize">{key === 'financial' ? 'Financial Analytics' : 'Player Leaderboard'}</Label>
-                                                <Switch id={`vis-admin-analytics-${key}`} checked={value as boolean} onCheckedChange={(checked) => handleSettingsChange(key, checked, 'dashboardVisibility', 'admin', 'analytics')} />
+                                                <Switch id={`vis-admin-analytics-${key}`} checked={!!value} onCheckedChange={(checked) => handleSettingsChange(key, checked, 'dashboardVisibility', 'admin', 'analytics')} />
                                             </div>
                                         ))}
                                     </TabsContent>
@@ -972,351 +976,142 @@ export default function AdminClientPage({
                                          {Object.entries(safeDashboardVisibility.player || {}).map(([key, value]) => (
                                             <div key={key} className="flex items-center justify-between p-2 rounded-md border">
                                                 <Label htmlFor={`vis-player-${key}`} className="capitalize">{key.replace(/([A-Z])/g, ' $1')}</Label>
-                                                <Switch id={`vis-player-${key}`} checked={value} onCheckedChange={(checked) => handleSettingsChange(key, checked, 'dashboardVisibility', 'player')} />
+                                                <Switch id={`vis-player-${key}`} checked={!!value} onCheckedChange={(checked) => handleSettingsChange(key, checked, 'dashboardVisibility', 'player')} />
                                             </div>
                                         ))}
                                     </TabsContent>
                                 </Tabs>
-                              </SettingsSection>
-                              
-                              <SettingsSection title="Company Details" description="Manage your organization's brand and contact information." icon={Building}>
-                                  <div className="space-y-4">
-                                      <div>
-                                          <Label htmlFor="companyName">Company Name</Label>
-                                          <Input id="companyName" value={settings.companyName || ''} onChange={(e) => handleSettingsChange('companyName', e.target.value)} />
-                                      </div>
-                                      <div>
-                                          <Label htmlFor="companySlogan">Slogan / Tagline</Label>
-                                          <Input id="companySlogan" value={settings.companySlogan || ''} onChange={(e) => handleSettingsChange('companySlogan', e.target.value)} />
-                                      </div>
-                                      <div>
-                                          <Label htmlFor="vatNumber">VAT Number (Optional)</Label>
-                                          <Input id="vatNumber" value={settings.vatNumber || ''} onChange={(e) => handleSettingsChange('vatNumber', e.target.value)} />
-                                      </div>
-                                      <div>
-                                          <Label htmlFor="registrationNumber">Registration Number (Optional)</Label>
-                                          <Input id="registrationNumber" value={settings.registrationNumber || ''} onChange={(e) => handleSettingsChange('registrationNumber', e.target.value)} />
-                                      </div>
-                                      <div>
-                                          <Label htmlFor="companyAddress">Address</Label>
-                                          <Input id="companyAddress" value={settings.address || ''} onChange={(e) => handleSettingsChange('address', e.target.value)} />
-                                      </div>
-                                      <div>
-                                          <Label htmlFor="companyPhone">Phone</Label>
-                                          <Input id="companyPhone" value={settings.phone || ''} onChange={(e) => handleSettingsChange('phone', e.target.value)} />
-                                      </div>
-                                      <div>
-                                          <Label htmlFor="companyEmail">Email</Label>
-                                          <Input id="companyEmail" type="email" value={settings.email || ''} onChange={(e) => handleSettingsChange('email', e.target.value)} />
-                                      </div>
-                                      <div>
-                                          <Label htmlFor="logoUpload">Company Logo</Label>
-                                          <Input id="logoUpload" type="file" onChange={(e) => e.target.files?.[0] && handleLogoUpload(e.target.files[0])} disabled={isSaving}/>
-                                          {settings.logoUrl && <img src={settings.logoUrl} alt="logo" className="w-24 h-auto mt-2 rounded-md"/>}
-                                      </div>
-                                  </div>
-                              </SettingsSection>
-                              
-                              <SettingsSection title="Universal Rules" description="Set the core rules for all missions and players." icon={Gavel}>
-                                  <div className="space-y-4">
-                                      <div>
-                                          <Label htmlFor="universalRules">Core Rules</Label>
-                                          <Textarea
-                                              id="universalRules"
-                                              value={settings.universalRules || ''}
-                                              onChange={(e) => handleSettingsChange('universalRules', e.target.value)}
-                                              rows={8}
-                                              placeholder="Enter rules that apply to all games, e.g., safety protocols, hit-calling rules, etc."
-                                          />
-                                          <p className="text-xs text-muted-foreground mt-2">These rules will be displayed on the player dashboard.</p>
-                                      </div>
-                                  </div>
-                              </SettingsSection>
-                              
-                               <SettingsSection title="Loyalty Program" description="Automatically reward players for attending missions." icon={Gift}>
-                                  <div className="space-y-4">
-                                      <div className="flex items-center justify-between rounded-lg border p-3">
-                                          <Label htmlFor="loyaltyEnabled" className="flex flex-col space-y-1">
-                                            <span>Enable Program</span>
-                                            <span className="font-normal leading-snug text-muted-foreground text-xs">
-                                                Turn the automated loyalty voucher system on or off.
-                                            </span>
-                                          </Label>
-                                          <Switch
-                                            id="loyaltyEnabled"
-                                            checked={loyaltyProgram?.enabled || false}
-                                            onCheckedChange={(checked) => handleSettingsChange('enabled', checked, 'loyaltyProgram')}
-                                          />
-                                      </div>
-                                      <div>
-                                          <Label htmlFor="loyaltyMissions">Missions to Attend for Reward</Label>
-                                          <Input id="loyaltyMissions" type="number" value={loyaltyProgram?.missions || 5} onChange={(e) => handleSettingsChange('missions', Number(e.target.value), 'loyaltyProgram')} />
-                                      </div>
-                                      <div>
-                                          <Label htmlFor="loyaltyDiscount">Reward Discount (%)</Label>
-                                          <Input id="loyaltyDiscount" type="number" value={loyaltyProgram?.discount || 30} onChange={(e) => handleSettingsChange('discount', Number(e.target.value), 'loyaltyProgram')} />
-                                      </div>
-                                  </div>
-                              </SettingsSection>
-
-                               <SettingsSection title="New Player Welcome Voucher" description="Automatically give a voucher to new players upon sign-up." icon={Ticket}>
-                                  <div className="space-y-4">
-                                      <div className="flex items-center justify-between rounded-lg border p-3">
-                                          <Label htmlFor="welcomeVoucherEnabled" className="flex flex-col space-y-1">
-                                            <span>Enable Welcome Voucher</span>
-                                            <span className="font-normal leading-snug text-muted-foreground text-xs">
-                                                Turn the automated welcome voucher on or off.
-                                            </span>
-                                          </Label>
-                                          <Switch
-                                            id="welcomeVoucherEnabled"
-                                            checked={welcomeVoucher?.enabled || false}
-                                            onCheckedChange={(checked) => handleSettingsChange('enabled', checked, 'welcomeVoucher')}
-                                          />
-                                      </div>
-                                      <div>
-                                          <Label htmlFor="welcomeDiscountType">Discount Type</Label>
-                                          <Select value={welcomeVoucher?.discountType || 'percentage'} onValueChange={(value) => handleSettingsChange('discountType', value, 'welcomeVoucher')}>
-                                              <SelectTrigger><SelectValue/></SelectTrigger>
-                                              <SelectContent>
-                                                  <SelectItem value="percentage">Percentage (%)</SelectItem>
-                                                  <SelectItem value="fixed">Fixed Amount (R)</SelectItem>
-                                              </SelectContent>
-                                          </Select>
-                                      </div>
-                                      <div>
-                                          <Label htmlFor="welcomeDiscountValue">Discount Value</Label>
-                                          <Input id="welcomeDiscountValue" type="number" value={welcomeVoucher?.discountValue || 15} onChange={(e) => handleSettingsChange('discountValue', Number(e.target.value), 'welcomeVoucher')} />
-                                      </div>
-                                  </div>
-                              </SettingsSection>
-
-                              <SettingsSection title="Payment & Financials" description="Configure currency and banking details for invoices." icon={Banknote}>
-                                  <div className="space-y-4">
-                                       <div>
-                                          <Label htmlFor="currencySymbol">Currency Symbol</Label>
-                                          <Input id="currencySymbol" value={settings.currencySymbol || 'R'} onChange={(e) => handleSettingsChange('currencySymbol', e.target.value)} />
-                                      </div>
-                                      <div>
-                                          <Label htmlFor="bankName">Bank Name</Label>
-                                          <Input id="bankName" value={settings.bankName || ''} onChange={(e) => handleSettingsChange('bankName', e.target.value)} />
-                                      </div>
-                                      <div>
-                                          <Label htmlFor="accountHolder">Account Holder</Label>
-                                          <Input id="accountHolder" value={settings.accountHolder || ''} onChange={(e) => handleSettingsChange('accountHolder', e.target.value)} />
-                                      </div>
-                                      <div>
-                                          <Label htmlFor="accountNumber">Account Number</Label>
-                                          <Input id="accountNumber" value={settings.accountNumber || ''} onChange={(e) => handleSettingsChange('accountNumber', e.target.value)} />
-                                      </div>
-                                      <div>
-                                          <Label htmlFor="branchCode">Branch Code</Label>
-                                          <Input id="branchCode" value={settings.branchCode || ''} onChange={(e) => handleSettingsChange('branchCode', e.target.value)} />
-                                      </div>
-                                      <div>
-                                          <Label htmlFor="accountType">Account Type</Label>
-                                          <Input id="accountType" value={settings.accountType || ''} onChange={(e) => handleSettingsChange('accountType', e.target.value)} />
-                                      </div>
-                                       <div>
-                                          <Label htmlFor="paymentReference">Payment Reference</Label>
-                                          <Input id="paymentReference" value={settings.paymentReference || ''} onChange={(e) => handleSettingsChange('paymentReference', e.target.value)} placeholder="e.g. YourName/Mission" />
-                                      </div>
-                                  </div>
-                              </SettingsSection>
-                                <SettingsSection title="Social Links" description="Set the URLs for your social media pages." icon={Share2}>
-                                    <div className="space-y-4">
-                                        <div>
-                                            <Label htmlFor="socialFacebook">Facebook URL</Label>
-                                            <Input id="socialFacebook" value={settings.socialFacebook || ''} onChange={(e) => handleSettingsChange('socialFacebook', e.target.value)} />
-                                        </div>
-                                        <div>
-                                            <Label htmlFor="socialInstagram">Instagram URL</Label>
-                                            <Input id="socialInstagram" value={settings.socialInstagram || ''} onChange={(e) => handleSettingsChange('socialInstagram', e.target.value)} />
-                                        </div>
-                                        <div>
-                                            <Label htmlFor="socialTikTok">TikTok URL</Label>
-                                            <Input id="socialTikTok" value={settings.socialTikTok || ''} onChange={(e) => handleSettingsChange('socialTikTok', e.target.value)} />
-                                        </div>
-                                        <div>
-                                            <Label htmlFor="socialYouTube">YouTube URL</Label>
-                                            <Input id="socialYouTube" value={settings.socialYouTube || ''} onChange={(e) => handleSettingsChange('socialYouTube', e.target.value)} />
-                                        </div>
-                                        <div>
-                                            <Label htmlFor="socialWhatsApp">WhatsApp URL</Label>
-                                            <Input id="socialWhatsApp" value={settings.socialWhatsApp || ''} onChange={(e) => handleSettingsChange('socialWhatsApp', e.target.value)} />
-                                        </div>
-                                        <div>
-                                            <Label htmlFor="socialTwitter">Twitter/X URL</Label>
-                                            <Input id="socialTwitter" value={settings.socialTwitter || ''} onChange={(e) => handleSettingsChange('socialTwitter', e.target.value)} />
-                                        </div>
-                                         <div>
-                                            <Label htmlFor="socialArena">Bosjol Arena URL</Label>
-                                            <Input id="socialArena" value={settings.socialArena || ''} onChange={(e) => handleSettingsChange('socialArena', e.target.value)} />
-                                        </div>
-                                    </div>
-                                </SettingsSection>
-                          </div>
-
-                          <div className="lg:col-span-2 space-y-8">
-                              <SettingsSection title="Rank System" description="Edit rank names, XP, and upload custom badges." icon={Trophy}>
-                                  <div className="flex items-start gap-2 bg-blue-950/50 border border-blue-400/50 text-blue-200 p-4 rounded-md mb-4">
-                                      <HelpCircle className="h-8 w-8 mt-1 flex-shrink-0" />
-                                      <div>
-                                          <h4 className="font-bold">How The Rank System Works</h4>
-                                          <p className="text-sm">
-                                              Players earn XP to be automatically promoted. Edit names and XP thresholds below. You can upload a custom PNG/JPG for the badge, otherwise, a default generative badge will be used.
-                                          </p>
-                                      </div>
-                                  </div>
-                                  <Button onClick={() => setIsAddRankDialogOpen(true)} className="w-full mb-4">
-                                    <Plus/> Add New Rank
-                                  </Button>
-                                  <div className="max-h-[60vh] overflow-y-auto space-y-2 pr-4">
-                                      {ranks.map(rank => (
-                                          <div key={rank.id} className="p-4 border rounded-md bg-muted/30 space-y-4">
-                                              <div className="grid grid-cols-1 md:grid-cols-12 items-center gap-y-2 gap-x-4">
-                                                  <div className="md:col-span-2 justify-self-center md:justify-self-start">
-                                                      <RankIcon rankName={rank.name} rank={rank} className="w-16 h-16" />
-                                                  </div>
-                                                  <div className="md:col-span-6">
-                                                      <Label className="text-xs text-muted-foreground">Rank Name</Label>
-                                                      <Input
-                                                          value={rank.name}
-                                                          onChange={(e) => handleRankChange(rank.id!, 'name', e.target.value)}
-                                                          className="font-bold"
-                                                      />
-                                                  </div>
-                                                  <div className="md:col-span-4">
-                                                      <Label className="text-xs text-muted-foreground">XP Required</Label>
-                                                      <Input
-                                                          type="number"
-                                                          value={rank.xp}
-                                                          onChange={(e) => handleRankChange(rank.id!, 'xp', Number(e.target.value))}
-                                                      />
-                                                  </div>
-                                              </div>
-                                              <div>
-                                                <Label className="text-xs text-muted-foreground">Custom Badge</Label>
-                                                <div className="flex items-center gap-2">
-                                                    <Input type="file" onChange={(e) => e.target.files?.[0] && handleRankImageUpload(rank.id!, e.target.files[0])} disabled={isSaving} />
-                                                    {rank.imageUrl && <Button variant="ghost" size="icon" onClick={() => handleRankChange(rank.id!, 'imageUrl', '')}><X/></Button>}
-                                                </div>
-                                              </div>
-                                              <div>
-                                                  <Label className="text-xs text-muted-foreground">Rank Perks</Label>
-                                                  <div className="space-y-2 mt-1">
-                                                      {(rank.perks || []).map((perk, perkIndex) => (
-                                                          <div key={perkIndex} className="flex items-center justify-between text-sm bg-background/50 p-2 rounded-md">
-                                                              <span>{perk}</span>
-                                                              <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleRemovePerk(rank.id!, perkIndex)}>
-                                                                  <X className="h-4 w-4" />
-                                                              </Button>
-                                                          </div>
-                                                      ))}
-                                                       <div className="flex items-center gap-2">
-                                                          <Input
-                                                              placeholder="Add a new perk..."
-                                                              value={perkInputs[rank.id!] || ''}
-                                                              onChange={(e) => setPerkInputs(prev => ({...prev, [rank.id!]: e.target.value}))}
-                                                              onKeyDown={(e) => { if(e.key === 'Enter') { e.preventDefault(); handleAddPerk(rank.id!)} }}
-                                                          />
-                                                          <Button size="icon" onClick={() => handleAddPerk(rank.id!)}>
-                                                              <Plus />
-                                                          </Button>
-                                                      </div>
-                                                  </div>
-                                              </div>
+                            </SettingsSection>
+                             <SettingsSection title="Player Rewards" description="Configure automated welcome and loyalty vouchers." icon={Gift}>
+                                 <Tabs defaultValue="welcome">
+                                    <TabsList className="grid w-full grid-cols-2">
+                                        <TabsTrigger value="welcome">Welcome Voucher</TabsTrigger>
+                                        <TabsTrigger value="loyalty">Loyalty Program</TabsTrigger>
+                                    </TabsList>
+                                    <TabsContent value="welcome" className="mt-4 space-y-4">
+                                          <div className="flex items-center justify-between rounded-lg border p-3">
+                                              <Label htmlFor="welcomeVoucherEnabled" className="flex flex-col space-y-1">
+                                                <span>Enable Welcome Voucher</span>
+                                              </Label>
+                                              <Switch
+                                                id="welcomeVoucherEnabled"
+                                                checked={settings.welcomeVoucher?.enabled || false}
+                                                onCheckedChange={(checked) => handleSettingsChange('enabled', checked, 'welcomeVoucher')}
+                                              />
                                           </div>
-                                      ))}
-                                  </div>
-                              </SettingsSection>
-                              <SettingsSection title="Invoice & Quote Generator" description="Create financial documents for players or sponsors." icon={FileText}>
-                                <Button onClick={() => setIsInvoiceGeneratorOpen(true)} className="w-full">
+                                          <div>
+                                              <Label htmlFor="welcomeDiscountType">Discount Type</Label>
+                                              <Select value={settings.welcomeVoucher?.discountType || 'percentage'} onValueChange={(value) => handleSettingsChange('discountType', value, 'welcomeVoucher')}>
+                                                  <SelectTrigger><SelectValue/></SelectTrigger>
+                                                  <SelectContent>
+                                                      <SelectItem value="percentage">Percentage (%)</SelectItem>
+                                                      <SelectItem value="fixed">Fixed Amount (R)</SelectItem>
+                                                  </SelectContent>
+                                              </Select>
+                                          </div>
+                                          <div>
+                                              <Label htmlFor="welcomeDiscountValue">Discount Value</Label>
+                                              <Input id="welcomeDiscountValue" type="number" value={settings.welcomeVoucher?.discountValue || 15} onChange={(e) => handleSettingsChange('discountValue', Number(e.target.value), 'welcomeVoucher')} />
+                                          </div>
+                                    </TabsContent>
+                                    <TabsContent value="loyalty" className="mt-4 space-y-4">
+                                        <div className="flex items-center justify-between rounded-lg border p-3">
+                                            <Label htmlFor="loyaltyEnabled" className="flex flex-col space-y-1">
+                                                <span>Enable Program</span>
+                                            </Label>
+                                            <Switch
+                                                id="loyaltyEnabled"
+                                                checked={settings.loyaltyProgram?.enabled || false}
+                                                onCheckedChange={(checked) => handleSettingsChange('enabled', checked, 'loyaltyProgram')}
+                                            />
+                                        </div>
+                                        <div>
+                                            <Label htmlFor="loyaltyMissions">Missions to Attend for Reward</Label>
+                                            <Input id="loyaltyMissions" type="number" value={settings.loyaltyProgram?.missions || 5} onChange={(e) => handleSettingsChange('missions', Number(e.target.value), 'loyaltyProgram')} />
+                                        </div>
+                                        <div>
+                                            <Label htmlFor="loyaltyDiscount">Reward Discount (%)</Label>
+                                            <Input id="loyaltyDiscount" type="number" value={settings.loyaltyProgram?.discount || 30} onChange={(e) => handleSettingsChange('discount', Number(e.target.value), 'loyaltyProgram')} />
+                                        </div>
+                                    </TabsContent>
+                                </Tabs>
+                             </SettingsSection>
+                             <SettingsSection title="Invoice & Documents" description="Manage details for invoices, quotes and payment." icon={FileText}>
+                                <Button onClick={() => setIsInvoiceGeneratorOpen(true)} className="w-full mb-4">
                                     <FileText className="mr-2" />
                                     Open Document Generator
                                 </Button>
-                              </SettingsSection>
-                               <SettingsSection title="Yoco Payment Gateway" description="Configure your Yoco API keys to enable online payments." icon={CreditCard}>
                                 <Button asChild className="w-full">
                                     <Link href="/admin/yoco">
                                         <CreditCard className="mr-2" />
                                         Configure Yoco Keys
                                     </Link>
                                 </Button>
-                              </SettingsSection>
-                              <SettingsSection title="Sponsorships" description="Manage your organization's sponsors and partners." icon={Handshake}>
+                             </SettingsSection>
+                             <SettingsSection title="Sponsorships" description="Manage your organization's sponsors and partners." icon={Handshake}>
                                   <ManageSponsors
                                       sponsors={sponsors}
                                       onAdd={handleAddSponsor}
                                       onDelete={handleDeleteSponsor}
                                   />
                               </SettingsSection>
-                              <SettingsSection title="System Overview" description="A comprehensive guide to the features of this application." icon={Info}>
-                                  <div className="space-y-6 text-sm text-muted-foreground">
-                                      <p>This application is an all-in-one command center designed to manage every aspect of your airsoft organization. Below is a detailed breakdown of its core functionalities and workflows.</p>
-
-                                      <div className="space-y-2">
-                                          <h4 className="font-bold text-foreground">Core Features & Workflows</h4>
-                                          <ul className="list-disc list-outside space-y-3 pl-5">
-                                              <li>
-                                                  <strong className="text-primary">Player Management & Progression:</strong>
-                                                  <ul className="list-disc list-outside space-y-1 pl-5 mt-1">
-                                                      <li>Players can sign up and receive a unique Codename and PIN for login.</li>
-                                                      <li>Admins can create, edit, view, and suspend players from the <strong className="text-foreground">Players</strong> tab.</li>
-                                                      <li>The <strong className="text-foreground">Ranks</strong> tab details the entire progression system. As players earn XP, they are automatically promoted to higher ranks, unlocking perks that you define in the <strong className="text-foreground">Settings</strong> tab.</li>
-                                                  </ul>
-                                              </li>
-                                              <li>
-                                                  <strong className="text-primary">Modular Mission Creation:</strong>
-                                                  <ul className="list-disc list-outside space-y-1 pl-5 mt-1">
-                                                      <li>First, use the <strong className="text-foreground">Config</strong> tab to define reusable components: <strong className="text-foreground">Mission Types</strong> (the objective), <strong className="text-foreground">Themes</strong> (the story/flavor), <strong className="text-foreground">Locations</strong>, and required <strong className="text-foreground">Gear</strong>.</li>
-                                                      <li>In the <strong className="text-foreground">Missions</strong> tab, combine these components to create a new mission. The briefing is auto-generated based on your selections, which you can then fine-tune.</li>
-                                                  </ul>
-                                              </li>
-                                               <li>
-                                                  <strong className="text-primary">Live Mission Management:</strong>
-                                                  <ul className="list-disc list-outside space-y-1 pl-5 mt-1">
-                                                       <li>From the <strong className="text-foreground">Missions</strong> tab, select a mission to access its control panel.</li>
-                                                      <li>Register players, manage rental gear, and track payments.</li>
-                                                      <li>Start the mission, assign players to teams, and track eliminations in real-time.</li>
-                                                      <li>Award XP for specific achievements during the game.</li>
-                                                       <li>At the end, end the mission, reconcile the inventory (marking items as returned, damaged, or lost), and finalize scores to apply XP penalties.</li>
-                                                  </ul>
-                                              </li>
-                                              <li>
-                                                  <strong className="text-primary">Inventory & Logistics:</strong>
-                                                  <ul className="list-disc list-outside space-y-1 pl-5 mt-1">
-                                                      <li>The <strong className="text-foreground">Inventory</strong> tab is your central hub for all physical assets.</li>
-                                                      <li>Add items, categorize them, set rental prices, and track their condition and availability.</li>
-                                                      <li>When a player rents gear for a mission, the system automatically marks it as "checked out." The post-mission reconciliation process updates the stock levels.</li>
-                                                  </ul>
-                                              </li>
-                                               <li>
-                                                  <strong className="text-primary">Financial Analytics:</strong>
-                                                  <ul className="list-disc list-outside space-y-1 pl-5 mt-1">
-                                                      <li>The <strong className="text-foreground">Finance</strong> tab provides a dashboard to monitor revenue from game fees and rentals, giving you a clear picture of your organization's financial health.</li>
-                                                  </ul>
-                                              </li>
-                                              <li>
-                                                  <strong className="text-primary">AI-Powered Marketing:</strong>
-                                                  <ul className="list-disc list-outside space-y-1 pl-5 mt-1">
-                                                      <li>Use the <strong className="text-foreground">Marketing</strong> tab to generate professional assets.</li>
-                                                      <li>The <strong className="text-foreground">Image Studio</strong> lets you create promotional ads by generating AI backgrounds and adding text and filter overlays.</li>
-                                                      <li>The <strong className="text-foreground">Briefing Video</strong> tool allows you to upload pre-made videos to your asset library.</li>
-                                                  </ul>
-                                              </li>
-                                               <li>
-                                                  <strong className="text-primary">Global Configuration:</strong>
-                                                  <ul className="list-disc list-outside space-y-1 pl-5 mt-1">
-                                                      <li>The <strong className="text-foreground">Settings</strong> tab allows for global control over branding (logos, company name), financial details for invoicing, and the entire rank and perk system.</li>
-                                                      <li>Manage your <strong className="text-foreground">Sponsors</strong> and broadcast messages to all players from the main dashboard.</li>
-                                                  </ul>
-                                              </li>
-                                          </ul>
-                                      </div>
+                        </div>
+                        <div className="space-y-8">
+                             <SettingsSection title="Company Details" description="Manage your organization's brand and contact information." icon={Building}>
+                                  <div className="space-y-4">
+                                      <Input id="companyName" placeholder="Company Name" value={settings.companyName || ''} onChange={(e) => handleSettingsChange('companyName', e.target.value)} />
+                                      <Input id="companySlogan" placeholder="Slogan / Tagline" value={settings.companySlogan || ''} onChange={(e) => handleSettingsChange('companySlogan', e.target.value)} />
+                                      <Input id="vatNumber" placeholder="VAT Number (Optional)" value={settings.vatNumber || ''} onChange={(e) => handleSettingsChange('vatNumber', e.target.value)} />
+                                      <Input id="registrationNumber" placeholder="Registration Number (Optional)" value={settings.registrationNumber || ''} onChange={(e) => handleSettingsChange('registrationNumber', e.target.value)} />
+                                      <Input id="companyAddress" placeholder="Address" value={settings.address || ''} onChange={(e) => handleSettingsChange('address', e.target.value)} />
+                                      <Input id="companyPhone" placeholder="Phone" value={settings.phone || ''} onChange={(e) => handleSettingsChange('phone', e.target.value)} />
+                                      <Input id="companyEmail" type="email" placeholder="Email" value={settings.email || ''} onChange={(e) => handleSettingsChange('email', e.target.value)} />
+                                      <Label htmlFor="logoUpload">Company Logo</Label>
+                                      <Input id="logoUpload" type="file" onChange={(e) => e.target.files?.[0] && handleLogoUpload(e.target.files[0])} disabled={isSaving}/>
+                                      {settings.logoUrl && <img src={settings.logoUrl} alt="logo" className="w-24 h-auto mt-2 rounded-md"/>}
                                   </div>
                               </SettingsSection>
-                          </div>
+                             <SettingsSection title="Social Links" description="Set the URLs for your social media pages." icon={Share2}>
+                                <div className="space-y-4">
+                                    <Input id="socialFacebook" placeholder="Facebook URL" value={settings.socialFacebook || ''} onChange={(e) => handleSettingsChange('socialFacebook', e.target.value)} />
+                                    <Input id="socialInstagram" placeholder="Instagram URL" value={settings.socialInstagram || ''} onChange={(e) => handleSettingsChange('socialInstagram', e.target.value)} />
+                                    <Input id="socialTikTok" placeholder="TikTok URL" value={settings.socialTikTok || ''} onChange={(e) => handleSettingsChange('socialTikTok', e.target.value)} />
+                                    <Input id="socialYouTube" placeholder="YouTube URL" value={settings.socialYouTube || ''} onChange={(e) => handleSettingsChange('socialYouTube', e.target.value)} />
+                                    <Input id="socialWhatsApp" placeholder="WhatsApp URL" value={settings.socialWhatsApp || ''} onChange={(e) => handleSettingsChange('socialWhatsApp', e.target.value)} />
+                                    <Input id="socialTwitter" placeholder="Twitter/X URL" value={settings.socialTwitter || ''} onChange={(e) => handleSettingsChange('socialTwitter', e.target.value)} />
+                                    <Input id="socialArena" placeholder="Bosjol Arena URL" value={settings.socialArena || ''} onChange={(e) => handleSettingsChange('socialArena', e.target.value)} />
+                                </div>
+                            </SettingsSection>
+                             <SettingsSection title="Game Systems" description="Set core rules and rank progression." icon={Gavel}>
+                                 <Label htmlFor="universalRules">Universal Rules</Label>
+                                 <Textarea
+                                      id="universalRules"
+                                      value={settings.universalRules || ''}
+                                      onChange={(e) => handleSettingsChange('universalRules', e.target.value)}
+                                      rows={6}
+                                      placeholder="Enter rules that apply to all games..."
+                                  />
+                                   <div className="border-t pt-4 mt-4">
+                                        <h4 className="font-semibold text-foreground mb-2">Rank System</h4>
+                                        <Button onClick={() => setIsAddRankDialogOpen(true)} className="w-full mb-4">
+                                            <Plus/> Add New Rank
+                                        </Button>
+                                         <div className="max-h-[40vh] overflow-y-auto space-y-2 pr-2">
+                                            {ranks.map(rank => (
+                                                <div key={rank.id} className="p-2 border rounded-md bg-muted/30 space-y-2">
+                                                    <div className="flex items-center gap-2">
+                                                        <RankIcon rankName={rank.name} rank={rank} className="w-12 h-12" />
+                                                        <div className="flex-grow">
+                                                            <Input value={rank.name} onChange={(e) => handleRankChange(rank.id!, 'name', e.target.value)} className="h-8 font-bold" />
+                                                            <Input type="number" value={rank.xp} onChange={(e) => handleRankChange(rank.id!, 'xp', Number(e.target.value))} className="h-8 mt-1 text-xs" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                   </div>
+                              </SettingsSection>
+                        </div>
                       </div>
                   </div>
                 </TabsContent>}
@@ -1362,8 +1157,4 @@ export default function AdminClientPage({
         </Dialog>
       </>
   );
-
-    
-
-
 

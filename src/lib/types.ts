@@ -1,4 +1,5 @@
 
+
 import type { LucideIcon } from "lucide-react";
 import type { FunctionComponent, SVGProps } from "react";
 import type { MissionLogEvent as MissionLogEventType } from "@/components/admin/mission/mission-log";
@@ -37,7 +38,7 @@ export type Mission = {
   imageUrl?: string;
   details: string;
   commander: string;
-  status: 'Upcoming' | 'Active' | 'Completed';
+  status: 'Upcoming' | 'Active' | 'Scoring' | 'Completed';
   registeredPlayers: RegisteredPlayer[];
   isDeleted?: boolean;
 };
@@ -123,8 +124,9 @@ export type InventoryItem = {
     name: string;
     quantity_total: number;
     rental: boolean;
-    costPrice: number; // Cost to acquire the item
-    rentalPrice: number; // Price to rent the item per event
+    costPrice?: number; // Cost to acquire the item
+    rentalPrice?: number; // Default price to rent the item per event
+    salePrice?: number; // Price to sell the item
     condition: ItemCondition;
     notes?: string;
     serial_number?: string;
@@ -145,6 +147,7 @@ export type GeneratedAsset = {
     url: string;
     prompt?: string;
     timestamp: string;
+    missionId?: string; // Add missionId to associate assets
 };
 
 export type Supplier = {
@@ -179,3 +182,4 @@ export type Voucher = {
     playerId?: string; // If this voucher is for a specific player
     price?: number; // For purchasable items like raffle tickets
 };
+
