@@ -190,4 +190,3 @@ export function InventoryPage({ inventoryItems, suppliers, onAddItem: onAddItemP
     </>
   );
 }
-
