@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { fileToDataUri } from "@/lib/utils";
 import type { Mission, GeneratedAsset } from "@/lib/types";
-import { Loader2, Upload, Folder, ImageIcon, Library } from "lucide-react";
+import { Loader2, Upload, Folder, ImageIcon, Library, Download } from "lucide-react";
 import { addGeneratedAsset, getGeneratedAssets } from "@/services/localDataService";
 
 type MissionLibraryProps = {
@@ -26,9 +26,14 @@ export function MissionLibrary({ missions }: MissionLibraryProps) {
     const [assets, setAssets] = React.useState<GeneratedAsset[]>([]);
     const { toast } = useToast();
 
-    React.useEffect(() => {
-        getGeneratedAssets().then(setAssets);
+    const fetchAssets = React.useCallback(async () => {
+        const fetchedAssets = await getGeneratedAssets();
+        setAssets(fetchedAssets);
     }, []);
+
+    React.useEffect(() => {
+        fetchAssets();
+    }, [fetchAssets]);
 
     const handleUpload = async () => {
         if (!selectedMissionId || !imageFile) {
@@ -44,10 +49,9 @@ export function MissionLibrary({ missions }: MissionLibraryProps) {
                 url: dataUri,
                 prompt: `Mission photo for ${mission?.name || 'Unknown Mission'}`,
                 timestamp: new Date().toISOString(),
-                missionId: selectedMissionId, // Associate with mission
+                missionId: selectedMissionId,
             });
-            const updatedAssets = await getGeneratedAssets();
-            setAssets(updatedAssets);
+            await fetchAssets();
             toast({ title: "Image Uploaded!" });
             // Reset form
             setSelectedMissionId("");
@@ -64,7 +68,6 @@ export function MissionLibrary({ missions }: MissionLibraryProps) {
     const groupedAssets = React.useMemo(() => {
         const groups: Record<string, GeneratedAsset[]> = {};
         assets.forEach(asset => {
-            // Only include images in the mission library
             if (asset.missionId && asset.type === 'image') {
                 if (!groups[asset.missionId]) {
                     groups[asset.missionId] = [];
@@ -95,7 +98,7 @@ export function MissionLibrary({ missions }: MissionLibraryProps) {
             <CardContent>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     {/* Uploader */}
-                    <div className="p-4 border rounded-md space-y-4">
+                    <div className="p-4 border rounded-md space-y-4 self-start">
                         <h3 className="font-semibold text-lg">Upload New Photos</h3>
                          <div>
                             <Label htmlFor="mission-select">1. Select Mission</Label>
