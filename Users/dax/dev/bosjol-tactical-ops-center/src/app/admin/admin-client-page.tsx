@@ -190,7 +190,7 @@ export default function AdminClientPage({
   const router = useRouter();
   const { toast } = useToast();
 
-  const { data: players, error: playersError } = useSWR('players', getPlayers, {
+  const { data: players, error: playersError, mutate: mutatePlayers } = useSWR('players', getPlayers, {
     fallbackData: initialPlayers,
     refreshInterval: 5000,
   });
@@ -228,22 +228,24 @@ export default function AdminClientPage({
 
   const handleSettingsChange = (key: string, value: any, nestedKey?: string, subNestedKey?: string, thirdNestedKey?: string) => {
     setSettings(prev => {
-        const newSettings = JSON.parse(JSON.stringify(prev)); // Deep copy
+        const newSettings = JSON.parse(JSON.stringify(prev)); // Deep copy to prevent mutation issues
+
         if (nestedKey && subNestedKey && thirdNestedKey) {
-            if (!newSettings[nestedKey]) newSettings[nestedKey] = {};
-            if (!newSettings[nestedKey][subNestedKey]) newSettings[nestedKey][subNestedKey] = {};
-            if (!newSettings[nestedKey][subNestedKey][thirdNestedKey]) newSettings[nestedKey][subNestedKey][thirdNestedKey] = {};
+            newSettings[nestedKey] = newSettings[nestedKey] || {};
+            newSettings[nestedKey][subNestedKey] = newSettings[nestedKey][subNestedKey] || {};
+            newSettings[nestedKey][subNestedKey][thirdNestedKey] = newSettings[nestedKey][subNestedKey][thirdNestedKey] || {};
             newSettings[nestedKey][subNestedKey][thirdNestedKey][key] = value;
         } else if (nestedKey && subNestedKey) {
-            if (!newSettings[nestedKey]) newSettings[nestedKey] = {};
-            if (!newSettings[nestedKey][subNestedKey]) newSettings[nestedKey][subNestedKey] = {};
+            newSettings[nestedKey] = newSettings[nestedKey] || {};
+            newSettings[nestedKey][subNestedKey] = newSettings[nestedKey][subNestedKey] || {};
             newSettings[nestedKey][subNestedKey][key] = value;
         } else if (nestedKey) {
-            if (!newSettings[nestedKey]) newSettings[nestedKey] = {};
+            newSettings[nestedKey] = newSettings[nestedKey] || {};
             newSettings[nestedKey][key] = value;
         } else {
             newSettings[key] = value;
         }
+        
         return newSettings;
     });
   };
@@ -339,7 +341,7 @@ export default function AdminClientPage({
   const handleSetAdmin = async (playerId: string) => {
     try {
       await updatePlayer(playerId, { role: 'admin' });
-      mutate('players'); // Revalidate SWR
+      mutatePlayers(); // Revalidate SWR
       toast({ title: "Admin Added", description: "Player has been promoted to admin." });
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to promote to admin." });
@@ -349,7 +351,7 @@ export default function AdminClientPage({
   const handleRemoveAdmin = async (playerId: string) => {
     try {
       await updatePlayer(playerId, { role: 'player' });
-      mutate('players'); // Revalidate SWR
+      mutatePlayers(); // Revalidate SWR
       toast({ title: "Admin Removed", variant: 'destructive' });
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to remove admin." });
@@ -413,7 +415,7 @@ export default function AdminClientPage({
   const handlePromotePlayer = async (playerId: string, newRank: string) => {
      try {
       await promotePlayer(playerId, newRank);
-      mutate('players'); // Revalidate SWR
+      mutatePlayers(); // Revalidate SWR
       const player = players.find(p => p.id === playerId);
       toast({ title: "Player Promoted!", description: `${player?.codename} promoted to ${newRank}.` });
     } catch (error) {
@@ -426,7 +428,7 @@ export default function AdminClientPage({
       await suspendPlayer(playerId);
       const player = players.find(p => p.id === playerId);
       const newStatus = player?.status === 'active' ? 'suspended' : 'active';
-      mutate('players'); // Revalidate SWR
+      mutatePlayers(); // Revalidate SWR
       toast({ title: `Player ${newStatus === 'active' ? 'Reactivated' : 'Suspended'}`, description: `${player?.codename} is now ${newStatus}.`, variant: newStatus === 'active' ? 'default' : 'destructive'});
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to suspend player." });
@@ -436,7 +438,7 @@ export default function AdminClientPage({
   const handleAddPlayer = async (newPlayerData: Omit<Player, 'id'>) => {
     try {
         await addPlayer(newPlayerData);
-        mutate('players'); // Revalidate SWR
+        mutatePlayers(); // Revalidate SWR
         toast({ title: "Player Created!", description: `${newPlayerData.codename} has been added to the roster.` });
     } catch (error) {
         toast({ variant: "destructive", title: "Failed to create player." });
@@ -656,11 +658,10 @@ export default function AdminClientPage({
     const activeMissions = missions.filter(m => !m.isDeleted);
     const deletedMissions = missions.filter(m => m.isDeleted);
     const activeMissionTypes = missionTypes.filter(mt => !mt.isDeleted);
-    const deletedMissionTypes = missionTypes.filter(mt => mt.isDeleted);
+    const deletedMissionTypes = missionTypes.filter(m => m.isDeleted);
     const activeMissionThemes = missionThemes.filter(mt => !mt.isDeleted);
     const deletedMissionThemes = missionThemes.filter(mt => mt.isDeleted);
     
-    const { welcomeVoucher, loyaltyProgram } = settings;
     // Failsafe for settings structure
     const safeDashboardVisibility = settings.dashboardVisibility || {
         admin: { analytics: {} },
@@ -1157,3 +1158,6 @@ export default function AdminClientPage({
       </>
   );
 
+
+
+    
