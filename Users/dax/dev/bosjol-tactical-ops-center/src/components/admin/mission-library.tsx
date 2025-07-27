@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { fileToDataUri } from "@/lib/utils";
 import type { Mission, GeneratedAsset } from "@/lib/types";
-import { Loader2, Upload, Trash2, Folder, ImageIcon, Library } from "lucide-react";
+import { Loader2, Upload, Folder, ImageIcon, Library } from "lucide-react";
 import { addGeneratedAsset, getGeneratedAssets } from "@/services/localDataService";
 
 type MissionLibraryProps = {
@@ -38,10 +38,11 @@ export function MissionLibrary({ missions }: MissionLibraryProps) {
         setIsUploading(true);
         try {
             const dataUri = await fileToDataUri(imageFile);
+            const mission = missions.find(m => m.id === selectedMissionId);
             await addGeneratedAsset({
                 type: 'image',
                 url: dataUri,
-                prompt: `Mission photo for ${missions.find(m => m.id === selectedMissionId)?.name}`,
+                prompt: `Mission photo for ${mission?.name || 'Unknown Mission'}`,
                 timestamp: new Date().toISOString(),
                 missionId: selectedMissionId, // Associate with mission
             });
@@ -63,7 +64,8 @@ export function MissionLibrary({ missions }: MissionLibraryProps) {
     const groupedAssets = React.useMemo(() => {
         const groups: Record<string, GeneratedAsset[]> = {};
         assets.forEach(asset => {
-            if (asset.missionId) {
+            // Only include images in the mission library
+            if (asset.missionId && asset.type === 'image') {
                 if (!groups[asset.missionId]) {
                     groups[asset.missionId] = [];
                 }
