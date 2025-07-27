@@ -132,5 +132,3 @@ export function AssignTeamsDialog({ isOpen, onOpenChange, mission, players, onCo
     </Dialog>
   );
 }
-
-    

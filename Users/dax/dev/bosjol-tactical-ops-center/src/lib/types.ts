@@ -124,7 +124,7 @@ export type InventoryItem = {
     name: string;
     quantity_total: number;
     rental: boolean;
-    costPrice: number; // Cost to acquire the item
+    costPrice?: number; // Cost to acquire the item
     rentalPrice?: number; // Default price to rent the item per event
     salePrice?: number; // Price to sell the item
     condition: ItemCondition;

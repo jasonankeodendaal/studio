@@ -78,9 +78,9 @@ export default function YocoPaymentClientPage({ initialKeys }: { initialKeys: Pa
     return (
         <div className="relative flex min-h-screen flex-col bg-black text-foreground">
             <main className="relative z-10 p-4 md:p-8">
-                 <Button variant="outline" size="sm" onClick={() => router.push('/admin?tab=settings')} className="mb-6">
+                 <Button variant="outline" size="sm" onClick={() => router.push('/admin?tab=finance')} className="mb-6">
                     <ArrowLeft />
-                    Back to Settings
+                    Back to Finance
                 </Button>
                 <div className="max-w-4xl mx-auto space-y-8">
                     <header>

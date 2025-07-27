@@ -158,5 +158,3 @@ export function MissionLibrary({ missions }: MissionLibraryProps) {
         </Card>
     );
 }
-
-    

@@ -63,10 +63,16 @@ const InventoryCard = ({ item, onEdit, onDelete }: { item: InventoryItem, onEdit
                     <span className="text-muted-foreground">Cost Price:</span>
                     <span className="font-mono">R{item.costPrice}</span>
                  </div>
-                 {(item.rental || (item.salePrice && item.salePrice > 0)) && (
+                 {(item.rental && item.rentalPrice) && (
                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">{item.rental ? 'Rental Price:' : 'Sale Price:'}</span>
-                        <span className="font-mono">R{item.rental ? item.rentalPrice : item.salePrice}</span>
+                        <span className="text-muted-foreground">Rental Price:</span>
+                        <span className="font-mono">R{item.rentalPrice}</span>
+                    </div>
+                 )}
+                 {(item.salePrice && item.salePrice > 0) && (
+                     <div className="flex justify-between">
+                        <span className="text-muted-foreground">Sale Price:</span>
+                        <span className="font-mono">R{item.salePrice}</span>
                     </div>
                  )}
                  {item.supplierName && (

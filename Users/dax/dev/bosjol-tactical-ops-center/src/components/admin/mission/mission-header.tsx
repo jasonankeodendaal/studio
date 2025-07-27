@@ -67,7 +67,7 @@ export function MissionHeader({ mission, onStatusChange, onEdit, onClone, onDele
             <Button onClick={onTrackDeath} variant="destructive">
               <Skull /> Track Elimination
             </Button>
-            <Button onClick={() => onStatusChange('Scoring')} variant="outline">
+            <Button onClick={() => onStatusChange('Completed')} variant="outline">
               <Square /> End Mission & Reconcile
             </Button>
           </>
@@ -126,5 +126,3 @@ export function MissionHeader({ mission, onStatusChange, onEdit, onClone, onDele
     </header>
   );
 }
-
-    

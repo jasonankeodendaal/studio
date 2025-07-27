@@ -18,7 +18,7 @@ export default function Home() {
   const [isSignUpOpen, setIsSignUpOpen] = React.useState(false);
   const { toast } = useToast();
 
-  const { data: players, isLoading } = useSWR('players', getPlayers, {
+  const { data: players, isLoading, mutate } = useSWR('players', getPlayers, {
     refreshInterval: 5000, // Poll for new players every 5 seconds
   });
 
@@ -26,7 +26,7 @@ export default function Home() {
     try {
         await addPlayer(player);
         toast({ title: "Registration Successful!", description: `Welcome to the roster, ${player.codename}!` });
-        // SWR will automatically revalidate and update the player list
+        mutate(); // Trigger a re-fetch of players for the login form
     } catch (error) {
         toast({ variant: "destructive", title: "Registration Failed", description: "An error occurred while creating your profile." });
     }

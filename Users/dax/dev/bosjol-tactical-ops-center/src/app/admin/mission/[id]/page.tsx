@@ -2,6 +2,9 @@
 import MissionClientPage from './mission-client-page';
 import { getMissionById, getPlayers, getMissionTypes, getMissionThemes, getLocations, getMissionLog, getInventory, getRequiredGearItems } from '@/services/localDataService';
 
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 export default async function MissionControlPage({ params: { id } }: { params: { id: string } }) {
     const [
       mission,
@@ -36,7 +39,3 @@ export default async function MissionControlPage({ params: { id } }: { params: {
         />
     );
 }
-
-
-
-    
