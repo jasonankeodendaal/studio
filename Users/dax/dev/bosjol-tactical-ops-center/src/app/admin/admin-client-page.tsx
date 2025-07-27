@@ -1158,8 +1158,4 @@ export default function AdminClientPage({
       </>
   );
 
-
-
-    
-
     

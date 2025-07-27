@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { fileToDataUri } from "@/lib/utils";
-import type { Mission } from "@/lib/types";
+import type { Mission, GeneratedAsset } from "@/lib/types";
 import { Loader2, Upload, Trash2, Folder, ImageIcon, Library } from "lucide-react";
 import { addGeneratedAsset, getGeneratedAssets } from "@/services/localDataService";
 
@@ -23,7 +23,7 @@ export function MissionLibrary({ missions }: MissionLibraryProps) {
     const [selectedMissionId, setSelectedMissionId] = React.useState<string>("");
     const [imageFile, setImageFile] = React.useState<File | null>(null);
     const [isUploading, setIsUploading] = React.useState(false);
-    const [assets, setAssets] = React.useState<any[]>([]);
+    const [assets, setAssets] = React.useState<GeneratedAsset[]>([]);
     const { toast } = useToast();
 
     React.useEffect(() => {
@@ -61,7 +61,7 @@ export function MissionLibrary({ missions }: MissionLibraryProps) {
     };
 
     const groupedAssets = React.useMemo(() => {
-        const groups: Record<string, any[]> = {};
+        const groups: Record<string, GeneratedAsset[]> = {};
         assets.forEach(asset => {
             if (asset.missionId) {
                 if (!groups[asset.missionId]) {

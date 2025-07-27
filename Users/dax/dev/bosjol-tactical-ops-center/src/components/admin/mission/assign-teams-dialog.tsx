@@ -87,7 +87,7 @@ export function AssignTeamsDialog({ isOpen, onOpenChange, mission, players, onCo
         <ScrollArea className="h-96 pr-4">
             <div className="space-y-2">
                 {players.map(player => (
-                    <div key={player.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 p-2 border rounded-md">
+                    <div key={player.id} className="flex flex-col sm:flex-row items-start sm:items-center gap-x-4 gap-y-2 p-2 border rounded-md">
                         <div className="flex items-center gap-2 flex-shrink-0">
                             <Avatar className="h-8 w-8">
                                 <AvatarImage src={player.avatar} alt={player.codename} data-ai-hint="player avatar"/>
@@ -132,3 +132,5 @@ export function AssignTeamsDialog({ isOpen, onOpenChange, mission, players, onCo
     </Dialog>
   );
 }
+
+    
