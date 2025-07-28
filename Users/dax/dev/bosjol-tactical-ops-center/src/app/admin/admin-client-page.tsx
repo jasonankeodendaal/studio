@@ -219,6 +219,7 @@ export default function AdminClientPage({
   const [vouchers, setVouchers] = React.useState(initialVouchers);
 
   const [isSaving, setIsSaving] = React.useState(false);
+  const [perkInputs, setPerkInputs] = React.useState<Record<string, string>>({});
   const [isInvoiceGeneratorOpen, setIsInvoiceGeneratorOpen] = React.useState(false);
   const [isAddRankDialogOpen, setIsAddRankDialogOpen] = React.useState(false);
   const [newRankData, setNewRankData] = React.useState({ name: '', xp: 0, imageFile: null as File | null });
@@ -269,6 +270,30 @@ export default function AdminClientPage({
         } finally {
             setIsSaving(false);
         }
+    };
+
+    const handleAddPerk = (rankId: string) => {
+        const perkText = perkInputs[rankId]?.trim();
+        if (perkText) {
+            setRanks(prevRanks => prevRanks.map(rank => {
+                if (rank.id === rankId) {
+                    const newPerks = [...(rank.perks || []), perkText];
+                    return { ...rank, perks: newPerks };
+                }
+                return rank;
+            }));
+            setPerkInputs(prev => ({ ...prev, [rankId]: '' }));
+        }
+    };
+
+    const handleRemovePerk = (rankId: string, perkIndex: number) => {
+        setRanks(prevRanks => prevRanks.map(rank => {
+            if (rank.id === rankId) {
+                const newPerks = (rank.perks || []).filter((_, index) => index !== perkIndex);
+                return { ...rank, perks: newPerks };
+            }
+            return rank;
+        }));
     };
   
     const handleAddRank = async () => {
@@ -1036,16 +1061,30 @@ export default function AdminClientPage({
                         <div className="space-y-8">
                              <SettingsSection title="Company Details" description="Manage your organization's brand and contact information." icon={Building}>
                                   <div className="space-y-4">
-                                      <Input id="companyName" placeholder="Company Name" value={settings.companyName || ''} onChange={(e) => handleSettingsChange('companyName', e.target.value)} />
-                                      <Input id="companySlogan" placeholder="Slogan / Tagline" value={settings.companySlogan || ''} onChange={(e) => handleSettingsChange('companySlogan', e.target.value)} />
-                                      <Input id="vatNumber" placeholder="VAT Number (Optional)" value={settings.vatNumber || ''} onChange={(e) => handleSettingsChange('vatNumber', e.target.value)} />
-                                      <Input id="registrationNumber" placeholder="Registration Number (Optional)" value={settings.registrationNumber || ''} onChange={(e) => handleSettingsChange('registrationNumber', e.target.value)} />
-                                      <Input id="companyAddress" placeholder="Address" value={settings.address || ''} onChange={(e) => handleSettingsChange('address', e.target.value)} />
-                                      <Input id="companyPhone" placeholder="Phone" value={settings.phone || ''} onChange={(e) => handleSettingsChange('phone', e.target.value)} />
-                                      <Input id="companyEmail" type="email" placeholder="Email" value={settings.email || ''} onChange={(e) => handleSettingsChange('email', e.target.value)} />
+                                      <div className="grid grid-cols-2 gap-4">
+                                        <Input id="companyName" placeholder="Company Name" value={settings.companyName || ''} onChange={(e) => handleSettingsChange('companyName', e.target.value)} />
+                                        <Input id="companySlogan" placeholder="Slogan / Tagline" value={settings.companySlogan || ''} onChange={(e) => handleSettingsChange('companySlogan', e.target.value)} />
+                                      </div>
+                                      <div className="grid grid-cols-2 gap-4">
+                                        <Input id="vatNumber" placeholder="VAT Number (Optional)" value={settings.vatNumber || ''} onChange={(e) => handleSettingsChange('vatNumber', e.target.value)} />
+                                        <Input id="registrationNumber" placeholder="Registration Number (Optional)" value={settings.registrationNumber || ''} onChange={(e) => handleSettingsChange('registrationNumber', e.target.value)} />
+                                      </div>
+                                      <Textarea id="companyAddress" placeholder="Address" value={settings.address || ''} onChange={(e) => handleSettingsChange('address', e.target.value)} rows={3} />
+                                      <div className="grid grid-cols-2 gap-4">
+                                        <Input id="companyPhone" placeholder="Phone" value={settings.phone || ''} onChange={(e) => handleSettingsChange('phone', e.target.value)} />
+                                        <Input id="companyEmail" type="email" placeholder="Email" value={settings.email || ''} onChange={(e) => handleSettingsChange('email', e.target.value)} />
+                                      </div>
                                       <Label htmlFor="logoUpload">Company Logo</Label>
                                       <Input id="logoUpload" type="file" onChange={(e) => e.target.files?.[0] && handleLogoUpload(e.target.files[0])} disabled={isSaving}/>
                                       {settings.logoUrl && <img src={settings.logoUrl} alt="logo" className="w-24 h-auto mt-2 rounded-md"/>}
+                                  
+                                      <div className="border-t pt-4 space-y-4">
+                                        <h4 className="font-semibold text-foreground">Banking Details</h4>
+                                        <Input id="bankName" placeholder="Bank Name" value={settings.bankName || ''} onChange={(e) => handleSettingsChange('bankName', e.target.value)} />
+                                        <Input id="accountHolder" placeholder="Account Holder" value={settings.accountHolder || ''} onChange={(e) => handleSettingsChange('accountHolder', e.target.value)} />
+                                        <Input id="accountNumber" placeholder="Account Number" value={settings.accountNumber || ''} onChange={(e) => handleSettingsChange('accountNumber', e.target.value)} />
+                                        <Input id="paymentReference" placeholder="Default Payment Reference" value={settings.paymentReference || ''} onChange={(e) => handleSettingsChange('paymentReference', e.target.value)} />
+                                      </div>
                                   </div>
                               </SettingsSection>
                              <SettingsSection title="Social Links" description="Set the URLs for your social media pages." icon={Share2}>
@@ -1074,13 +1113,32 @@ export default function AdminClientPage({
                                             <Plus/> Add New Rank
                                         </Button>
                                          <div className="max-h-[40vh] overflow-y-auto space-y-2 pr-2">
-                                            {ranks.map(rank => (
+                                            {ranks.sort((a,b) => a.xp - b.xp).map(rank => (
                                                 <div key={rank.id} className="p-2 border rounded-md bg-muted/30 space-y-2">
                                                     <div className="flex items-center gap-2">
-                                                        <RankIcon rankName={rank.name} rank={rank} className="w-12 h-12" />
+                                                        <RankIcon rankName={rank.name} rank={rank} className="w-12 h-12 flex-shrink-0" />
                                                         <div className="flex-grow">
                                                             <Input value={rank.name} onChange={(e) => handleRankChange(rank.id!, 'name', e.target.value)} className="h-8 font-bold" />
                                                             <Input type="number" value={rank.xp} onChange={(e) => handleRankChange(rank.id!, 'xp', Number(e.target.value))} className="h-8 mt-1 text-xs" />
+                                                        </div>
+                                                    </div>
+                                                     <div className="space-y-2 pt-2 border-t border-muted">
+                                                        <Label className="text-xs">Perks</Label>
+                                                        {(rank.perks || []).map((perk, i) => (
+                                                            <div key={i} className="flex items-center gap-2">
+                                                                <p className="text-sm flex-grow bg-background/50 px-2 py-1 rounded-sm">{perk}</p>
+                                                                <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleRemovePerk(rank.id!, i)}><X size={14}/></Button>
+                                                            </div>
+                                                        ))}
+                                                        <div className="flex items-center gap-2">
+                                                            <Input 
+                                                                placeholder="Add a new perk..." 
+                                                                value={perkInputs[rank.id!] || ''}
+                                                                onChange={(e) => setPerkInputs(p => ({...p, [rank.id!]: e.target.value}))}
+                                                                onKeyDown={(e) => { if(e.key === 'Enter') handleAddPerk(rank.id!)}}
+                                                                className="h-8 text-sm"
+                                                            />
+                                                            <Button size="sm" onClick={() => handleAddPerk(rank.id!)}>Add</Button>
                                                         </div>
                                                     </div>
                                                 </div>
