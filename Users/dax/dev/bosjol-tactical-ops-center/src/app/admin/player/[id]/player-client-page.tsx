@@ -4,7 +4,7 @@
 import * as React from "react";
 import Image from "next/image";
 import { useRouter } from 'next/navigation';
-import useSWR, { mutate } from 'swr';
+import useSWR from 'swr';
 import { ArrowLeft, Award, Ban, BarChart, Calendar, Edit, Gem, Hash, KeyRound, Loader2, Mail, Phone, Shield, User, UserCheck, Swords, History, Shirt, MapPin, LogOut, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -27,7 +27,7 @@ const InfoItem = ({ icon: Icon, label, value }: { icon: React.ElementType, label
         <Icon className="h-4 w-4 text-muted-foreground mt-1" />
         <div>
             <p className="text-sm font-semibold text-foreground">{label}</p>
-            <p className="text-sm text-muted-foreground">{value || 'N/A'}</p>
+            <div className="text-sm text-muted-foreground">{value || 'N/A'}</div>
         </div>
     </div>
 );
@@ -107,7 +107,6 @@ export default function PlayerClientPage({ initialPlayer }: { initialPlayer: Pla
                 variant: player.status === 'active' ? "destructive" : "default"
             });
             mutatePlayerPage();
-            mutate('players');
         } catch (error) {
             toast({ variant: "destructive", title: "Error", description: "Failed to update player status." });
         }
@@ -131,7 +130,6 @@ export default function PlayerClientPage({ initialPlayer }: { initialPlayer: Pla
             toast({ title: "Player Updated", description: "Your details have been saved." });
             setIsEditDialogOpen(false);
             mutatePlayerPage(); // Revalidate this page's data
-            mutate('players'); // Revalidate the global players list for other components
             
         } catch (error) {
             console.error("Failed to edit player:", error);

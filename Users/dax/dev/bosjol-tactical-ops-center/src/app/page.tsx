@@ -27,8 +27,8 @@ export default function Home() {
         await addPlayer(player);
         toast({ title: "Registration Successful!", description: `Welcome to the roster, ${player.codename}!` });
         mutate(); // Trigger a re-fetch of players for the login form
-    } catch (error) {
-        toast({ variant: "destructive", title: "Registration Failed", description: "An error occurred while creating your profile." });
+    } catch (error: any) {
+        toast({ variant: "destructive", title: "Registration Failed", description: error.message || "An error occurred while creating your profile." });
     }
   };
 

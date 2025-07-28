@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import * as React from "react";
@@ -151,5 +150,3 @@ export function ManageMissions({ missions, missionTypes, missionThemes, location
     </>
   );
 }
-
-    
