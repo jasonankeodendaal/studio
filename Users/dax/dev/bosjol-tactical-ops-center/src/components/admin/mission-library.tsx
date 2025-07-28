@@ -1,4 +1,3 @@
-
 "use client";
 
 import * as React from "react";
@@ -180,5 +179,3 @@ export function MissionLibrary({ missions }: MissionLibraryProps) {
         </Card>
     );
 }
-
-    

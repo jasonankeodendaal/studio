@@ -21,7 +21,7 @@ type MissionLibraryProps = {
 
 export function MissionLibrary({ missions }: MissionLibraryProps) {
     const [selectedMissionId, setSelectedMissionId] = React.useState<string>("");
-    const [imageFile, setImageFile] = React.useState<File | null>(null);
+    const [imageFiles, setImageFiles] = React.useState<FileList | null>(null);
     const [isUploading, setIsUploading] = React.useState(false);
     const [assets, setAssets] = React.useState<GeneratedAsset[]>([]);
     const { toast } = useToast();
@@ -36,26 +36,33 @@ export function MissionLibrary({ missions }: MissionLibraryProps) {
     }, [fetchAssets]);
 
     const handleUpload = async () => {
-        if (!selectedMissionId || !imageFile) {
-            toast({ variant: "destructive", title: "Missing fields", description: "Please select a mission and an image file." });
+        if (!selectedMissionId || !imageFiles || imageFiles.length === 0) {
+            toast({ variant: "destructive", title: "Missing fields", description: "Please select a mission and at least one image file." });
             return;
         }
         setIsUploading(true);
+        const mission = missions.find(m => m.id === selectedMissionId);
+        
         try {
-            const dataUri = await fileToDataUri(imageFile);
-            const mission = missions.find(m => m.id === selectedMissionId);
-            await addGeneratedAsset({
-                type: 'image',
-                url: dataUri,
-                prompt: `Mission photo for ${mission?.name || 'Unknown Mission'}`,
-                timestamp: new Date().toISOString(),
-                missionId: selectedMissionId,
+            const uploadPromises = Array.from(imageFiles).map(async (file) => {
+                const dataUri = await fileToDataUri(file);
+                return addGeneratedAsset({
+                    type: 'image',
+                    url: dataUri,
+                    prompt: `Mission photo for ${mission?.name || 'Unknown Mission'}`,
+                    timestamp: new Date().toISOString(),
+                    missionId: selectedMissionId,
+                });
             });
+
+            await Promise.all(uploadPromises);
+
             await fetchAssets();
-            toast({ title: "Image Uploaded!" });
+            toast({ title: "Upload Successful!", description: `${imageFiles.length} image(s) have been added to the library.` });
+            
             // Reset form
             setSelectedMissionId("");
-            setImageFile(null);
+            setImageFiles(null);
             const fileInput = document.getElementById('library-image-upload') as HTMLInputElement;
             if (fileInput) fileInput.value = "";
         } catch (error) {
@@ -68,7 +75,7 @@ export function MissionLibrary({ missions }: MissionLibraryProps) {
     const groupedAssets = React.useMemo(() => {
         const groups: Record<string, GeneratedAsset[]> = {};
         assets.forEach(asset => {
-            if (asset.missionId) { // We already filtered for type: 'image' in fetchAssets
+            if (asset.missionId) {
                 if (!groups[asset.missionId]) {
                     groups[asset.missionId] = [];
                 }
@@ -110,12 +117,22 @@ export function MissionLibrary({ missions }: MissionLibraryProps) {
                             </Select>
                         </div>
                          <div>
-                            <Label htmlFor="library-image-upload">2. Choose Image</Label>
-                            <Input id="library-image-upload" type="file" accept="image/*" onChange={(e) => setImageFile(e.target.files?.[0] || null)} disabled={isUploading} />
+                            <Label htmlFor="library-image-upload">2. Choose Image(s)</Label>
+                            <Input id="library-image-upload" type="file" accept="image/*" multiple onChange={(e) => setImageFiles(e.target.files)} disabled={isUploading} />
                         </div>
-                        <Button onClick={handleUpload} disabled={isUploading || !selectedMissionId || !imageFile}>
+                        {imageFiles && imageFiles.length > 0 && (
+                            <div className="p-2 border rounded-md">
+                                <p className="text-sm font-medium mb-2">{imageFiles.length} file(s) selected:</p>
+                                <div className="grid grid-cols-4 gap-2 max-h-40 overflow-y-auto">
+                                    {Array.from(imageFiles).map((file, i) => (
+                                        <Image key={i} src={URL.createObjectURL(file)} alt={file.name} width={60} height={60} className="object-cover rounded-md aspect-square" />
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                        <Button onClick={handleUpload} disabled={isUploading || !selectedMissionId || !imageFiles || imageFiles.length === 0}>
                             {isUploading ? <Loader2 className="mr-2 animate-spin" /> : <Upload />}
-                            {isUploading ? "Uploading..." : "Upload to Library"}
+                            {isUploading ? "Uploading..." : `Upload ${imageFiles?.length || ''} Image(s)`}
                         </Button>
                     </div>
                      {/* Library */}
