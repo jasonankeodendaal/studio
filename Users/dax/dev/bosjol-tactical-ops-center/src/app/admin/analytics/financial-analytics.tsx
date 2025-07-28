@@ -23,24 +23,25 @@ const calculateMissionRevenueDetails = (mission: Mission) => {
     let totalRevenue = 0;
     let gameFeesTotal = 0;
     let rentalRevenueTotal = 0;
-    let itemSalesTotal = 0;
+    let itemSalesTotal = 0; // Added for sales
     const rentalQuantities = { guns: 0, vests: 0, gloves: 0, bbBullets: 0 };
 
     paidPlayers.forEach(player => {
         totalRevenue += player.totalFee;
-        
-        let calculatedRentalFee = 0;
-        player.rentals.forEach(rental => {
-             calculatedRentalFee += rental.price || 0;
-        });
-
-        // This logic is imperfect but approximates sales vs rentals
-        if (player.totalFee > mission.gameFee) {
-             const potentialRentalFee = player.totalFee - mission.gameFee;
-             rentalRevenueTotal += potentialRentalFee;
-        }
-
         gameFeesTotal += mission.gameFee;
+
+        // Differentiate rentals from sales
+        player.rentals.forEach(rental => {
+            if (rental.name.toLowerCase().includes('bb')) { // Assuming BBs are for sale
+                itemSalesTotal += rental.price || 0;
+                rentalQuantities.bbBullets++;
+            } else { // Everything else is a rental
+                rentalRevenueTotal += rental.price || 0;
+                if (rental.name.toLowerCase().includes('gun')) rentalQuantities.guns++;
+                if (rental.name.toLowerCase().includes('vest')) rentalQuantities.vests++;
+                if (rental.name.toLowerCase().includes('gloves')) rentalQuantities.gloves++;
+            }
+        });
     });
 
     return {
@@ -233,3 +234,5 @@ export function FinancialAnalytics({ missions, players }: { missions: Mission[],
         </div>
     );
 }
+
+    

@@ -219,7 +219,6 @@ export default function AdminClientPage({
   const [vouchers, setVouchers] = React.useState(initialVouchers);
 
   const [isSaving, setIsSaving] = React.useState(false);
-  const [perkInputs, setPerkInputs] = React.useState<Record<string, string>>({});
   const [isInvoiceGeneratorOpen, setIsInvoiceGeneratorOpen] = React.useState(false);
   const [isAddRankDialogOpen, setIsAddRankDialogOpen] = React.useState(false);
   const [newRankData, setNewRankData] = React.useState({ name: '', xp: 0, imageFile: null as File | null });
@@ -270,30 +269,6 @@ export default function AdminClientPage({
         } finally {
             setIsSaving(false);
         }
-    };
-
-    const handleAddPerk = (rankId: string) => {
-        const perkText = perkInputs[rankId]?.trim();
-        if (perkText) {
-            setRanks(prevRanks => prevRanks.map(rank => {
-                if (rank.id === rankId) {
-                    const newPerks = [...(rank.perks || []), perkText];
-                    return { ...rank, perks: newPerks };
-                }
-                return rank;
-            }));
-            setPerkInputs(prev => ({ ...prev, [rankId]: '' }));
-        }
-    };
-
-    const handleRemovePerk = (rankId: string, perkIndex: number) => {
-        setRanks(prevRanks => prevRanks.map(rank => {
-            if (rank.id === rankId) {
-                const newPerks = (rank.perks || []).filter((_, index) => index !== perkIndex);
-                return { ...rank, perks: newPerks };
-            }
-            return rank;
-        }));
     };
   
     const handleAddRank = async () => {
@@ -420,7 +395,7 @@ export default function AdminClientPage({
      try {
       await promotePlayer(playerId, newRank);
       mutatePlayers();
-      const player = players.find(p => p.id === playerId);
+      const player = players?.find(p => p.id === playerId);
       toast({ title: "Player Promoted!", description: `${player?.codename} promoted to ${newRank}.` });
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to promote player." });
@@ -430,7 +405,7 @@ export default function AdminClientPage({
   const handleSuspendPlayer = async (playerId: string) => {
     try {
       await suspendPlayer(playerId);
-      const player = players.find(p => p.id === playerId);
+      const player = players?.find(p => p.id === playerId);
       const newStatus = player?.status === 'active' ? 'suspended' : 'active';
       mutatePlayers();
       toast({ title: `Player ${newStatus === 'active' ? 'Reactivated' : 'Suspended'}`, description: `${player?.codename} is now ${newStatus}.`, variant: newStatus === 'active' ? 'default' : 'destructive'});
