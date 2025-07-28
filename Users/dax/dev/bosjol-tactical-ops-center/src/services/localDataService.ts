@@ -60,7 +60,7 @@ const initializeDataStore = () => {
             socialTwitter: '#',
             socialArena: '#',
             dashboardVisibility: {
-                admin: { missions: true, inventory: true, finance: true, players: true, ranks: true, config: true, marketing: true, settings: true, analytics: { financial: true, playerLeaderboard: true } },
+                admin: { missions: true, inventory: true, finance: true, players: true, ranks: true, config: true, library: true, marketing: true, settings: true, analytics: { financial: true, playerLeaderboard: true } },
                 player: { stats: true, loyalty: true, missionHub: true, history: true, ranks: true, broadcasts: true, universalRules: true }
             }
         }),
