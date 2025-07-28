@@ -60,7 +60,7 @@ const initializeDataStore = () => {
             socialTwitter: '#',
             socialArena: '#',
             dashboardVisibility: {
-                admin: { missions: true, inventory: true, finance: true, players: true, ranks: true, config: true, marketing: true, settings: true, analytics: { financial: true, playerLeaderboard: true } },
+                admin: { missions: true, inventory: true, finance: true, players: true, ranks: true, config: true, library: true, marketing: true, settings: true, analytics: { financial: true, playerLeaderboard: true } },
                 player: { stats: true, loyalty: true, missionHub: true, history: true, ranks: true, broadcasts: true, universalRules: true }
             }
         }),
@@ -76,6 +76,12 @@ const initializeDataStore = () => {
 
 let db = initializeDataStore();
 
+const serializeMissions = (missions: Mission[]): Mission[] => {
+    return missions.map(mission => ({
+        ...mission,
+        date: new Date(mission.date).toISOString(),
+    }));
+};
 
 // --- Helper Functions ---
 const getNextRankHelper = (currentRankName: string): Rank | null => {
@@ -110,15 +116,22 @@ const checkAndPromotePlayer = async (player: Player): Promise<Player> => {
 
 export const getMissions = async (): Promise<Mission[]> => {
     const activeMissions = db.missions.filter(m => !m.isDeleted);
-    return Promise.resolve(activeMissions.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime()));
+    const sortedMissions = activeMissions.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    return Promise.resolve(serializeMissions(sortedMissions));
 };
 
 export const getAllMissions = async (): Promise<Mission[]> => {
-    return Promise.resolve(db.missions.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime()));
+    const sortedMissions = db.missions.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    return Promise.resolve(serializeMissions(sortedMissions));
 };
 
 export const getMissionById = async (id: string): Promise<Mission | null> => {
-    return Promise.resolve(db.missions.find(m => m.id === id) || null);
+    const mission = db.missions.find(m => m.id === id);
+    if (!mission) return null;
+    return Promise.resolve({
+        ...mission,
+        date: new Date(mission.date).toISOString()
+    });
 };
 
 export const getPlayers = async (): Promise<Player[]> => {
@@ -706,3 +719,5 @@ export const saveYocoKeys = async (keys: any) => {
     await updateSettings(newSettings);
     return Promise.resolve();
 }
+
+    

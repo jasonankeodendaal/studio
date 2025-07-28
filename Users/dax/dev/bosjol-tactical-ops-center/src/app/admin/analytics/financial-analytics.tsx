@@ -3,7 +3,7 @@
 
 import * as React from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Users } from 'lucide-react';
+import { DollarSign, Users } from 'lucide-react';
 import {
   ChartContainer,
   ChartTooltip,
@@ -15,34 +15,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { Mission, Player } from '@/lib/types';
 
 const kpiCardClasses = "bg-card/50 backdrop-blur-sm border-primary/20";
-
-const RandIcon = (props: React.SVGProps<SVGSVGElement>) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="24"
-    height="24"
-    viewBox="0 0 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    {...props}
-  >
-    <text
-      x="50%"
-      y="50%"
-      dominantBaseline="middle"
-      textAnchor="middle"
-      fontSize="14"
-      fontWeight="bold"
-      fill="currentColor"
-    >
-      R
-    </text>
-  </svg>
-);
-
 
 const calculateMissionRevenueDetails = (mission: Mission) => {
     const paidPlayers = mission.registeredPlayers?.filter((p) => p.paymentStatus === 'Paid') || [];
@@ -154,7 +126,7 @@ export function FinancialAnalytics({ missions, players }: { missions: Mission[],
                 <Card className={`${kpiCardClasses} flex-1 min-w-[200px]`}>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">Total Revenue (Completed)</CardTitle>
-                        <RandIcon className="h-4 w-4 text-muted-foreground" />
+                        <DollarSign className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">R{analytics.grandTotals.totalRevenue.toLocaleString()}</div>
@@ -261,5 +233,3 @@ export function FinancialAnalytics({ missions, players }: { missions: Mission[],
         </div>
     );
 }
-
-    

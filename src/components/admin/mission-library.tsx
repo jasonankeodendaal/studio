@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -67,7 +68,7 @@ export function MissionLibrary({ missions }: MissionLibraryProps) {
     const groupedAssets = React.useMemo(() => {
         const groups: Record<string, GeneratedAsset[]> = {};
         assets.forEach(asset => {
-            if (asset.missionId) {
+            if (asset.missionId) { // We already filtered for type: 'image' in fetchAssets
                 if (!groups[asset.missionId]) {
                     groups[asset.missionId] = [];
                 }
@@ -162,3 +163,5 @@ export function MissionLibrary({ missions }: MissionLibraryProps) {
         </Card>
     );
 }
+
+    

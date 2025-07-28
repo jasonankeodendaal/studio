@@ -3,19 +3,20 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import type { Mission } from "@/lib/mock-data";
-import { Calendar, MapPin, User, Tag, Shield, Gem, MinusCircle } from "lucide-react";
+import type { Mission } from "@/lib/types";
+import { Calendar, MapPin, User, Tag, Shield, Gem, MinusCircle, Axe } from "lucide-react";
 
 type MissionInfoCardProps = {
     mission: Mission;
 };
 
-const InfoItem = ({ icon: Icon, label, value }: { icon: React.ElementType, label: string, value: React.ReactNode }) => (
+const InfoItem = ({ icon: Icon, label, value, children }: { icon: React.ElementType, label: string, value?: React.ReactNode, children?: React.ReactNode }) => (
     <div className="flex items-start gap-4">
-        <Icon className="h-5 w-5 text-primary mt-1" />
+        <Icon className="h-5 w-5 text-primary mt-1 flex-shrink-0" />
         <div>
-            <p className="font-semibold text-foreground">{label}</p>
-            <p className="text-sm text-muted-foreground">{value}</p>
+            <div className="font-semibold text-foreground">{label}</div>
+            {value && <div className="text-sm text-muted-foreground">{value}</div>}
+            {children && <div className="text-sm text-muted-foreground">{children}</div>}
         </div>
     </div>
 );
@@ -46,10 +47,23 @@ export function MissionInfoCard({ mission }: MissionInfoCardProps) {
             <InfoItem icon={Gem} label="Game Fee" value={`R${mission.gameFee}`} />
             <InfoItem icon={MinusCircle} label="Death Penalty" value={`${mission.deathPenalty} XP`} />
 
+            {mission.gear && mission.gear.length > 0 && (
+                <>
+                    <Separator />
+                    <CardContent className="p-0">
+                        <InfoItem icon={Axe} label="Required Gear">
+                             <ul className="list-disc pl-5 mt-1">
+                                {mission.gear.map((item, index) => <li key={index}>{item}</li>)}
+                            </ul>
+                        </InfoItem>
+                    </CardContent>
+                </>
+            )}
+
             {hasRentals && (
                  <div>
-                    <Separator className="my-4" />
-                    <h4 className="font-semibold mb-2">Gear Rentals</h4>
+                    <Separator />
+                    <h4 className="font-semibold mb-2 pt-6">Gear Rentals</h4>
                     <div className="space-y-2">
                         {mission.availableRentals.map(item => (
                             <RentalItem key={item.itemId} name={item.name} price={item.price} />
@@ -61,3 +75,5 @@ export function MissionInfoCard({ mission }: MissionInfoCardProps) {
     </Card>
   );
 }
+
+    
