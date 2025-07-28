@@ -26,8 +26,8 @@ const InfoItem = ({ icon: Icon, label, value }: { icon: React.ElementType, label
     <div className="flex items-start gap-3">
         <Icon className="h-4 w-4 text-muted-foreground mt-1" />
         <div>
-            <p className="text-sm font-semibold text-foreground">{label}</p>
-            <p className="text-sm text-muted-foreground">{value || 'N/A'}</p>
+            <div className="text-sm font-semibold text-foreground">{label}</div>
+            <div className="text-sm text-muted-foreground">{value || 'N/A'}</div>
         </div>
     </div>
 );
@@ -49,7 +49,7 @@ export default function PlayerClientPage({ initialPlayer }: { initialPlayer: Pla
     const router = useRouter();
     const { toast } = useToast();
     
-    const { data, error } = useSWR(initialPlayer?.id, fetcher, { 
+    const { data, error, mutate: mutatePlayerPage } = useSWR(initialPlayer?.id, fetcher, { 
         refreshInterval: 5000,
         fallbackData: { player: initialPlayer, allPlayers: [], missions: [], ranks: [], xpLog: [] }
     });
@@ -106,6 +106,7 @@ export default function PlayerClientPage({ initialPlayer }: { initialPlayer: Pla
                 description: `${player.codename} is now ${player.status === 'active' ? 'suspended' : 'active'}.`,
                 variant: player.status === 'active' ? "destructive" : "default"
             });
+            mutatePlayerPage();
         } catch (error) {
             toast({ variant: "destructive", title: "Error", description: "Failed to update player status." });
         }
@@ -128,6 +129,7 @@ export default function PlayerClientPage({ initialPlayer }: { initialPlayer: Pla
             await updatePlayer(player.id, finalPlayerData);
             toast({ title: "Player Updated", description: "Your details have been saved." });
             setIsEditDialogOpen(false);
+            mutatePlayerPage(); // Revalidate this page's data
             
         } catch (error) {
             console.error("Failed to edit player:", error);
@@ -140,6 +142,7 @@ export default function PlayerClientPage({ initialPlayer }: { initialPlayer: Pla
             await resetPlayerPin(player.id, newPin);
             toast({ title: "PIN Reset Successful", description: `${player.codename}'s PIN has been updated.` });
             setIsPinDialogOpen(false);
+            mutatePlayerPage();
         } catch (error) {
             toast({ variant: "destructive", title: "Error", description: "Failed to reset PIN." });
         }
@@ -158,7 +161,7 @@ export default function PlayerClientPage({ initialPlayer }: { initialPlayer: Pla
 
     return (
         <>
-            <div className="min-h-screen bg-background text-foreground p-4 md:p-8">
+            <div className="min-h-screen bg-black text-foreground p-4 md:p-8">
                 <Button variant="outline" size="sm" onClick={() => router.back()} className="mb-6">
                     <ArrowLeft />
                     <span className="hidden sm:inline-block ml-2">Back</span>
@@ -252,7 +255,7 @@ export default function PlayerClientPage({ initialPlayer }: { initialPlayer: Pla
                 player={player}
                 onPlayerSubmit={handleEditPlayer}
                 isOwnProfile={isOwnProfile}
-                canEditAvatar={isAdmin}
+                canEditAvatar={isAdmin || isOwnProfile}
             />
             {isAdmin && !isOwnProfile && (
                  <ResetPinDialog

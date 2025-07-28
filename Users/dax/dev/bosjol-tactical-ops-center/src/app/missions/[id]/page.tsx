@@ -23,7 +23,7 @@ const InfoItem = ({ icon: Icon, label, value }: { icon: React.ElementType, label
     <div className="flex items-start gap-4">
         <Icon className="h-5 w-5 text-primary mt-1" />
         <div>
-            <p className="font-semibold text-foreground">{label}</p>
+            <div className="font-semibold text-foreground">{label}</div>
             <div className="text-sm text-muted-foreground">{value}</div>
         </div>
     </div>
@@ -383,5 +383,3 @@ export default function MissionDetailPage() {
         </div>
     )
 }
-
-    

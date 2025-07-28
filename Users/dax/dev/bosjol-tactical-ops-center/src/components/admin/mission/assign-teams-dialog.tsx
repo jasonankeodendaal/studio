@@ -98,7 +98,7 @@ export function AssignTeamsDialog({ isOpen, onOpenChange, mission, players, onCo
                         <RadioGroup 
                             value={assignments[player.id]} 
                             onValueChange={(value: Team) => handleAssignmentChange(player.id, value)}
-                            className="flex-grow grid grid-cols-5 gap-1"
+                            className="flex-grow grid grid-cols-3 sm:grid-cols-5 gap-1"
                         >
                             <Label className={cn("flex items-center justify-center p-1 rounded-md border cursor-pointer text-xs h-8", assignments[player.id] === 'Unassigned' && 'bg-secondary ring-2 ring-ring')}>
                                 <RadioGroupItem value="Unassigned" className="sr-only" /> Unassigned

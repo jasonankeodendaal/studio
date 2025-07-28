@@ -28,7 +28,7 @@ export function MissionLibrary({ missions }: MissionLibraryProps) {
 
     const fetchAssets = React.useCallback(async () => {
         const fetchedAssets = await getGeneratedAssets();
-        setAssets(fetchedAssets);
+        setAssets(fetchedAssets.filter(asset => asset.missionId && asset.type === 'image'));
     }, []);
 
     React.useEffect(() => {
@@ -68,7 +68,7 @@ export function MissionLibrary({ missions }: MissionLibraryProps) {
     const groupedAssets = React.useMemo(() => {
         const groups: Record<string, GeneratedAsset[]> = {};
         assets.forEach(asset => {
-            if (asset.missionId && asset.type === 'image') {
+            if (asset.missionId) { // We already filtered for type: 'image' in fetchAssets
                 if (!groups[asset.missionId]) {
                     groups[asset.missionId] = [];
                 }
@@ -105,7 +105,7 @@ export function MissionLibrary({ missions }: MissionLibraryProps) {
                             <Select value={selectedMissionId} onValueChange={setSelectedMissionId} disabled={isUploading}>
                                 <SelectTrigger id="mission-select"><SelectValue placeholder="Choose mission..." /></SelectTrigger>
                                 <SelectContent>
-                                    {missions.map(m => <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>)}
+                                    {missions.filter(m => m.status === 'Completed').map(m => <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>)}
                                 </SelectContent>
                             </Select>
                         </div>
@@ -139,7 +139,7 @@ export function MissionLibrary({ missions }: MissionLibraryProps) {
                                                          <Image src={asset.url} alt={`Photo from ${missionName}`} fill className="object-cover rounded-md" />
                                                          <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                                                             <Button asChild variant="outline" size="sm">
-                                                                <a href={asset.url} download>Download</a>
+                                                                <a href={asset.url} download={`bosjol-${missionName}-${asset.id}.png`}>Download</a>
                                                             </Button>
                                                          </div>
                                                     </div>
