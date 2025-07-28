@@ -221,7 +221,6 @@ export default function AdminClientPage({
   const [isSuperAdmin, setIsSuperAdmin] = React.useState(false);
 
   React.useEffect(() => {
-    // Check if logged in as super admin
     const superAdminLoggedIn = sessionStorage.getItem('isSuperAdmin') === 'true';
     setIsSuperAdmin(superAdminLoggedIn);
   }, []);
@@ -341,7 +340,7 @@ export default function AdminClientPage({
   const handleSetAdmin = async (playerId: string) => {
     try {
       await updatePlayer(playerId, { role: 'admin' });
-      mutatePlayers(); // Revalidate SWR
+      mutatePlayers();
       toast({ title: "Admin Added", description: "Player has been promoted to admin." });
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to promote to admin." });
@@ -351,7 +350,7 @@ export default function AdminClientPage({
   const handleRemoveAdmin = async (playerId: string) => {
     try {
       await updatePlayer(playerId, { role: 'player' });
-      mutatePlayers(); // Revalidate SWR
+      mutatePlayers();
       toast({ title: "Admin Removed", variant: 'destructive' });
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to remove admin." });
@@ -385,7 +384,7 @@ export default function AdminClientPage({
   const handleAddMission = async (newMissionData: Omit<Mission, 'id'>) => {
     try {
       await addMission(newMissionData);
-      mutateMissions(); // Revalidate SWR
+      mutateMissions();
       toast({ title: "Mission Created!", description: `Operation ${newMissionData.name} has been created.` });
     } catch (error) {
       toast({ variant: "destructive", title: "Operation Failed", description: `An error occurred while creating the mission.` });
@@ -395,7 +394,7 @@ export default function AdminClientPage({
   const handleDeleteMission = async (missionId: string, permanent: boolean = false) => {
     try {
       await deleteMission(missionId, permanent);
-      mutateMissions(); // Revalidate SWR
+      mutateMissions();
       toast({ title: `Mission ${permanent ? 'Permanently Deleted' : 'Moved to Recycle Bin'}`, variant: "destructive" });
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to delete mission." });
@@ -405,7 +404,7 @@ export default function AdminClientPage({
   const handleRestoreMission = async (missionId: string) => {
     try {
         await updateMissionStatus(missionId, 'Upcoming');
-        mutateMissions(); // Revalidate SWR
+        mutateMissions();
         toast({ title: "Mission Restored" });
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to restore mission." });
@@ -415,7 +414,7 @@ export default function AdminClientPage({
   const handlePromotePlayer = async (playerId: string, newRank: string) => {
      try {
       await promotePlayer(playerId, newRank);
-      mutatePlayers(); // Revalidate SWR
+      mutatePlayers();
       const player = players.find(p => p.id === playerId);
       toast({ title: "Player Promoted!", description: `${player?.codename} promoted to ${newRank}.` });
     } catch (error) {
@@ -428,7 +427,7 @@ export default function AdminClientPage({
       await suspendPlayer(playerId);
       const player = players.find(p => p.id === playerId);
       const newStatus = player?.status === 'active' ? 'suspended' : 'active';
-      mutatePlayers(); // Revalidate SWR
+      mutatePlayers();
       toast({ title: `Player ${newStatus === 'active' ? 'Reactivated' : 'Suspended'}`, description: `${player?.codename} is now ${newStatus}.`, variant: newStatus === 'active' ? 'default' : 'destructive'});
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to suspend player." });
@@ -438,7 +437,7 @@ export default function AdminClientPage({
   const handleAddPlayer = async (newPlayerData: Omit<Player, 'id'>) => {
     try {
         await addPlayer(newPlayerData);
-        mutatePlayers(); // Revalidate SWR
+        mutatePlayers();
         toast({ title: "Player Created!", description: `${newPlayerData.codename} has been added to the roster.` });
     } catch (error) {
         toast({ variant: "destructive", title: "Failed to create player." });
@@ -631,7 +630,6 @@ export default function AdminClientPage({
     const handleAddVoucher = async (voucherData: Omit<Voucher, 'id' | 'createdAt' | 'isUsed'>, quantity: number = 1) => {
         try {
             await addVoucher(voucherData, quantity);
-            // Refresh vouchers from source to reflect bulk creation
             const updatedVouchers = await getVouchers();
             setVouchers(updatedVouchers);
             toast({title: `Voucher${quantity > 1 ? 's' : ''} Created`, description: `Successfully created ${quantity} voucher(s).`})
@@ -662,7 +660,6 @@ export default function AdminClientPage({
     const activeMissionThemes = missionThemes.filter(mt => !mt.isDeleted);
     const deletedMissionThemes = missionThemes.filter(mt => mt.isDeleted);
     
-    // Failsafe for settings structure
     const safeDashboardVisibility = settings.dashboardVisibility || {
         admin: { analytics: {} },
         player: {},
@@ -1157,3 +1154,5 @@ export default function AdminClientPage({
         </Dialog>
       </>
   );
+
+    
