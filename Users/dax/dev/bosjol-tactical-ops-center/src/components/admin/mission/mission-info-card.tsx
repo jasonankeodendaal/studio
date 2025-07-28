@@ -10,12 +10,13 @@ type MissionInfoCardProps = {
     mission: Mission;
 };
 
-const InfoItem = ({ icon: Icon, label, value }: { icon: React.ElementType, label: string, value: React.ReactNode }) => (
+const InfoItem = ({ icon: Icon, label, value, children }: { icon: React.ElementType, label: string, value?: React.ReactNode, children?: React.ReactNode }) => (
     <div className="flex items-start gap-4">
-        <Icon className="h-5 w-5 text-primary mt-1" />
+        <Icon className="h-5 w-5 text-primary mt-1 flex-shrink-0" />
         <div>
             <div className="font-semibold text-foreground">{label}</div>
-            <div className="text-sm text-muted-foreground">{value}</div>
+            {value && <div className="text-sm text-muted-foreground">{value}</div>}
+            {children && <div className="text-sm text-muted-foreground">{children}</div>}
         </div>
     </div>
 );
@@ -50,15 +51,11 @@ export function MissionInfoCard({ mission }: MissionInfoCardProps) {
                 <>
                     <Separator />
                     <CardContent className="p-0">
-                        <InfoItem
-                            icon={Axe}
-                            label="Required Gear"
-                            value={
-                                <ul className="list-disc pl-5">
-                                    {mission.gear.map((item, index) => <li key={index}>{item}</li>)}
-                                </ul>
-                            }
-                        />
+                        <InfoItem icon={Axe} label="Required Gear">
+                             <ul className="list-disc pl-5 mt-1">
+                                {mission.gear.map((item, index) => <li key={index}>{item}</li>)}
+                            </ul>
+                        </InfoItem>
                     </CardContent>
                 </>
             )}
@@ -78,3 +75,5 @@ export function MissionInfoCard({ mission }: MissionInfoCardProps) {
     </Card>
   );
 }
+
+    

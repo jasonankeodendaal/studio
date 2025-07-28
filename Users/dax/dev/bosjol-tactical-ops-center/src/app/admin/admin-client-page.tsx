@@ -47,6 +47,7 @@ import {
     getVouchers,
     getPlayers,
     getAllMissions,
+    getInventory,
 } from "@/services/localDataService";
 import { fileToDataUri } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -200,11 +201,15 @@ export default function AdminClientPage({
     refreshInterval: 5000,
   });
 
+  const { data: inventory, mutate: mutateInventory } = useSWR('inventory', getInventory, {
+    fallbackData: initialInventory,
+    refreshInterval: 5000,
+  });
+
   const [missionTypes, setMissionTypes] = React.useState(initialMissionTypes);
   const [missionThemes, setMissionThemes] = React.useState(initialMissionThemes);
   const [locations, setLocations] = React.useState(initialLocations);
   const [requiredGearItems, setRequiredGearItems] = React.useState(initialRequiredGearItems);
-  const [inventory, setInventory] = React.useState(initialInventory);
   const [broadcasts, setBroadcasts] = React.useState(initialBroadcasts);
   const [generatedAssets, setGeneratedAssets] = React.useState(initialGeneratedAssets);
   const [settings, setSettings] = React.useState(initialSettings);
@@ -570,7 +575,7 @@ export default function AdminClientPage({
     const handleAddInventory = async (itemData: Omit<InventoryItem, 'id'>) => {
         try {
             await addInventoryItem(itemData);
-            setInventory(prev => [{ ...itemData, id: `inv-${Date.now()}` }, ...prev]);
+            mutateInventory();
             toast({ title: "Item Added", description: `${itemData.name} has been added to the inventory.` });
         } catch (error) {
             toast({ variant: "destructive", title: "Failed to add item." });
@@ -580,7 +585,7 @@ export default function AdminClientPage({
     const handleUpdateInventory = async (itemId: string, itemData: Partial<InventoryItem>) => {
         try {
             await updateInventoryItem(itemId, itemData);
-            setInventory(prev => prev.map(i => i.id === itemId ? { ...i, ...itemData } : i));
+            mutateInventory();
             toast({ title: "Item Updated", description: `The item has been successfully updated.` });
         } catch (error) {
             toast({ variant: "destructive", title: "Failed to update item." });
@@ -590,7 +595,7 @@ export default function AdminClientPage({
     const handleDeleteInventory = async (itemId: string) => {
         try {
             await deleteInventoryItem(itemId);
-            setInventory(prev => prev.filter(i => i.id !== itemId));
+            mutateInventory();
             toast({ title: "Item Deleted", variant: "destructive" });
         } catch (error) {
             toast({ variant: "destructive", title: "Failed to delete item." });
@@ -649,7 +654,7 @@ export default function AdminClientPage({
         setGeneratedAssets(assets);
     };
 
-    if (!missions || !players) {
+    if (!missions || !players || !inventory) {
       return <div className="flex items-center justify-center min-h-screen"><Loader2 className="h-8 w-8 animate-spin" /></div>;
     }
 
@@ -1156,4 +1161,3 @@ export default function AdminClientPage({
   );
 
     
-

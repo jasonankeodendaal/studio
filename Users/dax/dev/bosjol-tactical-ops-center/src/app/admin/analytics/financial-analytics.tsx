@@ -57,34 +57,18 @@ const calculateMissionRevenueDetails = (mission: Mission) => {
     paidPlayers.forEach(player => {
         totalRevenue += player.totalFee;
         
-        // Differentiate fees. Start with the base game fee.
-        let calculatedFee = mission.gameFee || 0;
-        
-        // Add rentals
+        let calculatedRentalFee = 0;
         player.rentals.forEach(rental => {
-            const rentalItem = mission.availableRentals.find(r => r.itemId === rental.itemId);
-            if (rentalItem) {
-                // Assumption: "BBs" are consumables/sales, everything else is a rental
-                if (rentalItem.name.toLowerCase().includes('bb')) {
-                    itemSalesTotal += rentalItem.price;
-                    rentalQuantities.bbBullets++;
-                } else {
-                    rentalRevenueTotal += rentalItem.price;
-                     const key = rental.name.toLowerCase().includes('gun') ? 'guns'
-                          : rental.name.toLowerCase().includes('vest') ? 'vests'
-                          : rental.name.toLowerCase().includes('gloves') ? 'gloves'
-                          : 'other';
-                    if(key !== 'other') rentalQuantities[key as keyof typeof rentalQuantities]++;
-                }
-                calculatedFee += rentalItem.price;
-            }
+             calculatedRentalFee += rental.price || 0;
         });
-        
-        // Game fees are the remainder after rentals are subtracted from the total paid
-        // This accounts for discounts potentially affecting the game fee portion
-        const nonRentalFee = player.totalFee - (calculatedFee - (mission.gameFee || 0));
-        gameFeesTotal += nonRentalFee;
 
+        // This logic is imperfect but approximates sales vs rentals
+        if (player.totalFee > mission.gameFee) {
+             const potentialRentalFee = player.totalFee - mission.gameFee;
+             rentalRevenueTotal += potentialRentalFee;
+        }
+
+        gameFeesTotal += mission.gameFee;
     });
 
     return {
@@ -277,3 +261,5 @@ export function FinancialAnalytics({ missions, players }: { missions: Mission[],
         </div>
     );
 }
+
+    
