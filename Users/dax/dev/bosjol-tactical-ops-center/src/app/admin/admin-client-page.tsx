@@ -1089,13 +1089,34 @@ export default function AdminClientPage({
                               </SettingsSection>
                              <SettingsSection title="Social Links" description="Set the URLs for your social media pages." icon={Share2}>
                                 <div className="space-y-4">
-                                    <Input id="socialFacebook" placeholder="Facebook URL" value={settings.socialFacebook || ''} onChange={(e) => handleSettingsChange('socialFacebook', e.target.value)} />
-                                    <Input id="socialInstagram" placeholder="Instagram URL" value={settings.socialInstagram || ''} onChange={(e) => handleSettingsChange('socialInstagram', e.target.value)} />
-                                    <Input id="socialTikTok" placeholder="TikTok URL" value={settings.socialTikTok || ''} onChange={(e) => handleSettingsChange('socialTikTok', e.target.value)} />
-                                    <Input id="socialYouTube" placeholder="YouTube URL" value={settings.socialYouTube || ''} onChange={(e) => handleSettingsChange('socialYouTube', e.target.value)} />
-                                    <Input id="socialWhatsApp" placeholder="WhatsApp URL" value={settings.socialWhatsApp || ''} onChange={(e) => handleSettingsChange('socialWhatsApp', e.target.value)} />
-                                    <Input id="socialTwitter" placeholder="Twitter/X URL" value={settings.socialTwitter || ''} onChange={(e) => handleSettingsChange('socialTwitter', e.target.value)} />
-                                    <Input id="socialArena" placeholder="Bosjol Arena URL" value={settings.socialArena || ''} onChange={(e) => handleSettingsChange('socialArena', e.target.value)} />
+                                    <div>
+                                        <Label htmlFor="socialFacebook">Facebook URL</Label>
+                                        <Input id="socialFacebook" placeholder="https://facebook.com/your-page" value={settings.socialFacebook || ''} onChange={(e) => handleSettingsChange('socialFacebook', e.target.value)} />
+                                    </div>
+                                    <div>
+                                        <Label htmlFor="socialInstagram">Instagram URL</Label>
+                                        <Input id="socialInstagram" placeholder="https://instagram.com/your-handle" value={settings.socialInstagram || ''} onChange={(e) => handleSettingsChange('socialInstagram', e.target.value)} />
+                                    </div>
+                                    <div>
+                                        <Label htmlFor="socialTikTok">TikTok URL</Label>
+                                        <Input id="socialTikTok" placeholder="https://tiktok.com/@your-handle" value={settings.socialTikTok || ''} onChange={(e) => handleSettingsChange('socialTikTok', e.target.value)} />
+                                    </div>
+                                    <div>
+                                        <Label htmlFor="socialYouTube">YouTube URL</Label>
+                                        <Input id="socialYouTube" placeholder="https://youtube.com/your-channel" value={settings.socialYouTube || ''} onChange={(e) => handleSettingsChange('socialYouTube', e.target.value)} />
+                                    </div>
+                                    <div>
+                                        <Label htmlFor="socialWhatsApp">WhatsApp Group/Channel URL</Label>
+                                        <Input id="socialWhatsApp" placeholder="https://chat.whatsapp.com/your-group" value={settings.socialWhatsApp || ''} onChange={(e) => handleSettingsChange('socialWhatsApp', e.target.value)} />
+                                    </div>
+                                    <div>
+                                        <Label htmlFor="socialTwitter">Twitter/X URL</Label>
+                                        <Input id="socialTwitter" placeholder="https://x.com/your-handle" value={settings.socialTwitter || ''} onChange={(e) => handleSettingsChange('socialTwitter', e.target.value)} />
+                                    </div>
+                                    <div>
+                                        <Label htmlFor="socialArena">Bosjol Arena URL</Label>
+                                        <Input id="socialArena" placeholder="URL for Bosjol Arena page" value={settings.socialArena || ''} onChange={(e) => handleSettingsChange('socialArena', e.target.value)} />
+                                    </div>
                                 </div>
                             </SettingsSection>
                              <SettingsSection title="Game Systems" description="Set core rules and rank progression." icon={Gavel}>
