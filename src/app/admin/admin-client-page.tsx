@@ -47,6 +47,7 @@ import {
     getVouchers,
     getPlayers,
     getAllMissions,
+    getInventory,
 } from "@/services/localDataService";
 import { fileToDataUri } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -200,11 +201,15 @@ export default function AdminClientPage({
     refreshInterval: 5000,
   });
 
+  const { data: inventory, mutate: mutateInventory } = useSWR('inventory', getInventory, {
+    fallbackData: initialInventory,
+    refreshInterval: 5000,
+  });
+
   const [missionTypes, setMissionTypes] = React.useState(initialMissionTypes);
   const [missionThemes, setMissionThemes] = React.useState(initialMissionThemes);
   const [locations, setLocations] = React.useState(initialLocations);
   const [requiredGearItems, setRequiredGearItems] = React.useState(initialRequiredGearItems);
-  const [inventory, setInventory] = React.useState(initialInventory);
   const [broadcasts, setBroadcasts] = React.useState(initialBroadcasts);
   const [generatedAssets, setGeneratedAssets] = React.useState(initialGeneratedAssets);
   const [settings, setSettings] = React.useState(initialSettings);
@@ -214,14 +219,12 @@ export default function AdminClientPage({
   const [vouchers, setVouchers] = React.useState(initialVouchers);
 
   const [isSaving, setIsSaving] = React.useState(false);
-  const [perkInputs, setPerkInputs] = React.useState<Record<string, string>>({});
   const [isInvoiceGeneratorOpen, setIsInvoiceGeneratorOpen] = React.useState(false);
   const [isAddRankDialogOpen, setIsAddRankDialogOpen] = React.useState(false);
   const [newRankData, setNewRankData] = React.useState({ name: '', xp: 0, imageFile: null as File | null });
   const [isSuperAdmin, setIsSuperAdmin] = React.useState(false);
 
   React.useEffect(() => {
-    // Check if logged in as super admin
     const superAdminLoggedIn = sessionStorage.getItem('isSuperAdmin') === 'true';
     setIsSuperAdmin(superAdminLoggedIn);
   }, []);
@@ -266,30 +269,6 @@ export default function AdminClientPage({
         } finally {
             setIsSaving(false);
         }
-    };
-
-    const handleAddPerk = (rankId: string) => {
-        const perkText = perkInputs[rankId]?.trim();
-        if (perkText) {
-            setRanks(prevRanks => prevRanks.map(rank => {
-                if (rank.id === rankId) {
-                    const newPerks = [...(rank.perks || []), perkText];
-                    return { ...rank, perks: newPerks };
-                }
-                return rank;
-            }));
-            setPerkInputs(prev => ({ ...prev, [rankId]: '' }));
-        }
-    };
-
-    const handleRemovePerk = (rankId: string, perkIndex: number) => {
-        setRanks(prevRanks => prevRanks.map(rank => {
-            if (rank.id === rankId) {
-                const newPerks = (rank.perks || []).filter((_, index) => index !== perkIndex);
-                return { ...rank, perks: newPerks };
-            }
-            return rank;
-        }));
     };
   
     const handleAddRank = async () => {
@@ -341,7 +320,7 @@ export default function AdminClientPage({
   const handleSetAdmin = async (playerId: string) => {
     try {
       await updatePlayer(playerId, { role: 'admin' });
-      mutatePlayers(); // Revalidate SWR
+      mutatePlayers();
       toast({ title: "Admin Added", description: "Player has been promoted to admin." });
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to promote to admin." });
@@ -351,7 +330,7 @@ export default function AdminClientPage({
   const handleRemoveAdmin = async (playerId: string) => {
     try {
       await updatePlayer(playerId, { role: 'player' });
-      mutatePlayers(); // Revalidate SWR
+      mutatePlayers();
       toast({ title: "Admin Removed", variant: 'destructive' });
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to remove admin." });
@@ -385,7 +364,7 @@ export default function AdminClientPage({
   const handleAddMission = async (newMissionData: Omit<Mission, 'id'>) => {
     try {
       await addMission(newMissionData);
-      mutateMissions(); // Revalidate SWR
+      mutateMissions();
       toast({ title: "Mission Created!", description: `Operation ${newMissionData.name} has been created.` });
     } catch (error) {
       toast({ variant: "destructive", title: "Operation Failed", description: `An error occurred while creating the mission.` });
@@ -395,7 +374,7 @@ export default function AdminClientPage({
   const handleDeleteMission = async (missionId: string, permanent: boolean = false) => {
     try {
       await deleteMission(missionId, permanent);
-      mutateMissions(); // Revalidate SWR
+      mutateMissions();
       toast({ title: `Mission ${permanent ? 'Permanently Deleted' : 'Moved to Recycle Bin'}`, variant: "destructive" });
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to delete mission." });
@@ -405,7 +384,7 @@ export default function AdminClientPage({
   const handleRestoreMission = async (missionId: string) => {
     try {
         await updateMissionStatus(missionId, 'Upcoming');
-        mutateMissions(); // Revalidate SWR
+        mutateMissions();
         toast({ title: "Mission Restored" });
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to restore mission." });
@@ -415,8 +394,8 @@ export default function AdminClientPage({
   const handlePromotePlayer = async (playerId: string, newRank: string) => {
      try {
       await promotePlayer(playerId, newRank);
-      mutatePlayers(); // Revalidate SWR
-      const player = players.find(p => p.id === playerId);
+      mutatePlayers();
+      const player = players?.find(p => p.id === playerId);
       toast({ title: "Player Promoted!", description: `${player?.codename} promoted to ${newRank}.` });
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to promote player." });
@@ -426,9 +405,9 @@ export default function AdminClientPage({
   const handleSuspendPlayer = async (playerId: string) => {
     try {
       await suspendPlayer(playerId);
-      const player = players.find(p => p.id === playerId);
+      const player = players?.find(p => p.id === playerId);
       const newStatus = player?.status === 'active' ? 'suspended' : 'active';
-      mutatePlayers(); // Revalidate SWR
+      mutatePlayers();
       toast({ title: `Player ${newStatus === 'active' ? 'Reactivated' : 'Suspended'}`, description: `${player?.codename} is now ${newStatus}.`, variant: newStatus === 'active' ? 'default' : 'destructive'});
     } catch (error) {
       toast({ variant: "destructive", title: "Failed to suspend player." });
@@ -438,7 +417,7 @@ export default function AdminClientPage({
   const handleAddPlayer = async (newPlayerData: Omit<Player, 'id'>) => {
     try {
         await addPlayer(newPlayerData);
-        mutatePlayers(); // Revalidate SWR
+        mutatePlayers();
         toast({ title: "Player Created!", description: `${newPlayerData.codename} has been added to the roster.` });
     } catch (error) {
         toast({ variant: "destructive", title: "Failed to create player." });
@@ -571,7 +550,7 @@ export default function AdminClientPage({
     const handleAddInventory = async (itemData: Omit<InventoryItem, 'id'>) => {
         try {
             await addInventoryItem(itemData);
-            setInventory(prev => [{ ...itemData, id: `inv-${Date.now()}` }, ...prev]);
+            mutateInventory();
             toast({ title: "Item Added", description: `${itemData.name} has been added to the inventory.` });
         } catch (error) {
             toast({ variant: "destructive", title: "Failed to add item." });
@@ -581,7 +560,7 @@ export default function AdminClientPage({
     const handleUpdateInventory = async (itemId: string, itemData: Partial<InventoryItem>) => {
         try {
             await updateInventoryItem(itemId, itemData);
-            setInventory(prev => prev.map(i => i.id === itemId ? { ...i, ...itemData } : i));
+            mutateInventory();
             toast({ title: "Item Updated", description: `The item has been successfully updated.` });
         } catch (error) {
             toast({ variant: "destructive", title: "Failed to update item." });
@@ -591,7 +570,7 @@ export default function AdminClientPage({
     const handleDeleteInventory = async (itemId: string) => {
         try {
             await deleteInventoryItem(itemId);
-            setInventory(prev => prev.filter(i => i.id !== itemId));
+            mutateInventory();
             toast({ title: "Item Deleted", variant: "destructive" });
         } catch (error) {
             toast({ variant: "destructive", title: "Failed to delete item." });
@@ -631,7 +610,6 @@ export default function AdminClientPage({
     const handleAddVoucher = async (voucherData: Omit<Voucher, 'id' | 'createdAt' | 'isUsed'>, quantity: number = 1) => {
         try {
             await addVoucher(voucherData, quantity);
-            // Refresh vouchers from source to reflect bulk creation
             const updatedVouchers = await getVouchers();
             setVouchers(updatedVouchers);
             toast({title: `Voucher${quantity > 1 ? 's' : ''} Created`, description: `Successfully created ${quantity} voucher(s).`})
@@ -651,7 +629,7 @@ export default function AdminClientPage({
         setGeneratedAssets(assets);
     };
 
-    if (!missions || !players) {
+    if (!missions || !players || !inventory) {
       return <div className="flex items-center justify-center min-h-screen"><Loader2 className="h-8 w-8 animate-spin" /></div>;
     }
 
@@ -662,7 +640,6 @@ export default function AdminClientPage({
     const activeMissionThemes = missionThemes.filter(mt => !mt.isDeleted);
     const deletedMissionThemes = missionThemes.filter(mt => mt.isDeleted);
     
-    // Failsafe for settings structure
     const safeDashboardVisibility = settings.dashboardVisibility || {
         admin: { analytics: {} },
         player: {},
@@ -734,7 +711,7 @@ export default function AdminClientPage({
                 </TabsContent>}
 
                 {safeDashboardVisibility.admin?.finance && <TabsContent value="finance" className="mt-6">
-                   <Card className="bg-card/50 backdrop-blur-sm border-primary/20">
+                   <Card className="bg-card/50 backdrop-blur-sm border-primary/20 mb-6">
                       <CardHeader>
                           <CardTitle className="font-headline text-destructive">Payment Gateway</CardTitle>
                           <CardDescription>Configure your Yoco payment keys to enable online payments.</CardDescription>
@@ -1158,3 +1135,4 @@ export default function AdminClientPage({
       </>
   );
 
+    

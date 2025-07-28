@@ -3,7 +3,7 @@
 
 import * as React from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Users } from 'lucide-react';
+import { DollarSign, Users } from 'lucide-react';
 import {
   ChartContainer,
   ChartTooltip,
@@ -16,34 +16,6 @@ import type { Mission, Player } from '@/lib/types';
 
 const kpiCardClasses = "bg-card/50 backdrop-blur-sm border-primary/20";
 
-const RandIcon = (props: React.SVGProps<SVGSVGElement>) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="24"
-    height="24"
-    viewBox="0 0 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    {...props}
-  >
-    <text
-      x="50%"
-      y="50%"
-      dominantBaseline="middle"
-      textAnchor="middle"
-      fontSize="14"
-      fontWeight="bold"
-      fill="currentColor"
-    >
-      R
-    </text>
-  </svg>
-);
-
-
 const calculateMissionRevenueDetails = (mission: Mission) => {
     const paidPlayers = mission.registeredPlayers?.filter((p) => p.paymentStatus === 'Paid') || [];
     const attendance = paidPlayers.length || 0;
@@ -51,24 +23,25 @@ const calculateMissionRevenueDetails = (mission: Mission) => {
     let totalRevenue = 0;
     let gameFeesTotal = 0;
     let rentalRevenueTotal = 0;
-    let itemSalesTotal = 0;
+    let itemSalesTotal = 0; // Added for sales
     const rentalQuantities = { guns: 0, vests: 0, gloves: 0, bbBullets: 0 };
 
     paidPlayers.forEach(player => {
         totalRevenue += player.totalFee;
-        
-        let calculatedRentalFee = 0;
-        player.rentals.forEach(rental => {
-             calculatedRentalFee += rental.price || 0;
-        });
-
-        // This logic is imperfect but approximates sales vs rentals
-        if (player.totalFee > mission.gameFee) {
-             const potentialRentalFee = player.totalFee - mission.gameFee;
-             rentalRevenueTotal += potentialRentalFee;
-        }
-
         gameFeesTotal += mission.gameFee;
+
+        // Differentiate rentals from sales
+        player.rentals.forEach(rental => {
+            if (rental.name.toLowerCase().includes('bb')) { // Assuming BBs are for sale
+                itemSalesTotal += rental.price || 0;
+                rentalQuantities.bbBullets++;
+            } else { // Everything else is a rental
+                rentalRevenueTotal += rental.price || 0;
+                if (rental.name.toLowerCase().includes('gun')) rentalQuantities.guns++;
+                if (rental.name.toLowerCase().includes('vest')) rentalQuantities.vests++;
+                if (rental.name.toLowerCase().includes('gloves')) rentalQuantities.gloves++;
+            }
+        });
     });
 
     return {
@@ -154,7 +127,7 @@ export function FinancialAnalytics({ missions, players }: { missions: Mission[],
                 <Card className={`${kpiCardClasses} flex-1 min-w-[200px]`}>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">Total Revenue (Completed)</CardTitle>
-                        <RandIcon className="h-4 w-4 text-muted-foreground" />
+                        <DollarSign className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">R{analytics.grandTotals.totalRevenue.toLocaleString()}</div>
