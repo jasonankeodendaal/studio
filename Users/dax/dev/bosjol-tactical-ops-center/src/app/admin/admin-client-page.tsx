@@ -235,16 +235,16 @@ export default function AdminClientPage({
         const newSettings = JSON.parse(JSON.stringify(prev)); // Deep copy to prevent mutation issues
 
         if (nestedKey && subNestedKey && thirdNestedKey) {
-            newSettings[nestedKey] = newSettings[nestedKey] || {};
-            newSettings[nestedKey][subNestedKey] = newSettings[nestedKey][subNestedKey] || {};
-            newSettings[nestedKey][subNestedKey][thirdNestedKey] = newSettings[nestedKey][subNestedKey][thirdNestedKey] || {};
+            if (!newSettings[nestedKey]) newSettings[nestedKey] = {};
+            if (!newSettings[nestedKey][subNestedKey]) newSettings[nestedKey][subNestedKey] = {};
+            if (!newSettings[nestedKey][subNestedKey][thirdNestedKey]) newSettings[nestedKey][subNestedKey][thirdNestedKey] = {};
             newSettings[nestedKey][subNestedKey][thirdNestedKey][key] = value;
         } else if (nestedKey && subNestedKey) {
-            newSettings[nestedKey] = newSettings[nestedKey] || {};
-            newSettings[nestedKey][subNestedKey] = newSettings[nestedKey][subNestedKey] || {};
+            if (!newSettings[nestedKey]) newSettings[nestedKey] = {};
+            if (!newSettings[nestedKey][subNestedKey]) newSettings[nestedKey][subNestedKey] = {};
             newSettings[nestedKey][subNestedKey][key] = value;
         } else if (nestedKey) {
-            newSettings[nestedKey] = newSettings[nestedKey] || {};
+            if (!newSettings[nestedKey]) newSettings[nestedKey] = {};
             newSettings[nestedKey][key] = value;
         } else {
             newSettings[key] = value;
