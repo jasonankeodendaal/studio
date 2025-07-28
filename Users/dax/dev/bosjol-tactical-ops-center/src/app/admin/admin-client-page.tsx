@@ -731,7 +731,7 @@ export default function AdminClientPage({
                 </TabsContent>}
 
                 {safeDashboardVisibility.admin?.finance && <TabsContent value="finance" className="mt-6">
-                   <Card className="bg-card/50 backdrop-blur-sm border-primary/20">
+                   <Card className="bg-card/50 backdrop-blur-sm border-primary/20 mb-6">
                       <CardHeader>
                           <CardTitle className="font-headline text-destructive">Payment Gateway</CardTitle>
                           <CardDescription>Configure your Yoco payment keys to enable online payments.</CardDescription>
@@ -1156,3 +1156,4 @@ export default function AdminClientPage({
   );
 
     
+

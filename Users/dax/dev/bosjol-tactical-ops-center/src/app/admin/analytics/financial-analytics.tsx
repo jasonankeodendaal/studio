@@ -44,53 +44,56 @@ const RandIcon = (props: React.SVGProps<SVGSVGElement>) => (
 );
 
 
-const calculateMissionRevenueDetails = (mission: any) => {
-    const paidPlayers = mission.registeredPlayers?.filter((p: any) => p.paymentStatus === 'Paid') || [];
+const calculateMissionRevenueDetails = (mission: Mission) => {
+    const paidPlayers = mission.registeredPlayers?.filter((p) => p.paymentStatus === 'Paid') || [];
     const attendance = paidPlayers.length || 0;
-    if (attendance === 0) {
-        return {
-            totalRevenue: 0,
-            gameFeesTotal: 0,
-            rentalRevenueTotal: 0,
-            itemSalesTotal: 0, // Added for sales
-            rentalQuantities: { guns: 0, vests: 0, gloves: 0, bbBullets: 0 },
-        };
-    }
 
+    let totalRevenue = 0;
     let gameFeesTotal = 0;
     let rentalRevenueTotal = 0;
     let itemSalesTotal = 0;
     const rentalQuantities = { guns: 0, vests: 0, gloves: 0, bbBullets: 0 };
 
-    paidPlayers.forEach((player: any) => {
-        // Game fee is consistent for all paying players in a mission
-        gameFeesTotal += mission.gameFee || 0;
+    paidPlayers.forEach(player => {
+        totalRevenue += player.totalFee;
         
-        if (player.rentals) {
-            player.rentals.forEach((rental: any) => {
-                // Assuming rental.price is the price for that specific rental item in the mission
-                // We'll categorize based on name to differentiate sales from rentals
-                if (rental.name.toLowerCase().includes('bb')) {
-                    itemSalesTotal += rental.price || 0;
+        // Differentiate fees. Start with the base game fee.
+        let calculatedFee = mission.gameFee || 0;
+        
+        // Add rentals
+        player.rentals.forEach(rental => {
+            const rentalItem = mission.availableRentals.find(r => r.itemId === rental.itemId);
+            if (rentalItem) {
+                // Assumption: "BBs" are consumables/sales, everything else is a rental
+                if (rentalItem.name.toLowerCase().includes('bb')) {
+                    itemSalesTotal += rentalItem.price;
                     rentalQuantities.bbBullets++;
                 } else {
-                    rentalRevenueTotal += rental.price || 0;
-                    const key = rental.name.toLowerCase().includes('gun') ? 'guns'
+                    rentalRevenueTotal += rentalItem.price;
+                     const key = rental.name.toLowerCase().includes('gun') ? 'guns'
                           : rental.name.toLowerCase().includes('vest') ? 'vests'
                           : rental.name.toLowerCase().includes('gloves') ? 'gloves'
                           : 'other';
                     if(key !== 'other') rentalQuantities[key as keyof typeof rentalQuantities]++;
                 }
-            });
-        }
+                calculatedFee += rentalItem.price;
+            }
+        });
+        
+        // Game fees are the remainder after rentals are subtracted from the total paid
+        // This accounts for discounts potentially affecting the game fee portion
+        const nonRentalFee = player.totalFee - (calculatedFee - (mission.gameFee || 0));
+        gameFeesTotal += nonRentalFee;
+
     });
 
     return {
-        totalRevenue: gameFeesTotal + rentalRevenueTotal + itemSalesTotal,
+        totalRevenue,
         gameFeesTotal,
         rentalRevenueTotal,
         itemSalesTotal,
         rentalQuantities,
+        attendance
     };
 };
 
@@ -99,54 +102,19 @@ export function FinancialAnalytics({ missions, players }: { missions: Mission[],
     const analytics = React.useMemo(() => {
         const completedMissions = missions.filter(m => m.status === 'Completed');
         
-        const missionPerformance = missions.map(m => {
+        const missionPerformance = completedMissions.map(m => {
             const revenueDetails = calculateMissionRevenueDetails(m);
-            const attendance = m.registeredPlayers?.filter(p => p.paymentStatus === 'Paid').length || 0;
             return {
                 id: m.id,
                 name: m.name,
                 ...revenueDetails,
-                attendance,
-                rpp: attendance > 0 ? revenueDetails.totalRevenue / attendance : 0,
+                rpp: revenueDetails.attendance > 0 ? revenueDetails.totalRevenue / revenueDetails.attendance : 0,
                 status: m.status,
                 month: new Date(m.date).toLocaleString('default', { month: 'long', year: 'numeric' }),
             }
         });
 
-        const totalRevenue = missionPerformance.reduce((sum, m) => sum + m.totalRevenue, 0);
-        const totalAttendance = missionPerformance.reduce((sum, m) => sum + m.attendance, 0);
-        
-        const monthlySummary = missionPerformance.reduce((acc, mission) => {
-            if (mission.status !== 'Completed') return acc;
-            
-            const month = mission.month;
-            if (!acc[month]) {
-                acc[month] = {
-                    totalRevenue: 0,
-                    gameFeesTotal: 0,
-                    rentalRevenueTotal: 0,
-                    itemSalesTotal: 0,
-                    attendance: 0,
-                    missions: 0,
-                    rentalQuantities: { guns: 0, vests: 0, gloves: 0, bbBullets: 0 }
-                };
-            }
-            acc[month].totalRevenue += mission.totalRevenue;
-            acc[month].gameFeesTotal += mission.gameFeesTotal;
-            acc[month].rentalRevenueTotal += mission.rentalRevenueTotal;
-            acc[month].itemSalesTotal += mission.itemSalesTotal;
-            acc[month].attendance += mission.attendance;
-            acc[month].missions += 1;
-            acc[month].rentalQuantities.guns += mission.rentalQuantities.guns;
-            acc[month].rentalQuantities.vests += mission.rentalQuantities.vests;
-            acc[month].rentalQuantities.gloves += mission.rentalQuantities.gloves;
-            acc[month].rentalQuantities.bbBullets += mission.rentalQuantities.bbBullets;
-
-            return acc;
-        }, {} as Record<string, { totalRevenue: number; gameFeesTotal: number, rentalRevenueTotal: number, itemSalesTotal: number, attendance: number, missions: number, rentalQuantities: any }>);
-
-         const grandTotals = missionPerformance.reduce((acc, mission) => {
-            if (mission.status !== 'Completed') return acc;
+        const grandTotals = missionPerformance.reduce((acc, mission) => {
             acc.totalRevenue += mission.totalRevenue;
             acc.gameFeesTotal += mission.gameFeesTotal;
             acc.rentalRevenueTotal += mission.rentalRevenueTotal;
@@ -159,21 +127,37 @@ export function FinancialAnalytics({ missions, players }: { missions: Mission[],
             acc.rentalQuantities.bbBullets += mission.rentalQuantities.bbBullets;
             return acc;
         }, { totalRevenue: 0, gameFeesTotal: 0, rentalRevenueTotal: 0, itemSalesTotal: 0, attendance: 0, missions: 0, rentalQuantities: { guns: 0, vests: 0, gloves: 0, bbBullets: 0 } });
+        
+
+        const monthlySummary = missionPerformance.reduce((acc, mission) => {
+            const month = mission.month;
+            if (!acc[month]) {
+                acc[month] = {
+                    totalRevenue: 0,
+                    gameFeesTotal: 0,
+                    rentalRevenueTotal: 0,
+                    itemSalesTotal: 0,
+                    attendance: 0,
+                    missions: 0,
+                };
+            }
+            acc[month].totalRevenue += mission.totalRevenue;
+            acc[month].gameFeesTotal += mission.gameFeesTotal;
+            acc[month].rentalRevenueTotal += mission.rentalRevenueTotal;
+            acc[month].itemSalesTotal += mission.itemSalesTotal;
+            acc[month].attendance += mission.attendance;
+            acc[month].missions += 1;
+            return acc;
+        }, {} as Record<string, { totalRevenue: number; gameFeesTotal: number, rentalRevenueTotal: number, itemSalesTotal: number, attendance: number, missions: number }>);
+
 
         return {
-            totalRevenue,
-            totalAttendance,
-            avgAttendance: completedMissions.length > 0 ? Math.round(totalAttendance / completedMissions.length) : 0,
+            avgAttendance: completedMissions.length > 0 ? Math.round(grandTotals.attendance / completedMissions.length) : 0,
             missionPerformance,
             monthlySummary,
             grandTotals,
         };
     }, [missions]);
-
-    const chartConfig = {
-      revenue: { label: "Revenue (R)", color: "hsl(var(--primary))" },
-      attendance: { label: "Attendance", color: "hsl(var(--destructive))" },
-    };
 
     return (
         <div className="space-y-8">
@@ -263,14 +247,13 @@ export function FinancialAnalytics({ missions, players }: { missions: Mission[],
              <Card className={kpiCardClasses}>
                 <CardHeader>
                     <CardTitle className="font-headline text-destructive">Mission Breakdown</CardTitle>
-                    <CardDescription>Detailed performance metrics for each mission.</CardDescription>
+                    <CardDescription>Detailed performance metrics for each completed mission.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <Table>
                         <TableHeader>
                             <TableRow>
                                 <TableHead>Mission</TableHead>
-                                <TableHead>Status</TableHead>
                                 <TableHead>Game Fees</TableHead>
                                 <TableHead>Rental Revenue</TableHead>
                                 <TableHead>Item Sales</TableHead>
@@ -281,7 +264,6 @@ export function FinancialAnalytics({ missions, players }: { missions: Mission[],
                             {analytics.missionPerformance.map(m => (
                                 <TableRow key={m.id}>
                                     <TableCell className="font-medium">{m.name}</TableCell>
-                                    <TableCell>{m.status}</TableCell>
                                     <TableCell>R{m.gameFeesTotal.toLocaleString()}</TableCell>
                                     <TableCell>R{m.rentalRevenueTotal.toLocaleString()}</TableCell>
                                     <TableCell>R{m.itemSalesTotal.toLocaleString()}</TableCell>
