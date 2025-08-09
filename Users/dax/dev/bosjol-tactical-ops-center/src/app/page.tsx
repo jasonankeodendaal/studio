@@ -1,36 +1,17 @@
 
-"use client";
-
 import * as React from 'react';
 import Image from 'next/image';
 import { LoginForm } from '@/components/login-form';
-import { UserPlus, Loader2 } from 'lucide-react';
+import { UserPlus } from 'lucide-react';
 import { SignUpForm } from '@/components/signup-form';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { addPlayer, getPlayers } from '@/services/localDataService';
-import { useToast } from '@/hooks/use-toast';
-import type { Player } from '@/lib/types';
-import useSWR from 'swr';
+import { getPlayers } from '@/services/localDataService';
+import { Player } from '@/lib/types';
 
-
-export default function Home() {
-  const [isSignUpOpen, setIsSignUpOpen] = React.useState(false);
-  const { toast } = useToast();
-
-  const { data: players, isLoading, mutate } = useSWR('players', getPlayers, {
-    refreshInterval: 5000, // Poll for new players every 5 seconds
-  });
-
-  const handlePlayerSubmit = async (player: Omit<Player, 'id'>) => {
-    try {
-        await addPlayer(player);
-        toast({ title: "Registration Successful!", description: `Welcome to the roster, ${player.codename}!` });
-        mutate(); // Trigger a re-fetch of players for the login form
-    } catch (error: any) {
-        toast({ variant: "destructive", title: "Registration Failed", description: error.message || "An error occurred while creating your profile." });
-    }
-  };
+// This is now a Server Component that fetches data and passes it down.
+export default async function Home() {
+  const players: Player[] = await getPlayers();
 
   return (
     <>
@@ -52,30 +33,16 @@ export default function Home() {
               Log in to access mission details, player stats, and squad management tools.
             </p>
             <div className="mt-8">
-              {isLoading || !players ? (
-                  <div className="flex justify-center items-center h-24">
-                    <Loader2 className="animate-spin" />
-                  </div>
-              ) : (
-                <LoginForm players={players} />
-              )}
+              <LoginForm players={players} />
             </div>
              <Separator className="my-6" />
              <div className="text-center">
                 <p className="text-sm text-muted-foreground mb-2">New to the unit?</p>
-                <Button variant="outline" className="w-full" onClick={() => setIsSignUpOpen(true)}>
-                    <UserPlus />
-                    Sign Up for Duty
-                </Button>
+                <SignUpForm players={players}/>
             </div>
           </div>
         </div>
       </main>
-      <SignUpForm 
-        isOpen={isSignUpOpen}
-        onOpenChange={setIsSignUpOpen}
-        onPlayerSubmit={handlePlayerSubmit}
-      />
     </>
   );
 }
