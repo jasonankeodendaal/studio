@@ -45,10 +45,6 @@ const formSchema = z.object({
   bio: z.string().max(200, "Bio must be 200 characters or less.").optional(),
   pin: z.string().length(4, "PIN must be exactly 4 digits.").regex(/^\d{4}$/, "PIN must be numeric."),
   avatarFile: z.instanceof(File).optional(),
-}).refine(data => {
-    // This is a placeholder for a real check against the player list
-    // In the real app, this check is done in the onSubmit handler
-    return true;
 });
 
 
