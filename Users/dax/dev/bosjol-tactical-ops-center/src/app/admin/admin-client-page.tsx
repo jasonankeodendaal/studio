@@ -86,6 +86,7 @@ import {
   DialogFooter,
   DialogClose,
 } from "@/components/ui/dialog";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import Link from "next/link";
 
 const RandIcon = (props: React.SVGProps<SVGSVGElement>) => (
@@ -675,12 +676,12 @@ export default function AdminClientPage({
   return (
       <>
         <div className="relative flex min-h-screen flex-col bg-black" id="admin">
-          <main className="relative z-10 p-4 md:p-8 space-y-8 mb-16" id="main-content">
+          <main className="relative z-10 p-4 md:p-8 space-y-8" id="main-content">
               <header className="flex items-center justify-between">
                 <div>
                   <Button variant="outline" size="sm" onClick={() => router.push('/')} className="mb-2">
                       <LogOut />
-                      <span className="hidden sm:inline ml-2">Logout</span>
+                      <span className="inline ml-2">Logout</span>
                   </Button>
                   <div className="flex items-center gap-4">
                     <div className="bg-white rounded-full p-2 shadow-md">
@@ -692,22 +693,31 @@ export default function AdminClientPage({
                   </div>
                   <p className="text-muted-foreground mt-1">Welcome back, Commander.</p>
                 </div>
-                <div className="w-96">
-                    <BroadcastForm onSend={handleSendBroadcast} />
+                <div className="flex items-center gap-4">
+                   <div className="w-96">
+                      <BroadcastForm onSend={handleSendBroadcast} />
+                   </div>
                 </div>
               </header>
               
               <Tabs defaultValue={initialTab} onValueChange={handleTabChange} className="w-full">
                 <TabsList className="grid w-full grid-cols-9">
-                  {safeDashboardVisibility.admin?.missions && <TabsTrigger value="missions">Missions</TabsTrigger>}
-                  {safeDashboardVisibility.admin?.inventory && <TabsTrigger value="inventory">Inventory</TabsTrigger>}
-                  {safeDashboardVisibility.admin?.finance && <TabsTrigger value="finance">Finance</TabsTrigger>}
-                  {safeDashboardVisibility.admin?.players && <TabsTrigger value="players">Players</TabsTrigger>}
-                  {safeDashboardVisibility.admin?.ranks && <TabsTrigger value="ranks">Ranks</TabsTrigger>}
-                  {safeDashboardVisibility.admin?.config && <TabsTrigger value="config">Config</TabsTrigger>}
-                  {safeDashboardVisibility.admin?.library && <TabsTrigger value="library">Library</TabsTrigger>}
-                  {safeDashboardVisibility.admin?.marketing && <TabsTrigger value="marketing">Marketing</TabsTrigger>}
-                  {safeDashboardVisibility.admin?.settings && <TabsTrigger value="settings">Settings</TabsTrigger>}
+                    <TooltipProvider>
+                      {navSections
+                        .filter(section => safeDashboardVisibility.admin?.[section.id as keyof typeof safeDashboardVisibility.admin])
+                        .map(section => (
+                          <Tooltip key={section.id}>
+                            <TooltipTrigger asChild>
+                              <TabsTrigger value={section.id} className="w-full">
+                                <section.icon />
+                              </TabsTrigger>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p>{section.title}</p>
+                            </TooltipContent>
+                          </Tooltip>
+                        ))}
+                    </TooltipProvider>
                 </TabsList>
                 
                 {safeDashboardVisibility.admin?.missions && <TabsContent value="missions" className="mt-6">
@@ -1087,34 +1097,13 @@ export default function AdminClientPage({
                               </SettingsSection>
                              <SettingsSection title="Social Links" description="Set the URLs for your social media pages." icon={Share2}>
                                 <div className="space-y-4">
-                                    <div>
-                                        <Label htmlFor="socialFacebook">Facebook URL</Label>
-                                        <Input id="socialFacebook" placeholder="https://facebook.com/your-page" value={settings.socialFacebook || ''} onChange={(e) => handleSettingsChange('socialFacebook', e.target.value)} />
-                                    </div>
-                                    <div>
-                                        <Label htmlFor="socialInstagram">Instagram URL</Label>
-                                        <Input id="socialInstagram" placeholder="https://instagram.com/your-handle" value={settings.socialInstagram || ''} onChange={(e) => handleSettingsChange('socialInstagram', e.target.value)} />
-                                    </div>
-                                    <div>
-                                        <Label htmlFor="socialTikTok">TikTok URL</Label>
-                                        <Input id="socialTikTok" placeholder="https://tiktok.com/@your-handle" value={settings.socialTikTok || ''} onChange={(e) => handleSettingsChange('socialTikTok', e.target.value)} />
-                                    </div>
-                                    <div>
-                                        <Label htmlFor="socialYouTube">YouTube URL</Label>
-                                        <Input id="socialYouTube" placeholder="https://youtube.com/your-channel" value={settings.socialYouTube || ''} onChange={(e) => handleSettingsChange('socialYouTube', e.target.value)} />
-                                    </div>
-                                    <div>
-                                        <Label htmlFor="socialWhatsApp">WhatsApp Group/Channel URL</Label>
-                                        <Input id="socialWhatsApp" placeholder="https://chat.whatsapp.com/your-group" value={settings.socialWhatsApp || ''} onChange={(e) => handleSettingsChange('socialWhatsApp', e.target.value)} />
-                                    </div>
-                                    <div>
-                                        <Label htmlFor="socialTwitter">Twitter/X URL</Label>
-                                        <Input id="socialTwitter" placeholder="https://x.com/your-handle" value={settings.socialTwitter || ''} onChange={(e) => handleSettingsChange('socialTwitter', e.target.value)} />
-                                    </div>
-                                    <div>
-                                        <Label htmlFor="socialArena">Bosjol Arena URL</Label>
-                                        <Input id="socialArena" placeholder="URL for Bosjol Arena page" value={settings.socialArena || ''} onChange={(e) => handleSettingsChange('socialArena', e.target.value)} />
-                                    </div>
+                                    <div><Label htmlFor="socialFacebook">Facebook URL</Label><Input id="socialFacebook" placeholder="https://facebook.com/your-page" value={settings.socialFacebook || ''} onChange={(e) => handleSettingsChange('socialFacebook', e.target.value)} /></div>
+                                    <div><Label htmlFor="socialInstagram">Instagram URL</Label><Input id="socialInstagram" placeholder="https://instagram.com/your-handle" value={settings.socialInstagram || ''} onChange={(e) => handleSettingsChange('socialInstagram', e.target.value)} /></div>
+                                    <div><Label htmlFor="socialTikTok">TikTok URL</Label><Input id="socialTikTok" placeholder="https://tiktok.com/@your-handle" value={settings.socialTikTok || ''} onChange={(e) => handleSettingsChange('socialTikTok', e.target.value)} /></div>
+                                    <div><Label htmlFor="socialYouTube">YouTube URL</Label><Input id="socialYouTube" placeholder="https://youtube.com/your-channel" value={settings.socialYouTube || ''} onChange={(e) => handleSettingsChange('socialYouTube', e.target.value)} /></div>
+                                    <div><Label htmlFor="socialWhatsApp">WhatsApp Group/Channel URL</Label><Input id="socialWhatsApp" placeholder="https://chat.whatsapp.com/your-group" value={settings.socialWhatsApp || ''} onChange={(e) => handleSettingsChange('socialWhatsApp', e.target.value)} /></div>
+                                    <div><Label htmlFor="socialTwitter">Twitter/X URL</Label><Input id="socialTwitter" placeholder="https://x.com/your-handle" value={settings.socialTwitter || ''} onChange={(e) => handleSettingsChange('socialTwitter', e.target.value)} /></div>
+                                    <div><Label htmlFor="socialArena">Bosjol Arena URL</Label><Input id="socialArena" placeholder="URL for Bosjol Arena page" value={settings.socialArena || ''} onChange={(e) => handleSettingsChange('socialArena', e.target.value)} /></div>
                                 </div>
                             </SettingsSection>
                              <SettingsSection title="Game Systems" description="Set core rules and rank progression." icon={Gavel}>
@@ -1213,4 +1202,3 @@ export default function AdminClientPage({
   );
 
     
-
