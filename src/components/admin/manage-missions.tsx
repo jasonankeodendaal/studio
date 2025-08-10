@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import * as React from "react";
@@ -23,7 +22,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
-import { useToast } from "@/hooks/use-toast";
 import type { LocationType } from "@/app/admin/admin-client-page";
 
 
@@ -31,11 +29,12 @@ const getStatusVariant = (status: Mission['status']) => {
     switch (status) {
       case 'Active': return 'default';
       case 'Completed': return 'destructive';
+      case 'Scoring': return 'secondary';
       default: return 'secondary';
     }
 };
 
-const MissionCard = ({ mission, onDelete }: { mission: Mission; onDelete: (id: string) => void; }) => {
+const MissionCard = ({ mission, onDelete }: { mission: Mission; onDelete: (id: string, permanent?: boolean) => void; }) => {
     return (
         <Card className="flex flex-col bg-card/80 backdrop-blur-sm hover:border-primary transition-all overflow-hidden group">
             {mission.imageUrl && (
@@ -88,7 +87,7 @@ const MissionCard = ({ mission, onDelete }: { mission: Mission; onDelete: (id: s
                         </AlertDialogHeader>
                         <AlertDialogFooter>
                             <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction onClick={() => onDelete(mission.id)}>Move to Bin</AlertDialogAction>
+                            <AlertDialogAction onClick={() => onDelete(mission.id, false)}>Move to Bin</AlertDialogAction>
                         </AlertDialogFooter>
                     </AlertDialogContent>
                 </AlertDialog>
@@ -111,24 +110,6 @@ type ManageMissionsProps = {
 
 export function ManageMissions({ missions, missionTypes, missionThemes, locations, requiredGearItems, inventory, onMissionAdd, onMissionDelete }: ManageMissionsProps) {
   const [isAddMissionOpen, setIsAddMissionOpen] = React.useState(false);
-  const { toast } = useToast();
-  
-  const handleDelete = async (missionId: string) => {
-    try {
-        await onMissionDelete(missionId, false); // Explicitly call soft delete
-        toast({
-            title: "Mission Moved to Recycle Bin",
-            description: "The mission can be restored or permanently deleted from the Config tab.",
-            variant: "destructive"
-        })
-    } catch (error) {
-         toast({
-            title: "Error Deleting Mission",
-            description: "Could not remove mission. Please try again.",
-            variant: "destructive"
-        })
-    }
-  };
 
   return (
     <>
@@ -144,9 +125,9 @@ export function ManageMissions({ missions, missionTypes, missionThemes, location
           </Button>
         </CardHeader>
         <CardContent>
-            <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            <div className="grid grid-cols-4 gap-4">
                 {missions.map((mission) => (
-                    <MissionCard key={mission.id} mission={mission} onDelete={handleDelete} />
+                    <MissionCard key={mission.id} mission={mission} onDelete={onMissionDelete} />
                 ))}
             </div>
             {missions.length === 0 && (

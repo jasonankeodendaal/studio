@@ -11,7 +11,6 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Calendar, MapPin, ArrowRight, Home, Loader2, Users } from "lucide-react";
 import { getMissions } from "@/services/localDataService";
-import { cn } from "@/lib/utils";
 
 const fetcher = () => getMissions(); // This gets only non-deleted missions
 
@@ -94,7 +93,7 @@ export default function MissionsPage() {
 
                 <main>
                    {otherMissions.length > 0 && (
-                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                     <div className="grid grid-cols-4 gap-4">
                         {otherMissions.map(mission => (
                             <Card key={mission.id} className="flex flex-col bg-card/80 backdrop-blur-sm hover:border-primary transition-all overflow-hidden group">
                                 {mission.imageUrl && (

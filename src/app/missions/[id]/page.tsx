@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import * as React from "react";
@@ -234,9 +233,9 @@ export default function MissionDetailPage() {
                 <p className="text-muted-foreground text-lg mt-2">Mission Dossier</p>
             </header>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-3 gap-8">
                 {/* Left Column: Details */}
-                <div className="lg:col-span-2 space-y-8">
+                <div className="col-span-2 space-y-8">
                     <Card>
                         <CardHeader>
                             <CardTitle className="font-headline text-destructive">Mission Briefing</CardTitle>
@@ -252,7 +251,7 @@ export default function MissionDetailPage() {
                         </CardHeader>
                         <CardContent>
                            {registeredPlayerDetails.length > 0 ? (
-                            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                            <div className="grid grid-cols-5 gap-4">
                                 {registeredPlayerDetails.map(player => player && (
                                     <div key={player.id} className="flex flex-col items-center gap-2">
                                         <Avatar>
@@ -270,7 +269,7 @@ export default function MissionDetailPage() {
                     </Card>
                 </div>
                 {/* Right Column: Info & Actions */}
-                <div className="lg:col-span-1 space-y-8">
+                <div className="col-span-1 space-y-8">
                      <Card className="sticky top-8">
                         <CardHeader>
                             <CardTitle>Operation Details</CardTitle>

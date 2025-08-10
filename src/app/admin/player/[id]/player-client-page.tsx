@@ -27,7 +27,7 @@ const InfoItem = ({ icon: Icon, label, value }: { icon: React.ElementType, label
         <Icon className="h-4 w-4 text-muted-foreground mt-1" />
         <div>
             <p className="text-sm font-semibold text-foreground">{label}</p>
-            <p className="text-sm text-muted-foreground">{value || 'N/A'}</p>
+            <div className="text-sm text-muted-foreground">{value || 'N/A'}</div>
         </div>
     </div>
 );
@@ -49,7 +49,7 @@ export default function PlayerClientPage({ initialPlayer }: { initialPlayer: Pla
     const router = useRouter();
     const { toast } = useToast();
     
-    const { data, error } = useSWR(initialPlayer?.id, fetcher, { 
+    const { data, error, mutate: mutatePlayerPage } = useSWR(initialPlayer?.id, fetcher, { 
         refreshInterval: 5000,
         fallbackData: { player: initialPlayer, allPlayers: [], missions: [], ranks: [], xpLog: [] }
     });
@@ -106,6 +106,7 @@ export default function PlayerClientPage({ initialPlayer }: { initialPlayer: Pla
                 description: `${player.codename} is now ${player.status === 'active' ? 'suspended' : 'active'}.`,
                 variant: player.status === 'active' ? "destructive" : "default"
             });
+            mutatePlayerPage();
         } catch (error) {
             toast({ variant: "destructive", title: "Error", description: "Failed to update player status." });
         }
@@ -128,6 +129,7 @@ export default function PlayerClientPage({ initialPlayer }: { initialPlayer: Pla
             await updatePlayer(player.id, finalPlayerData);
             toast({ title: "Player Updated", description: "Your details have been saved." });
             setIsEditDialogOpen(false);
+            mutatePlayerPage(); // Revalidate this page's data
             
         } catch (error) {
             console.error("Failed to edit player:", error);
@@ -140,6 +142,7 @@ export default function PlayerClientPage({ initialPlayer }: { initialPlayer: Pla
             await resetPlayerPin(player.id, newPin);
             toast({ title: "PIN Reset Successful", description: `${player.codename}'s PIN has been updated.` });
             setIsPinDialogOpen(false);
+            mutatePlayerPage();
         } catch (error) {
             toast({ variant: "destructive", title: "Error", description: "Failed to reset PIN." });
         }
@@ -158,13 +161,13 @@ export default function PlayerClientPage({ initialPlayer }: { initialPlayer: Pla
 
     return (
         <>
-            <div className="min-h-screen bg-background text-foreground p-4 md:p-8">
+            <div className="min-h-screen bg-black text-foreground p-4 md:p-8">
                 <Button variant="outline" size="sm" onClick={() => router.back()} className="mb-6">
                     <ArrowLeft />
-                    <span className="hidden sm:inline-block ml-2">Back</span>
+                    <span className="inline-block ml-2">Back</span>
                 </Button>
                 
-                <header className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-8">
+                <header className="flex items-start md:items-center justify-between gap-4 mb-8">
                     <div className="flex items-center gap-4">
                          <Avatar className="h-24 w-24 border-4 border-primary">
                             <AvatarImage src={player.avatar} alt={player.codename} data-ai-hint="player avatar"/>
@@ -178,27 +181,27 @@ export default function PlayerClientPage({ initialPlayer }: { initialPlayer: Pla
                             </Badge>
                         </div>
                     </div>
-                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
+                    <div className="flex items-stretch sm:items-center gap-2 w-full sm:w-auto">
                         <Button variant="outline" onClick={() => setIsEditDialogOpen(true)}>
-                            <Edit /> <span className="sm:ml-2">Edit Profile</span>
+                            <Edit /> <span className="ml-2">Edit Profile</span>
                         </Button>
                         {isAdmin && !isOwnProfile && (
                              <Button variant="secondary" onClick={() => setIsPinDialogOpen(true)}>
-                                <KeyRound /> <span className="sm:ml-2">Reset PIN</span>
+                                <KeyRound /> <span className="ml-2">Reset PIN</span>
                             </Button>
                         )}
                         {isAdmin && !isOwnProfile && (
                              <Button variant="destructive" onClick={handleToggleSuspend}>
                                 {player.status === 'active' ? <Ban/> : <UserCheck />}
-                                <span className="sm:ml-2">{player.status === 'active' ? 'Suspend' : 'Reactivate'}</span>
+                                <span className="ml-2">{player.status === 'active' ? 'Suspend' : 'Reactivate'}</span>
                             </Button>
                         )}
                     </div>
                 </header>
 
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div className="grid grid-cols-3 gap-8">
                     {/* Left Column: Stats */}
-                    <div className="lg:col-span-1 space-y-8">
+                    <div className="col-span-1 space-y-8">
                          <Card>
                             <CardHeader>
                                 <CardTitle className="font-headline text-destructive flex items-center gap-2">
@@ -209,7 +212,7 @@ export default function PlayerClientPage({ initialPlayer }: { initialPlayer: Pla
                             <CardContent className="grid grid-cols-2 gap-6">
                                <InfoItem icon={Shield} label="Rank" value={player.rank} />
                                <InfoItem icon={Award} label="Total XP" value={player.xp?.toLocaleString() ?? '0'} />
-                               <InfoItem icon={Swords} label="Missions Attended" value={player.missionsAttended || 0} />
+                               <InfoItem icon={Swords} label="Missions Attended" value={missionsAttended.length} />
                                <InfoItem icon={Hash} label="Player Code" value={player.playerCode} />
                             </CardContent>
                             <CardContent>
@@ -238,7 +241,7 @@ export default function PlayerClientPage({ initialPlayer }: { initialPlayer: Pla
                     </div>
 
                      {/* Right Column: History */}
-                    <div className="lg:col-span-2 space-y-8">
+                    <div className="col-span-2 space-y-8">
                          <MissionHistory missions={missionsAttended} />
                          <RentalHistory missions={missionsAttended} player={player} />
                          <PlayerXpHistory xpLog={xpLog} />
@@ -252,7 +255,7 @@ export default function PlayerClientPage({ initialPlayer }: { initialPlayer: Pla
                 player={player}
                 onPlayerSubmit={handleEditPlayer}
                 isOwnProfile={isOwnProfile}
-                canEditAvatar={isAdmin}
+                canEditAvatar={isAdmin || isOwnProfile}
             />
             {isAdmin && !isOwnProfile && (
                  <ResetPinDialog

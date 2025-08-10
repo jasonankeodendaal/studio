@@ -235,16 +235,16 @@ export default function AdminClientPage({
         const newSettings = JSON.parse(JSON.stringify(prev)); // Deep copy to prevent mutation issues
 
         if (nestedKey && subNestedKey && thirdNestedKey) {
-            newSettings[nestedKey] = newSettings[nestedKey] || {};
-            newSettings[nestedKey][subNestedKey] = newSettings[nestedKey][subNestedKey] || {};
-            newSettings[nestedKey][subNestedKey][thirdNestedKey] = newSettings[nestedKey][subNestedKey][thirdNestedKey] || {};
+            if (!newSettings[nestedKey]) newSettings[nestedKey] = {};
+            if (!newSettings[nestedKey][subNestedKey]) newSettings[nestedKey][subNestedKey] = {};
+            if (!newSettings[nestedKey][subNestedKey][thirdNestedKey]) newSettings[nestedKey][subNestedKey][thirdNestedKey] = {};
             newSettings[nestedKey][subNestedKey][thirdNestedKey][key] = value;
         } else if (nestedKey && subNestedKey) {
-            newSettings[nestedKey] = newSettings[nestedKey] || {};
-            newSettings[nestedKey][subNestedKey] = newSettings[nestedKey][subNestedKey] || {};
+            if (!newSettings[nestedKey]) newSettings[nestedKey] = {};
+            if (!newSettings[nestedKey][subNestedKey]) newSettings[nestedKey][subNestedKey] = {};
             newSettings[nestedKey][subNestedKey][key] = value;
         } else if (nestedKey) {
-            newSettings[nestedKey] = newSettings[nestedKey] || {};
+            if (!newSettings[nestedKey]) newSettings[nestedKey] = {};
             newSettings[nestedKey][key] = value;
         } else {
             newSettings[key] = value;
@@ -675,12 +675,12 @@ export default function AdminClientPage({
   return (
       <>
         <div className="relative flex min-h-screen flex-col bg-black" id="admin">
-          <main className="relative z-10 p-4 md:p-8 space-y-8 mb-16 md:mb-0" id="main-content">
+          <main className="relative z-10 p-4 md:p-8 space-y-8 mb-16" id="main-content">
               <header className="flex items-center justify-between">
                 <div>
                   <Button variant="outline" size="sm" onClick={() => router.push('/')} className="mb-2">
                       <LogOut />
-                      <span className="hidden sm:inline ml-2">Logout</span>
+                      <span className="inline ml-2">Logout</span>
                   </Button>
                   <div className="flex items-center gap-4">
                     <div className="bg-white rounded-full p-2 shadow-md">
@@ -692,7 +692,7 @@ export default function AdminClientPage({
                   </div>
                   <p className="text-muted-foreground mt-1">Welcome back, Commander.</p>
                 </div>
-                <div className="hidden md:flex items-center gap-4">
+                <div className="flex items-center gap-4">
                    <div className="w-96">
                       <BroadcastForm onSend={handleSendBroadcast} />
                    </div>
@@ -700,7 +700,7 @@ export default function AdminClientPage({
               </header>
               
               <Tabs defaultValue={initialTab} onValueChange={handleTabChange} className="w-full">
-                <TabsList className="hidden md:grid w-full grid-cols-9">
+                <TabsList className="grid w-full grid-cols-9">
                   {safeDashboardVisibility.admin?.missions && <TabsTrigger value="missions">Missions</TabsTrigger>}
                   {safeDashboardVisibility.admin?.inventory && <TabsTrigger value="inventory">Inventory</TabsTrigger>}
                   {safeDashboardVisibility.admin?.finance && <TabsTrigger value="finance">Finance</TabsTrigger>}
@@ -765,11 +765,11 @@ export default function AdminClientPage({
                 </TabsContent>}
 
                 {safeDashboardVisibility.admin?.ranks && <TabsContent value="ranks" className="mt-6">
-                  <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
-                      <div className="lg:col-span-3">
+                  <div className="grid grid-cols-5 gap-8">
+                      <div className="col-span-3">
                           <RankPromotions />
                       </div>
-                      <div className="lg:col-span-2">
+                      <div className="col-span-2">
                           {safeDashboardVisibility.admin?.analytics?.playerLeaderboard && <PlayerLeaderboard players={players || []} missions={missions} />}
                       </div>
                   </div>
@@ -784,28 +784,28 @@ export default function AdminClientPage({
                       <Tabs defaultValue="types" className="w-full">
                           <TabsList className="grid w-full grid-cols-6">
                               <TabsTrigger value="types">
-                                  <Flag className="h-4 w-4 md:mr-2" />
-                                  <span className="hidden md:inline">Types</span>
+                                  <Flag className="h-4 w-4 mr-2" />
+                                  <span>Types</span>
                               </TabsTrigger>
                               <TabsTrigger value="themes">
-                                  <Shield className="h-4 w-4 md:mr-2" />
-                                  <span className="hidden md:inline">Themes</span>
+                                  <Shield className="h-4 w-4 mr-2" />
+                                  <span>Themes</span>
                               </TabsTrigger>
                               <TabsTrigger value="locations">
-                                  <MapPin className="h-4 w-4 md:mr-2" />
-                                  <span className="hidden md:inline">Locations</span>
+                                  <MapPin className="h-4 w-4 mr-2" />
+                                  <span>Locations</span>
                               </TabsTrigger>
                               <TabsTrigger value="gear">
-                                  <Shirt className="h-4 w-4 md:mr-2" />
-                                  <span className="hidden md:inline">Gear</span>
+                                  <Shirt className="h-4 w-4 mr-2" />
+                                  <span>Gear</span>
                               </TabsTrigger>
                               <TabsTrigger value="suppliers">
-                                  <Building className="h-4 w-4 md:mr-2" />
-                                  <span className="hidden md:inline">Suppliers</span>
+                                  <Building className="h-4 w-4 mr-2" />
+                                  <span>Suppliers</span>
                               </TabsTrigger>
                               <TabsTrigger value="vouchers">
-                                  <Ticket className="h-4 w-4 md:mr-2" />
-                                  <span className="hidden md:inline">Vouchers</span>
+                                  <Ticket className="h-4 w-4 mr-2" />
+                                  <span>Vouchers</span>
                               </TabsTrigger>
                           </TabsList>
                           <TabsContent value="types" className="mt-4">
@@ -882,16 +882,16 @@ export default function AdminClientPage({
                       <Tabs defaultValue="image" className="w-full">
                         <TabsList className="grid w-full grid-cols-3">
                           <TabsTrigger value="image">
-                              <ImageIcon className="h-4 w-4 md:mr-2" />
-                              <span className="hidden md:inline">Image Studio</span>
+                              <ImageIcon className="h-4 w-4 mr-2" />
+                              <span>Image Studio</span>
                             </TabsTrigger>
                             <TabsTrigger value="video">
-                              <Clapperboard className="h-4 w-4 md:mr-2" />
-                              <span className="hidden md:inline">Briefing Video</span>
+                              <Clapperboard className="h-4 w-4 mr-2" />
+                              <span>Briefing Video</span>
                             </TabsTrigger>
                             <TabsTrigger value="library">
-                              <Library className="h-4 w-4 md:mr-2" />
-                              <span className="hidden md:inline">Asset Library</span>
+                              <Library className="h-4 w-4 mr-2" />
+                              <span>Asset Library</span>
                             </TabsTrigger>
                         </TabsList>
                         <TabsContent value="image" className="mt-4">
@@ -925,7 +925,7 @@ export default function AdminClientPage({
                           </Button>
                       </header>
 
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+                      <div className="grid grid-cols-2 gap-8 items-start">
                         <div className="space-y-8">
                             <SettingsSection title="System & Access" description="Control who sees what and manage admins." icon={Eye}>
                                 {isSuperAdmin && (

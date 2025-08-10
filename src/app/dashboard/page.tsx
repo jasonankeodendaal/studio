@@ -259,15 +259,15 @@ export default function PlayerDashboardPage() {
                     <SponsorBanner sponsors={sponsors} />
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+                <div className="grid grid-cols-3 gap-8 items-start">
                     {/* Left Column: Player Info */}
-                    <div className="lg:col-span-1 space-y-8">
+                    <div className="col-span-1 space-y-8">
                         {dashboardVisibility.player.stats && <PlayerStatsCard player={player} ranks={ranks} missionsAttendedCount={missionsAttended.length} />}
                         {settings.loyaltyProgram && <LoyaltyRewardsCard player={player} settings={settings} vouchers={playerVouchers} />}
                     </div>
 
                     {/* Right Column: Community & Ranks */}
-                    <div className="lg:col-span-2 space-y-8">
+                    <div className="col-span-2 space-y-8">
                         {dashboardVisibility.player.missionHub && <Button asChild size="lg" className="w-full h-20 font-headline text-2xl">
                             <Link href="/missions">
                                 <Swords className="mr-4" />

@@ -312,7 +312,8 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
 
   return (
      <Card className="bg-black/50 backdrop-blur-sm border-white/20">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-border">
+      <div className="grid grid-cols-2 gap-px bg-border">
+        {/* Left Side: Form */}
         <div className="bg-card p-6">
           <CardHeader className="p-0 mb-6">
             <CardTitle className="font-headline text-destructive flex items-center gap-2">
@@ -397,7 +398,7 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
 
                 <div className="space-y-4 pt-4 border-t">
                     <h3 className="text-lg font-semibold flex items-center gap-2"><Wand2 /> Effects & Filters</h3>
-                     <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+                     <div className="grid grid-cols-5 gap-2">
                         <Button type="button" variant={activeFilters.has('grayscale') ? 'default' : 'outline'} onClick={() => toggleFilter('grayscale')}>Grayscale</Button>
                         <Button type="button" variant={activeFilters.has('sepia') ? 'default' : 'outline'} onClick={() => toggleFilter('sepia')}>Sepia</Button>
                         <Button type="button" variant={activeFilters.has('invert') ? 'default' : 'outline'} onClick={() => toggleFilter('invert')}>Invert</Button>
@@ -408,7 +409,7 @@ export function MarketingImageGenerator({ missions, onAssetGenerated }: { missio
                 
                 <div className="space-y-4 pt-4 border-t">
                      <h3 className="text-lg font-semibold flex items-center gap-2"><Text /> Add Text Layers</h3>
-                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                     <div className="grid grid-cols-3 gap-2">
                         <Button 
                             variant="outline" 
                             type="button" 
