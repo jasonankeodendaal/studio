@@ -675,7 +675,7 @@ export default function AdminClientPage({
   return (
       <>
         <div className="relative flex min-h-screen flex-col bg-black" id="admin">
-          <main className="relative z-10 p-4 space-y-8 mb-16" id="main-content">
+          <main className="relative z-10 p-4 md:p-8 space-y-8 mb-16" id="main-content">
               <header className="flex items-center justify-between">
                 <div>
                   <Button variant="outline" size="sm" onClick={() => router.push('/')} className="mb-2">
@@ -1213,3 +1213,4 @@ export default function AdminClientPage({
   );
 
     
+

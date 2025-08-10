@@ -123,7 +123,7 @@ export function FinancialAnalytics({ missions, players }: { missions: Mission[],
                 <p className="text-muted-foreground">Deep dive into mission revenue and performance.</p>
             </header>
 
-            <div className="flex flex-wrap gap-4">
+            <div className="grid grid-cols-2 gap-4">
                 <Card className={`${kpiCardClasses} flex-1 min-w-[200px]`}>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">Total Revenue (Completed)</CardTitle>
@@ -236,3 +236,4 @@ export function FinancialAnalytics({ missions, players }: { missions: Mission[],
 }
 
     
+

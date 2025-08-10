@@ -103,7 +103,7 @@ export function MissionLibrary({ missions }: MissionLibraryProps) {
                 <CardDescription>Upload and organize photos from past missions for players to view and download.</CardDescription>
             </CardHeader>
             <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div className="grid grid-cols-2 gap-8">
                     {/* Uploader */}
                     <div className="p-4 border rounded-md space-y-4 self-start">
                         <h3 className="font-semibold text-lg">Upload New Photos</h3>
@@ -180,3 +180,4 @@ export function MissionLibrary({ missions }: MissionLibraryProps) {
         </Card>
     );
 }
+

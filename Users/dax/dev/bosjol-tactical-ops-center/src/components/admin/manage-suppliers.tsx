@@ -174,7 +174,7 @@ export function ManageSuppliers({ suppliers, onAdd, onUpdate, onDelete }: Manage
         <div className="space-y-3">
             <h3 className="font-bold text-lg">Your Suppliers</h3>
             {suppliers.length > 0 ? (
-                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                 <div className="grid grid-cols-3 gap-4">
                     {suppliers.map((supplier) => (
                         <Card key={supplier.id} className="flex flex-col">
                             <CardHeader className="flex-row items-start gap-4">
@@ -241,3 +241,4 @@ export function ManageSuppliers({ suppliers, onAdd, onUpdate, onDelete }: Manage
     </>
   );
 }
+
