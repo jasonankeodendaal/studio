@@ -1160,7 +1160,7 @@ export default function AdminClientPage({
                 </TabsContent>}
               </Tabs>
           </main>
-           <MobileFooterNav 
+          <MobileFooterNav 
               sections={navSections.filter(section => safeDashboardVisibility.admin?.[section.id as keyof typeof safeDashboardVisibility.admin])}
               activeSection={initialTab}
           />
@@ -1200,5 +1200,7 @@ export default function AdminClientPage({
         </Dialog>
       </>
   );
+
+    
 
     
