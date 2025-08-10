@@ -161,7 +161,7 @@ export default function PlayerClientPage({ initialPlayer }: { initialPlayer: Pla
 
     return (
         <>
-            <div className="min-h-screen bg-black text-foreground p-4 md:p-8">
+            <div className="min-h-screen bg-black text-foreground p-4">
                 <Button variant="outline" size="sm" onClick={() => router.back()} className="mb-6">
                     <ArrowLeft />
                     <span className="hidden sm:inline-block ml-2">Back</span>
@@ -199,9 +199,9 @@ export default function PlayerClientPage({ initialPlayer }: { initialPlayer: Pla
                     </div>
                 </header>
 
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div className="grid grid-cols-3 gap-8">
                     {/* Left Column: Stats */}
-                    <div className="lg:col-span-1 space-y-8">
+                    <div className="col-span-1 space-y-8">
                          <Card>
                             <CardHeader>
                                 <CardTitle className="font-headline text-destructive flex items-center gap-2">
@@ -241,7 +241,7 @@ export default function PlayerClientPage({ initialPlayer }: { initialPlayer: Pla
                     </div>
 
                      {/* Right Column: History */}
-                    <div className="lg:col-span-2 space-y-8">
+                    <div className="col-span-2 space-y-8">
                          <MissionHistory missions={missionsAttended} />
                          <RentalHistory missions={missionsAttended} player={player} />
                          <PlayerXpHistory xpLog={xpLog} />

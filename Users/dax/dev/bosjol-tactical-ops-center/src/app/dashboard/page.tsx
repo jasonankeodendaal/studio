@@ -4,7 +4,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from 'next/navigation';
-import useSWR, { mutate } from 'swr';
+import useSWR from 'swr';
 import type { Player, Broadcast, Sponsor, Mission, Rank, MissionLogEvent, Voucher } from "@/lib/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -197,7 +197,7 @@ export default function PlayerDashboardPage() {
         }
     }, [router]);
     
-    const { data, error, isLoading, mutate: mutateDashboard } = useSWR(
+    const { data, error, isLoading, mutate } = useSWR(
         loggedInPlayerId ? ['dashboardData', loggedInPlayerId] : null,
         () => fetchDashboardData(loggedInPlayerId!),
         { 
@@ -240,7 +240,7 @@ export default function PlayerDashboardPage() {
         <div className="relative min-h-screen text-foreground bg-black">
             <AmbientAudioPlayer />
              
-            <div className="relative z-10 p-4 md:p-8">
+            <div className="relative z-10 p-4">
                 <header className="flex justify-between items-start mb-4">
                     <div>
                         <Button variant="outline" size="sm" onClick={handleLogout} className="mb-2">
@@ -249,7 +249,7 @@ export default function PlayerDashboardPage() {
                         </Button>
                          <h1 className="font-headline text-3xl md:text-4xl text-white">Player Ops Center</h1>
                     </div>
-                     <Button variant="outline" size="sm" onClick={() => mutateDashboard()} disabled={isLoading}>
+                     <Button variant="outline" size="sm" onClick={() => mutate()} disabled={isLoading}>
                         <RefreshCw className={cn("mr-2 h-4 w-4", isLoading && "animate-spin")} />
                         Refresh Data
                     </Button>
@@ -259,15 +259,15 @@ export default function PlayerDashboardPage() {
                     <SponsorBanner sponsors={sponsors} />
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+                <div className="grid grid-cols-3 gap-8 items-start">
                     {/* Left Column: Player Info */}
-                    <div className="lg:col-span-1 space-y-8">
+                    <div className="col-span-1 space-y-8">
                         {dashboardVisibility.player.stats && <PlayerStatsCard player={player} ranks={ranks} missionsAttendedCount={missionsAttended.length} />}
                         {settings.loyaltyProgram && <LoyaltyRewardsCard player={player} settings={settings} vouchers={playerVouchers} />}
                     </div>
 
                     {/* Right Column: Community & Ranks */}
-                    <div className="lg:col-span-2 space-y-8">
+                    <div className="col-span-2 space-y-8">
                         {dashboardVisibility.player.missionHub && <Button asChild size="lg" className="w-full h-20 font-headline text-2xl">
                             <Link href="/missions">
                                 <Swords className="mr-4" />

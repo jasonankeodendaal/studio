@@ -2,12 +2,10 @@
 import * as React from 'react';
 import Image from 'next/image';
 import { LoginForm } from '@/components/login-form';
-import { UserPlus } from 'lucide-react';
 import { SignUpForm } from '@/components/signup-form';
-import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { getPlayers } from '@/services/localDataService';
-import { Player } from '@/lib/types';
+import type { Player } from '@/lib/types';
 
 // This is now a Server Component that fetches data and passes it down.
 export default async function Home() {

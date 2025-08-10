@@ -344,7 +344,7 @@ export default function MissionClientPage({
 
     return (
         <>
-            <div className="min-h-screen bg-background text-foreground p-4 md:p-8">
+            <div className="min-h-screen bg-background text-foreground p-4">
                 <Button variant="outline" size="sm" onClick={() => router.push('/admin')} className="mb-6">
                     <ArrowLeft />
                     Back to Dashboard
@@ -373,8 +373,8 @@ export default function MissionClientPage({
                     onFinalizeScores={handleFinalizeScores}
                 />
 
-                <div className="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
-                    <div className="lg:col-span-2 space-y-8">
+                <div className="mt-8 grid grid-cols-3 gap-8">
+                    <div className="col-span-2 space-y-8">
                         <Card>
                             <CardHeader>
                                 <CardTitle className="font-headline text-destructive">Mission Briefing</CardTitle>
@@ -393,7 +393,7 @@ export default function MissionClientPage({
                         />
                          <MissionLog events={missionLog} />
                     </div>
-                    <div className="lg:col-span-1">
+                    <div className="col-span-1">
                         <MissionInfoCard mission={mission} />
                     </div>
                 </div>
@@ -459,3 +459,4 @@ export default function MissionClientPage({
         </>
     );
 }
+

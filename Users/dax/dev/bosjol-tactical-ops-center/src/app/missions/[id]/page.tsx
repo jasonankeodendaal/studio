@@ -23,8 +23,8 @@ const InfoItem = ({ icon: Icon, label, value }: { icon: React.ElementType, label
     <div className="flex items-start gap-4">
         <Icon className="h-5 w-5 text-primary mt-1" />
         <div>
-            <div className="font-semibold text-foreground">{label}</div>
-            <div className="text-sm text-muted-foreground">{value}</div>
+            <p className="font-semibold text-foreground">{label}</p>
+            <p className="text-sm text-muted-foreground">{value}</p>
         </div>
     </div>
 );
