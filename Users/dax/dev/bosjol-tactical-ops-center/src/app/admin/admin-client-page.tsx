@@ -676,7 +676,7 @@ export default function AdminClientPage({
   return (
       <>
         <div className="relative flex min-h-screen flex-col bg-black" id="admin">
-          <main className="relative z-10 p-4 md:p-8 space-y-8" id="main-content">
+          <main className="relative z-10 p-4 space-y-8" id="main-content">
               <header className="flex items-center justify-between">
                 <div>
                   <Button variant="outline" size="sm" onClick={() => router.push('/')} className="mb-2">
@@ -700,15 +700,24 @@ export default function AdminClientPage({
               
               <Tabs defaultValue={initialTab} onValueChange={handleTabChange} className="w-full">
                 <TabsList className="grid w-full grid-cols-9">
-                  {safeDashboardVisibility.admin?.missions && <TabsTrigger value="missions">Missions</TabsTrigger>}
-                  {safeDashboardVisibility.admin?.inventory && <TabsTrigger value="inventory">Inventory</TabsTrigger>}
-                  {safeDashboardVisibility.admin?.finance && <TabsTrigger value="finance">Finance</TabsTrigger>}
-                  {safeDashboardVisibility.admin?.players && <TabsTrigger value="players">Players</TabsTrigger>}
-                  {safeDashboardVisibility.admin?.ranks && <TabsTrigger value="ranks">Ranks</TabsTrigger>}
-                  {safeDashboardVisibility.admin?.config && <TabsTrigger value="config">Config</TabsTrigger>}
-                  {safeDashboardVisibility.admin?.library && <TabsTrigger value="library">Library</TabsTrigger>}
-                  {safeDashboardVisibility.admin?.marketing && <TabsTrigger value="marketing">Marketing</TabsTrigger>}
-                  {safeDashboardVisibility.admin?.settings && <TabsTrigger value="settings">Settings</TabsTrigger>}
+                  {navSections.map(section => {
+                    const isVisible = safeDashboardVisibility.admin?.[section.id as keyof typeof safeDashboardVisibility.admin];
+                    if (!isVisible) return null;
+                    return (
+                        <TooltipProvider key={section.id}>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <TabsTrigger value={section.id} className="text-xs">
+                                        <section.icon className="h-5 w-5" />
+                                    </TabsTrigger>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>{section.title}</p>
+                                </TooltipContent>
+                            </Tooltip>
+                        </TooltipProvider>
+                    )
+                  })}
                 </TabsList>
                 
                 {safeDashboardVisibility.admin?.missions && <TabsContent value="missions" className="mt-6">
@@ -1202,3 +1211,4 @@ export default function AdminClientPage({
   );
 
     
+

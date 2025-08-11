@@ -46,7 +46,7 @@ export default function Home() {
     <>
       <main className="relative flex min-h-screen items-center justify-center bg-black p-4">
         <div className="relative z-20 w-full max-w-md overflow-hidden rounded-lg border border-primary/20 shadow-2xl">
-          <div className="bg-card/50 p-8 md:p-12 backdrop-blur-sm">
+          <div className="bg-card/50 p-8 backdrop-blur-sm">
             <div className="flex items-center gap-4 mb-6">
               <div className="bg-white rounded-full p-2 shadow-md">
                 <Image src="https://iili.io/FXGMdFt.png" alt="Bosjol Logo" width={60} height={60} />
