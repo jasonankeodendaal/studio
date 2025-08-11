@@ -127,6 +127,37 @@ const PlayerStatsCard = ({ player, ranks, missionsAttendedCount }: { player: Pla
     )
 }
 
+const MyVouchersCard = ({ vouchers }: { vouchers: Voucher[] }) => {
+    if (vouchers.length === 0) {
+        return null;
+    }
+
+    return (
+        <Card className="bg-card/30 backdrop-blur-sm border-white/20">
+            <CardHeader>
+                <CardTitle className="font-headline text-destructive flex items-center gap-2">
+                    <Ticket /> My Vouchers
+                </CardTitle>
+                <CardDescription>Your available rewards and discounts.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-2">
+                {vouchers.map(v => (
+                    <div key={v.id} className="flex items-center justify-between text-sm bg-primary/10 border border-primary/20 p-2 rounded-md">
+                        <div className="flex items-center gap-2">
+                            <Ticket className="h-4 w-4 text-primary"/>
+                            <span className="font-mono font-bold">{v.code}</span>
+                        </div>
+                        <span className="font-semibold">
+                            {v.discountType === 'fixed' ? `R${v.discountValue}` : `${v.discountValue}%`} OFF
+                        </span>
+                    </div>
+                ))}
+            </CardContent>
+        </Card>
+    );
+};
+
+
 const LoyaltyRewardsCard = ({ player, settings, vouchers }: { player: Player, settings: { [key: string]: any }, vouchers: Voucher[] }) => {
     const { enabled, missions, discount } = settings.loyaltyProgram || {};
     if (!enabled || !settings?.dashboardVisibility?.player?.loyalty) return null;
@@ -197,7 +228,7 @@ export default function PlayerDashboardPage() {
         }
     }, [router]);
     
-    const { data, error, isLoading } = useSWR(
+    const { data, error, isLoading, mutate } = useSWR(
         loggedInPlayerId ? ['dashboardData', loggedInPlayerId] : null,
         () => fetchDashboardData(loggedInPlayerId!),
         { 
@@ -255,11 +286,12 @@ export default function PlayerDashboardPage() {
                     <SponsorBanner sponsors={sponsors} />
                 </div>
 
-                <div className="grid grid-cols-3 gap-8 items-start">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
                     {/* Left Column: Player Info */}
                     <div className="col-span-1 space-y-8">
                         {dashboardVisibility.player.stats && <PlayerStatsCard player={player} ranks={ranks} missionsAttendedCount={missionsAttended.length} />}
-                        {settings.loyaltyProgram && <LoyaltyRewardsCard player={player} settings={settings} vouchers={playerVouchers} />}
+                        {settings.loyaltyProgram && dashboardVisibility.player.loyalty && <LoyaltyRewardsCard player={player} settings={settings} vouchers={playerVouchers} />}
+                        {dashboardVisibility.player.vouchers && <MyVouchersCard vouchers={playerVouchers} />}
                     </div>
 
                     {/* Right Column: Community & Ranks */}
@@ -310,3 +342,4 @@ export default function PlayerDashboardPage() {
         </div>
     );
 }
+

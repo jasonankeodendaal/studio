@@ -61,7 +61,7 @@ const initializeDataStore = () => {
             socialArena: '#',
             dashboardVisibility: {
                 admin: { missions: true, inventory: true, finance: true, players: true, ranks: true, config: true, library: true, marketing: true, settings: true, analytics: { financial: true, playerLeaderboard: true } },
-                player: { stats: true, loyalty: true, missionHub: true, history: true, ranks: true, broadcasts: true, universalRules: true }
+                player: { stats: true, loyalty: true, missionHub: true, history: true, ranks: true, broadcasts: true, universalRules: true, vouchers: true }
             }
         }),
         ranks: loadFromLocalStorage<Rank[]>('ranks', mockRanks.map((rank, index) => ({...rank, id: `rank${index}`}))),
@@ -374,9 +374,8 @@ export const finalizeScores = async (missionId: string) => {
             player.missionsAttended = (player.missionsAttended || 0) + 1;
             
             if(db.settings.loyaltyProgram?.enabled && player.missionsAttended % db.settings.loyaltyProgram.missions === 0) {
-                 const voucherCode = `${player.codename.toUpperCase()}-LOYALTY${player.missionsAttended}`;
                  await addVoucher({
-                    code: voucherCode,
+                    code: `${player.codename.toUpperCase()}-LOYALTY${player.missionsAttended}`,
                     discountType: 'percentage',
                     discountValue: db.settings.loyaltyProgram.discount,
                     isSingleUse: true,
@@ -399,7 +398,7 @@ export const updatePlayerXP = async (playerId: string, xpChange: number) => {
     return Promise.resolve();
 };
 
-export const addPlayer = async (player: Omit<Player, 'id'>): Promise<string> => {
+export const addPlayer = async (player: Omit<Player, 'id'>): Promise<{ newPlayer: Player, welcomeVoucher: Voucher | null }> => {
     const codenameExists = db.players.some(p => p.codename.toLowerCase() === player.codename.toLowerCase());
     if (codenameExists) {
         throw new Error("This codename is already taken.");
@@ -410,7 +409,7 @@ export const addPlayer = async (player: Omit<Player, 'id'>): Promise<string> => 
     }
 
     const newId = `player-${Date.now()}`;
-    const newPlayer = { 
+    const newPlayer: Player = { 
         ...player, 
         id: newId, 
         missionsAttended: 0, 
@@ -419,17 +418,23 @@ export const addPlayer = async (player: Omit<Player, 'id'>): Promise<string> => 
     };
     db.players.push(newPlayer);
     
+    let welcomeVoucher: Voucher | null = null;
     if (db.settings.welcomeVoucher?.enabled) {
-        await addVoucher({
+        const voucherData = {
             code: `WELCOME-${newPlayer.codename.toUpperCase()}`,
             discountType: db.settings.welcomeVoucher.discountType,
             discountValue: db.settings.welcomeVoucher.discountValue,
             isSingleUse: true,
             playerId: newId,
-        }, 1);
+        };
+        const newVouchers = await addVoucher(voucherData, 1);
+        if (newVouchers.length > 0) {
+            welcomeVoucher = newVouchers[0];
+        }
     }
+
     saveToLocalStorage('players', db.players);
-    return Promise.resolve(newId);
+    return Promise.resolve({ newPlayer, welcomeVoucher });
 };
 
 export const updatePlayer = async (playerId: string, playerData: Partial<Omit<Player, 'id'>>) => {
@@ -664,7 +669,7 @@ export const deleteSponsor = async (sponsorId: string) => {
     return Promise.resolve();
 };
 
-export const addVoucher = async (voucher: Omit<Voucher, 'id' | 'createdAt' | 'isUsed'>, quantity: number = 1): Promise<void> => {
+export const addVoucher = async (voucher: Omit<Voucher, 'id' | 'createdAt' | 'isUsed'>, quantity: number = 1): Promise<Voucher[]> => {
     const newVouchers: Voucher[] = [];
     if (quantity > 1) {
         for (let i = 1; i <= quantity; i++) {
@@ -683,7 +688,7 @@ export const addVoucher = async (voucher: Omit<Voucher, 'id' | 'createdAt' | 'is
 
     db.vouchers.unshift(...newVouchers);
     saveToLocalStorage('vouchers', db.vouchers);
-    return Promise.resolve();
+    return Promise.resolve(newVouchers);
 };
 
 export const deleteVoucher = async (voucherId: string) => {
@@ -728,3 +733,5 @@ export const saveYocoKeys = async (keys: any) => {
     await updateSettings(newSettings);
     return Promise.resolve();
 }
+
+    

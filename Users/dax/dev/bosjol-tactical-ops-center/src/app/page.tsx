@@ -10,13 +10,15 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { getPlayers, addPlayer } from '@/services/localDataService';
 import { useToast } from '@/hooks/use-toast';
-import type { Player } from '@/lib/types';
+import type { Player, Voucher } from '@/lib/types';
+import { WelcomeVoucherDialog } from '@/components/dashboard/welcome-voucher-dialog';
 
 
 export default function Home() {
   const [isSignUpOpen, setIsSignUpOpen] = React.useState(false);
   const [players, setPlayers] = React.useState<Player[]>([]);
   const { toast } = useToast();
+  const [newlyCreatedVoucher, setNewlyCreatedVoucher] = React.useState<Voucher | null>(null);
 
   const fetchPlayers = React.useCallback(async () => {
     const fetchedPlayers = await getPlayers();
@@ -29,9 +31,12 @@ export default function Home() {
 
   const handlePlayerSubmit = async (player: Omit<Player, 'id'>) => {
     try {
-        await addPlayer(player);
+        const result = await addPlayer(player);
         toast({ title: "Registration Successful!", description: `Welcome to the roster, ${player.codename}!` });
         await fetchPlayers(); // Refresh the player list after adding a new one
+        if (result.welcomeVoucher) {
+            setNewlyCreatedVoucher(result.welcomeVoucher);
+        }
     } catch (error: any) {
         toast({ variant: "destructive", title: "Registration Failed", description: error.message || "An error occurred while creating your profile." });
     }
@@ -75,6 +80,14 @@ export default function Home() {
         onOpenChange={setIsSignUpOpen}
         onPlayerSubmit={handlePlayerSubmit}
       />
+      {newlyCreatedVoucher && (
+        <WelcomeVoucherDialog
+          isOpen={!!newlyCreatedVoucher}
+          onOpenChange={() => setNewlyCreatedVoucher(null)}
+          voucher={newlyCreatedVoucher}
+        />
+      )}
     </>
   );
 }
+
