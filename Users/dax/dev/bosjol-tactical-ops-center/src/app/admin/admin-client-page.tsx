@@ -88,6 +88,7 @@ import {
 } from "@/components/ui/dialog";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import Link from "next/link";
+import { cn } from "@/lib/utils";
 
 const RandIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg
@@ -442,11 +443,11 @@ export default function AdminClientPage({
 
   const handleAddPlayer = async (newPlayerData: Omit<Player, 'id'>) => {
     try {
-        await addPlayer(newPlayerData);
+        const result = await addPlayer(newPlayerData);
         mutatePlayers();
-        toast({ title: "Player Created!", description: `${newPlayerData.codename} has been added to the roster.` });
-    } catch (error) {
-        toast({ variant: "destructive", title: "Failed to create player." });
+        toast({ title: "Player Created!", description: `${result.newPlayer.codename} has been added to the roster.` });
+    } catch (error: any) {
+        toast({ variant: "destructive", title: "Failed to create player.", description: error.message });
     }
   };
 
@@ -667,8 +668,8 @@ export default function AdminClientPage({
     const deletedMissionThemes = missionThemes.filter(mt => mt.isDeleted);
     
     const safeDashboardVisibility = settings.dashboardVisibility || {
-        admin: { analytics: {} },
-        player: {},
+        admin: { defaultConfig: {}, overrides: [] },
+        player: { defaultConfig: {}, overrides: [] },
     };
     const adminPlayers = players?.filter(p => p.role === 'admin') || [];
     const regularPlayers = players?.filter(p => p.role !== 'admin') || [];
@@ -700,27 +701,23 @@ export default function AdminClientPage({
               
               <Tabs defaultValue={initialTab} onValueChange={handleTabChange} className="w-full">
                 <TabsList className="grid w-full grid-cols-9">
-                  {navSections.map(section => {
-                    const isVisible = safeDashboardVisibility.admin?.[section.id as keyof typeof safeDashboardVisibility.admin];
-                    if (!isVisible) return null;
-                    return (
-                        <TooltipProvider key={section.id}>
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <TabsTrigger value={section.id} className="text-xs">
-                                        <section.icon className="h-5 w-5" />
-                                    </TabsTrigger>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                    <p>{section.title}</p>
-                                </TooltipContent>
-                            </Tooltip>
-                        </TooltipProvider>
-                    )
-                  })}
+                  {navSections.map(section => (
+                    <TooltipProvider key={section.id}>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <TabsTrigger value={section.id} className="text-xs">
+                            <section.icon className="h-5 w-5" />
+                          </TabsTrigger>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>{section.title}</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                  ))}
                 </TabsList>
                 
-                {safeDashboardVisibility.admin?.missions && <TabsContent value="missions" className="mt-6">
+                <TabsContent value="missions" className="mt-6">
                   <ManageMissions 
                       missions={activeMissions}
                       missionTypes={activeMissionTypes} 
@@ -731,9 +728,9 @@ export default function AdminClientPage({
                       onMissionAdd={handleAddMission}
                       onMissionDelete={handleDeleteMission}
                   />
-                </TabsContent>}
+                </TabsContent>
 
-                {safeDashboardVisibility.admin?.inventory && <TabsContent value="inventory" className="mt-6">
+                <TabsContent value="inventory" className="mt-6">
                   <InventoryPage
                       inventoryItems={inventory}
                       suppliers={suppliers}
@@ -741,9 +738,9 @@ export default function AdminClientPage({
                       onUpdateItem={handleUpdateInventory}
                       onDeleteItem={handleDeleteInventory}
                   />
-                </TabsContent>}
+                </TabsContent>
 
-                {safeDashboardVisibility.admin?.finance && <TabsContent value="finance" className="mt-6">
+                <TabsContent value="finance" className="mt-6">
                    <Card className="bg-card/50 backdrop-blur-sm border-primary/20 mb-6">
                       <CardHeader>
                           <CardTitle className="font-headline text-destructive">Payment Gateway</CardTitle>
@@ -758,10 +755,10 @@ export default function AdminClientPage({
                           </Button>
                       </CardContent>
                   </Card>
-                   {safeDashboardVisibility.admin?.analytics?.financial && <FinancialAnalytics missions={missions} players={players || []} />}
-                </TabsContent>}
+                   <FinancialAnalytics missions={missions} players={players || []} />
+                </TabsContent>
                 
-                {safeDashboardVisibility.admin?.players && <TabsContent value="players" className="mt-6">
+                <TabsContent value="players" className="mt-6">
                   {playersError ? <div className="text-destructive">Failed to load player data.</div> :
                    !players ? <Loader2 className="animate-spin" /> : 
                    <PlayerLogs 
@@ -770,20 +767,20 @@ export default function AdminClientPage({
                       onAddPlayer={handleAddPlayer}
                       onPromotePlayer={handlePromotePlayer}
                   />}
-                </TabsContent>}
+                </TabsContent>
 
-                {safeDashboardVisibility.admin?.ranks && <TabsContent value="ranks" className="mt-6">
+                <TabsContent value="ranks" className="mt-6">
                   <div className="grid grid-cols-5 gap-8">
                       <div className="col-span-3">
                           <RankPromotions />
                       </div>
                       <div className="col-span-2">
-                          {safeDashboardVisibility.admin?.analytics?.playerLeaderboard && <PlayerLeaderboard players={players || []} missions={missions} />}
+                          <PlayerLeaderboard players={players || []} missions={missions} />
                       </div>
                   </div>
-                </TabsContent>}
+                </TabsContent>
 
-                {safeDashboardVisibility.admin?.config && <TabsContent value="config" className="mt-6">
+                <TabsContent value="config" className="mt-6">
                   <div className="space-y-6">
                       <header>
                           <h2 className="font-headline text-3xl font-bold tracking-wider text-white">Configuration</h2>
@@ -875,13 +872,13 @@ export default function AdminClientPage({
                           />
                       </div>
                    </div>
-                </TabsContent>}
+                </TabsContent>
 
-                {safeDashboardVisibility.admin?.library && <TabsContent value="library" className="mt-6">
+                <TabsContent value="library" className="mt-6">
                     <MissionLibrary missions={activeMissions} />
-                </TabsContent>}
+                </TabsContent>
                  
-                 {safeDashboardVisibility.admin?.marketing && <TabsContent value="marketing" className="mt-6">
+                 <TabsContent value="marketing" className="mt-6">
                   <div className="space-y-6">
                       <header>
                           <h2 className="font-headline text-3xl font-bold tracking-wider text-white">AI Marketing Toolkit</h2>
@@ -916,9 +913,9 @@ export default function AdminClientPage({
                         </TabsContent>
                       </Tabs>
                     </div>
-                </TabsContent>}
+                </TabsContent>
 
-                {safeDashboardVisibility.admin?.settings && <TabsContent value="settings" className="mt-6">
+                <TabsContent value="settings" className="mt-6">
                   <div className="space-y-6">
                       <header className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                           <div>
@@ -935,63 +932,8 @@ export default function AdminClientPage({
 
                       <div className="grid grid-cols-2 gap-8 items-start">
                         <div className="space-y-8">
-                            <SettingsSection title="System & Access" description="Control who sees what and manage admins." icon={Eye}>
-                                {isSuperAdmin && (
-                                    <div className="space-y-4 mb-6 p-4 border-t">
-                                        <h4 className="font-semibold text-foreground">Admin Management</h4>
-                                        <div>
-                                            <Label>Add New Admin</Label>
-                                            <Select onValueChange={handleSetAdmin}>
-                                                <SelectTrigger><SelectValue placeholder="Select a player to promote..."/></SelectTrigger>
-                                                <SelectContent>
-                                                    {regularPlayers.map(p => <SelectItem key={p.id} value={p.id}>{p.codename}</SelectItem>)}
-                                                </SelectContent>
-                                            </Select>
-                                        </div>
-                                        <div>
-                                            <Label>Current Admins</Label>
-                                            <div className="space-y-2 mt-2">
-                                                {adminPlayers.map(admin => (
-                                                    <div key={admin.id} className="flex justify-between items-center p-2 bg-muted/50 rounded-md">
-                                                        <span className="font-medium">{admin.codename}</span>
-                                                        <Button variant="destructive" size="xs" onClick={() => handleRemoveAdmin(admin.id)}>Remove</Button>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        </div>
-                                    </div>
-                                )}
-                                <Tabs defaultValue="admin">
-                                    <TabsList className="grid w-full grid-cols-2">
-                                        <TabsTrigger value="admin">Admin</TabsTrigger>
-                                        <TabsTrigger value="player">Player</TabsTrigger>
-                                    </TabsList>
-                                    <TabsContent value="admin" className="space-y-2 mt-4">
-                                        <h4 className="font-bold text-sm text-muted-foreground">Main Tabs</h4>
-                                        {Object.entries(safeDashboardVisibility.admin).filter(([k,v]) => typeof v === 'boolean' || typeof v === 'undefined').map(([key, value]) => (
-                                            <div key={key} className="flex items-center justify-between p-2 rounded-md border">
-                                                <Label htmlFor={`vis-admin-${key}`} className="capitalize">{key}</Label>
-                                                <Switch id={`vis-admin-${key}`} checked={!!value} onCheckedChange={(checked) => handleSettingsChange(key, checked, 'dashboardVisibility', 'admin')} />
-                                            </div>
-                                        ))}
-                                        <h4 className="font-bold text-sm text-muted-foreground pt-2">Analytics Components</h4>
-                                        {Object.entries(safeDashboardVisibility.admin.analytics || {}).map(([key, value]) => (
-                                            <div key={key} className="flex items-center justify-between p-2 rounded-md border">
-                                                <Label htmlFor={`vis-admin-analytics-${key}`} className="capitalize">{key === 'financial' ? 'Financial Analytics' : 'Player Leaderboard'}</Label>
-                                                <Switch id={`vis-admin-analytics-${key}`} checked={!!value} onCheckedChange={(checked) => handleSettingsChange(key, checked, 'dashboardVisibility', 'admin', 'analytics')} />
-                                            </div>
-                                        ))}
-                                    </TabsContent>
-                                    <TabsContent value="player" className="space-y-2 mt-4">
-                                         {Object.entries(safeDashboardVisibility.player || {}).map(([key, value]) => (
-                                            <div key={key} className="flex items-center justify-between p-2 rounded-md border">
-                                                <Label htmlFor={`vis-player-${key}`} className="capitalize">{key.replace(/([A-Z])/g, ' $1')}</Label>
-                                                <Switch id={`vis-player-${key}`} checked={!!value} onCheckedChange={(checked) => handleSettingsChange(key, checked, 'dashboardVisibility', 'player')} />
-                                            </div>
-                                        ))}
-                                    </TabsContent>
-                                </Tabs>
-                            </SettingsSection>
+                            {/* NEW System & Access Section */}
+                            
                              <SettingsSection title="Player Rewards" description="Configure automated welcome and loyalty vouchers." icon={Gift}>
                                  <Tabs defaultValue="welcome">
                                     <TabsList className="grid w-full grid-cols-2">
@@ -1170,7 +1112,7 @@ export default function AdminClientPage({
               </Tabs>
           </main>
           <MobileFooterNav 
-              sections={navSections.filter(section => safeDashboardVisibility.admin?.[section.id as keyof typeof safeDashboardVisibility.admin])}
+              sections={navSections}
               activeSection={initialTab}
           />
         </div>
@@ -1211,4 +1153,3 @@ export default function AdminClientPage({
   );
 
     
-
