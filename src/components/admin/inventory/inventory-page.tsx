@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import * as React from "react";
@@ -18,7 +17,7 @@ import { addInventoryItem, updateInventoryItem } from "@/services/localDataServi
 type InventoryPageProps = {
   inventoryItems: InventoryItem[];
   suppliers: Supplier[];
-  onAddItem: (item: Omit<InventoryItem, 'id'>) => Promise<string>;
+  onAddItem: (item: Partial<Omit<InventoryItem, 'id'>>) => Promise<void>;
   onUpdateItem: (itemId: string, itemData: Partial<InventoryItem>) => Promise<void>;
   onDeleteItem: (itemId: string) => Promise<void>;
 };
@@ -64,10 +63,18 @@ const InventoryCard = ({ item, onEdit, onDelete }: { item: InventoryItem, onEdit
                     <span className="text-muted-foreground">Cost Price:</span>
                     <span className="font-mono">R{item.costPrice}</span>
                  </div>
-                 <div className="flex justify-between">
-                    <span className="text-muted-foreground">Rental Price:</span>
-                    <span className="font-mono">R{item.rentalPrice}</span>
-                 </div>
+                 {(item.rental && item.rentalPrice) && (
+                     <div className="flex justify-between">
+                        <span className="text-muted-foreground">Rental Price:</span>
+                        <span className="font-mono">R{item.rentalPrice}</span>
+                    </div>
+                 )}
+                 {(item.salePrice && item.salePrice > 0) && (
+                     <div className="flex justify-between">
+                        <span className="text-muted-foreground">Sale Price:</span>
+                        <span className="font-mono">R{item.salePrice}</span>
+                    </div>
+                 )}
                  {item.supplierName && (
                     <div className="flex justify-between items-center text-xs pt-2 border-t mt-2">
                         <span className="text-muted-foreground flex items-center gap-1"><Truck className="h-3 w-3" /> Supplier:</span>
@@ -108,8 +115,8 @@ export function InventoryPage({ inventoryItems, suppliers, onAddItem: onAddItemP
   const [filter, setFilter] = React.useState("");
   const { toast } = useToast();
 
-  const handleAddItem = async (newItem: Omit<InventoryItem, 'id'>) => {
-      await onAddItemProp(newItem);
+  const handleAddItem = async (newItem: Partial<Omit<InventoryItem, 'id'>>) => {
+      await onAddItemProp(newItem as Omit<InventoryItem, 'id'>);
       setIsAddDialogOpen(false);
   };
 
@@ -118,7 +125,7 @@ export function InventoryPage({ inventoryItems, suppliers, onAddItem: onAddItemP
     setIsEditDialogOpen(true);
   };
   
-  const handleUpdate = async (updatedItemData: Omit<InventoryItem, 'id'>) => {
+  const handleUpdate = async (updatedItemData: Partial<Omit<InventoryItem, 'id'>>) => {
     if (selectedItem) {
         await onUpdateItemProp(selectedItem.id, updatedItemData);
     }
@@ -151,7 +158,7 @@ export function InventoryPage({ inventoryItems, suppliers, onAddItem: onAddItemP
             </Button>
           </div>
         </header>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
           {filteredItems.map(item => (
             <InventoryCard 
               key={item.id} 
@@ -183,4 +190,3 @@ export function InventoryPage({ inventoryItems, suppliers, onAddItem: onAddItemP
     </>
   );
 }
-

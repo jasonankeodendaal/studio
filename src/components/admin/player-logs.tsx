@@ -30,11 +30,11 @@ import { ranks } from "@/lib/mock-data";
 type PlayerLogsProps = {
   players: Player[];
   onSuspendPlayer: (playerId: string) => void;
-  onAddPlayer: (player: Omit<Player, 'id'>) => Promise<void>;
+  onAddPlayer: (player: Omit<Player, 'id'>) => Promise<any>;
   onPromotePlayer: (playerId:string, newRank:string) => void;
 };
 
-const PlayerCard = ({ player, onSuspend }: { player: Player, onSuspend: (id: string) => void }) => {
+const PlayerCard = ({ player }: { player: Player }) => {
     // This check makes the component resilient to partially-formed objects
     if (!player || !player.id) {
         return (
@@ -67,7 +67,7 @@ const PlayerCard = ({ player, onSuspend }: { player: Player, onSuspend: (id: str
             </CardHeader>
             <CardContent className="p-4 flex-grow space-y-3">
                  <div className="flex items-center gap-2 text-sm">
-                    <RankIcon rankName={player.rank} className="h-6 w-6" />
+                    <RankIcon rankName={player.rank} rank={ranks.find(r => r.name === player.rank)} className="h-6 w-6" />
                     <span className="font-medium text-muted-foreground">{player.rank}</span>
                 </div>
                  <div className="flex items-center gap-2 text-sm">
@@ -161,9 +161,9 @@ export function PlayerLogs({ players, onSuspendPlayer, onAddPlayer, onPromotePla
               onSortChange={setSortOrder}
             />
           </div>
-           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+           <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
               {filteredAndSortedPlayers.map((player) => (
-                <PlayerCard key={player.id} player={player} onSuspend={onSuspendPlayer} />
+                <PlayerCard key={player.id} player={player} />
               ))}
           </div>
             {filteredAndSortedPlayers.length === 0 && (
