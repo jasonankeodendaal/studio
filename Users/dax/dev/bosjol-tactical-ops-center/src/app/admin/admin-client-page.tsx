@@ -702,22 +702,15 @@ export default function AdminClientPage({
               
               <Tabs defaultValue={initialTab} onValueChange={handleTabChange} className="w-full">
                 <TabsList className="grid w-full grid-cols-9">
-                    <TooltipProvider>
-                      {navSections
-                        .filter(section => safeDashboardVisibility.admin?.[section.id as keyof typeof safeDashboardVisibility.admin])
-                        .map(section => (
-                          <Tooltip key={section.id}>
-                            <TooltipTrigger asChild>
-                              <TabsTrigger value={section.id} className="w-full">
-                                <section.icon />
-                              </TabsTrigger>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                              <p>{section.title}</p>
-                            </TooltipContent>
-                          </Tooltip>
-                        ))}
-                    </TooltipProvider>
+                  {safeDashboardVisibility.admin?.missions && <TabsTrigger value="missions">Missions</TabsTrigger>}
+                  {safeDashboardVisibility.admin?.inventory && <TabsTrigger value="inventory">Inventory</TabsTrigger>}
+                  {safeDashboardVisibility.admin?.finance && <TabsTrigger value="finance">Finance</TabsTrigger>}
+                  {safeDashboardVisibility.admin?.players && <TabsTrigger value="players">Players</TabsTrigger>}
+                  {safeDashboardVisibility.admin?.ranks && <TabsTrigger value="ranks">Ranks</TabsTrigger>}
+                  {safeDashboardVisibility.admin?.config && <TabsTrigger value="config">Config</TabsTrigger>}
+                  {safeDashboardVisibility.admin?.library && <TabsTrigger value="library">Library</TabsTrigger>}
+                  {safeDashboardVisibility.admin?.marketing && <TabsTrigger value="marketing">Marketing</TabsTrigger>}
+                  {safeDashboardVisibility.admin?.settings && <TabsTrigger value="settings">Settings</TabsTrigger>}
                 </TabsList>
                 
                 {safeDashboardVisibility.admin?.missions && <TabsContent value="missions" className="mt-6">
