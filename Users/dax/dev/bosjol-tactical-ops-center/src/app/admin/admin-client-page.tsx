@@ -255,7 +255,7 @@ export default function AdminClientPage({
     });
   };
 
-  const handleRankChange = (rankId: string, field: 'name' | 'xp' | 'imageUrl', value: string | number) => {
+  const handleRankChange = (rankId: string, field: 'name' | 'xp' | 'imageUrl', value: string | number | null) => {
     setRanks(prev => prev.map(r => r.id === rankId ? { ...r, [field]: value } : r));
   };
 
@@ -693,10 +693,8 @@ export default function AdminClientPage({
                   </div>
                   <p className="text-muted-foreground mt-1">Welcome back, Commander.</p>
                 </div>
-                <div className="flex items-center gap-4">
-                   <div className="w-96">
-                      <BroadcastForm onSend={handleSendBroadcast} />
-                   </div>
+                <div className="w-96">
+                   <BroadcastForm onSend={handleSendBroadcast} />
                 </div>
               </header>
               
@@ -1121,6 +1119,15 @@ export default function AdminClientPage({
                                                         <div className="flex-grow">
                                                             <Input value={rank.name} onChange={(e) => handleRankChange(rank.id!, 'name', e.target.value)} className="h-8 font-bold" />
                                                             <Input type="number" value={rank.xp} onChange={(e) => handleRankChange(rank.id!, 'xp', Number(e.target.value))} className="h-8 mt-1 text-xs" />
+                                                        </div>
+                                                        <div className="flex flex-col gap-1">
+                                                            <Input type="file" id={`rank-img-${rank.id}`} className="hidden" onChange={(e) => e.target.files?.[0] && handleRankImageUpload(rank.id!, e.target.files[0])} />
+                                                            <Label htmlFor={`rank-img-${rank.id}`} className="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 h-7 px-2 text-xs bg-secondary text-secondary-foreground hover:bg-secondary/80 cursor-pointer">
+                                                                Upload
+                                                            </Label>
+                                                            <Button size="xs" variant="destructive" onClick={() => handleRankChange(rank.id!, 'imageUrl', null)}>
+                                                                Remove
+                                                            </Button>
                                                         </div>
                                                     </div>
                                                      <div className="space-y-2 pt-2 border-t border-muted">

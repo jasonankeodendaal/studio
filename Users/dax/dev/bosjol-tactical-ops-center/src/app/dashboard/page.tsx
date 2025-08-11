@@ -197,7 +197,7 @@ export default function PlayerDashboardPage() {
         }
     }, [router]);
     
-    const { data, error, isLoading, mutate } = useSWR(
+    const { data, error, isLoading } = useSWR(
         loggedInPlayerId ? ['dashboardData', loggedInPlayerId] : null,
         () => fetchDashboardData(loggedInPlayerId!),
         { 
@@ -240,7 +240,7 @@ export default function PlayerDashboardPage() {
         <div className="relative min-h-screen text-foreground bg-black">
             <AmbientAudioPlayer />
              
-            <div className="relative z-10 p-4">
+            <div className="relative z-10 p-4 md:p-8">
                 <header className="flex justify-between items-start mb-4">
                     <div>
                         <Button variant="outline" size="sm" onClick={handleLogout} className="mb-2">
@@ -249,10 +249,6 @@ export default function PlayerDashboardPage() {
                         </Button>
                          <h1 className="font-headline text-3xl md:text-4xl text-white">Player Ops Center</h1>
                     </div>
-                     <Button variant="outline" size="sm" onClick={() => mutate()} disabled={isLoading}>
-                        <RefreshCw className={cn("mr-2 h-4 w-4", isLoading && "animate-spin")} />
-                        Refresh Data
-                    </Button>
                 </header>
 
                 <div className="mb-8">
