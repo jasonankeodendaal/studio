@@ -42,38 +42,31 @@ export function LoginForm({ players }: { players: Player[] }) {
   function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
 
-    // Simulate API call and validation
-    setTimeout(() => {
-      sessionStorage.removeItem('isSuperAdmin');
-      // Admin Login
-      const player = players.find(p => p && p.codename && p.codename.toLowerCase() === values.username.toLowerCase());
-
-      if (player && player.pin === values.password) {
-        
-        // Save player ID to sessionStorage to simulate a session
-        sessionStorage.setItem('loggedInPlayerId', player.id);
-        
-        // Special check for the super admin
-        if(player.id === 'superadmin_bosjol') {
-          sessionStorage.setItem('isSuperAdmin', 'true');
-        }
-        
-        if (player.role === 'admin') {
-          router.push('/admin');
-        } else {
-          router.push('/dashboard');
-        }
-
+    const player = players.find(p => p && p.codename && p.codename.toLowerCase() === values.username.toLowerCase());
+    
+    if (player && player.pin === values.password) {
+      sessionStorage.setItem('loggedInPlayerId', player.id);
+      
+      if (player.id === 'superadmin_bosjol') {
+        sessionStorage.setItem('isSuperAdmin', 'true');
       } else {
-        toast({
-          variant: "destructive",
-          title: "Authentication Failed",
-          description: "Invalid codename or PIN.",
-        });
+        sessionStorage.removeItem('isSuperAdmin');
       }
       
+      if (player.role === 'admin') {
+        router.push('/admin');
+      } else {
+        router.push('/dashboard');
+      }
+
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Authentication Failed",
+        description: "Invalid codename or PIN.",
+      });
       setIsLoading(false);
-    }, 1000);
+    }
   }
 
   return (
