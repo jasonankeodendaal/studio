@@ -59,7 +59,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { MarketingImageGenerator } from "@/components/admin/marketing-image-generator";
-import { MobileFooterNav } from "@/components/admin/mobile-footer-nav";
 import { BriefingVideoGenerator } from "@/components/admin/briefing-video-generator";
 import { InventoryPage } from "@/components/admin/inventory/inventory-page";
 import { AssetLibrary } from "@/components/admin/asset-library";
@@ -694,8 +693,10 @@ export default function AdminClientPage({
                   </div>
                   <p className="text-muted-foreground mt-1">Welcome back, Commander.</p>
                 </div>
-                <div className="w-96">
-                   <BroadcastForm onSend={handleSendBroadcast} />
+                <div className="flex items-center gap-4">
+                   <div className="w-96">
+                      <BroadcastForm onSend={handleSendBroadcast} />
+                   </div>
                 </div>
               </header>
               
@@ -770,11 +771,11 @@ export default function AdminClientPage({
                 </TabsContent>
 
                 <TabsContent value="ranks" className="mt-6">
-                  <div className="grid grid-cols-5 gap-8">
-                      <div className="col-span-3">
+                  <div className="grid grid-cols-1 md:grid-cols-5 gap-8">
+                      <div className="md:col-span-3">
                           <RankPromotions />
                       </div>
-                      <div className="col-span-2">
+                      <div className="md:col-span-2">
                           <PlayerLeaderboard players={players || []} missions={missions} />
                       </div>
                   </div>
@@ -787,7 +788,7 @@ export default function AdminClientPage({
                           <p className="text-muted-foreground">Manage game parameters, locations, and gear.</p>
                       </header>
                       <Tabs defaultValue="types" className="w-full">
-                          <TabsList className="grid w-full grid-cols-6">
+                          <TabsList className="grid w-full grid-cols-2 md:grid-cols-6">
                               <TabsTrigger value="types">
                                   <Flag className="h-4 w-4 mr-2" />
                                   <span>Types</span>
@@ -930,7 +931,7 @@ export default function AdminClientPage({
                           </Button>
                       </header>
 
-                      <div className="grid grid-cols-2 gap-8 items-start">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
                         <div className="space-y-8">
                             {/* NEW System & Access Section */}
                             
@@ -1111,10 +1112,6 @@ export default function AdminClientPage({
                 </TabsContent>}
               </Tabs>
           </main>
-          <MobileFooterNav 
-              sections={navSections}
-              activeSection={initialTab}
-          />
         </div>
         <InvoiceGenerator
             isOpen={isInvoiceGeneratorOpen}

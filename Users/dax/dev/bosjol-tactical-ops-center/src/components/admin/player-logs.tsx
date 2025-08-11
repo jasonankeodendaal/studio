@@ -67,7 +67,7 @@ const PlayerCard = ({ player }: { player: Player }) => {
             </CardHeader>
             <CardContent className="p-4 flex-grow space-y-3">
                  <div className="flex items-center gap-2 text-sm">
-                    <RankIcon rankName={player.rank} className="h-6 w-6" />
+                    <RankIcon rankName={player.rank} rank={ranks.find(r => r.name === player.rank)} className="h-6 w-6" />
                     <span className="font-medium text-muted-foreground">{player.rank}</span>
                 </div>
                  <div className="flex items-center gap-2 text-sm">
@@ -173,7 +173,7 @@ export function PlayerLogs({ players, onSuspendPlayer, onAddPlayer, onPromotePla
             )}
         </CardContent>
       </Card>
-       <SignUpForm 
+      <SignUpForm 
         isOpen={isAddPlayerOpen}
         onOpenChange={setIsAddPlayerOpen}
         onPlayerSubmit={onAddPlayer}
