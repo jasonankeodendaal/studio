@@ -21,6 +21,7 @@ export type RegisteredPlayer = {
     paymentMethod: 'Cash' | 'Card' | 'EFT' | 'Unspecified';
     totalFee: number;
     team: Team;
+    popUrl?: string; // Proof of Payment URL
 };
 
 export type Mission = {
@@ -182,5 +183,3 @@ export type Voucher = {
     playerId?: string; // If this voucher is for a specific player
     price?: number; // For purchasable items like raffle tickets
 };
-
-    
