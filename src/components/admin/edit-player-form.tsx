@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import * as React from "react";
@@ -35,7 +34,7 @@ const formSchema = z.object({
   fullName: z.string().min(1, "Full name is required."),
   email: z.string().email("Invalid email address."),
   phone: z.string().min(1, "Phone number is required."),
-  age: z.coerce.number().min(16, "You must be at least 16 years old.").max(99),
+  age: z.coerce.number().min(3, "You must be at least 3 years old.").max(99),
   location: z.string().min(1, "Location is required."),
   bio: z.string().max(200, "Bio must be 200 characters or less.").optional(),
   avatarFile: z.instanceof(File).optional(),

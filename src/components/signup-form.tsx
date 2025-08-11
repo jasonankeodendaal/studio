@@ -36,7 +36,7 @@ const formSchema = z.object({
   fullName: z.string().min(1, "Full name is required."),
   email: z.string().email("Invalid email address."),
   phone: z.string().min(1, "Phone number is required."),
-  age: z.coerce.number().min(16, "You must be at least 16 years old.").max(99),
+  age: z.coerce.number().min(3, "You must be at least 3 years old.").max(99),
   location: z.string().min(1, "Location is required."),
   bio: z.string().max(200, "Bio must be 200 characters or less.").optional(),
   pin: z.string().length(4, "PIN must be exactly 4 digits.").regex(/^\d{4}$/, "PIN must be numeric."),
@@ -92,7 +92,6 @@ export function SignUpForm({ isOpen, onOpenChange, onPlayerSubmit }: SignUpFormP
         }
     }
 
-    // Create a copy of values and remove the File object before submission
     const { avatarFile, ...playerData } = values;
 
     const newPlayer: Omit<Player, 'id'> = {
@@ -100,19 +99,20 @@ export function SignUpForm({ isOpen, onOpenChange, onPlayerSubmit }: SignUpFormP
         playerCode: `${values.codename.slice(0, 4).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`,
         rank: 'Civilian',
         xp: 0,
-        avatar: avatarUrl, // Use the uploaded URL or undefined
+        avatar: avatarUrl,
         status: 'active',
         missionsCompleted: [],
+        role: 'player'
     };
     
     try {
       await onPlayerSubmit(newPlayer);
       onOpenChange(false);
-    } catch (error) {
+    } catch (error: any) {
        toast({
           variant: "destructive",
           title: "Operation Failed",
-          description: `An error occurred while creating your profile.`,
+          description: error.message || `An error occurred while creating your profile.`,
       });
     } finally {
       setIsSubmitting(false);
