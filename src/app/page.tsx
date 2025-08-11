@@ -10,24 +10,35 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { addPlayer, getPlayers } from '@/services/localDataService';
 import { useToast } from '@/hooks/use-toast';
-import type { Player } from '@/lib/types';
+import type { Player, Voucher } from '@/lib/types';
+import { WelcomeVoucherDialog } from '@/components/dashboard/welcome-voucher-dialog';
 
 
 export default function Home() {
   const [isSignUpOpen, setIsSignUpOpen] = React.useState(false);
   const [players, setPlayers] = React.useState<Player[]>([]);
   const { toast } = useToast();
+  const [newlyCreatedVoucher, setNewlyCreatedVoucher] = React.useState<Voucher | null>(null);
+
+  const fetchPlayers = React.useCallback(async () => {
+    const fetchedPlayers = await getPlayers();
+    setPlayers(fetchedPlayers);
+  }, []);
 
   React.useEffect(() => {
-    getPlayers().then(setPlayers);
-  }, []);
+    fetchPlayers();
+  }, [fetchPlayers]);
 
   const handlePlayerSubmit = async (player: Omit<Player, 'id'>) => {
     try {
-        await addPlayer(player);
+        const result = await addPlayer(player);
         toast({ title: "Registration Successful!", description: `Welcome to the roster, ${player.codename}!` });
-    } catch (error) {
-        toast({ variant: "destructive", title: "Registration Failed", description: "An error occurred while creating your profile." });
+        await fetchPlayers(); // Refresh the player list after adding a new one
+        if (result.welcomeVoucher) {
+            setNewlyCreatedVoucher(result.welcomeVoucher);
+        }
+    } catch (error: any) {
+        toast({ variant: "destructive", title: "Registration Failed", description: error.message || "An error occurred while creating your profile." });
     }
   };
 
@@ -35,7 +46,7 @@ export default function Home() {
     <>
       <main className="relative flex min-h-screen items-center justify-center bg-black p-4">
         <div className="relative z-20 w-full max-w-md overflow-hidden rounded-lg border border-primary/20 shadow-2xl">
-          <div className="bg-card/50 p-8 md:p-12 backdrop-blur-sm">
+          <div className="bg-card/50 p-8 backdrop-blur-sm">
             <div className="flex items-center gap-4 mb-6">
               <div className="bg-white rounded-full p-2 shadow-md">
                 <Image src="https://iili.io/FXGMdFt.png" alt="Bosjol Logo" width={60} height={60} />
@@ -69,6 +80,15 @@ export default function Home() {
         onOpenChange={setIsSignUpOpen}
         onPlayerSubmit={handlePlayerSubmit}
       />
+      {newlyCreatedVoucher && (
+        <WelcomeVoucherDialog
+          isOpen={!!newlyCreatedVoucher}
+          onOpenChange={() => setNewlyCreatedVoucher(null)}
+          voucher={newlyCreatedVoucher}
+        />
+      )}
     </>
   );
 }
+
+

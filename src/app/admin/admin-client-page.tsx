@@ -86,6 +86,7 @@ import {
   DialogFooter,
   DialogClose,
 } from "@/components/ui/dialog";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import Link from "next/link";
 
 const RandIcon = (props: React.SVGProps<SVGSVGElement>) => (
@@ -254,7 +255,7 @@ export default function AdminClientPage({
     });
   };
 
-  const handleRankChange = (rankId: string, field: 'name' | 'xp' | 'imageUrl', value: string | number) => {
+  const handleRankChange = (rankId: string, field: 'name' | 'xp' | 'imageUrl', value: string | number | null) => {
     setRanks(prev => prev.map(r => r.id === rankId ? { ...r, [field]: value } : r));
   };
 
@@ -439,13 +440,15 @@ export default function AdminClientPage({
     }
   };
 
-  const handleAddPlayer = async (newPlayerData: Omit<Player, 'id'>) => {
+  const handleAddPlayer = async (newPlayerData: Omit<Player, 'id'>): Promise<{ newPlayer: Player; welcomeVoucher: Voucher | null; } | undefined> => {
     try {
-        await addPlayer(newPlayerData);
+        const result = await addPlayer(newPlayerData);
         mutatePlayers();
-        toast({ title: "Player Created!", description: `${newPlayerData.codename} has been added to the roster.` });
-    } catch (error) {
-        toast({ variant: "destructive", title: "Failed to create player." });
+        toast({ title: "Player Created!", description: `${result.newPlayer.codename} has been added to the roster.` });
+        return result;
+    } catch (error: any) {
+        toast({ variant: "destructive", title: "Failed to create player.", description: error.message });
+        return undefined;
     }
   };
 
@@ -675,7 +678,7 @@ export default function AdminClientPage({
   return (
       <>
         <div className="relative flex min-h-screen flex-col bg-black" id="admin">
-          <main className="relative z-10 p-4 md:p-8 space-y-8 mb-16" id="main-content">
+          <main className="relative z-10 p-4 space-y-8" id="main-content">
               <header className="flex items-center justify-between">
                 <div>
                   <Button variant="outline" size="sm" onClick={() => router.push('/')} className="mb-2">
@@ -692,24 +695,31 @@ export default function AdminClientPage({
                   </div>
                   <p className="text-muted-foreground mt-1">Welcome back, Commander.</p>
                 </div>
-                <div className="flex items-center gap-4">
-                   <div className="w-96">
-                      <BroadcastForm onSend={handleSendBroadcast} />
-                   </div>
+                <div className="w-96">
+                   <BroadcastForm onSend={handleSendBroadcast} />
                 </div>
               </header>
               
               <Tabs defaultValue={initialTab} onValueChange={handleTabChange} className="w-full">
                 <TabsList className="grid w-full grid-cols-9">
-                  {safeDashboardVisibility.admin?.missions && <TabsTrigger value="missions">Missions</TabsTrigger>}
-                  {safeDashboardVisibility.admin?.inventory && <TabsTrigger value="inventory">Inventory</TabsTrigger>}
-                  {safeDashboardVisibility.admin?.finance && <TabsTrigger value="finance">Finance</TabsTrigger>}
-                  {safeDashboardVisibility.admin?.players && <TabsTrigger value="players">Players</TabsTrigger>}
-                  {safeDashboardVisibility.admin?.ranks && <TabsTrigger value="ranks">Ranks</TabsTrigger>}
-                  {safeDashboardVisibility.admin?.config && <TabsTrigger value="config">Config</TabsTrigger>}
-                  {safeDashboardVisibility.admin?.library && <TabsTrigger value="library">Library</TabsTrigger>}
-                  {safeDashboardVisibility.admin?.marketing && <TabsTrigger value="marketing">Marketing</TabsTrigger>}
-                  {safeDashboardVisibility.admin?.settings && <TabsTrigger value="settings">Settings</TabsTrigger>}
+                  {navSections.map(section => {
+                    const isVisible = safeDashboardVisibility.admin?.[section.id as keyof typeof safeDashboardVisibility.admin];
+                    if (!isVisible) return null;
+                    return (
+                        <TooltipProvider key={section.id}>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <TabsTrigger value={section.id} className="text-xs">
+                                        <section.icon className="h-5 w-5" />
+                                    </TabsTrigger>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>{section.title}</p>
+                                </TooltipContent>
+                            </Tooltip>
+                        </TooltipProvider>
+                    )
+                  })}
                 </TabsList>
                 
                 {safeDashboardVisibility.admin?.missions && <TabsContent value="missions" className="mt-6">
@@ -1089,13 +1099,13 @@ export default function AdminClientPage({
                               </SettingsSection>
                              <SettingsSection title="Social Links" description="Set the URLs for your social media pages." icon={Share2}>
                                 <div className="space-y-4">
-                                    <Input id="socialFacebook" placeholder="Facebook URL" value={settings.socialFacebook || ''} onChange={(e) => handleSettingsChange('socialFacebook', e.target.value)} />
-                                    <Input id="socialInstagram" placeholder="Instagram URL" value={settings.socialInstagram || ''} onChange={(e) => handleSettingsChange('socialInstagram', e.target.value)} />
-                                    <Input id="socialTikTok" placeholder="TikTok URL" value={settings.socialTikTok || ''} onChange={(e) => handleSettingsChange('socialTikTok', e.target.value)} />
-                                    <Input id="socialYouTube" placeholder="YouTube URL" value={settings.socialYouTube || ''} onChange={(e) => handleSettingsChange('socialYouTube', e.target.value)} />
-                                    <Input id="socialWhatsApp" placeholder="WhatsApp URL" value={settings.socialWhatsApp || ''} onChange={(e) => handleSettingsChange('socialWhatsApp', e.target.value)} />
-                                    <Input id="socialTwitter" placeholder="Twitter/X URL" value={settings.socialTwitter || ''} onChange={(e) => handleSettingsChange('socialTwitter', e.target.value)} />
-                                    <Input id="socialArena" placeholder="Bosjol Arena URL" value={settings.socialArena || ''} onChange={(e) => handleSettingsChange('socialArena', e.target.value)} />
+                                    <div><Label htmlFor="socialFacebook">Facebook URL</Label><Input id="socialFacebook" placeholder="https://facebook.com/your-page" value={settings.socialFacebook || ''} onChange={(e) => handleSettingsChange('socialFacebook', e.target.value)} /></div>
+                                    <div><Label htmlFor="socialInstagram">Instagram URL</Label><Input id="socialInstagram" placeholder="https://instagram.com/your-handle" value={settings.socialInstagram || ''} onChange={(e) => handleSettingsChange('socialInstagram', e.target.value)} /></div>
+                                    <div><Label htmlFor="socialTikTok">TikTok URL</Label><Input id="socialTikTok" placeholder="https://tiktok.com/@your-handle" value={settings.socialTikTok || ''} onChange={(e) => handleSettingsChange('socialTikTok', e.target.value)} /></div>
+                                    <div><Label htmlFor="socialYouTube">YouTube URL</Label><Input id="socialYouTube" placeholder="https://youtube.com/your-channel" value={settings.socialYouTube || ''} onChange={(e) => handleSettingsChange('socialYouTube', e.target.value)} /></div>
+                                    <div><Label htmlFor="socialWhatsApp">WhatsApp Group/Channel URL</Label><Input id="socialWhatsApp" placeholder="https://chat.whatsapp.com/your-group" value={settings.socialWhatsApp || ''} onChange={(e) => handleSettingsChange('socialWhatsApp', e.target.value)} /></div>
+                                    <div><Label htmlFor="socialTwitter">Twitter/X URL</Label><Input id="socialTwitter" placeholder="https://x.com/your-handle" value={settings.socialTwitter || ''} onChange={(e) => handleSettingsChange('socialTwitter', e.target.value)} /></div>
+                                    <div><Label htmlFor="socialArena">Bosjol Arena URL</Label><Input id="socialArena" placeholder="URL for Bosjol Arena page" value={settings.socialArena || ''} onChange={(e) => handleSettingsChange('socialArena', e.target.value)} /></div>
                                 </div>
                             </SettingsSection>
                              <SettingsSection title="Game Systems" description="Set core rules and rank progression." icon={Gavel}>
@@ -1120,6 +1130,15 @@ export default function AdminClientPage({
                                                         <div className="flex-grow">
                                                             <Input value={rank.name} onChange={(e) => handleRankChange(rank.id!, 'name', e.target.value)} className="h-8 font-bold" />
                                                             <Input type="number" value={rank.xp} onChange={(e) => handleRankChange(rank.id!, 'xp', Number(e.target.value))} className="h-8 mt-1 text-xs" />
+                                                        </div>
+                                                        <div className="flex flex-col gap-1">
+                                                            <Input type="file" id={`rank-img-${rank.id}`} className="hidden" onChange={(e) => e.target.files?.[0] && handleRankImageUpload(rank.id!, e.target.files[0])} />
+                                                            <Label htmlFor={`rank-img-${rank.id}`} className="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 h-7 px-2 text-xs bg-secondary text-secondary-foreground hover:bg-secondary/80 cursor-pointer">
+                                                                Upload
+                                                            </Label>
+                                                            <Button size="xs" variant="destructive" onClick={() => handleRankChange(rank.id!, 'imageUrl', null)}>
+                                                                Remove
+                                                            </Button>
                                                         </div>
                                                     </div>
                                                      <div className="space-y-2 pt-2 border-t border-muted">
@@ -1152,7 +1171,7 @@ export default function AdminClientPage({
                 </TabsContent>}
               </Tabs>
           </main>
-           <MobileFooterNav 
+          <MobileFooterNav 
               sections={navSections.filter(section => safeDashboardVisibility.admin?.[section.id as keyof typeof safeDashboardVisibility.admin])}
               activeSection={initialTab}
           />
@@ -1194,3 +1213,5 @@ export default function AdminClientPage({
   );
 
     
+
+
