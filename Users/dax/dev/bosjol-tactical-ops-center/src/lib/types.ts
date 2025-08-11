@@ -103,9 +103,13 @@ export type RequiredGearItem = {
     imageUrl?: string;
 };
 
-export type Broadcast = {
+export type ChatMessage = {
     id: string;
-    message: string;
+    senderId: string;
+    senderCodename: string;
+    senderAvatar: string;
+    type: 'text' | 'image' | 'audio';
+    content: string; // URL for image/audio, text for text
     timestamp: string;
 };
 

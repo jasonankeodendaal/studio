@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { getMissionById, getPlayers, registerPlayer as registerPlayerService, validateVoucher, getYocoKeys } from "@/services/localDataService";
+import { getMissionById, getPlayers, registerPlayer as registerPlayerService, validateVoucher, getYocoKeys, getSettings as getSettingsService, fileToDataUri } from "@/services/localDataService";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -20,25 +20,15 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { EftPaymentDialog } from "@/components/missions/eft-payment-dialog";
 import { MissionInfoCard } from "@/components/admin/mission/mission-info-card";
 
-
-const InfoItem = ({ icon: Icon, label, value }: { icon: React.ElementType, label: string, value: React.ReactNode }) => (
-    <div className="flex items-start gap-4">
-        <Icon className="h-5 w-5 text-primary mt-1" />
-        <div>
-            <p className="font-semibold text-foreground">{label}</p>
-            <p className="text-sm text-muted-foreground">{value}</p>
-        </div>
-    </div>
-);
-
 const fetcher = async ([missionId, loggedInPlayerId]: [string, string]) => {
   if (!missionId || !loggedInPlayerId) return null;
-  const [missionData, playersData, yocoData] = await Promise.all([
+  const [missionData, playersData, yocoData, settingsData] = await Promise.all([
     getMissionById(missionId),
     getPlayers(),
-    getYocoKeys()
+    getYocoKeys(),
+    getSettingsService(),
   ]);
-  return { mission: missionData, players: playersData, yocoConfig: yocoData };
+  return { mission: missionData, players: playersData, yocoConfig: yocoData, settings: settingsData };
 };
 
 export default function MissionDetailPage() {
@@ -54,7 +44,6 @@ export default function MissionDetailPage() {
     const [appliedVoucher, setAppliedVoucher] = React.useState<Voucher | null>(null);
     const [voucherError, setVoucherError] = React.useState<string | null>(null);
     const [isEftDialogOpen, setIsEftDialogOpen] = React.useState(false);
-    const [eftPopFile, setEftPopFile] = React.useState<File | null>(null);
     
     React.useEffect(() => {
         const storedPlayerId = sessionStorage.getItem('loggedInPlayerId');
@@ -135,33 +124,45 @@ export default function MissionDetailPage() {
         }
     };
 
-    const performRegistration = async (paymentMethod: 'Unspecified' | 'Card' | 'EFT', paymentStatus: 'Unpaid' | 'Paid', popUrl?: string) => {
+    const performRegistration = async (paymentMethod: RegisteredPlayer['paymentMethod'], paymentStatus: RegisteredPlayer['paymentStatus'], popUrl?: string) => {
         if (!loggedInPlayerId || !mission) return;
 
-        try {
-            const rentals = mission.availableRentals
+        const rentals = mission.availableRentals
                 .filter(r => selectedRentals.has(r.itemId))
                 .map(r => ({ itemId: r.itemId, name: r.name, price: r.price }));
 
-            const newRegistration: RegisteredPlayer = { 
-                id: loggedInPlayerId, 
-                rentals,
-                paymentStatus,
-                paymentMethod,
-                totalFee: totalFee,
-                team: "Unassigned",
-                popUrl
+        const newRegistration: RegisteredPlayer = { 
+            id: loggedInPlayerId, 
+            rentals,
+            paymentStatus,
+            paymentMethod,
+            totalFee: totalFee,
+            team: "Unassigned",
+            popUrl
+        };
+        
+        // Optimistic UI update
+        mutate((currentData) => {
+            if (!currentData || !currentData.mission) return currentData;
+            return {
+                ...currentData,
+                mission: {
+                    ...currentData.mission,
+                    registeredPlayers: [...currentData.mission.registeredPlayers, newRegistration]
+                }
             };
+        }, false);
 
+
+        try {
             await registerPlayerService(missionId, newRegistration, appliedVoucher?.code);
-            
             toast({
                 title: "Registration Successful!",
                 description: `You are now registered for ${mission.name}. Payment status: ${paymentStatus}.`,
             });
-            mutate(); // Re-fetch data to update the UI
         } catch (error: any) {
             toast({ variant: "destructive", title: "Registration Failed", description: error.message || "This might be due to low stock on a rental item." });
+            mutate(); // Revert optimistic update on failure
         }
     }
 
@@ -193,11 +194,13 @@ export default function MissionDetailPage() {
         setIsPaying(true);
         try {
             const popUrl = await fileToDataUri(popFile);
-            await performRegistration('EFT', 'Unpaid', popUrl); // Mark as unpaid until admin confirms
+            await performRegistration('EFT', 'Unpaid', popUrl);
         } catch(error) {
             toast({ variant: 'destructive', title: 'Upload Failed', description: 'Could not upload proof of payment.' });
+            mutate(); // Revert on failure
         } finally {
             setIsPaying(false);
+            setIsEftDialogOpen(false);
         }
     };
 
@@ -246,7 +249,6 @@ export default function MissionDetailPage() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 {/* Main Content Column */}
                 <div className="lg:col-span-2 space-y-8">
-                    {/* Operation Details (Visible on Mobile, Hidden on LG+) */}
                     <div className="lg:hidden">
                         <MissionInfoCard mission={mission} />
                     </div>
@@ -380,4 +382,3 @@ export default function MissionDetailPage() {
         </div>
     )
 }
-
