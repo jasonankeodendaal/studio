@@ -400,6 +400,15 @@ export const updatePlayerXP = async (playerId: string, xpChange: number) => {
 };
 
 export const addPlayer = async (player: Omit<Player, 'id'>): Promise<string> => {
+    const codenameExists = db.players.some(p => p.codename.toLowerCase() === player.codename.toLowerCase());
+    if (codenameExists) {
+        throw new Error("This codename is already taken.");
+    }
+    const emailExists = db.players.some(p => p.email.toLowerCase() === player.email.toLowerCase());
+    if (emailExists) {
+        throw new Error("This email is already registered.");
+    }
+
     const newId = `player-${Date.now()}`;
     const newPlayer = { 
         ...player, 
@@ -719,5 +728,3 @@ export const saveYocoKeys = async (keys: any) => {
     await updateSettings(newSettings);
     return Promise.resolve();
 }
-
-    

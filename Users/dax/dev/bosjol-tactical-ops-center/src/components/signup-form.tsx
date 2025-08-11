@@ -14,7 +14,6 @@ import {
   DialogDescription,
   DialogFooter,
   DialogClose,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import {
   Form,
@@ -26,14 +25,11 @@ import {
   FormDescription,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Loader2, UserPlus } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import type { Player } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
 import { fileToDataUri } from "@/lib/utils";
 import { Textarea } from "./ui/textarea";
-import { addPlayer } from "@/services/localDataService";
-import { useRouter } from "next/navigation";
-
 
 const formSchema = z.object({
   codename: z.string().min(3, "Codename must be at least 3 characters.").max(20, "Codename must be 20 characters or less."),
@@ -47,16 +43,16 @@ const formSchema = z.object({
   avatarFile: z.instanceof(File).optional(),
 });
 
-
 type SignUpFormProps = {
-  players: Player[];
+  isOpen: boolean;
+  onOpenChange: (isOpen: boolean) => void;
+  onPlayerSubmit: (player: Omit<Player, 'id'>) => Promise<void>;
+  players?: Player[]; // Now optional, as validation is handled by the service
 };
 
-export function SignUpForm({ players }: SignUpFormProps) {
-  const [isOpen, setIsOpen] = React.useState(false);
+export function SignUpForm({ isOpen, onOpenChange, onPlayerSubmit }: SignUpFormProps) {
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const { toast } = useToast();
-  const router = useRouter();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -80,14 +76,6 @@ export function SignUpForm({ players }: SignUpFormProps) {
   
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
-    
-    // Check for existing codename or email
-    const codenameExists = players.some(p => p.codename.toLowerCase() === values.codename.toLowerCase());
-    if (codenameExists) {
-        toast({ variant: "destructive", title: "Registration Failed", description: "This codename is already taken." });
-        setIsSubmitting(false);
-        return;
-    }
     
     let avatarUrl: string | undefined = undefined;
     
@@ -119,10 +107,8 @@ export function SignUpForm({ players }: SignUpFormProps) {
     };
     
     try {
-      await addPlayer(newPlayer);
-      toast({ title: "Registration Successful!", description: `Welcome to the roster, ${newPlayer.codename}!` });
-      setIsOpen(false);
-      router.refresh(); // Refresh the page to get the new player in the list for login
+      await onPlayerSubmit(newPlayer);
+      onOpenChange(false);
     } catch (error: any) {
        toast({
           variant: "destructive",
@@ -135,13 +121,7 @@ export function SignUpForm({ players }: SignUpFormProps) {
   }
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogTrigger asChild>
-             <Button variant="outline" className="w-full">
-                <UserPlus />
-                Sign Up for Duty
-            </Button>
-        </DialogTrigger>
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>Operator Sign-Up</DialogTitle>
