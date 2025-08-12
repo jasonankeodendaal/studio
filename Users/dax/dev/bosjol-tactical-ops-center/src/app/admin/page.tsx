@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import AdminClientPage from "./admin-client-page";
-import { getAllMissions, getPlayers, getMissionTypes, getMissionThemes, getLocations, getRequiredGearItems, getInventory, getBroadcasts, getGeneratedAssets, getSettings, getRanks, getSuppliers, getSponsors, getVouchers } from "@/services/localDataService";
+import { getAllMissions, getPlayers, getMissionTypes, getMissionThemes, getLocations, getRequiredGearItems, getInventory, getChatMessages, getGeneratedAssets, getSettings, getRanks, getSuppliers, getSponsors, getVouchers } from "@/services/localDataService";
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -20,7 +20,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
         locations,
         requiredGearItems,
         inventory,
-        broadcasts,
+        chatMessages,
         generatedAssets,
         settings,
         ranks,
@@ -35,7 +35,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
         getLocations(),
         getRequiredGearItems(),
         getInventory(),
-        getBroadcasts(),
+        getChatMessages(),
         getGeneratedAssets(),
         getSettings(),
         getRanks(),
@@ -55,7 +55,8 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
             locations={locations}
             requiredGearItems={requiredGearItems}
             inventory={inventory}
-            broadcasts={broadcasts}
+            broadcasts={[]}
+            chatMessages={chatMessages}
             generatedAssets={generatedAssets}
             settings={settings}
             ranks={ranks}

@@ -113,6 +113,7 @@ export type ChatMessage = {
     timestamp: string;
 };
 
+
 export const InventoryCategories = [
     "Weapons", "Magazines", "Protective Gear", "Uniforms & Clothing",
     "Consumables", "Accessories", "Tools & Maintenance"
@@ -186,4 +187,10 @@ export type Voucher = {
     isUsed: boolean;
     playerId?: string; // If this voucher is for a specific player
     price?: number; // For purchasable items like raffle tickets
+};
+
+export type Broadcast = {
+    id: string;
+    message: string;
+    timestamp: string;
 };

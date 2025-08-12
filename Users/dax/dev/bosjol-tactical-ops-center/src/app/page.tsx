@@ -29,7 +29,7 @@ export default function Home() {
     fetchPlayers();
   }, [fetchPlayers]);
 
-  const handlePlayerSubmit = async (player: Omit<Player, 'id'>) => {
+  const handlePlayerSubmit = async (player: Omit<Player, 'id'>): Promise<{ newPlayer: Player; welcomeVoucher: Voucher | null; } | undefined> => {
     try {
         const result = await addPlayer(player);
         toast({ title: "Registration Successful!", description: `Welcome to the roster, ${player.codename}!` });
@@ -37,8 +37,10 @@ export default function Home() {
         if (result.welcomeVoucher) {
             setNewlyCreatedVoucher(result.welcomeVoucher);
         }
+        return result;
     } catch (error: any) {
         toast({ variant: "destructive", title: "Registration Failed", description: error.message || "An error occurred while creating your profile." });
+        return undefined;
     }
   };
 
@@ -90,4 +92,3 @@ export default function Home() {
     </>
   );
 }
-

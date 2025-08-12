@@ -2,7 +2,7 @@
 'use server';
 
 import { loadFromLocalStorage, saveToLocalStorage } from "@/lib/storage";
-import type { Broadcast, Mission, Player, Rank, RequiredGearItem, RegisteredPlayer, InventoryItem, RentalRecord, GeneratedAsset, Supplier, Team, Sponsor, Voucher } from "@/lib/types";
+import type { ChatMessage, Mission, Player, Rank, RequiredGearItem, RegisteredPlayer, InventoryItem, RentalRecord, GeneratedAsset, Supplier, Team, Sponsor, Voucher } from "@/lib/types";
 import { MissionType, Theme } from "@/components/admin/manage-mission-types";
 import type { LocationType } from "@/app/admin/admin-client-page";
 import type { MissionLogEvent } from "@/components/admin/mission/mission-log";
@@ -31,7 +31,7 @@ const initializeDataStore = () => {
         ]),
         missionLog: loadFromLocalStorage<MissionLogEvent[]>('missionLog', mockMissionLog),
         inventory: loadFromLocalStorage<InventoryItem[]>('inventory', mockInventory.map((item, index) => ({...item, id: `inv${index}`}))),
-        broadcasts: loadFromLocalStorage<Broadcast[]>('broadcasts', [ {id: 'bc1', message: 'Welcome to the Bosjol Tactical Ops Center!', timestamp: new Date().toISOString()} ]),
+        chatMessages: loadFromLocalStorage<ChatMessage[]>('chatMessages', [ {id: 'chat1', senderId: 'superadmin_bosjol', senderCodename: 'Command', senderAvatar: 'https://iili.io/FXMqacX.png', type: 'text', content: 'Welcome to the Ops Center. All comms are live.', timestamp: new Date().toISOString()} ]),
         generatedAssets: loadFromLocalStorage<GeneratedAsset[]>('generatedAssets', []),
         suppliers: loadFromLocalStorage<Supplier[]>('suppliers', [{id: 'sup1', name: 'Tactical Gear Imports', location: 'Johannesburg'}]),
         settings: loadFromLocalStorage<{ [key: string]: any }>('settings', {
@@ -172,8 +172,8 @@ export const getInventory = async (): Promise<InventoryItem[]> => {
     return Promise.resolve(db.inventory);
 };
 
-export const getBroadcasts = async (): Promise<Broadcast[]> => {
-    return Promise.resolve(db.broadcasts.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()));
+export const getChatMessages = async (): Promise<ChatMessage[]> => {
+    return Promise.resolve(db.chatMessages.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()));
 };
 
 export const getGeneratedAssets = async (): Promise<GeneratedAsset[]> => {
@@ -473,10 +473,10 @@ export const suspendPlayer = async (playerId: string) => {
     return Promise.resolve();
 };
 
-export const sendBroadcast = async (message: string) => {
-    const newId = `bc-${Date.now()}`;
-    db.broadcasts.unshift({ id: newId, message, timestamp: new Date().toISOString() });
-    saveToLocalStorage('broadcasts', db.broadcasts);
+export const sendChatMessage = async (message: Omit<ChatMessage, 'id' | 'timestamp'>) => {
+    const newId = `chat-${Date.now()}`;
+    db.chatMessages.unshift({ ...message, id: newId, timestamp: new Date().toISOString() });
+    saveToLocalStorage('chatMessages', db.chatMessages);
     return Promise.resolve(newId);
 };
 
