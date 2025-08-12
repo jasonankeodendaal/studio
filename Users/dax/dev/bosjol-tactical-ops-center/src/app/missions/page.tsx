@@ -2,144 +2,382 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import Image from "next/image";
+import { useParams, useRouter } from 'next/navigation';
 import useSWR from 'swr';
-import type { Mission } from "@/lib/types";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import type { Mission, Player, RegisteredPlayer, Voucher } from "@/lib/types";
+import { useToast } from "@/hooks/use-toast";
+import { Loader2, ArrowLeft, UserPlus, CheckCircle, Calculator, Ticket, CreditCard, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Calendar, MapPin, ArrowRight, Home, Loader2, Users } from "lucide-react";
-import { getMissions } from "@/services/localDataService";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { getMissionById, getPlayers, registerPlayer as registerPlayerService, validateVoucher, getYocoKeys, getSettings as getSettingsService, fileToDataUri } from "@/services/localDataService";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { EftPaymentDialog } from "@/components/missions/eft-payment-dialog";
+import { MissionInfoCard } from "@/components/admin/mission/mission-info-card";
 
-const fetcher = () => getMissions(); // This gets only non-deleted missions
+const fetcher = async ([missionId, loggedInPlayerId]: [string, string]) => {
+  if (!missionId || !loggedInPlayerId) return null;
+  const [missionData, playersData, yocoData, settingsData] = await Promise.all([
+    getMissionById(missionId),
+    getPlayers(),
+    getYocoKeys(),
+    getSettingsService(),
+  ]);
+  return { mission: missionData, players: playersData, yocoConfig: yocoData, settings: settingsData };
+};
 
-export default function MissionsPage() {
-    const { data: missions, error, isLoading } = useSWR('missions', fetcher, { refreshInterval: 5000 });
+export default function MissionDetailPage() {
+    const params = useParams();
+    const router = useRouter();
+    const missionId = params.id as string;
+    const { toast } = useToast();
+    const [loggedInPlayerId, setLoggedInPlayerId] = React.useState<string | null>(null);
+    const [selectedRentals, setSelectedRentals] = React.useState<Set<string>>(new Set());
+    const [isRegistering, setIsRegistering] = React.useState(false);
+    const [isPaying, setIsPaying] = React.useState(false);
+    const [voucherCode, setVoucherCode] = React.useState("");
+    const [appliedVoucher, setAppliedVoucher] = React.useState<Voucher | null>(null);
+    const [voucherError, setVoucherError] = React.useState<string | null>(null);
+    const [isEftDialogOpen, setIsEftDialogOpen] = React.useState(false);
     
-    const upcomingMissions = React.useMemo(() => missions?.filter(m => m.status === 'Upcoming' && !m.isDeleted) || [], [missions]);
-    const featuredMission = upcomingMissions.length > 0 ? upcomingMissions[0] : null;
-    const otherMissions = upcomingMissions.slice(1);
+    React.useEffect(() => {
+        const storedPlayerId = sessionStorage.getItem('loggedInPlayerId');
+        if (storedPlayerId) {
+            setLoggedInPlayerId(storedPlayerId);
+        } else {
+            router.push('/');
+        }
+    }, [router]);
+
+    const { data, error, mutate } = useSWR(
+        missionId && loggedInPlayerId ? [missionId, loggedInPlayerId] : null,
+        fetcher,
+        { refreshInterval: 5000 }
+    );
+    
+    const mission = data?.mission;
+    const players = data?.players || [];
+    const yocoConfig = data?.yocoConfig || {};
+    const settings = data?.settings || {};
+
+    React.useEffect(() => {
+        if (data && !mission) {
+            toast({ variant: "destructive", title: "Mission not found" });
+            router.push('/missions');
+        }
+    }, [mission, data, router, toast]);
+
+    const baseFee = React.useMemo(() => {
+        if (!mission) return 0;
+        let fee = mission.gameFee;
+        selectedRentals.forEach(itemId => {
+            const rental = mission.availableRentals.find(r => r.itemId === itemId);
+            if (rental) fee += rental.price;
+        });
+        return fee;
+    }, [mission, selectedRentals]);
+
+    const discountAmount = React.useMemo(() => {
+        if (!appliedVoucher || baseFee === 0) return 0;
+        if (appliedVoucher.discountType === 'fixed') {
+            return Math.min(appliedVoucher.discountValue, baseFee);
+        }
+        if (appliedVoucher.discountType === 'percentage') {
+             if (appliedVoucher.code.includes('-LOYALTY')) {
+                return (mission?.gameFee || 0) * (appliedVoucher.discountValue / 100);
+            }
+            return baseFee * (appliedVoucher.discountValue / 100);
+        }
+        return 0;
+    }, [appliedVoucher, baseFee, mission?.gameFee]);
+
+    const totalFee = React.useMemo(() => baseFee - discountAmount, [baseFee, discountAmount]);
+
+    const handleRentalToggle = (itemId: string) => {
+        setSelectedRentals(prev => {
+            const newSet = new Set(prev);
+            if (newSet.has(itemId)) {
+                newSet.delete(itemId);
+            } else {
+                newSet.add(itemId);
+            }
+            return newSet;
+        });
+    };
+
+    const handleApplyVoucher = async () => {
+        if (!voucherCode.trim()) return;
+        setVoucherError(null);
+        setAppliedVoucher(null);
+
+        const result = await validateVoucher(voucherCode.trim(), loggedInPlayerId ?? undefined);
+        if (result.isValid && result.voucher) {
+            setAppliedVoucher(result.voucher);
+            toast({ title: "Voucher Applied!", description: `You've received a discount.` });
+        } else {
+            setVoucherError(result.error || "Invalid voucher code.");
+        }
+    };
+
+    const performRegistration = async (paymentMethod: RegisteredPlayer['paymentMethod'], paymentStatus: RegisteredPlayer['paymentStatus'], popUrl?: string) => {
+        if (!loggedInPlayerId || !mission) return;
+
+        const rentals = mission.availableRentals
+                .filter(r => selectedRentals.has(r.itemId))
+                .map(r => ({ itemId: r.itemId, name: r.name, price: r.price }));
+
+        const newRegistration: RegisteredPlayer = { 
+            id: loggedInPlayerId, 
+            rentals,
+            paymentStatus,
+            paymentMethod,
+            totalFee: totalFee,
+            team: "Unassigned",
+            popUrl
+        };
+        
+        // Optimistic UI update
+        mutate((currentData) => {
+            if (!currentData || !currentData.mission) return currentData;
+            return {
+                ...currentData,
+                mission: {
+                    ...currentData.mission,
+                    registeredPlayers: [...currentData.mission.registeredPlayers, newRegistration]
+                }
+            };
+        }, false);
 
 
-    if (isLoading) {
+        try {
+            await registerPlayerService(missionId, newRegistration, appliedVoucher?.code);
+            toast({
+                title: "Registration Successful!",
+                description: `You are now registered for ${mission.name}. Payment status: ${paymentStatus}.`,
+            });
+        } catch (error: any) {
+            toast({ variant: "destructive", title: "Registration Failed", description: error.message || "This might be due to low stock on a rental item." });
+            mutate(); // Revert optimistic update on failure
+        }
+    }
+
+
+    const handleRegister = async () => {
+        if (isPlayerRegistered) return;
+        setIsRegistering(true);
+        await performRegistration('Unspecified', 'Unpaid');
+        setIsRegistering(false);
+    }
+    
+    const handlePayWithYoco = async () => {
+        if (isPlayerRegistered) return;
+        setIsPaying(true);
+
+        if (yocoConfig.mode === 'test') {
+            toast({ title: "Connecting to Yoco Test...", description: "Simulating payment flow." });
+            await new Promise(resolve => setTimeout(resolve, 3000));
+            await performRegistration('Card', 'Paid');
+        } else {
+            toast({ title: "Live payments coming soon!", description: "Yoco integration is not yet live." });
+        }
+        
+        setIsPaying(false);
+    }
+
+    const handleEftSubmit = async (popFile: File) => {
+        if (isPlayerRegistered) return;
+        setIsPaying(true);
+        try {
+            const popUrl = await fileToDataUri(popFile);
+            await performRegistration('EFT', 'Unpaid', popUrl);
+        } catch(error) {
+            toast({ variant: 'destructive', title: 'Upload Failed', description: 'Could not upload proof of payment.' });
+            mutate(); // Revert on failure
+        } finally {
+            setIsPaying(false);
+            setIsEftDialogOpen(false);
+        }
+    };
+
+
+    if (!data || !mission || !loggedInPlayerId) {
         return (
-            <div className="flex items-center justify-center min-h-screen bg-background">
+            <div className="flex items-center justify-center min-h-screen">
                 <Loader2 className="h-8 w-8 animate-spin" />
-                <p className="ml-4">Loading missions...</p>
+                <p className="ml-4">Loading mission data...</p>
             </div>
         );
     }
-    
-    if (error) {
-        return (
-             <div className="flex items-center justify-center min-h-screen bg-background">
-                <p className="ml-4 text-destructive">Failed to load missions.</p>
-            </div>
-        )
-    }
+
+    const isPlayerRegistered = mission.registeredPlayers.some(p => p.id === loggedInPlayerId);
+    const hasRentals = mission.availableRentals && mission.availableRentals.length > 0;
+    const registeredPlayerDetails = mission.registeredPlayers.map(rp => players.find(p => p.id === rp.id)).filter((p): p is Player => !!p);
+
 
     return (
-        <div className="relative min-h-screen bg-black text-foreground p-4 md:p-8">
+        <div className="min-h-screen bg-background text-foreground p-4 md:p-8">
+            <Button variant="outline" size="sm" onClick={() => router.push('/missions')} className="mb-6">
+                <ArrowLeft />
+                Back to Missions
+            </Button>
+            
+            {mission.imageUrl && (
+                <div className="relative w-full h-64 md:h-96 rounded-lg overflow-hidden mb-8 shadow-lg">
+                    <Image
+                        src={mission.imageUrl}
+                        alt={mission.name}
+                        fill
+                        className="object-cover"
+                        data-ai-hint="airsoft battle"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent" />
+                </div>
+            )}
+            
+            <header className="mb-8 text-center">
+                 <h1 className="font-headline text-4xl md:text-6xl font-bold tracking-wider">
+                    {mission.name}
+                </h1>
+                <p className="text-muted-foreground text-lg mt-2">Mission Dossier</p>
+            </header>
 
-            <div className="relative z-10">
-                 <header className="flex justify-between items-center mb-8">
-                    <div>
-                        <h1 className="font-headline text-3xl md:text-4xl text-white">MISSION HUB</h1>
-                        <p className="text-muted-foreground">Briefing room for all scheduled operations.</p>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                {/* Main Content Column */}
+                <div className="lg:col-span-2 space-y-8">
+                    <div className="lg:hidden">
+                        <MissionInfoCard mission={mission} />
                     </div>
-                     <Link href="/dashboard">
-                        <Button variant="outline" size="sm">
-                            <Home className="mr-2 h-4 w-4" /> Go to Dashboard
-                        </Button>
-                    </Link>
-                </header>
+                
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="font-headline text-destructive">Mission Briefing</CardTitle>
+                        </CardHeader>
+                        <CardContent className="prose prose-invert max-w-none text-muted-foreground whitespace-pre-wrap">
+                            {mission.details}
+                        </CardContent>
+                    </Card>
 
-                {featuredMission && (
-                    <div className="relative mb-12 p-6 md:p-8 rounded-lg overflow-hidden border border-primary/20 bg-card/50 backdrop-blur-sm">
-                        <div className="absolute inset-0">
-                           {featuredMission.imageUrl && (
-                                <Image 
-                                    src={featuredMission.imageUrl} 
-                                    alt={featuredMission.name} 
-                                    fill 
-                                    className="object-cover opacity-20"
-                                    data-ai-hint="airsoft battle"
-                                />
-                           )}
-                           <div className="absolute inset-0 bg-gradient-to-r from-background via-background/70 to-transparent" />
-                        </div>
-                        <div className="relative z-10 flex flex-col items-start gap-4">
-                            <div className="w-full md:w-1/2">
-                                <Badge variant="destructive" className="mb-2">FEATURED MISSION</Badge>
-                                <h2 className="font-headline text-4xl md:text-5xl text-primary">{featuredMission.name}</h2>
-                                <p className="text-muted-foreground mt-2 text-sm">{featuredMission.details.substring(0, 150)}...</p>
-                                <div className="mt-4 flex flex-wrap gap-4 text-sm">
-                                    <div className="flex items-center gap-2"><Calendar className="h-4 w-4 text-primary" /> {new Date(featuredMission.date).toLocaleDateString('en-ZA', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
-                                    <div className="flex items-center gap-2"><MapPin className="h-4 w-4 text-primary" /> {featuredMission.location}</div>
-                                    <div className="flex items-center gap-2"><Users className="h-4 w-4 text-primary" /> {featuredMission.registeredPlayers.length} Registered</div>
-                                </div>
-                                <Button asChild size="lg" className="mt-6">
-                                    <Link href={`/missions/${featuredMission.id}`}>
-                                        View Details & Register
-                                        <ArrowRight />
-                                    </Link>
-                                </Button>
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="font-headline text-destructive">Registered Players ({registeredPlayerDetails.length})</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                           {registeredPlayerDetails.length > 0 ? (
+                            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                                {registeredPlayerDetails.map(player => player && (
+                                    <div key={player.id} className="flex flex-col items-center gap-2">
+                                        <Avatar>
+                                            <AvatarImage src={player.avatar} alt={player.codename} data-ai-hint="player avatar" />
+                                            <AvatarFallback>{player.codename.charAt(0)}</AvatarFallback>
+                                        </Avatar>
+                                        <span className="text-sm font-medium">{player.codename}</span>
+                                    </div>
+                                ))}
                             </div>
-                        </div>
-                    </div>
-                )}
+                           ) : (
+                            <p className="text-muted-foreground text-center py-4">No players registered yet. Be the first!</p>
+                           )}
+                        </CardContent>
+                    </Card>
 
+                     <Card>
+                        <CardHeader>
+                             <CardTitle>Register & Pay</CardTitle>
+                             <CardDescription>Select rentals and complete your registration.</CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                             {hasRentals && !isPlayerRegistered && (
+                                <div className="space-y-2">
+                                    <h4 className="font-semibold mb-2">Gear Rentals</h4>
+                                    {mission.availableRentals.map(item => (
+                                        <div key={item.itemId} className="flex items-center justify-between p-2 rounded-md border">
+                                            <Label htmlFor={item.itemId} className="flex-grow">{item.name} (+R{item.price})</Label>
+                                            <Checkbox id={item.itemId} onCheckedChange={() => handleRentalToggle(item.itemId)} />
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
 
-                <main>
-                   {otherMissions.length > 0 && (
-                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                        {otherMissions.map(mission => (
-                            <Card key={mission.id} className="flex flex-col bg-card/80 backdrop-blur-sm hover:border-primary transition-all overflow-hidden group">
-                                {mission.imageUrl && (
-                                    <div className="relative h-40 w-full overflow-hidden">
-                                        <Image
-                                            src={mission.imageUrl}
-                                            alt={mission.name}
-                                            fill
-                                            className="object-cover rounded-t-lg group-hover:scale-105 transition-transform duration-300"
-                                            data-ai-hint="airsoft battle"
+                            {!isPlayerRegistered && (
+                                 <div className="space-y-2 pt-2 border-t">
+                                    <Label htmlFor="voucher-code" className="font-semibold">Have a voucher?</Label>
+                                    <div className="flex gap-2">
+                                        <Input
+                                            id="voucher-code"
+                                            placeholder="Enter code"
+                                            value={voucherCode}
+                                            onChange={(e) => setVoucherCode(e.target.value.toUpperCase())}
+                                            disabled={!!appliedVoucher}
                                         />
-                                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
-                                        <Badge variant="secondary" className="absolute top-2 right-2">{mission.missionType}</Badge>
+                                        <Button type="button" onClick={handleApplyVoucher} disabled={!voucherCode || !!appliedVoucher}>Apply</Button>
                                     </div>
-                                )}
-                                <CardHeader className="pt-4">
-                                    <CardTitle className="font-headline text-xl">{mission.name}</CardTitle>
-                                    <CardDescription>{mission.theme}</CardDescription>
-                                </CardHeader>
-                                <CardContent className="flex-grow space-y-3 text-sm">
-                                    <div className="flex items-center gap-2 text-muted-foreground">
-                                        <Calendar className="h-4 w-4" />
-                                        <span>{new Date(mission.date).toLocaleDateString('en-ZA', { day: 'numeric', month: 'long' })}</span>
-                                    </div>
-                                    <div className="flex items-center gap-2 text-muted-foreground">
-                                        <MapPin className="h-4 w-4" />
-                                        <span>{mission.location}</span>
-                                    </div>
-                                </CardContent>
-                                <CardFooter>
-                                    <Button asChild className="w-full">
-                                        <Link href={`/missions/${mission.id}`}>
-                                            View Details
-                                            <ArrowRight />
-                                        </Link>
+                                    {voucherError && <p className="text-sm text-destructive">{voucherError}</p>}
+                                    {appliedVoucher && (
+                                         <Alert variant="default" className="bg-primary/10 border-primary/30">
+                                            <Ticket className="h-4 w-4" />
+                                            <AlertTitle>Voucher Applied!</AlertTitle>
+                                            <AlertDescription>
+                                                Code <span className="font-bold">{appliedVoucher.code}</span> applied for a {appliedVoucher.discountType === 'fixed' ? `R${appliedVoucher.discountValue}` : `${appliedVoucher.discountValue}%`} discount.
+                                            </AlertDescription>
+                                        </Alert>
+                                    )}
+                                </div>
+                            )}
+
+                             <div className="flex justify-between items-center bg-muted p-3 rounded-md">
+                                <div className="flex items-center gap-2 font-bold">
+                                    <Calculator className="h-4 w-4" />
+                                    Total Fee:
+                                </div>
+                                <div className="text-xl font-headline text-primary">R{totalFee.toFixed(2)}</div>
+                            </div>
+                            {discountAmount > 0 && (
+                                 <p className="text-xs text-muted-foreground text-right -mt-2">
+                                    (Base: R{baseFee.toFixed(2)}, Discount: -R{discountAmount.toFixed(2)})
+                                </p>
+                            )}
+                        
+                            {isPlayerRegistered ? (
+                                <Button className="w-full" disabled>
+                                    <CheckCircle />
+                                    You are Registered
+                                </Button>
+                            ) : (
+                                <div className="space-y-2">
+                                    <Button className="w-full" onClick={handleRegister} disabled={isRegistering || isPaying}>
+                                        {isRegistering ? <Loader2 className="animate-spin" /> : <UserPlus />}
+                                        {isRegistering ? 'Registering...' : 'Confirm & Pay on Arrival'}
                                     </Button>
-                                </CardFooter>
-                            </Card>
-                        ))}
-                    </div>
-                   )}
-                   {upcomingMissions.length === 0 && (
-                        <p className="col-span-full text-center text-muted-foreground py-16">No upcoming missions scheduled. Check back soon.</p>
-                   )}
-                </main>
+                                    <Button variant="secondary" className="w-full" onClick={handlePayWithYoco} disabled={isPaying || isRegistering}>
+                                        {isPaying ? <Loader2 className="animate-spin" /> : <CreditCard />}
+                                        Pay Now with Yoco
+                                    </Button>
+                                    <Button variant="outline" className="w-full" onClick={() => setIsEftDialogOpen(true)} disabled={isPaying || isRegistering}>
+                                        <Upload className="mr-2 h-4 w-4" /> Pay via EFT & Upload POP
+                                    </Button>
+                                </div>
+                            )}
+                        </CardContent>
+                    </Card>
+                </div>
+                {/* Sidebar Column (Visible on LG+) */}
+                <div className="hidden lg:block lg:col-span-1 space-y-8">
+                     <div className="sticky top-8">
+                        <MissionInfoCard mission={mission} />
+                     </div>
+                </div>
             </div>
+             <EftPaymentDialog
+                isOpen={isEftDialogOpen}
+                onOpenChange={setIsEftDialogOpen}
+                settings={settings}
+                onSubmit={handleEftSubmit}
+                isSubmitting={isPaying}
+            />
         </div>
-    );
+    )
 }
